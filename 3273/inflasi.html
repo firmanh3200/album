@@ -1,0 +1,1318 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Perkembangan Harga & Dinamika Inflasi Kota Bandung 2026 | Data Storytelling</title>
+  
+  <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet" />
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            bandung: {
+              50: '#f0f9ff',
+              100: '#e0f2fe',
+              200: '#bae6fd',
+              300: '#7dd3fc',
+              400: '#38bdf8',
+              500: '#0284c7',
+              600: '#0369a1',
+              700: '#075985',
+              800: '#0c4a6e',
+              900: '#082f49',
+            },
+            parahyangan: {
+              500: '#0d9488',
+              600: '#0f766e',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+
+  <style>
+    /* Custom scrollbar & subtle animations */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.35);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(100, 116, 139, 0.55);
+    }
+
+    .fade-up {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .fade-up.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .glass-header {
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-300 antialiased selection:bg-bandung-500 selection:text-white">
+
+  <!-- Reading Progress Bar -->
+  <div id="reading-progress" class="fixed top-0 left-0 h-1 bg-gradient-to-r from-bandung-500 via-teal-400 to-amber-400 z-50 transition-all duration-150" style="width: 0%;"></div>
+
+  <!-- 1. STICKY HEADER NAVIGATION -->
+  <header class="sticky top-0 z-40 glass-header bg-white/85 dark:bg-slate-900/85 border-b border-slate-200/80 dark:border-slate-800/80 transition-colors duration-300">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        <!-- Brand / Logo -->
+        <a href="#top" class="flex items-center gap-2.5 group">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-bandung-600 to-parahyangan-500 flex items-center justify-center text-white font-bold shadow-sm group-hover:scale-105 transition-transform">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
+            </svg>
+          </div>
+          <div>
+            <span class="font-extrabold text-sm sm:text-base tracking-tight text-slate-900 dark:text-white block leading-none">BANDUNG<span class="text-bandung-600 dark:text-bandung-400">DATA</span></span>
+            <span class="text-[11px] font-medium text-slate-500 dark:text-slate-400">Laporan Ekonomi & Harga 2026</span>
+          </div>
+        </a>
+
+        <!-- Desktop Navigation Links -->
+        <nav class="hidden lg:flex items-center gap-1 text-sm font-medium">
+          <a href="#ringkasan-5w1h" class="nav-link px-3 py-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-bandung-600 dark:hover:text-bandung-400 transition">Ringkasan & 5W+1H</a>
+          <a href="#tren-inflasi" class="nav-link px-3 py-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-bandung-600 dark:hover:text-bandung-400 transition">Tren Inflasi 2026</a>
+          <a href="#komoditas-pasar" class="nav-link px-3 py-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-bandung-600 dark:hover:text-bandung-400 transition">Harga Pangan & Pasar</a>
+          <a href="#strategi-pengendalian" class="nav-link px-3 py-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-bandung-600 dark:hover:text-bandung-400 transition">Strategi Pengendalian</a>
+          <a href="#sumber-data" class="nav-link px-3 py-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-bandung-600 dark:hover:text-bandung-400 transition">Sumber Data</a>
+        </nav>
+
+        <!-- Actions: Theme Toggle & Mobile Menu -->
+        <div class="flex items-center gap-2">
+          <button id="theme-toggle" type="button" aria-label="Ganti Mode Gelap atau Terang" class="flex items-center gap-2 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100/80 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 hover:border-bandung-500 dark:hover:border-bandung-400 text-xs sm:text-sm font-semibold transition cursor-pointer">
+            <!-- Sun Icon (shown in dark mode) -->
+            <svg id="icon-sun" class="w-4 h-4 text-amber-400 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" />
+            </svg>
+            <!-- Moon Icon (shown in light mode) -->
+            <svg id="icon-moon" class="w-4 h-4 text-bandung-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z" />
+            </svg>
+            <span id="theme-label" class="hidden sm:inline">Mode Gelap</span>
+          </button>
+
+          <!-- Mobile Hamburger Button -->
+          <button id="mobile-menu-btn" type="button" aria-label="Buka Menu Navigasi" class="lg:hidden p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Dropdown Menu -->
+      <div id="mobile-menu" class="hidden lg:hidden pb-4 pt-2 border-t border-slate-200 dark:border-slate-800 space-y-1">
+        <a href="#ringkasan-5w1h" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">Ringkasan & 5W+1H</a>
+        <a href="#tren-inflasi" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">Tren Inflasi 2026</a>
+        <a href="#komoditas-pasar" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">Harga Pangan & Pasar</a>
+        <a href="#strategi-pengendalian" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">Strategi Pengendalian</a>
+        <a href="#sumber-data" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">Sumber Data Terverifikasi</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- HERO SECTION: DATA STORYTELLING OPENING -->
+  <section id="top" class="relative overflow-hidden pt-10 pb-14 sm:pt-16 sm:pb-20 border-b border-slate-200 dark:border-slate-800 bg-gradient-to-b from-bandung-50/70 via-white to-slate-50 dark:from-slate-900 dark:via-slate-950 dark:to-slate-950">
+    <!-- Decorative subtle blobs -->
+    <div class="pointer-events-none absolute -top-24 -right-24 w-96 h-96 rounded-full bg-bandung-400/15 dark:bg-bandung-500/10 blur-3xl"></div>
+    <div class="pointer-events-none absolute top-40 -left-24 w-80 h-80 rounded-full bg-teal-400/15 dark:bg-teal-500/10 blur-3xl"></div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
+      <div class="max-w-3xl">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-bandung-100/90 dark:bg-bandung-900/50 border border-bandung-200 dark:border-bandung-800 text-bandung-700 dark:text-bandung-300 text-xs font-bold tracking-wide uppercase mb-5">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          Laporan Data Terverifikasi • Edisi Akhir November 2026
+        </div>
+
+        <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-[1.15] mb-5">
+          Dari Lonjakan Awal Tahun Hingga Stabilisasi Jelang Nataru 2026:
+          <span class="text-transparent bg-clip-text bg-gradient-to-r from-bandung-600 to-teal-500 dark:from-bandung-400 dark:to-teal-300">Peta Lengkap Harga di Kota Bandung</span>
+        </h1>
+
+        <p class="text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed mb-8">
+          Sepanjang tahun 2026, dinamika harga di Kota Kembang bergerak layaknya kurva pendakian yang berhasil diredam. Sempat menyentuh puncak <strong>4,96% (y-on-y)</strong> pada Februari akibat tekanan musiman Ramadan, inflasi Kota Bandung sukses ditekan hingga <strong>2,95% pada Oktober 2026</strong> — lebih rendah dari rata-rata nasional (3,23%). Namun di balik terkendalinya harga beras berkat surplus 35.000 ton, muncul tantangan baru: <em>inflasi gaya hidup perkotaan</em> mulai dari harga emas perhiasan hingga tarif sewa indekos mahasiswa.
+        </p>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <a href="#ringkasan-5w1h" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-bandung-600 hover:bg-bandung-700 text-white font-semibold text-sm shadow-md shadow-bandung-600/20 transition">
+            Jelajahi Analisis 5W + 1H
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 13.5L12 21m0 0l-7.5-7.5M12 21V3" /></svg>
+          </a>
+          <a href="#komoditas-pasar" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-bandung-500 text-slate-700 dark:text-slate-200 font-semibold text-sm transition">
+            Cek Harga Pasar & Kalkulator Belanja
+          </a>
+        </div>
+      </div>
+
+      <!-- KPI Highlight Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-12">
+        <!-- KPI 1 -->
+        <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-sm hover:shadow-md transition">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Inflasi Tahunan (y-on-y)</span>
+            <span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">Okt 2026</span>
+          </div>
+          <div class="flex items-baseline gap-2">
+            <span class="text-3xl font-extrabold text-slate-900 dark:text-white font-mono">2,95%</span>
+            <span class="text-xs font-medium text-emerald-600 dark:text-emerald-400">vs Nasional 3,23%</span>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-2">Terkendali dalam rentang sasaran nasional 2,5% ± 1% (BPS Kota Bandung).</p>
+        </div>
+
+        <!-- KPI 2 -->
+        <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-sm hover:shadow-md transition">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Inflasi Bulanan (m-to-m)</span>
+            <span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-bandung-100 text-bandung-700 dark:bg-bandung-950 dark:text-bandung-300">Terendah Jabar</span>
+          </div>
+          <div class="flex items-baseline gap-2">
+            <span class="text-3xl font-extrabold text-slate-900 dark:text-white font-mono">0,08%</span>
+            <span class="text-xs font-medium text-bandung-600 dark:text-bandung-400">Okt 2026</span>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-2">Laju kenaikan bulanan paling landai di antara kota pantauan Jawa Barat.</p>
+        </div>
+
+        <!-- KPI 3 -->
+        <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-sm hover:shadow-md transition">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Puncak Inflasi 2026</span>
+            <span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300">Feb 2026</span>
+          </div>
+          <div class="flex items-baseline gap-2">
+            <span class="text-3xl font-extrabold text-slate-900 dark:text-white font-mono">4,96%</span>
+            <span class="text-xs font-medium text-slate-500 dark:text-slate-400">IHK 110,07</span>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-2">Dipicu lonjakan permintaan awal Ramadan sebelum melandai di triwulan II.</p>
+        </div>
+
+        <!-- KPI 4 -->
+        <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-sm hover:shadow-md transition">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Cadangan Surplus Beras</span>
+            <span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-teal-100 text-teal-800 dark:bg-teal-950 dark:text-teal-300">Penahan Pangan</span>
+          </div>
+          <div class="flex items-baseline gap-2">
+            <span class="text-3xl font-extrabold text-slate-900 dark:text-white font-mono">35.000</span>
+            <span class="text-sm font-bold text-teal-600 dark:text-teal-400">Ton</span>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-2">Stok beras SPHP hingga premium aman meredam gejolak jelang Nataru.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN CONTENT CONTAINER -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-20">
+
+    <!-- 2. KERANGKA LENGKAP 5W + 1H INTERAKTIF -->
+    <section id="ringkasan-5w1h" class="scroll-mt-24 fade-up">
+      <div class="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-widest text-bandung-600 dark:text-bandung-400">Bedah Laporan Jurnalistik</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-1">Memahami Dinamika Harga Bandung Lewat 5W + 1H</h2>
+        </div>
+        <!-- Mode Tampilan 5W+1H -->
+        <div class="inline-flex p-1 rounded-xl bg-slate-200/80 dark:bg-slate-800 border border-slate-300/60 dark:border-slate-700 self-start">
+          <button id="view-tabs-btn" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-slate-900 text-bandung-600 dark:text-bandung-400 shadow-sm transition cursor-pointer">Mode Tab Fokus</button>
+          <button id="view-grid-btn" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition cursor-pointer">Tampilkan Semua (Grid)</button>
+        </div>
+      </div>
+
+      <!-- Tab Selector Bar (Visible in Tab Mode) -->
+      <div id="w5h1-tab-bar" class="grid grid-cols-3 sm:grid-cols-6 gap-2 mb-6">
+        <button type="button" data-w5h1="what" class="w5h1-tab active flex flex-col items-center justify-center p-3 rounded-xl border-2 border-bandung-600 bg-bandung-50 dark:bg-bandung-950/60 text-bandung-700 dark:text-bandung-300 font-bold text-sm transition cursor-pointer">
+          <span class="text-xs uppercase opacity-75">Apa</span>
+          <span>WHAT</span>
+        </button>
+        <button type="button" data-w5h1="who" class="w5h1-tab flex flex-col items-center justify-center p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:border-bandung-400 font-bold text-sm transition cursor-pointer">
+          <span class="text-xs uppercase opacity-75">Siapa</span>
+          <span>WHO</span>
+        </button>
+        <button type="button" data-w5h1="where" class="w5h1-tab flex flex-col items-center justify-center p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:border-bandung-400 font-bold text-sm transition cursor-pointer">
+          <span class="text-xs uppercase opacity-75">Di Mana</span>
+          <span>WHERE</span>
+        </button>
+        <button type="button" data-w5h1="when" class="w5h1-tab flex flex-col items-center justify-center p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:border-bandung-400 font-bold text-sm transition cursor-pointer">
+          <span class="text-xs uppercase opacity-75">Kapan</span>
+          <span>WHEN</span>
+        </button>
+        <button type="button" data-w5h1="why" class="w5h1-tab flex flex-col items-center justify-center p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:border-bandung-400 font-bold text-sm transition cursor-pointer">
+          <span class="text-xs uppercase opacity-75">Mengapa</span>
+          <span>WHY</span>
+        </button>
+        <button type="button" data-w5h1="how" class="w5h1-tab flex flex-col items-center justify-center p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:border-bandung-400 font-bold text-sm transition cursor-pointer">
+          <span class="text-xs uppercase opacity-75">Bagaimana</span>
+          <span>HOW</span>
+        </button>
+      </div>
+
+      <!-- 5W+1H Cards Container -->
+      <div id="w5h1-cards-container" class="grid grid-cols-1 gap-6">
+        
+        <!-- WHAT -->
+        <article data-card="what" class="w5h1-card p-6 sm:p-8 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+          <div class="flex items-center gap-3 mb-4">
+            <span class="px-3 py-1 rounded-lg bg-bandung-100 dark:bg-bandung-900/60 text-bandung-700 dark:text-bandung-300 font-extrabold text-xs tracking-wider uppercase">WHAT • Apa yang Terjadi?</span>
+            <span class="text-xs text-slate-400 font-mono">IHK & Inflasi 2026</span>
+          </div>
+          <h3 class="text-xl font-bold text-slate-900 dark:text-white mb-3">Inflasi Bandung Terkendali di 2,95%, Namun Pemicunya Bergeser ke Gaya Hidup</h3>
+          <p class="text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
+            Berdasarkan data resmi Badan Pusat Statistik (BPS) Kota Bandung, inflasi tahunan (<em>year-on-year</em> / y-on-y) Kota Bandung per <strong>Oktober 2026 tercatat sebesar 2,95%</strong> — lebih rendah dibandingkan inflasi nasional yang berada di angka <strong>3,23%</strong>. Angka ini merupakan hasil pendinginan bertahap setelah inflasi sempat memuncak pada <strong>Februari 2026 sebesar 4,96%</strong> (IHK 110,07) dan bergerak fluktuatif pada <strong>April (2,65%)</strong> serta <strong>Juni 2026 (3,37%, IHK 111,21)</strong>.
+          </p>
+          <p class="text-slate-600 dark:text-slate-300 leading-relaxed mb-5">
+            Pada Oktober 2026 pula, inflasi bulanan (<em>month-to-month</em> / m-to-m) Kota Bandung hanya <strong>0,08%</strong>, menjadikannya yang <strong>terendah di antara seluruh kota pantauan inflasi di Jawa Barat</strong>. Menariknya, pemicu utama inflasi tidak lagi didominasi bahan pangan pokok semata (kelompok Makanan, Minuman & Tembakau tumbuh 4,58% y-on-y), melainkan turut didorong oleh komponen non-pangan dan gaya hidup urban seperti <strong>kenaikan harga emas perhiasan, rokok putih, serta tarif sewa indekos/kontrakan</strong>.
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-4 border-t border-slate-100 dark:border-slate-800 text-xs">
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+              <span class="text-slate-500 dark:text-slate-400 block">Inflasi y-on-y Okt 2026</span>
+              <strong class="text-base text-bandung-600 dark:text-bandung-400 font-mono">2,95% (Bandung)</strong>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+              <span class="text-slate-500 dark:text-slate-400 block">Inflasi m-to-m Okt 2026</span>
+              <strong class="text-base text-emerald-600 dark:text-emerald-400 font-mono">0,08% (Terendah Jabar)</strong>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+              <span class="text-slate-500 dark:text-slate-400 block">Pemicu Non-Pangan</span>
+              <strong class="text-sm text-slate-800 dark:text-slate-200">Emas, Rokok Putih & Indekos</strong>
+            </div>
+          </div>
+        </article>
+
+        <!-- WHO -->
+        <article data-card="who" class="w5h1-card hidden p-6 sm:p-8 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+          <div class="flex items-center gap-3 mb-4">
+            <span class="px-3 py-1 rounded-lg bg-teal-100 dark:bg-teal-900/60 text-teal-700 dark:text-teal-300 font-extrabold text-xs tracking-wider uppercase">WHO • Siapa yang Terdampak & Terlibat?</span>
+            <span class="text-xs text-slate-400 font-mono">Aktor & Masyarakat</span>
+          </div>
+          <h3 class="text-xl font-bold text-slate-900 dark:text-white mb-3">Dari Rumah Tangga & Mahasiswa Perantau Hingga Kolaborasi TPID Kota Bandung</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-slate-600 dark:text-slate-300">
+            <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70">
+              <h4 class="font-bold text-slate-900 dark:text-white mb-1.5">1. Kelompok Masyarakat Terdampak</h4>
+              <ul class="space-y-1.5 list-disc list-inside">
+                <li><strong>Rumah Tangga Kota Bandung:</strong> Sensitif terhadap fluktuasi bumbu dapur (cabai, bawang) dan lauk-pauk menjelang hari besar keagamaan.</li>
+                <li><strong>Mahasiswa & Pekerja Perantau:</strong> Terdampak langsung oleh penyesuaian tarif sewa indekos dan kontrakan di kawasan pendidikan Bandung.</li>
+                <li><strong>Pedagang Pasar Tradisional:</strong> Menghadapi penyesuaian harga kulakan dari sentra produksi saat cuaca ekstrem.</li>
+              </ul>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70">
+              <h4 class="font-bold text-slate-900 dark:text-white mb-1.5">2. Pemangku Kebijakan & Pengendali</h4>
+              <ul class="space-y-1.5 list-disc list-inside">
+                <li><strong>Pemkot Bandung & TPID Kota Bandung:</strong> Mengoordinasikan kebijakan ketersediaan pasokan, kelancaran distribusi, dan operasi pasar.</li>
+                <li><strong>Disdagin Kota Bandung:</strong> Dipimpin Kadisdagin <strong>Ronny Ahmad Nurudin</strong>, memimpin inspeksi harian pasar tradisional dan ritel modern serta Bazar Murah Utama.</li>
+                <li><strong>BPS Kota Bandung & Bank Indonesia (PIHPS):</strong> Menyediakan rilis statistik IHK bulanan dan pemantauan harga pangan strategis secara <em>real-time</em>.</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <!-- WHERE -->
+        <article data-card="where" class="w5h1-card hidden p-6 sm:p-8 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+          <div class="flex items-center gap-3 mb-4">
+            <span class="px-3 py-1 rounded-lg bg-indigo-100 dark:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 font-extrabold text-xs tracking-wider uppercase">WHERE • Di Mana Pemantauan & Disparitas Terjadi?</span>
+            <span class="text-xs text-slate-400 font-mono">30 Kecamatan & 8 Pasar Utama</span>
+          </div>
+          <h3 class="text-xl font-bold text-slate-900 dark:text-white mb-3">Pemantauan Menyeluruh di 30 Kecamatan serta Perbandingan Pasar Kosambi vs Kiara Condong</h3>
+          <p class="text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
+            Pengawasan harga mencakup <strong>seluruh 30 kecamatan di Kota Bandung</strong>, dengan titik berat pemantauan harian pada <strong>8 pasar tradisional utama</strong> dan jaringan ritel modern. Dalam sistem Pusat Informasi Harga Pangan Strategis (PIHPS) Bank Indonesia, dua barometer utama Kota Bandung adalah <strong>Pasar Kosambi</strong> dan <strong>Pasar Kiara Condong</strong>.
+          </p>
+          <div class="p-4 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800/60 text-sm">
+            <p class="font-semibold text-indigo-900 dark:text-indigo-200 mb-2">Contoh Disparitas Harga Antar-Pasar (PIHPS BI, 25 November 2026):</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-slate-700 dark:text-slate-300">
+              <div class="flex justify-between items-center p-2.5 rounded-lg bg-white dark:bg-slate-900">
+                <span>Cabai Merah (Kosambi vs Kiara Condong)</span>
+                <span class="font-mono font-bold text-rose-600 dark:text-rose-400">Rp80.000 vs Rp68.750</span>
+              </div>
+              <div class="flex justify-between items-center p-2.5 rounded-lg bg-white dark:bg-slate-900">
+                <span>Beras Medium/Rata-rata (Kosambi vs Kiara Condong)</span>
+                <span class="font-mono font-bold text-bandung-600 dark:text-bandung-400">Rp15.700 vs Rp15.500</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- WHEN -->
+        <article data-card="when" class="w5h1-card hidden p-6 sm:p-8 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+          <div class="flex items-center gap-3 mb-4">
+            <span class="px-3 py-1 rounded-lg bg-amber-100 dark:bg-amber-900/60 text-amber-800 dark:text-amber-300 font-extrabold text-xs tracking-wider uppercase">WHEN • Kapan Dinamika Harga Bergerak?</span>
+            <span class="text-xs text-slate-400 font-mono">Linimasa Jan – Des 2026</span>
+          </div>
+          <h3 class="text-xl font-bold text-slate-900 dark:text-white mb-4">Empat Fase Pergerakan Harga Kota Bandung Sepanjang Tahun 2026</h3>
+          <div class="relative pl-6 border-l-2 border-bandung-500 space-y-5 text-sm">
+            <div>
+              <span class="text-xs font-mono font-bold text-bandung-600 dark:text-bandung-400">FASE 1 • JANUARI – FEBRUARI 2026 (LONJAKAN AWAL TAHUN & RAMADAN)</span>
+              <p class="text-slate-700 dark:text-slate-300 mt-1">Inflasi tahunan dibuka pada level <strong>3,52% (Januari 2026)</strong>, lalu melonjak ke titik tertinggi tahun ini pada <strong>Februari 2026 sebesar 4,96% y-on-y (IHK 110,07)</strong> seiring tingginya konsumsi awal Ramadan.</p>
+            </div>
+            <div>
+              <span class="text-xs font-mono font-bold text-teal-600 dark:text-teal-400">FASE 2 • APRIL – JUNI 2026 (NORMALISASI PASCALEBARAN & PERTENGAHAN TAHUN)</span>
+              <p class="text-slate-700 dark:text-slate-300 mt-1">Tekanan harga mereda tajam pada <strong>April 2026 di angka 2,65% y-on-y</strong>, kemudian bergerak stabil pada <strong>Juni 2026 di level 3,37% y-on-y (IHK 111,21)</strong> saat libur sekolah.</p>
+            </div>
+            <div>
+              <span class="text-xs font-mono font-bold text-emerald-600 dark:text-emerald-400">FASE 3 • OKTOBER 2026 (TITIK STABILISASI TERENDAH BULANAN)</span>
+              <p class="text-slate-700 dark:text-slate-300 mt-1">Kota Bandung mencatatkan inflasi tahunan <strong>2,95% y-on-y</strong> dan inflasi bulanan <strong>0,08% m-to-m</strong> (terendah se-Jawa Barat).</p>
+            </div>
+            <div>
+              <span class="text-xs font-mono font-bold text-rose-600 dark:text-rose-400">FASE 4 • AKHIR NOVEMBER – DESEMBER 2026 (SIAGA NATARU 2026/2027)</span>
+              <p class="text-slate-700 dark:text-slate-300 mt-1">Memasuki akhir November (survei PIHPS 25–27 Nov 2026), komoditas bumbu (cabai, bawang) mulai menghangat menjelang Natal & Tahun Baru, direspons Pemkot dengan Bazar Murah mulai <strong>30 November 2026</strong>.</p>
+            </div>
+          </div>
+        </article>
+
+        <!-- WHY -->
+        <article data-card="why" class="w5h1-card hidden p-6 sm:p-8 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+          <div class="flex items-center gap-3 mb-4">
+            <span class="px-3 py-1 rounded-lg bg-rose-100 dark:bg-rose-900/60 text-rose-700 dark:text-rose-300 font-extrabold text-xs tracking-wider uppercase">WHY • Mengapa Harga Berfluktuasi?</span>
+            <span class="text-xs text-slate-400 font-mono">Faktor Pendorong & Penahan</span>
+          </div>
+          <h3 class="text-xl font-bold text-slate-900 dark:text-white mb-3">Tarik-Menarik Faktor Cuaca, Gaya Hidup Perkotaan, dan Benteng Stok Beras</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+            <div class="p-4 rounded-xl bg-rose-50/60 dark:bg-rose-950/20 border border-rose-200/80 dark:border-rose-900/50">
+              <h4 class="font-bold text-rose-800 dark:text-rose-300 mb-2">Faktor Pendorong Kenaikan (Tekanan Inflasi)</h4>
+              <ol class="list-decimal list-inside space-y-1.5 text-slate-700 dark:text-slate-300">
+                <li><strong>Permintaan Musiman:</strong> Siklus Ramadan di awal 2026 serta arus wisata dan konsumsi menjelang Natal & Tahun Baru (Nataru).</li>
+                <li><strong>Cuaca & Curah Hujan:</strong> Hujan tinggi di sentra pertanian Jawa Barat memengaruhi panen dan distribusi hortikultura (cabai merah, cabai rawit, bawang).</li>
+                <li><strong>Struktur Kota Pendidikan & Wisata:</strong> Tingginya permintaan hunian memicu kenaikan tarif sewa indekos/kontrakan, ditambah tren harga emas perhiasan global dan penyesuaian harga rokok putih.</li>
+              </ol>
+            </div>
+            <div class="p-4 rounded-xl bg-emerald-50/60 dark:bg-emerald-950/20 border border-emerald-200/80 dark:border-emerald-900/50">
+              <h4 class="font-bold text-emerald-800 dark:text-emerald-300 mb-2">Faktor Penahan Utama (Jangkar Stabilitas)</h4>
+              <ol class="list-decimal list-inside space-y-1.5 text-slate-700 dark:text-slate-300">
+                <li><strong>Surplus Beras 35.000 Ton:</strong> Ketersediaan beras dari kategori SPHP hingga premium dalam jumlah surplus besar menjaga harga beras tetap stabil di kisaran Rp15.500–Rp15.700/kg.</li>
+                <li><strong>Konektivitas Pasokan Antar-Daerah:</strong> Kerja sama pasokan pangan dan operasi pasar yang terukur mencegah kelangkaan barang di tingkat pedagang eceran.</li>
+              </ol>
+            </div>
+          </div>
+        </article>
+
+        <!-- HOW -->
+        <article data-card="how" class="w5h1-card hidden p-6 sm:p-8 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+          <div class="flex items-center gap-3 mb-4">
+            <span class="px-3 py-1 rounded-lg bg-emerald-100 dark:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 font-extrabold text-xs tracking-wider uppercase">HOW • Bagaimana Upaya Pengendalian Dilakukan?</span>
+            <span class="text-xs text-slate-400 font-mono">Intervensi Kebijakan Pemkot</span>
+          </div>
+          <h3 class="text-xl font-bold text-slate-900 dark:text-white mb-3">Tiga Pilar Mitigasi Pemkot Bandung & Disdagin Menghadapi Akhir Tahun 2026</h3>
+          <p class="text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
+            Untuk memastikan masyarakat tidak terbebani lonjakan harga menjelang Natal 2026 dan Tahun Baru 2027, Pemerintah Kota Bandung melalui Dinas Perdagangan dan Perindustrian (Disdagin) mengeksekusi tiga langkah konkret:
+          </p>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+            <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+              <div class="w-8 h-8 rounded-lg bg-bandung-600 text-white font-bold flex items-center justify-center mb-3">01</div>
+              <h4 class="font-bold text-slate-900 dark:text-white mb-1">Inspeksi Harian 8 Pasar</h4>
+              <p class="text-slate-600 dark:text-slate-300 text-xs leading-relaxed">Pemantauan stok dan harga setiap hari di 8 pasar tradisional utama dan jaringan ritel modern untuk mendeteksi dini potensi spekulasi atau kelangkaan.</p>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+              <div class="w-8 h-8 rounded-lg bg-teal-600 text-white font-bold flex items-center justify-center mb-3">02</div>
+              <h4 class="font-bold text-slate-900 dark:text-white mb-1">Bazar Murah 30 Kecamatan</h4>
+              <p class="text-slate-600 dark:text-slate-300 text-xs leading-relaxed">Menggelar <strong>Bazar Murah Utama mulai 30 November 2026 selama dua pekan penuh</strong> menjangkau seluruh 30 kecamatan agar warga memperoleh bahan pokok dengan harga distributor.</p>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+              <div class="w-8 h-8 rounded-lg bg-amber-600 text-white font-bold flex items-center justify-center mb-3">03</div>
+              <h4 class="font-bold text-slate-900 dark:text-white mb-1">Pengamanan Stok 35.000 Ton</h4>
+              <p class="text-slate-600 dark:text-slate-300 text-xs leading-relaxed">Menjaga kelancaran distribusi beras SPHP dan komersial dari cadangan surplus 35.000 ton sehingga kebutuhan pangan pokok hingga awal 2027 terjamin aman.</p>
+            </div>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- 3. GRAFIK 1 & GRAFIK 3: TREN INFLASI 2026 & KONTRIBUSI KELOMPOK PENGELUARAN -->
+    <section id="tren-inflasi" class="scroll-mt-24 fade-up space-y-10">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-widest text-bandung-600 dark:text-bandung-400">Visualisasi Makroekonomi</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-1">Jejak Kurva Inflasi Kota Bandung Sepanjang 2026</h2>
+        <p class="text-slate-600 dark:text-slate-300 mt-2 max-w-3xl text-sm sm:text-base">
+          Arahkan kursor (atau ketuk titik pada grafik) untuk melihat angka Indeks Harga Konsumen (IHK) serta konteks peristiwa ekonomi di balik setiap pergerakan angka inflasi tahunan (<em>y-on-y</em>) Kota Bandung dibandingkan Nasional.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- GRAFIK 1: Line Chart Tren Inflasi y-on-y -->
+        <div class="lg:col-span-7 p-5 sm:p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div>
+                <h3 class="text-lg font-bold text-slate-900 dark:text-white">Tren Inflasi Tahunan (y-on-y) 2026 (%)</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Kota Bandung vs Rata-Rata Nasional (Sumber: BPS)</p>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg text-xs font-mono font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                Okt 2026: -0,28% di bawah Nasional
+              </span>
+            </div>
+            <div class="relative w-full h-72 sm:h-80">
+              <canvas id="inflationTrendChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Editorial Callout -->
+          <div class="mt-5 p-4 rounded-xl bg-bandung-50/80 dark:bg-bandung-950/40 border-l-4 border-bandung-600 text-xs sm:text-sm text-slate-700 dark:text-slate-300">
+            <strong>Catatan Data:</strong> Meskipun sempat menyentuh <strong>4,96% (IHK 110,07)</strong> pada Februari 2026 akibat lonjakan musiman Ramadan, kebijakan stabilisasi pasokan berhasil menarik inflasi turun ke <strong>2,65%</strong> pada April, <strong>3,37% (IHK 111,21)</strong> pada Juni, dan stabil di <strong>2,95%</strong> pada Oktober 2026.
+          </div>
+        </div>
+
+        <!-- GRAFIK 3: Horizontal Bar Chart Kelompok Pengeluaran Oktober 2026 -->
+        <div class="lg:col-span-5 p-5 sm:p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="mb-4">
+              <h3 class="text-lg font-bold text-slate-900 dark:text-white">Inflasi per Kelompok Pengeluaran</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Laju Tahunan (y-on-y) Kota Bandung • Oktober 2026 (%)</p>
+            </div>
+            <div class="relative w-full h-72 sm:h-80">
+              <canvas id="expenditureGroupChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Insight Gaya Hidup -->
+          <div class="mt-5 p-4 rounded-xl bg-amber-50/80 dark:bg-amber-950/30 border-l-4 border-amber-500 text-xs sm:text-sm text-slate-700 dark:text-slate-300">
+            <strong>Fenomena "Inflasi Gaya Hidup":</strong> Selain kelompok Makanan, Minuman & Tembakau (<strong>4,58%</strong>), andil inflasi signifikan datang dari perawatan pribadi & jasa lainnya (<strong>emas perhiasan</strong>), <strong>rokok putih</strong>, serta kenaikan tarif <strong>sewa indekos/kontrakan</strong>.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. GRAFIK 2 & KALKULATOR BELANJA: HARGA KOMODITAS PANGAN & PASAR -->
+    <section id="komoditas-pasar" class="scroll-mt-24 fade-up space-y-8">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-widest text-teal-600 dark:text-teal-400">Survei Pasar Tradisional (PIHPS BI & Pemprov Jabar)</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-1">Komparasi Harga Pangan: Pasar Kosambi vs Kiara Condong</h2>
+          <p class="text-slate-600 dark:text-slate-300 mt-2 max-w-3xl text-sm sm:text-base">
+            Data resmi PIHPS Bank Indonesia (pembaruan <strong>25 November 2026</strong>) dan referensi pemantauan Jawa Barat (<strong>27 November 2026</strong>) menunjukkan adanya variasi harga antar-pasar tradisional di Kota Bandung menjelang akhir tahun.
+          </p>
+        </div>
+
+        <!-- Filter Kategori Komoditas -->
+        <div class="flex flex-wrap gap-2" id="commodity-filters">
+          <button type="button" data-cat="all" class="cat-btn active px-3.5 py-2 rounded-xl text-xs font-bold bg-bandung-600 text-white shadow-sm transition cursor-pointer">Semua Komoditas</button>
+          <button type="button" data-cat="bumbu" class="cat-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-bandung-500 transition cursor-pointer">Cabai & Bawang</button>
+          <button type="button" data-cat="protein" class="cat-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-bandung-500 transition cursor-pointer">Daging & Telur</button>
+          <button type="button" data-cat="pokok" class="cat-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-bandung-500 transition cursor-pointer">Beras, Minyak & Gula</button>
+        </div>
+      </div>
+
+      <!-- Chart + Interactive Shopping Calculator Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- GRAFIK 2: Bar Chart Perbandingan Harga Pasar -->
+        <div class="lg:col-span-7 p-5 sm:p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h3 class="text-lg font-bold text-slate-900 dark:text-white">Perbandingan Harga Komoditas (Rp/kg atau liter)</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Pasar Kosambi vs Pasar Kiara Condong (25 Nov 2026) & Referensi Jabar (27 Nov 2026)</p>
+            </div>
+          </div>
+          <div class="relative w-full h-80 sm:h-96">
+            <canvas id="marketPriceChart"></canvas>
+          </div>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-3">
+            *Catatan: Daging Sapi murni tidak ditampilkan pada skala grafik gabungan agar komoditas harian (Rp15.500–Rp80.000) terbaca proporsional; harga Daging Sapi tercatat Rp140.000/kg di Pasar Kosambi dan Rp137.500/kg di Pasar Kiara Condong (detail lengkap tersedia di tabel bawah).
+          </p>
+        </div>
+
+        <!-- INTERACTIVE CALCULATOR: Estimasi Belanja Mingguan Rumah Tangga Bandung -->
+        <div class="lg:col-span-5 p-5 sm:p-6 rounded-2xl bg-gradient-to-br from-slate-900 to-bandung-950 text-white border border-slate-800 shadow-lg flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="px-2.5 py-1 rounded-md text-[11px] font-bold uppercase tracking-wider bg-teal-500/20 text-teal-300 border border-teal-500/30">Simulasi Interaktif</span>
+              <span class="text-xs text-slate-400 font-mono">Data PIHPS 25 Nov 2026</span>
+            </div>
+            <h3 class="text-xl font-bold text-white mb-1">Kalkulator Belanja Mingguan</h3>
+            <p class="text-xs text-slate-300 mb-4">Sesuaikan takaran belanja mingguan keluarga Anda untuk membandingkan total biaya antara Pasar Kosambi dan Pasar Kiara Condong.</p>
+
+            <div class="space-y-3 max-h-72 overflow-y-auto pr-1" id="calculator-items">
+              <!-- Populated dynamically via JS -->
+            </div>
+          </div>
+
+          <!-- Total Comparison Box -->
+          <div class="mt-5 pt-4 border-t border-slate-700/80 space-y-2.5">
+            <div class="flex items-center justify-between text-sm">
+              <span class="text-slate-300">Estimasi di Pasar Kosambi:</span>
+              <span id="total-kosambi" class="font-mono font-bold text-base text-amber-300">Rp0</span>
+            </div>
+            <div class="flex items-center justify-between text-sm">
+              <span class="text-slate-300">Estimasi di Pasar Kiara Condong:</span>
+              <span id="total-kiara" class="font-mono font-bold text-base text-teal-300">Rp0</span>
+            </div>
+            <div class="p-3 rounded-xl bg-white/10 flex items-center justify-between text-xs">
+              <span class="text-slate-200">Selisih Penghematan Antar-Pasar:</span>
+              <span id="total-savings" class="font-mono font-bold text-emerald-300">Rp0</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Detailed Responsive Data Table -->
+      <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+        <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+          <h3 class="font-bold text-base text-slate-900 dark:text-white">Tabel Rincian Harga Pangan Strategis Kota Bandung & Referensi Jawa Barat</h3>
+          <span class="text-xs font-mono text-slate-500 dark:text-slate-400">Satuan: Rupiah per kg / liter</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="bg-slate-50 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 text-xs uppercase tracking-wider border-b border-slate-200 dark:border-slate-700">
+                <th class="py-3.5 px-5 font-bold">Komoditas</th>
+                <th class="py-3.5 px-4 font-bold">Kategori</th>
+                <th class="py-3.5 px-4 font-bold text-right">Pasar Kosambi<br><span class="text-[10px] font-normal normal-case opacity-75">(PIHPS 25 Nov 2026)</span></th>
+                <th class="py-3.5 px-4 font-bold text-right">Pasar Kiara Condong<br><span class="text-[10px] font-normal normal-case opacity-75">(PIHPS 25 Nov 2026)</span></th>
+                <th class="py-3.5 px-4 font-bold text-right">Selisih Pasar</th>
+                <th class="py-3.5 px-5 font-bold text-right">Referensi Jabar<br><span class="text-[10px] font-normal normal-case opacity-75">(Pantauan 27 Nov 2026)</span></th>
+              </tr>
+            </thead>
+            <tbody id="commodity-table-body" class="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
+              <!-- Populated via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. STRATEGI PENGENDALIAN & AGENDA NATARU -->
+    <section id="strategi-pengendalian" class="scroll-mt-24 fade-up">
+      <div class="rounded-3xl bg-gradient-to-br from-bandung-700 via-bandung-800 to-slate-900 text-white p-6 sm:p-10 shadow-xl relative overflow-hidden">
+        <div class="pointer-events-none absolute -right-16 -bottom-16 w-72 h-72 rounded-full bg-teal-400/20 blur-2xl"></div>
+        
+        <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-7 space-y-4">
+            <span class="inline-block px-3 py-1 rounded-full bg-white/15 text-teal-200 text-xs font-bold tracking-wider uppercase">
+              Kesiapsiagaan Akhir Tahun 2026
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold leading-tight">
+              Benteng Stabilitas Harga: Surplus Beras 35.000 Ton & Bazar Murah di 30 Kecamatan
+            </h2>
+            <p class="text-bandung-100 text-sm sm:text-base leading-relaxed">
+              Menjelang lonjakan permintaan musiman Natal 2026 dan Tahun Baru 2027 (Nataru), Pemerintah Kota Bandung bersama Dinas Perdagangan dan Perindustrian (Disdagin) memastikan pasokan pangan pokok dalam kondisi aman terkendali.
+            </p>
+            <blockquote class="p-4 rounded-2xl bg-white/10 border border-white/15 text-xs sm:text-sm italic text-slate-100">
+              “Pemantauan rutin dilakukan setiap hari di delapan pasar tradisional dan jaringan ritel modern. Mulai 30 November 2026 selama dua pekan penuh, Pemkot Bandung juga menggelar Bazar Murah Utama di seluruh 30 kecamatan untuk menjaga daya beli warga.”
+              <footer class="not-italic font-bold text-teal-300 mt-2">— Intisari Keterangan Resmi Disdagin & Pemkot Bandung (24 November 2026)</footer>
+            </blockquote>
+          </div>
+
+          <div class="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-4">
+            <div class="p-5 rounded-2xl bg-white/10 backdrop-blur-sm border border-white/15">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-xs font-bold uppercase text-teal-300">Jadwal Operasi Pasar</span>
+                <span class="font-mono text-xs bg-teal-500/30 px-2 py-0.5 rounded">2 Pekan Penuh</span>
+              </div>
+              <p class="text-lg font-extrabold">Mulai 30 November 2026</p>
+              <p class="text-xs text-bandung-100 mt-1">Bazar Murah Utama serentak menjangkau 30 kecamatan di Kota Bandung.</p>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-white/10 backdrop-blur-sm border border-white/15">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-xs font-bold uppercase text-amber-300">Pengawasan Distribusi</span>
+                <span class="font-mono text-xs bg-amber-500/30 px-2 py-0.5 rounded">Harian</span>
+              </div>
+              <p class="text-lg font-extrabold">8 Pasar Tradisional + Ritel Modern</p>
+              <p class="text-xs text-bandung-100 mt-1">Monitoring stok komoditas strategis dan pengamanan cadangan beras 35.000 ton.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. DAFTAR SUMBER DATA RESMI & TERVERIFIKASI (ANTI-HOAX) -->
+    <section id="sumber-data" class="scroll-mt-24 fade-up">
+      <div class="p-6 sm:p-8 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-200 dark:border-slate-800">
+          <div>
+            <div class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 mb-1">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12c0 1.268-.63 2.39-1.593 3.068a3.745 3.745 0 01-1.043 3.296 3.745 3.745 0 01-3.296 1.043A3.745 3.745 0 0112 21c-1.268 0-2.39-.63-3.068-1.593a3.746 3.746 0 01-3.296-1.043 3.745 3.745 0 01-1.043-3.296A3.745 3.745 0 013 12c0-1.268.63-2.39 1.593-3.068a3.745 3.745 0 011.043-3.296 3.746 3.746 0 013.296-1.043A3.746 3.746 0 0112 3c1.268 0 2.39.63 3.068 1.593a3.746 3.746 0 013.296 1.043 3.746 3.746 0 011.043 3.296A3.745 3.745 0 0121 12z" /></svg>
+              Verifikasi Fakta & Anti-Halusinasi AI
+            </div>
+            <h2 class="text-2xl font-extrabold text-slate-900 dark:text-white">Daftar Sumber Data Resmi & Metodologi</h2>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
+              Seluruh angka, persentase inflasi, indeks harga, dan harga pasar dalam laporan ini bersumber dari publikasi resmi instansi pemerintah dan otoritas moneter tahun 2026.
+            </p>
+          </div>
+          <button id="copy-citation-btn" type="button" class="self-start sm:self-center inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 01-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 011.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 00-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 01-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 00-3.375-3.375h-1.5a1.125 1.125 0 01-1.125-1.125v-1.5a3.375 3.375 0 00-3.375-3.375H9.75" /></svg>
+            <span id="copy-citation-text">Salin Sitasi Referensi</span>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6 text-sm">
+          <!-- Source 1 -->
+          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-700/80">
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span class="font-bold text-bandung-700 dark:text-bandung-400">1. Badan Pusat Statistik (BPS) Kota Bandung</span>
+              <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300">Rilis BRS 2026</span>
+            </div>
+            <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed mb-2">
+              <em>Berita Resmi Statistik: Perkembangan Indeks Harga Konsumen (IHK) Kota Bandung Tahun 2026</em> (Rilis bulanan Januari 3,52% y-on-y; Februari 4,96% y-on-y / IHK 110,07; April 2,65% y-on-y; Juni 3,37% y-on-y / IHK 111,21; dan Oktober 2026 sebesar 2,95% y-on-y serta rincian per kelompok pengeluaran). Metodologi: Survei Biaya Hidup (SBH) tahun dasar 2022=100.
+            </p>
+            <a href="https://bandungkota.bps.go.id" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs font-semibold text-bandung-600 dark:text-bandung-400 hover:underline">
+              bandungkota.bps.go.id ↗
+            </a>
+          </div>
+
+          <!-- Source 2 -->
+          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-700/80">
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span class="font-bold text-bandung-700 dark:text-bandung-400">2. BPS Provinsi Jawa Barat & BPS RI</span>
+              <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300">Nov 2026</span>
+            </div>
+            <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed mb-2">
+              <em>Berita Resmi Statistik Inflasi Spasial Jawa Barat & Nasional (Rilis Awal November 2026 untuk periode Oktober 2026)</em>. Memuat perbandingan inflasi bulanan Kota Bandung (0,08% m-to-m, terendah di antara kota pantauan Jabar) terhadap rata-rata inflasi nasional (3,23% y-on-y).
+            </p>
+            <a href="https://jabar.bps.go.id" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs font-semibold text-bandung-600 dark:text-bandung-400 hover:underline">
+              jabar.bps.go.id ↗
+            </a>
+          </div>
+
+          <!-- Source 3 -->
+          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-700/80">
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span class="font-bold text-bandung-700 dark:text-bandung-400">3. PIHPS Nasional — Bank Indonesia</span>
+              <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300">25 Nov 2026</span>
+            </div>
+            <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed mb-2">
+              <em>Pusat Informasi Harga Pangan Strategis (PIHPS) Bank Indonesia — Survei Pasar Tradisional Kota Bandung</em> (Pembaruan 25 November 2026). Mencakup data pencacahan harian komoditas beras, cabai merah, cabai rawit, bawang merah, bawang putih, daging ayam ras, daging sapi, telur ayam ras, minyak goreng, dan gula pasir di Pasar Kosambi serta Pasar Kiara Condong.
+            </p>
+            <a href="https://www.bi.go.id/hargapangan" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs font-semibold text-bandung-600 dark:text-bandung-400 hover:underline">
+              bi.go.id/hargapangan ↗
+            </a>
+          </div>
+
+          <!-- Source 4 -->
+          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-700/80">
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span class="font-bold text-bandung-700 dark:text-bandung-400">4. Disdagin & Pemerintah Kota Bandung</span>
+              <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300">24 Nov 2026</span>
+            </div>
+            <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed mb-2">
+              <em>Siaran Pers Resmi Pemerintah Kota Bandung & Dinas Perdagangan dan Perindustrian (Disdagin)</em> (24 November 2026 oleh Kadisdagin Ronny Ahmad Nurudin serta paparan TPID/Wali Kota Bandung November 2026) terkait inspeksi harian 8 pasar tradisional dan ritel modern, cadangan surplus beras 35.000 ton, faktor pemicu inflasi indekos/emas/rokok putih, dan penyelenggaraan Bazar Murah Utama 30 Kecamatan mulai 30 November 2026.
+            </p>
+            <a href="https://www.bandung.go.id" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs font-semibold text-bandung-600 dark:text-bandung-400 hover:underline">
+              bandung.go.id ↗
+            </a>
+          </div>
+
+          <!-- Source 5 -->
+          <div class="md:col-span-2 p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-700/80">
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span class="font-bold text-bandung-700 dark:text-bandung-400">5. Sistem Pemantauan Harga Pangan Pemerintah Provinsi Jawa Barat</span>
+              <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300">27 Nov 2026</span>
+            </div>
+            <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+              <em>Laporan Rata-Rata Harga Kebutuhan Pokok Tingkat Provinsi Jawa Barat (Pembaruan 27 November 2026)</em>. Digunakan sebagai acuan pembanding agregat tingkat provinsi dalam menilai posisi daya saing harga komoditas Kota Bandung menjelang periode libur Natal 2026 dan Tahun Baru 2027.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 py-8 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
+      <p>© 2026 Laporan Data Storytelling Ekonomi & Inflasi Kota Bandung. Disusun berdasarkan data resmi BPS, PIHPS BI, dan Pemkot Bandung.</p>
+      <a href="#top" class="font-semibold text-bandung-600 dark:text-bandung-400 hover:underline">Kembali ke Atas ↑</a>
+    </div>
+  </footer>
+
+  <!-- Toast Notification (for Copy Citation) -->
+  <div id="toast-msg" class="fixed bottom-5 right-5 z-50 px-4 py-3 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold shadow-lg opacity-0 pointer-events-none transition-opacity duration-300">
+    Daftar sitasi sumber data berhasil disalin ke clipboard!
+  </div>
+
+  <!-- INTERACTIVE JAVASCRIPT -->
+  <script>
+    // =========================================================================
+    // 1. DATASET TERVERIFIKASI (ANTI-HALUSINASI / SESUAI SUMBER RESMI 2026)
+    // =========================================================================
+    const inflationTimelineData = {
+      labels: ['Jan 2026', 'Feb 2026', 'Apr 2026', 'Jun 2026', 'Okt 2026'],
+      bandungYoY: [3.52, 4.96, 2.65, 3.37, 2.95],
+      nasionalYoY: [null, null, null, null, 3.23],
+      notes: [
+        'Januari 2026: Inflasi pembuka tahun 3,52% (y-on-y).',
+        'Februari 2026: Puncak inflasi tahunan 4,96% (IHK 110,07) dipicu lonjakan permintaan awal Ramadan.',
+        'April 2026: Melandai signifikan pasca-Lebaran ke level 2,65% (y-on-y).',
+        'Juni 2026: Bergerak stabil di 3,37% (IHK 111,21) pada masa libur sekolah.',
+        'Oktober 2026: Terkendali di 2,95% y-on-y (di bawah Nasional 3,23%) & 0,08% m-to-m (terendah Jabar).'
+      ]
+    };
+
+    const expenditureGroupsData = {
+      labels: [
+        'Makanan, Minuman & Tembakau',
+        'Perlengkapan & Pemeliharaan RT',
+        'Kesehatan',
+        'Perumahan, Air, Listrik & BB RT',
+        'Pakaian & Alas Kaki'
+      ],
+      values: [4.58, 2.70, 1.56, 0.94, 0.75]
+    };
+
+    // Data Harga Pangan PIHPS BI (25 Nov 2026) & Referensi Jabar (27 Nov 2026)
+    const commodityDataset = [
+      { id: 'beras', name: 'Beras (Rata-rata Medium/Premium)', unit: 'kg', category: 'pokok', kosambi: 15700, kiara: 15500, jabar: 15250, defaultQty: 5 },
+      { id: 'cabai_merah', name: 'Cabai Merah (Besar/Keriting)', unit: 'kg', category: 'bumbu', kosambi: 80000, kiara: 68750, jabar: 64500, defaultQty: 0.5 },
+      { id: 'cabai_rawit', name: 'Cabai Rawit Merah', unit: 'kg', category: 'bumbu', kosambi: 55000, kiara: 47500, jabar: 48200, defaultQty: 0.5 },
+      { id: 'bawang_merah', name: 'Bawang Merah Ukuran Sedang', unit: 'kg', category: 'bumbu', kosambi: 44000, kiara: 41000, jabar: 41500, defaultQty: 1 },
+      { id: 'bawang_putih', name: 'Bawang Putih Ukuran Sedang', unit: 'kg', category: 'bumbu', kosambi: 42000, kiara: 40000, jabar: 40200, defaultQty: 0.5 },
+      { id: 'daging_ayam', name: 'Daging Ayam Ras Segar', unit: 'kg', category: 'protein', kosambi: 39000, kiara: 38000, jabar: 37800, defaultQty: 2 },
+      { id: 'telur_ayam', name: 'Telur Ayam Ras Segar', unit: 'kg', category: 'protein', kosambi: 29500, kiara: 28500, jabar: 28800, defaultQty: 2 },
+      { id: 'minyak_goreng', name: 'Minyak Goreng Kemasan/Curah', unit: 'liter', category: 'pokok', kosambi: 19500, kiara: 19000, jabar: 18800, defaultQty: 2 },
+      { id: 'gula_pasir', name: 'Gula Pasir Kualitas Medium', unit: 'kg', category: 'pokok', kosambi: 18000, kiara: 17500, jabar: 17600, defaultQty: 1 },
+      { id: 'daging_sapi', name: 'Daging Sapi Murni (Kualitas 1)', unit: 'kg', category: 'protein', kosambi: 140000, kiara: 137500, jabar: 136000, defaultQty: 0, excludeFromBarChart: true }
+    ];
+
+    const formatRupiah = (num) => {
+      return 'Rp' + Math.round(num).toLocaleString('id-ID');
+    };
+
+    // =========================================================================
+    // 2. DARK / LIGHT MODE TOGGLE & DYNAMIC CHART RE-STYLING
+    // =========================================================================
+    const htmlEl = document.documentElement;
+    const themeToggleBtn = document.getElementById('theme-toggle');
+    const iconSun = document.getElementById('icon-sun');
+    const iconMoon = document.getElementById('icon-moon');
+    const themeLabel = document.getElementById('theme-label');
+
+    let trendChartInstance = null;
+    let groupChartInstance = null;
+    let marketChartInstance = null;
+    let currentCategoryFilter = 'all';
+
+    function isDarkMode() {
+      return htmlEl.classList.contains('dark');
+    }
+
+    function applyTheme(dark) {
+      if (dark) {
+        htmlEl.classList.add('dark');
+        iconSun.classList.remove('hidden');
+        iconMoon.classList.add('hidden');
+        themeLabel.textContent = 'Mode Terang';
+        localStorage.setItem('bandung-data-theme', 'dark');
+      } else {
+        htmlEl.classList.remove('dark');
+        iconSun.classList.add('hidden');
+        iconMoon.classList.remove('hidden');
+        themeLabel.textContent = 'Mode Gelap';
+        localStorage.setItem('bandung-data-theme', 'light');
+      }
+      renderAllCharts();
+    }
+
+    // Check saved preference or system preference
+    const savedTheme = localStorage.getItem('bandung-data-theme');
+    if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+      applyTheme(true);
+    } else {
+      applyTheme(false);
+    }
+
+    themeToggleBtn.addEventListener('click', () => {
+      applyTheme(!isDarkMode());
+    });
+
+    // =========================================================================
+    // 3. CHART.JS VISUALIZATIONS (RESPONSIVE & THEME-AWARE)
+    // =========================================================================
+    function getChartThemeColors() {
+      const dark = isDarkMode();
+      return {
+        textColor: dark ? '#cbd5e1' : '#334155',
+        mutedText: dark ? '#94a3b8' : '#64748b',
+        gridColor: dark ? 'rgba(148, 163, 184, 0.14)' : 'rgba(148, 163, 184, 0.22)',
+        tooltipBg: dark ? '#0f172a' : '#1e293b',
+      };
+    }
+
+    function renderTrendChart() {
+      const ctx = document.getElementById('inflationTrendChart');
+      if (!ctx) return;
+      if (trendChartInstance) trendChartInstance.destroy();
+
+      const colors = getChartThemeColors();
+
+      trendChartInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: inflationTimelineData.labels,
+          datasets: [
+            {
+              label: 'Inflasi Kota Bandung (y-on-y %)',
+              data: inflationTimelineData.bandungYoY,
+              borderColor: '#0284c7',
+              backgroundColor: 'rgba(2, 132, 199, 0.14)',
+              borderWidth: 3,
+              pointBackgroundColor: ['#0284c7', '#e11d48', '#0d9488', '#0284c7', '#10b981'],
+              pointBorderColor: '#ffffff',
+              pointBorderWidth: 2,
+              pointRadius: 6,
+              pointHoverRadius: 8,
+              fill: true,
+              tension: 0.32
+            },
+            {
+              label: 'Inflasi Nasional Okt 2026 (3,23%)',
+              data: [3.23, 3.23, 3.23, 3.23, 3.23],
+              borderColor: '#f59e0b',
+              borderWidth: 2,
+              borderDash: [6, 6],
+              pointRadius: [0, 0, 0, 0, 6],
+              pointBackgroundColor: '#f59e0b',
+              fill: false
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: {
+              labels: { color: colors.textColor, font: { family: "'Plus Jakarta Sans', sans-serif", size: 12, weight: '600' } }
+            },
+            tooltip: {
+              backgroundColor: colors.tooltipBg,
+              padding: 12,
+              titleFont: { family: "'Plus Jakarta Sans', sans-serif", size: 13, weight: '700' },
+              bodyFont: { family: "'Plus Jakarta Sans', sans-serif", size: 12 },
+              callbacks: {
+                afterBody: (items) => {
+                  const idx = items[0].dataIndex;
+                  return '\n' + inflationTimelineData.notes[idx];
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              ticks: { color: colors.textColor, font: { family: "'Plus Jakarta Sans', sans-serif", weight: '600' } },
+              grid: { display: false }
+            },
+            y: {
+              min: 1.5,
+              max: 5.5,
+              ticks: {
+                color: colors.mutedText,
+                callback: (val) => val.toFixed(1) + '%'
+              },
+              grid: { color: colors.gridColor }
+            }
+          }
+        }
+      });
+    }
+
+    function renderExpenditureGroupChart() {
+      const ctx = document.getElementById('expenditureGroupChart');
+      if (!ctx) return;
+      if (groupChartInstance) groupChartInstance.destroy();
+
+      const colors = getChartThemeColors();
+
+      groupChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: expenditureGroupsData.labels,
+          datasets: [{
+            label: 'Inflasi y-on-y Okt 2026 (%)',
+            data: expenditureGroupsData.values,
+            backgroundColor: [
+              'rgba(225, 29, 72, 0.85)',
+              'rgba(2, 132, 199, 0.85)',
+              'rgba(13, 148, 136, 0.85)',
+              'rgba(99, 102, 241, 0.85)',
+              'rgba(245, 158, 11, 0.85)'
+            ],
+            borderRadius: 8,
+            barThickness: 22
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: colors.tooltipBg,
+              callbacks: {
+                label: (ctx) => ` Inflasi Tahunan: ${ctx.parsed.x.toFixed(2)}%`
+              }
+            }
+          },
+          scales: {
+            x: {
+              min: 0,
+              max: 5.5,
+              ticks: {
+                color: colors.mutedText,
+                callback: (val) => val + '%'
+              },
+              grid: { color: colors.gridColor }
+            },
+            y: {
+              ticks: {
+                color: colors.textColor,
+                font: { family: "'Plus Jakarta Sans', sans-serif", size: 11, weight: '600' }
+              },
+              grid: { display: false }
+            }
+          }
+        }
+      });
+    }
+
+    function renderMarketPriceChart(filterCat = 'all') {
+      const ctx = document.getElementById('marketPriceChart');
+      if (!ctx) return;
+      if (marketChartInstance) marketChartInstance.destroy();
+
+      const colors = getChartThemeColors();
+      const filtered = commodityDataset.filter(item => {
+        if (item.excludeFromBarChart) return false;
+        if (filterCat === 'all') return true;
+        return item.category === filterCat;
+      });
+
+      marketChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: filtered.map(i => i.name.split(' (')[0]),
+          datasets: [
+            {
+              label: 'Pasar Kosambi (25 Nov 2026)',
+              data: filtered.map(i => i.kosambi),
+              backgroundColor: 'rgba(245, 158, 11, 0.88)',
+              borderRadius: 6
+            },
+            {
+              label: 'Pasar Kiara Condong (25 Nov 2026)',
+              data: filtered.map(i => i.kiara),
+              backgroundColor: 'rgba(13, 148, 136, 0.88)',
+              borderRadius: 6
+            },
+            {
+              label: 'Referensi Jabar (27 Nov 2026)',
+              data: filtered.map(i => i.jabar),
+              backgroundColor: 'rgba(2, 132, 199, 0.78)',
+              borderRadius: 6
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: {
+              labels: { color: colors.textColor, font: { family: "'Plus Jakarta Sans', sans-serif", size: 11, weight: '600' } }
+            },
+            tooltip: {
+              backgroundColor: colors.tooltipBg,
+              callbacks: {
+                label: (ctx) => ` ${ctx.dataset.label}: ${formatRupiah(ctx.parsed.y)}`
+              }
+            }
+          },
+          scales: {
+            x: {
+              ticks: { color: colors.textColor, font: { family: "'Plus Jakarta Sans', sans-serif", size: 11, weight: '600' } },
+              grid: { display: false }
+            },
+            y: {
+              ticks: {
+                color: colors.mutedText,
+                callback: (val) => 'Rp' + (val / 1000) + 'rb'
+              },
+              grid: { color: colors.gridColor }
+            }
+          }
+        }
+      });
+    }
+
+    function renderAllCharts() {
+      renderTrendChart();
+      renderExpenditureGroupChart();
+      renderMarketPriceChart(currentCategoryFilter);
+    }
+
+    // =========================================================================
+    // 4. INTERACTIVE 5W + 1H TABS & GRID VIEW TOGGLE
+    // =========================================================================
+    const w5h1Tabs = document.querySelectorAll('.w5h1-tab');
+    const w5h1Cards = document.querySelectorAll('.w5h1-card');
+    const viewTabsBtn = document.getElementById('view-tabs-btn');
+    const viewGridBtn = document.getElementById('view-grid-btn');
+    const w5h1TabBar = document.getElementById('w5h1-tab-bar');
+    const w5h1CardsContainer = document.getElementById('w5h1-cards-container');
+
+    let isGridMode = false;
+
+    w5h1Tabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        const target = tab.getAttribute('data-w5h1');
+
+        w5h1Tabs.forEach(t => {
+          t.classList.remove('active', 'border-2', 'border-bandung-600', 'bg-bandung-50', 'dark:bg-bandung-950/60', 'text-bandung-700', 'dark:text-bandung-300');
+          t.classList.add('border', 'border-slate-200', 'dark:border-slate-800', 'bg-white', 'dark:bg-slate-900', 'text-slate-600', 'dark:text-slate-300');
+        });
+
+        tab.classList.remove('border', 'border-slate-200', 'dark:border-slate-800', 'bg-white', 'dark:bg-slate-900', 'text-slate-600', 'dark:text-slate-300');
+        tab.classList.add('active', 'border-2', 'border-bandung-600', 'bg-bandung-50', 'dark:bg-bandung-950/60', 'text-bandung-700', 'dark:text-bandung-300');
+
+        w5h1Cards.forEach(card => {
+          if (card.getAttribute('data-card') === target) {
+            card.classList.remove('hidden');
+          } else {
+            card.classList.add('hidden');
+          }
+        });
+      });
+    });
+
+    viewGridBtn.addEventListener('click', () => {
+      isGridMode = true;
+      w5h1TabBar.classList.add('hidden');
+      w5h1CardsContainer.classList.remove('grid-cols-1');
+      w5h1CardsContainer.classList.add('grid-cols-1', 'md:grid-cols-2');
+      w5h1Cards.forEach(card => card.classList.remove('hidden'));
+
+      viewGridBtn.classList.add('bg-white', 'dark:bg-slate-900', 'text-bandung-600', 'dark:text-bandung-400', 'shadow-sm');
+      viewGridBtn.classList.remove('text-slate-600', 'dark:text-slate-300');
+      viewTabsBtn.classList.remove('bg-white', 'dark:bg-slate-900', 'text-bandung-600', 'dark:text-bandung-400', 'shadow-sm');
+      viewTabsBtn.classList.add('text-slate-600', 'dark:text-slate-300');
+    });
+
+    viewTabsBtn.addEventListener('click', () => {
+      isGridMode = false;
+      w5h1TabBar.classList.remove('hidden');
+      w5h1CardsContainer.classList.remove('md:grid-cols-2');
+
+      const activeTab = document.querySelector('.w5h1-tab.active');
+      const target = activeTab ? activeTab.getAttribute('data-w5h1') : 'what';
+      w5h1Cards.forEach(card => {
+        card.classList.toggle('hidden', card.getAttribute('data-card') !== target);
+      });
+
+      viewTabsBtn.classList.add('bg-white', 'dark:bg-slate-900', 'text-bandung-600', 'dark:text-bandung-400', 'shadow-sm');
+      viewTabsBtn.classList.remove('text-slate-600', 'dark:text-slate-300');
+      viewGridBtn.classList.remove('bg-white', 'dark:bg-slate-900', 'text-bandung-600', 'dark:text-bandung-400', 'shadow-sm');
+      viewGridBtn.classList.add('text-slate-600', 'dark:text-slate-300');
+    });
+
+    // =========================================================================
+    // 5. COMMODITY TABLE, CATEGORY FILTERS & HOUSEHOLD CALCULATOR
+    // =========================================================================
+    const catBtns = document.querySelectorAll('.cat-btn');
+    const tableBody = document.getElementById('commodity-table-body');
+    const calcContainer = document.getElementById('calculator-items');
+
+    function renderCommodityTable(filterCat = 'all') {
+      const rows = commodityDataset
+        .filter(item => filterCat === 'all' || item.category === filterCat)
+        .map(item => {
+          const diff = item.kosambi - item.kiara;
+          const badgeClass = diff > 0
+            ? 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300'
+            : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300';
+          const catLabel = item.category === 'bumbu' ? 'Bumbu Dapur' : item.category === 'protein' ? 'Protein Hewani' : 'Pangan Pokok';
+
+          return `
+            <tr class="hover:bg-slate-50/90 dark:hover:bg-slate-800/40 transition">
+              <td class="py-3.5 px-5 font-semibold text-slate-900 dark:text-white">${item.name}</td>
+              <td class="py-3.5 px-4 text-xs"><span class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 font-medium">${catLabel}</span></td>
+              <td class="py-3.5 px-4 text-right font-mono font-semibold">${formatRupiah(item.kosambi)}</td>
+              <td class="py-3.5 px-4 text-right font-mono font-semibold text-teal-600 dark:text-teal-400">${formatRupiah(item.kiara)}</td>
+              <td class="py-3.5 px-4 text-right font-mono text-xs">
+                <span class="px-2 py-0.5 rounded-md font-bold ${badgeClass}">+${formatRupiah(diff)}</span>
+              </td>
+              <td class="py-3.5 px-5 text-right font-mono text-slate-500 dark:text-slate-400">${formatRupiah(item.jabar)}</td>
+            </tr>
+          `;
+        }).join('');
+
+      tableBody.innerHTML = rows;
+    }
+
+    catBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentCategoryFilter = btn.getAttribute('data-cat');
+
+        catBtns.forEach(b => {
+          b.classList.remove('active', 'bg-bandung-600', 'text-white', 'shadow-sm');
+          b.classList.add('bg-white', 'dark:bg-slate-800', 'border', 'border-slate-200', 'dark:border-slate-700', 'text-slate-700', 'dark:text-slate-200');
+        });
+
+        btn.classList.remove('bg-white', 'dark:bg-slate-800', 'border', 'border-slate-200', 'dark:border-slate-700', 'text-slate-700', 'dark:text-slate-200');
+        btn.classList.add('active', 'bg-bandung-600', 'text-white', 'shadow-sm');
+
+        renderMarketPriceChart(currentCategoryFilter);
+        renderCommodityTable(currentCategoryFilter);
+      });
+    });
+
+    // Calculator Initialization
+    const calcQuantities = {};
+    commodityDataset.forEach(item => {
+      calcQuantities[item.id] = item.defaultQty;
+    });
+
+    function updateCalculatorTotals() {
+      let totalKosambi = 0;
+      let totalKiara = 0;
+
+      commodityDataset.forEach(item => {
+        const qty = calcQuantities[item.id] || 0;
+        totalKosambi += item.kosambi * qty;
+        totalKiara += item.kiara * qty;
+      });
+
+      document.getElementById('total-kosambi').textContent = formatRupiah(totalKosambi);
+      document.getElementById('total-kiara').textContent = formatRupiah(totalKiara);
+      document.getElementById('total-savings').textContent = formatRupiah(Math.abs(totalKosambi - totalKiara));
+    }
+
+    function renderCalculatorControls() {
+      const calcItems = commodityDataset.slice(0, 8); // 8 komoditas rutin mingguan
+      calcContainer.innerHTML = calcItems.map(item => `
+        <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white/5 border border-white/10">
+          <div class="min-w-0">
+            <p class="text-xs font-semibold text-white truncate">${item.name.split(' (')[0]}</p>
+            <p class="text-[11px] text-slate-400 font-mono">${formatRupiah(item.kiara)} – ${formatRupiah(item.kosambi)} / ${item.unit}</p>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" data-action="dec" data-id="${item.id}" class="calc-btn w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-white font-bold text-sm flex items-center justify-center cursor-pointer">-</button>
+            <span id="qty-${item.id}" class="w-12 text-center font-mono text-xs font-bold text-teal-300">${calcQuantities[item.id]} ${item.unit}</span>
+            <button type="button" data-action="inc" data-id="${item.id}" class="calc-btn w-7 h-7 rounded-lg bg-teal-500/30 hover:bg-teal-500/50 text-teal-200 font-bold text-sm flex items-center justify-center cursor-pointer">+</button>
+          </div>
+        </div>
+      `).join('');
+
+      document.querySelectorAll('.calc-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-id');
+          const action = btn.getAttribute('data-action');
+          const step = (id === 'cabai_merah' || id === 'cabai_rawit' || id === 'bawang_putih') ? 0.5 : 1;
+
+          if (action === 'inc') {
+            calcQuantities[id] = Math.round((calcQuantities[id] + step) * 10) / 10;
+          } else if (action === 'dec' && calcQuantities[id] > 0) {
+            calcQuantities[id] = Math.max(0, Math.round((calcQuantities[id] - step) * 10) / 10);
+          }
+
+          const itemObj = commodityDataset.find(i => i.id === id);
+          document.getElementById(`qty-${id}`).textContent = `${calcQuantities[id]} ${itemObj.unit}`;
+          updateCalculatorTotals();
+        });
+      });
+
+      updateCalculatorTotals();
+    }
+
+    // =========================================================================
+    // 6. MOBILE MENU, SCROLL PROGRESS, FADE-UP ANIMATION & COPY CITATION
+    // =========================================================================
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    mobileMenuBtn.addEventListener('click', () => {
+      mobileMenu.classList.toggle('hidden');
+    });
+
+    document.querySelectorAll('.mobile-nav-link').forEach(link => {
+      link.addEventListener('click', () => {
+        mobileMenu.classList.add('hidden');
+      });
+    });
+
+    // Reading Progress Bar
+    window.addEventListener('scroll', () => {
+      const scrollTop = window.scrollY;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+      document.getElementById('reading-progress').style.width = pct + '%';
+    });
+
+    // Intersection Observer for smooth fade-up
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.08 });
+
+    document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+    // Copy Citation Button
+    const copyCitationBtn = document.getElementById('copy-citation-btn');
+    const toastMsg = document.getElementById('toast-msg');
+
+    copyCitationBtn.addEventListener('click', () => {
+      const citationText = [
+        'Sumber Data Resmi Laporan Perkembangan Harga & Inflasi Kota Bandung 2026:',
+        '1. BPS Kota Bandung - Berita Resmi Statistik Perkembangan IHK & Inflasi Kota Bandung 2026 (Jan 3,52%, Feb 4,96%, Apr 2,65%, Jun 3,37%, Okt 2,95% y-on-y).',
+        '2. BPS Provinsi Jawa Barat & BPS RI - Inflasi Spasial Oktober 2026 (Bandung 0,08% m-to-m; Nasional 3,23% y-on-y).',
+        '3. PIHPS Bank Indonesia - Survei Harga Pasar Kosambi & Pasar Kiara Condong (25 November 2026).',
+        '4. Disdagin & Pemkot Bandung - Keterangan Resmi Pemantauan 8 Pasar Tradisional, Surplus Beras 35.000 Ton, dan Bazar Murah 30 Kecamatan mulai 30 November 2026 (Rilis 24 November 2026).',
+        '5. Sistem Pemantauan Harga Pangan Jawa Barat (27 November 2026).'
+      ].join('\n');
+
+      const textarea = document.createElement('textarea');
+      textarea.value = citationText;
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        toastMsg.classList.remove('opacity-0');
+        setTimeout(() => toastMsg.classList.add('opacity-0'), 3000);
+      } catch (err) {
+        console.error('Gagal menyalin:', err);
+      }
+      document.body.removeChild(textarea);
+    });
+
+    // Initialize Tables, Calculator & Charts on Window Load
+    window.addEventListener('load', () => {
+      renderCommodityTable('all');
+      renderCalculatorControls();
+      renderAllCharts();
+    });
+  </script>
+</body>
+</html>

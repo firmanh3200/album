@@ -1,0 +1,1408 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kondisi Ketenagakerjaan Kota Bandung 2026 — Data Storytelling & Analisis 5W+1H</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Konfigurasi Tailwind untuk Dark Mode & Font -->
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          colors: {
+            bandung: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              200: '#bfdbfe',
+              500: '#0ea5e9',
+              600: '#0284c7',
+              700: '#0369a1',
+              800: '#075985',
+              900: '#0c4a6e',
+            },
+            emas: {
+              400: '#fbbf24',
+              500: '#f59e0b',
+              600: '#d97706',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Penyesuaian Halus Transisi & Scrollbar -->
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+    h1, h2, h3, h4, .font-display {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    /* Mencegah overflow horizontal pada perangkat mobile */
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+  </style>
+</head>
+
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 antialiased selection:bg-bandung-500 selection:text-white">
+
+  <!-- ==================== STICKY HEADER ==================== -->
+  <header class="sticky top-0 z-50 w-full backdrop-blur-md bg-white/85 dark:bg-slate-900/85 border-b border-slate-200/80 dark:border-slate-800 transition-colors duration-300">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 sm:h-18">
+        <!-- Brand / Logo Singkat -->
+        <a href="#ringkasan" class="flex items-center gap-3 group">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-bandung-600 to-teal-500 flex items-center justify-center text-white shadow-md shadow-bandung-600/20 group-hover:scale-105 transition-transform">
+            <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-display font-extrabold text-base sm:text-lg tracking-tight text-slate-900 dark:text-white">
+                Kerja<span class="text-bandung-600 dark:text-bandung-500">Bandung</span>
+              </span>
+              <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                Data 2026
+              </span>
+            </div>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:block">Potret Ketenagakerjaan & 5W+1H</p>
+          </div>
+        </a>
+
+        <!-- Navigasi Desktop -->
+        <nav class="hidden md:flex items-center gap-1 lg:gap-2 text-sm font-medium">
+          <a href="#ringkasan" class="px-3 py-2 rounded-xl text-slate-600 hover:text-bandung-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:text-white dark:hover:bg-slate-800 transition">Ringkasan</a>
+          <a href="#tren-grafik" class="px-3 py-2 rounded-xl text-slate-600 hover:text-bandung-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:text-white dark:hover:bg-slate-800 transition">Tren & Grafik</a>
+          <a href="#analisis-5w1h" class="px-3 py-2 rounded-xl text-slate-600 hover:text-bandung-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:text-white dark:hover:bg-slate-800 transition">Analisis 5W+1H</a>
+          <a href="#solusi-program" class="px-3 py-2 rounded-xl text-slate-600 hover:text-bandung-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:text-white dark:hover:bg-slate-800 transition">Solusi & Program</a>
+          <a href="#sumber-data" class="px-3 py-2 rounded-xl text-slate-600 hover:text-bandung-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:text-white dark:hover:bg-slate-800 transition">Sumber Data</a>
+        </nav>
+
+        <!-- Aksi Header: Dark/Light Toggle & Menu Mobile -->
+        <div class="flex items-center gap-2">
+          <!-- Tombol Dark/Light Mode -->
+          <button
+            id="themeToggleBtn"
+            type="button"
+            aria-label="Ubah Mode Gelap atau Terang"
+            class="flex items-center gap-2 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100/80 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-700 transition cursor-pointer text-xs sm:text-sm font-medium"
+          >
+            <i id="themeIconSun" data-lucide="sun" class="w-4 h-4 text-amber-500 hidden"></i>
+            <i id="themeIconMoon" data-lucide="moon" class="w-4 h-4 text-bandung-600"></i>
+            <span id="themeLabel" class="hidden sm:inline">Mode Gelap</span>
+          </button>
+
+          <!-- Tombol Menu Mobile -->
+          <button
+            id="mobileMenuBtn"
+            type="button"
+            aria-label="Buka Menu Navigasi"
+            class="md:hidden p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition"
+          >
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Drawer Navigasi Mobile -->
+    <div id="mobileMenuPanel" class="hidden md:hidden border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-3 space-y-1">
+      <a href="#ringkasan" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">Ringkasan Eksekutif</a>
+      <a href="#tren-grafik" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">Tren & Grafik Interaktif</a>
+      <a href="#analisis-5w1h" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">Analisis 5W + 1H</a>
+      <a href="#solusi-program" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">Solusi & Program 2026</a>
+      <a href="#sumber-data" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">Cek Fakta & Sumber Resmi</a>
+    </div>
+  </header>
+
+  <!-- ==================== HERO SECTION & DATA STORYTELLING ==================== -->
+  <main>
+    <section id="ringkasan" class="relative overflow-hidden pt-10 pb-14 sm:pt-16 sm:pb-20 border-b border-slate-200/70 dark:border-slate-800/80">
+      <!-- Dekorasi Latar Halus -->
+      <div class="pointer-events-none absolute -top-24 -right-24 w-96 h-96 rounded-full bg-bandung-500/10 dark:bg-bandung-500/15 blur-3xl"></div>
+      <div class="pointer-events-none absolute top-40 -left-24 w-80 h-80 rounded-full bg-teal-500/10 dark:bg-teal-500/15 blur-3xl"></div>
+
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
+        <!-- Badge Verifikasi -->
+        <div class="inline-flex flex-wrap items-center gap-2 px-3.5 py-1.5 rounded-full bg-bandung-50 dark:bg-bandung-900/40 border border-bandung-200 dark:border-bandung-700/60 text-bandung-700 dark:text-bandung-300 text-xs font-semibold mb-6">
+          <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600 dark:text-emerald-400"></i>
+          <span>Data Terverifikasi BPS Sakernas Agustus 2026 (Rilis Nov 2026) & Disnaker Kota Bandung</span>
+        </div>
+
+        <!-- Judul Utama & Narasi Pembuka -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+          <div class="lg:col-span-7 space-y-5">
+            <h1 class="font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight">
+              Di Balik Angka <span class="text-transparent bg-clip-text bg-gradient-to-r from-bandung-600 to-teal-500 dark:from-bandung-400 dark:to-teal-300">7,16%</span>: Wajah Pasar Kerja Kota Kembang 2026
+            </h1>
+            <p class="text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed">
+              Lima tahun setelah hantaman pandemi COVID-19 yang melambungkan pengangguran Kota Bandung ke puncak <strong>11,46% (2021)</strong>, roda ekonomi jasa dan kreatif Kota Kembang terus berputar pulih. Pada <strong>Agustus 2026</strong>, Tingkat Pengangguran Terbuka (TPT) berhasil ditekan ke titik terendahnya dalam enam tahun terakhir: <strong>7,16%</strong>.
+            </p>
+            <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed">
+              Namun, pemulihan makro ini menyimpan paradoks urban. Sebagai kota pendidikan dan magnet urbanisasi Jawa Barat, Bandung menghadapi tantangan ketidaksesuaian keahlian (<em>skill mismatch</em>) lulusan sekolah menengah serta kesenjangan partisipasi kerja antargender. Mari telusuri ceritanya secara utuh melalui data.
+            </p>
+
+            <!-- Tombol Aksi Cepat -->
+            <div class="pt-2 flex flex-wrap gap-3">
+              <a href="#analisis-5w1h" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-bandung-600 hover:bg-bandung-700 text-white font-semibold text-sm shadow-lg shadow-bandung-600/25 transition">
+                <i data-lucide="compass" class="w-4 h-4"></i>
+                <span>Jelajahi Analisis 5W + 1H</span>
+              </a>
+              <a href="#tren-grafik" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 font-semibold text-sm border border-slate-200 dark:border-slate-700 transition">
+                <i data-lucide="line-chart" class="w-4 h-4 text-bandung-600 dark:text-bandung-400"></i>
+                <span>Lihat Grafik Tren</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Kartu Sorotan Narasi Singkat (Story Box) -->
+          <div class="lg:col-span-5">
+            <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-xl shadow-slate-200/50 dark:shadow-none space-y-5">
+              <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-4">
+                <div>
+                  <span class="text-xs font-bold uppercase tracking-wider text-bandung-600 dark:text-bandung-400">Kilas Dinamika Pasar Kerja</span>
+                  <h2 class="font-display text-lg font-bold text-slate-900 dark:text-white mt-0.5">3 Fakta Kunci Bandung 2026</h2>
+                </div>
+                <span class="p-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400">
+                  <i data-lucide="sparkles" class="w-5 h-5"></i>
+                </span>
+              </div>
+
+              <ul class="space-y-4 text-sm">
+                <li class="flex items-start gap-3">
+                  <span class="mt-0.5 w-6 h-6 rounded-lg bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 flex items-center justify-center font-bold text-xs shrink-0">1</span>
+                  <div>
+                    <p class="font-semibold text-slate-900 dark:text-white">Penurunan Konsisten 5 Tahun Berturut-turut</p>
+                    <p class="text-slate-600 dark:text-slate-400 mt-0.5">TPT turun <strong>4,30 persen poin</strong> sejak puncak 2021 (11,46%) menjadi 7,16% pada Agustus 2026.</p>
+                  </div>
+                </li>
+                <li class="flex items-start gap-3">
+                  <span class="mt-0.5 w-6 h-6 rounded-lg bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-300 flex items-center justify-center font-bold text-xs shrink-0">2</span>
+                  <div>
+                    <p class="font-semibold text-slate-900 dark:text-white">Masih di Atas Rata-Rata Provinsi Jawa Barat</p>
+                    <p class="text-slate-600 dark:text-slate-400 mt-0.5">TPT Bandung (7,16%) terpaut <strong>+0,49 persen poin</strong> dibanding TPT Jawa Barat (6,67%), meski partisipasi kerja Bandung (69,43%) jauh lebih aktif.</p>
+                  </div>
+                </li>
+                <li class="flex items-start gap-3">
+                  <span class="mt-0.5 w-6 h-6 rounded-lg bg-bandung-100 dark:bg-bandung-950 text-bandung-700 dark:text-bandung-300 flex items-center justify-center font-bold text-xs shrink-0">3</span>
+                  <div>
+                    <p class="font-semibold text-slate-900 dark:text-white">Kenaikan UMK 2026 Sebesar 5,68%</p>
+                    <p class="text-slate-600 dark:text-slate-400 mt-0.5">Upah Minimum Kota Bandung naik menjadi <strong>Rp 4.737.678,00</strong> untuk menjaga daya beli pekerja perkotaan.</p>
+                  </div>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== 4 KARTU KPI UTAMA ==================== -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mt-12">
+          <!-- KPI 1: TPT 2026 -->
+          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm hover:shadow-md transition">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">TPT Agustus 2026</span>
+              <div class="w-9 h-9 rounded-xl bg-rose-50 dark:bg-rose-950/70 text-rose-600 dark:text-rose-400 flex items-center justify-center">
+                <i data-lucide="user-minus" class="w-5 h-5"></i>
+              </div>
+            </div>
+            <div class="mt-3 flex items-baseline gap-2">
+              <span class="font-display text-3xl font-extrabold text-slate-900 dark:text-white kpi-counter" data-target="7.16" data-decimals="2" data-suffix="%">7,16%</span>
+              <span class="inline-flex items-center gap-0.5 text-xs font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/80 px-2 py-0.5 rounded-full">
+                ↓ 0,06% poin
+              </span>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-2">
+              Turun dari 7,22% (2025). Rata-rata Jabar 2026: <strong>6,67%</strong>.
+            </p>
+          </div>
+
+          <!-- KPI 2: TPAK 2026 -->
+          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm hover:shadow-md transition">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">TPAK Agustus 2026</span>
+              <div class="w-9 h-9 rounded-xl bg-bandung-50 dark:bg-bandung-950/70 text-bandung-600 dark:text-bandung-400 flex items-center justify-center">
+                <i data-lucide="users" class="w-5 h-5"></i>
+              </div>
+            </div>
+            <div class="mt-3 flex items-baseline gap-2">
+              <span class="font-display text-3xl font-extrabold text-slate-900 dark:text-white kpi-counter" data-target="69.43" data-decimals="2" data-suffix="%">69,43%</span>
+              <span class="inline-flex items-center gap-0.5 text-xs font-semibold text-bandung-600 dark:text-bandung-300 bg-bandung-50 dark:bg-bandung-950/80 px-2 py-0.5 rounded-full">
+                +2,65% vs Jabar
+              </span>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-2">
+              Tingkat Partisipasi Angkatan Kerja Bandung di atas rata-rata Jabar (<strong>66,78%</strong>).
+            </p>
+          </div>
+
+          <!-- KPI 3: Angkatan Kerja (Basis 2025) -->
+          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm hover:shadow-md transition">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Angkatan Kerja (2025)</span>
+              <div class="w-9 h-9 rounded-xl bg-teal-50 dark:bg-teal-950/70 text-teal-600 dark:text-teal-400 flex items-center justify-center">
+                <i data-lucide="briefcase" class="w-5 h-5"></i>
+              </div>
+            </div>
+            <div class="mt-3 flex items-baseline gap-2">
+              <span class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">1.375.036</span>
+              <span class="text-xs font-medium text-slate-500 dark:text-slate-400">jiwa</span>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-2">
+              ~<strong>1.275.730</strong> bekerja &amp; <strong>99.306</strong> pengangguran terbuka (Sakernas 2025).
+            </p>
+          </div>
+
+          <!-- KPI 4: UMK 2026 -->
+          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm hover:shadow-md transition">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">UMK Kota Bandung 2026</span>
+              <div class="w-9 h-9 rounded-xl bg-amber-50 dark:bg-amber-950/70 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+                <i data-lucide="wallet" class="w-5 h-5"></i>
+              </div>
+            </div>
+            <div class="mt-3 flex items-baseline gap-2">
+              <span class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">Rp 4,74 Jt</span>
+              <span class="inline-flex items-center gap-0.5 text-xs font-semibold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/80 px-2 py-0.5 rounded-full">
+                ↑ 5,68%
+              </span>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-2">
+              Tepatnya <strong>Rp 4.737.678,00</strong> (naik dari Rp 4.482.914,09 pada 2025).
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VISUALISASI DATA INTERAKTIF (CHART.JS) ==================== -->
+    <section id="tren-grafik" class="py-14 sm:py-20 bg-slate-100/60 dark:bg-slate-900/40 border-b border-slate-200/70 dark:border-slate-800/80">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-3xl mb-10">
+          <span class="text-xs font-bold uppercase tracking-wider text-bandung-600 dark:text-bandung-400">Visualisasi &amp; Perbandingan Data</span>
+          <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-1">
+            Membaca Lintasan Pemulihan &amp; Struktur Tenaga Kerja
+          </h2>
+          <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400 mt-2">
+            Gunakan kontrol interaktif pada setiap grafik untuk membandingkan capaian Kota Bandung terhadap Provinsi Jawa Barat serta melihat komposisi gender dan program pelatihan kerja.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
+          <!-- GRAFIK 1: Tren TPT Kota Bandung 2020-2026 -->
+          <div class="lg:col-span-7 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm flex flex-col justify-between">
+            <div>
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+                <div>
+                  <h3 class="font-display text-lg font-bold text-slate-900 dark:text-white">
+                    Tren Tingkat Pengangguran Terbuka (2020–2026)
+                  </h3>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                    Data Sakernas Agustus (dalam persen %) — BPS Kota Bandung
+                  </p>
+                </div>
+
+                <!-- Toggle Benchmark Jawa Barat 2026 -->
+                <button
+                  id="toggleJabarBenchmark"
+                  type="button"
+                  class="self-start sm:self-auto inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-900/60 transition cursor-pointer"
+                >
+                  <i data-lucide="git-compare" class="w-3.5 h-3.5"></i>
+                  <span id="benchmarkBtnText">Sembunyikan Garis Jabar (6,67%)</span>
+                </button>
+              </div>
+
+              <!-- Canvas Grafik 1 -->
+              <div class="relative w-full h-72 sm:h-80">
+                <canvas id="tptTrendChart"></canvas>
+              </div>
+            </div>
+
+            <!-- Anotasi Naratif Bawah Grafik 1 -->
+            <div class="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+              <div class="p-3 rounded-xl bg-rose-50/70 dark:bg-rose-950/30 border border-rose-100 dark:border-rose-900/50">
+                <span class="font-bold text-rose-700 dark:text-rose-400 block">2020–2021: Fase Tekanan</span>
+                <span class="text-slate-600 dark:text-slate-400">Pandemi menekan sektor pariwisata &amp; jasa; TPT memuncak di 11,46%.</span>
+              </div>
+              <div class="p-3 rounded-xl bg-bandung-50/70 dark:bg-bandung-950/30 border border-bandung-100 dark:border-bandung-900/50">
+                <span class="font-bold text-bandung-700 dark:text-bandung-400 block">2022–2024: Rebound Cepat</span>
+                <span class="text-slate-600 dark:text-slate-400">Pembukaan mobilitas &amp; ekonomi kreatif memangkas TPT ke 7,40%.</span>
+              </div>
+              <div class="p-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-100 dark:border-emerald-900/50">
+                <span class="font-bold text-emerald-700 dark:text-emerald-400 block">2025–2026: Konsolidasi</span>
+                <span class="text-slate-600 dark:text-slate-400">Turun bertahap ke 7,22% (2025) dan 7,16% (Agustus 2026).</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- GRAFIK 2: Indikator Multi-Dimensi (Switchable Tabs) -->
+          <div class="lg:col-span-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm flex flex-col justify-between">
+            <div>
+              <div class="flex flex-col gap-3 mb-5">
+                <div>
+                  <h3 id="secondaryChartTitle" class="font-display text-lg font-bold text-slate-900 dark:text-white">
+                    Perbandingan Gender (TPAK &amp; TPT 2025)
+                  </h3>
+                  <p id="secondaryChartSubtitle" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                    Kesenjangan partisipasi kerja laki-laki vs perempuan (BPS 2025)
+                  </p>
+                </div>
+
+                <!-- Pilihan Mode Grafik 2 -->
+                <div class="inline-flex p-1 rounded-xl bg-slate-100 dark:bg-slate-800 self-start">
+                  <button
+                    type="button"
+                    data-chart-mode="gender"
+                    class="chart-mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm transition cursor-pointer"
+                  >
+                    Indikator Gender
+                  </button>
+                  <button
+                    type="button"
+                    data-chart-mode="pelatihan"
+                    class="chart-mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition cursor-pointer"
+                  >
+                    Target Pelatihan 2026
+                  </button>
+                  <button
+                    type="button"
+                    data-chart-mode="bandung_jabar"
+                    class="chart-mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition cursor-pointer"
+                  >
+                    Bandung vs Jabar
+                  </button>
+                </div>
+              </div>
+
+              <!-- Canvas Grafik 2 -->
+              <div class="relative w-full h-72 sm:h-80">
+                <canvas id="secondaryChart"></canvas>
+              </div>
+            </div>
+
+            <!-- Insight Box Grafik 2 -->
+            <div id="secondaryChartInsight" class="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+              <strong class="text-slate-900 dark:text-white">Sorotan Gender (BPS 2025):</strong> TPAK Laki-laki mencapai <strong>84,43%</strong>, jauh lebih tinggi dibanding Perempuan (<strong>51,90%</strong>). Namun dari sisi tingkat pengangguran, TPT Laki-laki tercatat <strong>8,02%</strong> sedangkan Perempuan lebih rendah di angka <strong>5,92%</strong>.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ANALISIS KOMPREHENSIF 5W + 1H ==================== -->
+    <section id="analisis-5w1h" class="py-14 sm:py-20 border-b border-slate-200/70 dark:border-slate-800/80">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Header Seksi 5W+1H -->
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+          <div class="max-w-2xl">
+            <span class="text-xs font-bold uppercase tracking-wider text-bandung-600 dark:text-bandung-400">Kerangka Investigasi Data</span>
+            <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-1">
+              Membedah Ketenagakerjaan Bandung lewat 5W + 1H
+            </h2>
+            <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400 mt-2">
+              Pilih salah satu dimensi pertanyaan di bawah untuk fokus membaca, atau tampilkan seluruh kartu sekaligus untuk analisis komprehensif.
+            </p>
+          </div>
+
+          <!-- Filter Tab 5W+1H -->
+          <div class="flex flex-wrap gap-1.5 bg-slate-100 dark:bg-slate-900 p-1.5 rounded-2xl border border-slate-200/80 dark:border-slate-800">
+            <button type="button" data-filter="ALL" class="w5h1-filter-btn px-3 py-2 rounded-xl text-xs font-bold bg-bandung-600 text-white shadow-sm transition cursor-pointer">
+              Semua (6)
+            </button>
+            <button type="button" data-filter="WHAT" class="w5h1-filter-btn px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 transition cursor-pointer">
+              What
+            </button>
+            <button type="button" data-filter="WHO" class="w5h1-filter-btn px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 transition cursor-pointer">
+              Who
+            </button>
+            <button type="button" data-filter="WHERE" class="w5h1-filter-btn px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 transition cursor-pointer">
+              Where
+            </button>
+            <button type="button" data-filter="WHEN" class="w5h1-filter-btn px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 transition cursor-pointer">
+              When
+            </button>
+            <button type="button" data-filter="WHY" class="w5h1-filter-btn px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 transition cursor-pointer">
+              Why
+            </button>
+            <button type="button" data-filter="HOW" class="w5h1-filter-btn px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 transition cursor-pointer">
+              How
+            </button>
+          </div>
+        </div>
+
+        <!-- Grid Kartu 5W + 1H -->
+        <div id="w5h1CardsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- KARTU 1: WHAT -->
+          <article data-category="WHAT" class="w5h1-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 sm:p-7 shadow-sm hover:border-bandung-400 dark:hover:border-bandung-600 transition">
+            <div class="flex items-center justify-between gap-3 mb-4">
+              <div class="flex items-center gap-3">
+                <span class="px-3 py-1 rounded-xl bg-bandung-100 dark:bg-bandung-950 text-bandung-700 dark:text-bandung-300 font-display font-extrabold text-xs tracking-wider">
+                  WHAT • APA
+                </span>
+                <h3 class="font-display text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
+                  Pemulihan Konsisten &amp; Paradoks Urban
+                </h3>
+              </div>
+              <i data-lucide="activity" class="w-5 h-5 text-bandung-600 dark:text-bandung-400 shrink-0"></i>
+            </div>
+
+            <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
+              Pasar tenaga kerja Kota Bandung menunjukkan tren pemulihan solid pascapandemi. Tingkat Pengangguran Terbuka (TPT) menyusut dari puncak <strong>11,46% (2021)</strong> menjadi <strong>7,22% (2025)</strong>, dan kembali turun ke <strong>7,16% pada Agustus 2026</strong>. Di saat bersamaan, Tingkat Partisipasi Angkatan Kerja (TPAK) menguat di level <strong>69,43%</strong>.
+            </p>
+
+            <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 space-y-2 text-xs">
+              <p class="font-bold text-slate-800 dark:text-slate-200">Paradoks yang Perlu Dicermati:</p>
+              <ul class="space-y-1.5 text-slate-600 dark:text-slate-300 list-disc pl-4">
+                <li>Hampir seratus ribu warga masih menganggur (tercatat <strong>99.306 jiwa</strong> pengangguran terbuka dari total <strong>1.375.036</strong> angkatan kerja pada Sakernas 2025).</li>
+                <li>Meski partisipasi kerja Bandung (<strong>69,43%</strong>) jauh melampaui rata-rata Jawa Barat (<strong>66,78%</strong>), tingkat pengangguran Bandung (<strong>7,16%</strong>) masih berada di atas rata-rata provinsi (<strong>6,67%</strong>).</li>
+              </ul>
+            </div>
+          </article>
+
+          <!-- KARTU 2: WHO -->
+          <article data-category="WHO" class="w5h1-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 sm:p-7 shadow-sm hover:border-teal-400 dark:hover:border-teal-600 transition">
+            <div class="flex items-center justify-between gap-3 mb-4">
+              <div class="flex items-center gap-3">
+                <span class="px-3 py-1 rounded-xl bg-teal-100 dark:bg-teal-950 text-teal-700 dark:text-teal-300 font-display font-extrabold text-xs tracking-wider">
+                  WHO • SIAPA
+                </span>
+                <h3 class="font-display text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
+                  Dominasi Lulusan Menengah &amp; Gap Gender
+                </h3>
+              </div>
+              <i data-lucide="user-check" class="w-5 h-5 text-teal-600 dark:text-teal-400 shrink-0"></i>
+            </div>
+
+            <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
+              Beban pengangguran dan partisipasi kerja di Kota Bandung tidak terdistribusi merata. Kelompok usia muda terdidik dan perbedaan peran gender membentuk profil utama pencari kerja perkotaan.
+            </p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <div class="p-3.5 rounded-xl bg-teal-50/70 dark:bg-teal-950/30 border border-teal-100 dark:border-teal-900/50">
+                <span class="font-bold text-teal-800 dark:text-teal-300 block mb-1">Berdasarkan Pendidikan</span>
+                <p class="text-slate-600 dark:text-slate-300 leading-relaxed">
+                  Lulusan pendidikan menengah (<strong>SMA &amp; SMK</strong>) mendominasi sekitar <strong>49%</strong> dari total pengangguran terbuka, disusul lulusan Perguruan Tinggi (Diploma/Sarjana) yang bersaing ketat pada jabatan formal.
+                </p>
+              </div>
+              <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70">
+                <span class="font-bold text-slate-800 dark:text-slate-200 block mb-1">Berdasarkan Gender (BPS 2025)</span>
+                <p class="text-slate-600 dark:text-slate-300 leading-relaxed">
+                  TPAK Laki-laki mencapai <strong>84,43%</strong> vs Perempuan <strong>51,90%</strong>. Sebaliknya, TPT Laki-laki tercatat <strong>8,02%</strong> sedangkan TPT Perempuan lebih rendah di angka <strong>5,92%</strong>.
+                </p>
+              </div>
+            </div>
+          </article>
+
+          <!-- KARTU 3: WHERE -->
+          <article data-category="WHERE" class="w5h1-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 sm:p-7 shadow-sm hover:border-indigo-400 dark:hover:border-indigo-600 transition">
+            <div class="flex items-center justify-between gap-3 mb-4">
+              <div class="flex items-center gap-3">
+                <span class="px-3 py-1 rounded-xl bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-display font-extrabold text-xs tracking-wider">
+                  WHERE • DI MANA
+                </span>
+                <h3 class="font-display text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
+                  Sektor Tersier &amp; Ekonomi Kreatif Jadi Tulang Punggung
+                </h3>
+              </div>
+              <i data-lucide="map-pin" class="w-5 h-5 text-indigo-600 dark:text-indigo-400 shrink-0"></i>
+            </div>
+
+            <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
+              Berbeda dengan kabupaten tetangga yang bertumpu pada manufaktur berat dan pertanian, struktur ekonomi Kota Bandung digerakkan oleh sektor jasa, perdagangan, pendidikan, dan ekonomi kreatif.
+            </p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+              <div class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70">
+                <i data-lucide="shopping-bag" class="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0 mt-0.5"></i>
+                <div>
+                  <strong class="text-slate-900 dark:text-white block">Perdagangan Besar &amp; Eceran</strong>
+                  <span class="text-slate-600 dark:text-slate-400">Pusat ritel, distribusi barang, dan UMKM niaga kota.</span>
+                </div>
+              </div>
+              <div class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70">
+                <i data-lucide="utensils" class="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5"></i>
+                <div>
+                  <strong class="text-slate-900 dark:text-white block">Akomodasi &amp; Makan Minum</strong>
+                  <span class="text-slate-600 dark:text-slate-400">Ekosistem kuliner, perhotelan, dan wisata akhir pekan.</span>
+                </div>
+              </div>
+              <div class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70">
+                <i data-lucide="palette" class="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5"></i>
+                <div>
+                  <strong class="text-slate-900 dark:text-white block">Industri Pengolahan &amp; Ekraf</strong>
+                  <span class="text-slate-600 dark:text-slate-400">Fesyen, kriya, desain, dan subsektor kreatif unggulan.</span>
+                </div>
+              </div>
+              <div class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70">
+                <i data-lucide="cpu" class="w-4 h-4 text-teal-600 dark:text-teal-400 shrink-0 mt-0.5"></i>
+                <div>
+                  <strong class="text-slate-900 dark:text-white block">Jasa Pendidikan, Kesehatan &amp; Infokom</strong>
+                  <span class="text-slate-600 dark:text-slate-400">Kampus, rumah sakit rujukan, startup &amp; teknologi digital.</span>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- KARTU 4: WHEN -->
+          <article data-category="WHEN" class="w5h1-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 sm:p-7 shadow-sm hover:border-amber-400 dark:hover:border-amber-600 transition">
+            <div class="flex items-center justify-between gap-3 mb-4">
+              <div class="flex items-center gap-3">
+                <span class="px-3 py-1 rounded-xl bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 font-display font-extrabold text-xs tracking-wider">
+                  WHEN • KAPAN
+                </span>
+                <h3 class="font-display text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
+                  Titik Balik 2022 hingga Stabilisasi 2026
+                </h3>
+              </div>
+              <i data-lucide="calendar-clock" class="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0"></i>
+            </div>
+
+            <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
+              Kronologi ketenagakerjaan Kota Bandung dalam tujuh tahun terakhir mencerminkan ketahanan ekonomi kota jasa menghadapi guncangan eksternal:
+            </p>
+
+            <div class="space-y-2.5 text-xs border-l-2 border-amber-400 dark:border-amber-600 pl-4 ml-1">
+              <div>
+                <span class="font-bold text-slate-900 dark:text-white">2020–2021 (Guncangan Pandemi):</span>
+                <span class="text-slate-600 dark:text-slate-400"> TPT melonjak dari 11,19% (2020) ke puncak 11,46% (2021) akibat pembatasan aktivitas publik.</span>
+              </div>
+              <div>
+                <span class="font-bold text-slate-900 dark:text-white">2022–2023 (Titik Balik Pemulihan):</span>
+                <span class="text-slate-600 dark:text-slate-400"> TPT turun tajam menjadi 9,55% (2022) dan berlanjut ke 8,83% (2023) seiring bangkitnya pariwisata &amp; ritel.</span>
+              </div>
+              <div>
+                <span class="font-bold text-slate-900 dark:text-white">2024–Agustus 2026 (Fase Penguatan):</span>
+                <span class="text-slate-600 dark:text-slate-400"> TPT turun ke 7,40% (2024), 7,22% (2025), dan mencapai 7,16% pada Agustus 2026 (rilis BPS November 2026) didukung ekspansi digital dan pelatihan kerja masif sepanjang 2026.</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- KARTU 5: WHY -->
+          <article data-category="WHY" class="w5h1-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 sm:p-7 shadow-sm hover:border-rose-400 dark:hover:border-rose-600 transition">
+            <div class="flex items-center justify-between gap-3 mb-4">
+              <div class="flex items-center gap-3">
+                <span class="px-3 py-1 rounded-xl bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300 font-display font-extrabold text-xs tracking-wider">
+                  WHY • MENGAPA
+                </span>
+                <h3 class="font-display text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
+                  3 Akar Masalah TPT Bandung di Atas Rata-Rata Jabar
+                </h3>
+              </div>
+              <i data-lucide="help-circle" class="w-5 h-5 text-rose-600 dark:text-rose-400 shrink-0"></i>
+            </div>
+
+            <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
+              Mengapa TPT Kota Bandung (7,16%) masih lebih tinggi dibanding rata-rata Jawa Barat (6,67%) meski ekonominya tumbuh dinamis? Ada tiga faktor struktural utama:
+            </p>
+
+            <div class="space-y-3 text-xs">
+              <div class="p-3 rounded-xl bg-rose-50/60 dark:bg-rose-950/30 border border-rose-100 dark:border-rose-900/50">
+                <strong class="text-rose-800 dark:text-rose-300 block">1. Skill Mismatch (Ketidaksesuaian Kompetensi)</strong>
+                <span class="text-slate-600 dark:text-slate-300">Keterampilan sebagian lulusan SMA/SMK belum sepenuhnya selaras dengan standar kebutuhan industri jasa modern dan ekosistem digital.</span>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70">
+                <strong class="text-slate-900 dark:text-white block">2. Magnet Urbanisasi &amp; Kota Pendidikan</strong>
+                <span class="text-slate-600 dark:text-slate-300">Sebagai ibu kota provinsi dengan puluhan perguruan tinggi, Bandung menarik arus migrasi pencari kerja dari Bandung Raya dan luar daerah.</span>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70">
+                <strong class="text-slate-900 dark:text-white block">3. Kerentanan Sektor Informal &amp; Gig Economy</strong>
+                <span class="text-slate-600 dark:text-slate-300">Sebagian angkatan kerja terserap pada pekerjaan informal atau pekerja tidak penuh yang rentan terhadap fluktuasi musiman.</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- KARTU 6: HOW -->
+          <article data-category="HOW" class="w5h1-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 sm:p-7 shadow-sm hover:border-emerald-400 dark:hover:border-emerald-600 transition">
+            <div class="flex items-center justify-between gap-3 mb-4">
+              <div class="flex items-center gap-3">
+                <span class="px-3 py-1 rounded-xl bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 font-display font-extrabold text-xs tracking-wider">
+                  HOW • BAGAIMANA
+                </span>
+                <h3 class="font-display text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
+                  Intervensi Terukur Pemerintah &amp; Ekosistem 2026
+                </h3>
+              </div>
+              <i data-lucide="rocket" class="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0"></i>
+            </div>
+
+            <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
+              Untuk menjembatani kesenjangan keahlian dan mempercepat penyerapan kerja sepanjang 2026, Pemkot Bandung melalui Disnaker menjalankan tiga pilar strategi utama:
+            </p>
+
+            <ul class="space-y-2.5 text-xs text-slate-600 dark:text-slate-300">
+              <li class="flex items-start gap-2.5 p-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-100 dark:border-emerald-900/50">
+                <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5"></i>
+                <span><strong class="text-slate-900 dark:text-white">856 Paket Pelatihan &amp; Pemagangan (17.120 Peserta):</strong> Fokus masif pada kewirausahaan baru, sertifikasi kompetensi industri, inklusi disabilitas, dan pemagangan dalam negeri.</span>
+              </li>
+              <li class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70">
+                <i data-lucide="smartphone" class="w-4 h-4 text-bandung-600 dark:text-bandung-400 shrink-0 mt-0.5"></i>
+                <span><strong class="text-slate-900 dark:text-white">Digitalisasi via NEW BIMMA &amp; Job Fair:</strong> Layanan satu pintu <em>Bandung Integrated Manpower Management Application</em> serta bursa kerja seperti <em>Job Fair Future Connect 2026</em> (30 perusahaan, 3.019 lowongan).</span>
+              </li>
+              <li class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70">
+                <i data-lucide="shield" class="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5"></i>
+                <span><strong class="text-slate-900 dark:text-white">Perlindungan Upah &amp; Inkubasi UMKM:</strong> Penetapan UMK 2026 sebesar <strong>Rp 4.737.678,00</strong> (+5,68%) disertai penguatan ekosistem ekonomi kreatif lokal.</span>
+              </li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SOLUSI & PROGRAM DISNAKER 2026 ==================== -->
+    <section id="solusi-program" class="py-14 sm:py-20 bg-slate-100/60 dark:bg-slate-900/40 border-b border-slate-200/70 dark:border-slate-800/80">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-3xl mb-10">
+          <span class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Rincian Kebijakan &amp; Intervensi 2026</span>
+          <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-1">
+            Peta Program Pelatihan, Penempatan &amp; Pengupahan 2026
+          </h2>
+          <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400 mt-2">
+            Rincian target 856 paket pelatihan Disnaker Kota Bandung tahun 2026 beserta ekosistem penempatan kerja dan kebijakan upah minimum.
+          </p>
+        </div>
+
+        <!-- Rincian 4 Skema Pelatihan Disnaker 2026 -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 mb-8">
+          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+            <div class="flex items-center justify-between mb-3">
+              <span class="px-2.5 py-1 rounded-lg bg-bandung-50 dark:bg-bandung-950 text-bandung-700 dark:text-bandung-300 text-xs font-bold">826 Paket</span>
+              <i data-lucide="store" class="w-5 h-5 text-bandung-600 dark:text-bandung-400"></i>
+            </div>
+            <h3 class="font-display font-bold text-base text-slate-900 dark:text-white">Pelatihan Kewirausahaan</h3>
+            <p class="font-display text-2xl font-extrabold text-bandung-600 dark:text-bandung-400 mt-2">16.520 <span class="text-xs font-normal text-slate-500 dark:text-slate-400">peserta</span></p>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-2">Mencetak wirausaha mandiri baru di sektor kuliner, fesyen, kriya, dan jasa kreatif.</p>
+          </div>
+
+          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+            <div class="flex items-center justify-between mb-3">
+              <span class="px-2.5 py-1 rounded-lg bg-teal-50 dark:bg-teal-950 text-teal-700 dark:text-teal-300 text-xs font-bold">26 Paket</span>
+              <i data-lucide="award" class="w-5 h-5 text-teal-600 dark:text-teal-400"></i>
+            </div>
+            <h3 class="font-display font-bold text-base text-slate-900 dark:text-white">Berbasis Kompetensi</h3>
+            <p class="font-display text-2xl font-extrabold text-teal-600 dark:text-teal-400 mt-2">520 <span class="text-xs font-normal text-slate-500 dark:text-slate-400">peserta</span></p>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-2">Pelatihan vokasi tersertifikasi sesuai standar kebutuhan industri &amp; digital.</p>
+          </div>
+
+          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+            <div class="flex items-center justify-between mb-3">
+              <span class="px-2.5 py-1 rounded-lg bg-purple-50 dark:bg-purple-950 text-purple-700 dark:text-purple-300 text-xs font-bold">2 Paket</span>
+              <i data-lucide="heart-handshake" class="w-5 h-5 text-purple-600 dark:text-purple-400"></i>
+            </div>
+            <h3 class="font-display font-bold text-base text-slate-900 dark:text-white">Penyandang Disabilitas</h3>
+            <p class="font-display text-2xl font-extrabold text-purple-600 dark:text-purple-400 mt-2">40 <span class="text-xs font-normal text-slate-500 dark:text-slate-400">peserta</span></p>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-2">Program pelatihan kerja inklusif untuk memperluas akses kerja setara.</p>
+          </div>
+
+          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+            <div class="flex items-center justify-between mb-3">
+              <span class="px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-amber-950 text-amber-700 dark:text-amber-300 text-xs font-bold">2 Paket</span>
+              <i data-lucide="building-2" class="w-5 h-5 text-amber-600 dark:text-amber-400"></i>
+            </div>
+            <h3 class="font-display font-bold text-base text-slate-900 dark:text-white">Pemagangan Dalam Negeri</h3>
+            <p class="font-display text-2xl font-extrabold text-amber-600 dark:text-amber-400 mt-2">40 <span class="text-xs font-normal text-slate-500 dark:text-slate-400">peserta</span></p>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-2">Penempatan magang langsung di perusahaan mitra untuk jembatan kerja formal.</p>
+          </div>
+        </div>
+
+        <!-- Banner Ekosistem Penempatan & Perbandingan UMK -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Ekosistem Digital NEW BIMMA & Job Fair -->
+          <div class="rounded-2xl bg-gradient-to-br from-bandung-700 to-teal-700 text-white p-6 sm:p-7 shadow-lg">
+            <div class="flex items-center gap-2 text-bandung-100 text-xs font-bold uppercase tracking-wider mb-2">
+              <i data-lucide="globe" class="w-4 h-4"></i>
+              <span>Akses Lowongan &amp; Layanan Publik</span>
+            </div>
+            <h3 class="font-display text-xl font-extrabold mb-3">Aplikasi NEW BIMMA &amp; Bursa Kerja 2026</h3>
+            <p class="text-sm text-bandung-50 leading-relaxed mb-4">
+              Pencari kerja Kota Bandung dapat mengakses kartu kuning (AK-1), pendaftaran pelatihan, serta lowongan terverifikasi secara daring melalui <strong>NEW BIMMA</strong> (<em>Bandung Integrated Manpower Management Application</em>).
+            </p>
+            <div class="rounded-xl bg-white/15 backdrop-blur-sm p-4 border border-white/20 text-xs space-y-1.5">
+              <p class="font-bold text-white">Sorotan Bursa Kerja: Job Fair Future Connect 2026</p>
+              <p class="text-bandung-50">Menghadirkan <strong>30 perusahaan</strong> dengan total <strong>3.019 lowongan kerja</strong> lintas sektor ritel, perhotelan, jasa keuangan, hingga teknologi digital.</p>
+            </div>
+          </div>
+
+          <!-- Perbandingan UMK 2025 vs 2026 -->
+          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 sm:p-7 shadow-sm flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">Standar Perlindungan Upah</span>
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">+5,68% YoY</span>
+              </div>
+              <h3 class="font-display text-xl font-extrabold text-slate-900 dark:text-white mb-2">
+                Perkembangan UMK Kota Bandung (2025–2026)
+              </h3>
+              <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mb-5">
+                Ditetapkan melalui Keputusan Gubernur Jawa Barat Nomor <strong>561/Kep.862-Kesra/2025</strong> sebagai jaring pengaman pendapatan pekerja formal.
+              </p>
+
+              <!-- Visual Bar Perbandingan UMK -->
+              <div class="space-y-4">
+                <div>
+                  <div class="flex justify-between text-xs font-semibold mb-1.5">
+                    <span class="text-slate-600 dark:text-slate-400">UMK Kota Bandung 2025</span>
+                    <span class="text-slate-900 dark:text-white">Rp 4.482.914,09</span>
+                  </div>
+                  <div class="w-full h-3 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                    <div class="h-full rounded-full bg-slate-400 dark:bg-slate-600" style="width: 94.6%"></div>
+                  </div>
+                </div>
+
+                <div>
+                  <div class="flex justify-between text-xs font-semibold mb-1.5">
+                    <span class="text-bandung-700 dark:text-bandung-300">UMK Kota Bandung 2026</span>
+                    <span class="text-bandung-700 dark:text-bandung-300 font-bold">Rp 4.737.678,00 (+Rp 254.763,91)</span>
+                  </div>
+                  <div class="w-full h-3 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                    <div class="h-full rounded-full bg-gradient-to-r from-bandung-600 to-teal-500" style="width: 100%"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-5 pt-3 border-t border-slate-100 dark:border-slate-800">
+              Catatan: UMK berlaku bagi pekerja dengan masa kerja kurang dari 1 tahun pada perusahaan yang bersangkutan.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== CEK FAKTA & SUMBER DATA RESMI (ANTI-HOAKS) ==================== -->
+    <section id="sumber-data" class="py-14 sm:py-20">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+          <div class="max-w-3xl">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 text-xs font-bold mb-3">
+              <i data-lucide="badge-check" class="w-4 h-4"></i>
+              <span>Transparansi Data &amp; Anti-Hoaks</span>
+            </div>
+            <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">
+              Cek Fakta &amp; Daftar Sumber Resmi Terverifikasi
+            </h2>
+            <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400 mt-2">
+              Seluruh angka dalam infografis ini merujuk pada rilis statistik resmi pemerintah tanpa estimasi fiktif. Anda dapat menyalin kutipan referensi untuk kebutuhan riset, jurnalisme, atau kebijakan publik.
+            </p>
+          </div>
+
+          <!-- Tombol Salin Sitasi -->
+          <button
+            id="copyCitationBtn"
+            type="button"
+            class="self-start md:self-auto inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:opacity-90 text-xs font-semibold transition cursor-pointer"
+          >
+            <i data-lucide="copy" class="w-4 h-4"></i>
+            <span id="copyCitationText">Salin Daftar Sumber</span>
+          </button>
+        </div>
+
+        <!-- Grid Kartu Sumber Resmi -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+          <!-- Sumber 1: BPS Kota Bandung -->
+          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="px-2.5 py-1 rounded-lg bg-bandung-50 dark:bg-bandung-950 text-bandung-700 dark:text-bandung-300 text-[11px] font-bold">BPS Kota Bandung</span>
+                <span class="text-xs font-semibold text-slate-400">Rilis Nov 2026</span>
+              </div>
+              <h3 class="font-display font-bold text-sm text-slate-900 dark:text-white mb-2">
+                Berita Resmi Statistik (BRS): Keadaan Ketenagakerjaan Kota Bandung Agustus 2026
+              </h3>
+              <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                Sumber data deret waktu TPT Kota Bandung 2020–2026 (11,19% hingga 7,16%), TPAK Agustus 2026 (69,43%), serta komposisi Sakernas 2025 (angkatan kerja 1.375.036 jiwa, TPAK/TPT gender, dan struktur pendidikan).
+              </p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px] text-slate-500">
+              <span>Portal: bandungkota.bps.go.id</span>
+              <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+            </div>
+          </div>
+
+          <!-- Sumber 2: BPS Provinsi Jawa Barat -->
+          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="px-2.5 py-1 rounded-lg bg-teal-50 dark:bg-teal-950 text-teal-700 dark:text-teal-300 text-[11px] font-bold">BPS Provinsi Jabar</span>
+                <span class="text-xs font-semibold text-slate-400">Rilis Nov 2026</span>
+              </div>
+              <h3 class="font-display font-bold text-sm text-slate-900 dark:text-white mb-2">
+                Keadaan Ketenagakerjaan Provinsi Jawa Barat Agustus 2026
+              </h3>
+              <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                Sumber indikator pembanding tingkat provinsi Jawa Barat periode Agustus 2026: TPT Jawa Barat sebesar 6,67% dan TPAK Jawa Barat sebesar 66,78%.
+              </p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px] text-slate-500">
+              <span>Portal: jabar.bps.go.id</span>
+              <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+            </div>
+          </div>
+
+          <!-- Sumber 3: Disnaker & Diskominfo Kota Bandung -->
+          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold">Disnaker Kota Bandung</span>
+                <span class="text-xs font-semibold text-slate-400">Tahun 2026</span>
+              </div>
+              <h3 class="font-display font-bold text-sm text-slate-900 dark:text-white mb-2">
+                Rencana Kerja Pelatihan Vokasi, Aplikasi NEW BIMMA &amp; Job Fair 2026
+              </h3>
+              <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                Sumber rincian 856 paket pelatihan untuk 17.120 peserta (826 kewirausahaan, 26 kompetensi, 2 disabilitas, 2 pemagangan), platform NEW BIMMA, dan capaian Job Fair Future Connect 2026 (30 perusahaan, 3.019 lowongan).
+              </p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px] text-slate-500">
+              <span>Portal: disnaker.bandung.go.id</span>
+              <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+            </div>
+          </div>
+
+          <!-- Sumber 4: Pemprov Jawa Barat -->
+          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-amber-950 text-amber-800 dark:text-amber-300 text-[11px] font-bold">Pemprov Jawa Barat</span>
+                <span class="text-xs font-semibold text-slate-400">Berlaku 2026</span>
+              </div>
+              <h3 class="font-display font-bold text-sm text-slate-900 dark:text-white mb-2">
+                Keputusan Gubernur Jawa Barat No. 561/Kep.862-Kesra/2025 tentang UMK 2026
+              </h3>
+              <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                Dasar hukum resmi penetapan Upah Minimum Kota (UMK) Kota Bandung Tahun 2026 sebesar Rp 4.737.678,00 (naik 5,68% dari UMK 2025 sebesar Rp 4.482.914,09).
+              </p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px] text-slate-500">
+              <span>Portal: jabarprov.go.id</span>
+              <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+            </div>
+          </div>
+        </div>
+
+        <!-- Catatan Metodologi Sakernas -->
+        <div class="mt-8 rounded-2xl bg-slate-100 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 p-5 sm:p-6">
+          <div class="flex items-start gap-3.5">
+            <div class="p-2.5 rounded-xl bg-bandung-100 dark:bg-bandung-950 text-bandung-700 dark:text-bandung-300 shrink-0">
+              <i data-lucide="info" class="w-5 h-5"></i>
+            </div>
+            <div class="space-y-1.5 text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+              <h4 class="font-display font-bold text-slate-900 dark:text-white">Catatan Metodologi Survei Angkatan Kerja Nasional (Sakernas)</h4>
+              <p class="leading-relaxed">
+                <strong>Tingkat Pengangguran Terbuka (TPT)</strong> adalah persentase jumlah pengangguran terbuka (penduduk usia kerja 15 tahun ke atas yang tidak bekerja dan sedang mencari pekerjaan, mempersiapkan usaha, merasa tidak mungkin mendapat pekerjaan, atau sudah punya pekerjaan tetapi belum mulai bekerja) terhadap total <strong>Angkatan Kerja</strong>. Sementara <strong>TPAK</strong> mengukur persentase penduduk usia kerja yang aktif secara ekonomi (bekerja atau menganggur). Pendataan Sakernas kabupaten/kota dilaksanakan setiap bulan Agustus dan dirilis resmi oleh BPS pada bulan November.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 py-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
+      <div class="flex items-center gap-2">
+        <span class="font-display font-bold text-slate-800 dark:text-slate-200">Infografis Ketenagakerjaan Kota Bandung 2026</span>
+        <span>•</span>
+        <span>Berbasis Data Resmi BPS &amp; Disnaker</span>
+      </div>
+      <p>Disusun dengan pendekatan Data Storytelling &amp; Verifikasi Fakta (5W+1H).</p>
+    </div>
+  </footer>
+
+  <!-- Toast Notification untuk Salin Sumber -->
+  <div id="toastNotification" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 px-4 py-3 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold shadow-xl transition-all">
+    <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400 dark:text-emerald-600"></i>
+    <span id="toastMessage">Daftar sumber berhasil disalin ke clipboard!</span>
+  </div>
+
+  <!-- ==================== SCRIPT INTERAKTIVITAS & CHART.JS ==================== -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // Inisialisasi ikon Lucide
+      if (window.lucide) {
+        lucide.createIcons();
+      }
+
+      // -------------------- 1. DARK / LIGHT MODE TOGGLE --------------------
+      const htmlEl = document.documentElement;
+      const themeToggleBtn = document.getElementById('themeToggleBtn');
+      const themeIconSun = document.getElementById('themeIconSun');
+      const themeIconMoon = document.getElementById('themeIconMoon');
+      const themeLabel = document.getElementById('themeLabel');
+
+      // Cek preferensi tersimpan atau preferensi sistem
+      const savedTheme = localStorage.getItem('bandung_labor_theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      let isDark = savedTheme ? savedTheme === 'dark' : prefersDark;
+
+      function applyTheme(dark) {
+        if (dark) {
+          htmlEl.classList.add('dark');
+          themeIconSun.classList.remove('hidden');
+          themeIconMoon.classList.add('hidden');
+          themeLabel.textContent = 'Mode Terang';
+        } else {
+          htmlEl.classList.remove('dark');
+          themeIconSun.classList.add('hidden');
+          themeIconMoon.classList.remove('hidden');
+          themeLabel.textContent = 'Mode Gelap';
+        }
+        updateChartsTheme();
+      }
+
+      themeToggleBtn.addEventListener('click', () => {
+        isDark = !isDark;
+        localStorage.setItem('bandung_labor_theme', isDark ? 'dark' : 'light');
+        applyTheme(isDark);
+      });
+
+      // -------------------- 2. MOBILE MENU TOGGLE --------------------
+      const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+      const mobileMenuPanel = document.getElementById('mobileMenuPanel');
+      const mobileNavLinks = document.querySelectorAll('.mobile-nav-link');
+
+      mobileMenuBtn.addEventListener('click', () => {
+        mobileMenuPanel.classList.toggle('hidden');
+      });
+
+      mobileNavLinks.forEach(link => {
+        link.addEventListener('click', () => {
+          mobileMenuPanel.classList.add('hidden');
+        });
+      });
+
+      // -------------------- 3. INISIALISASI CHART.JS --------------------
+      let tptChartInstance = null;
+      let secondaryChartInstance = null;
+      let showJabarBenchmark = true;
+      let currentSecondaryMode = 'gender';
+
+      function getChartColors() {
+        const dark = htmlEl.classList.contains('dark');
+        return {
+          textColor: dark ? '#cbd5e1' : '#334155',
+          mutedText: dark ? '#94a3b8' : '#64748b',
+          gridColor: dark ? 'rgba(148, 163, 184, 0.12)' : 'rgba(15, 23, 42, 0.07)',
+          bandungLine: dark ? '#38bdf8' : '#0284c7',
+          bandungFill: dark ? 'rgba(56, 189, 248, 0.16)' : 'rgba(2, 132, 199, 0.14)',
+          jabarLine: dark ? '#fbbf24' : '#d97706',
+          tealBar: dark ? '#2dd4bf' : '#0d9488',
+          roseBar: dark ? '#fb7185' : '#e11d48',
+          tooltipBg: dark ? '#0f172a' : '#1e293b',
+        };
+      }
+
+      // Grafik 1: Tren TPT Kota Bandung 2020-2026
+      function initTptTrendChart() {
+        const ctx = document.getElementById('tptTrendChart').getContext('2d');
+        const c = getChartColors();
+
+        const labels = ['2020', '2021', '2022', '2023', '2024', '2025', '2026 (Ags)'];
+        const bandungData = [11.19, 11.46, 9.55, 8.83, 7.40, 7.22, 7.16];
+        const jabar2026Ref = [null, null, null, null, null, null, 6.67];
+        // Garis horizontal referensi Jabar 2026 (6,67%) sepanjang sumbu untuk perbandingan visual yang jelas
+        const jabarLineFull = [6.67, 6.67, 6.67, 6.67, 6.67, 6.67, 6.67];
+
+        tptChartInstance = new Chart(ctx, {
+          type: 'line',
+          data: {
+            labels,
+            datasets: [
+              {
+                label: 'TPT Kota Bandung (%)',
+                data: bandungData,
+                borderColor: c.bandungLine,
+                backgroundColor: c.bandungFill,
+                borderWidth: 3,
+                fill: true,
+                tension: 0.32,
+                pointRadius: 5,
+                pointHoverRadius: 7,
+                pointBackgroundColor: bandungData.map((val, idx) =>
+                  idx === 1 ? '#e11d48' : idx === 6 ? '#10b981' : c.bandungLine
+                ),
+                pointBorderColor: '#ffffff',
+                pointBorderWidth: 2,
+              },
+              {
+                label: 'Rata-rata TPT Jawa Barat Ags 2026 (6,67%)',
+                data: jabarLineFull,
+                borderColor: c.jabarLine,
+                borderWidth: 2,
+                borderDash: [6, 6],
+                fill: false,
+                pointRadius: [0, 0, 0, 0, 0, 0, 6],
+                pointBackgroundColor: c.jabarLine,
+                hidden: !showJabarBenchmark,
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: {
+              mode: 'index',
+              intersect: false,
+            },
+            plugins: {
+              legend: {
+                position: 'top',
+                labels: {
+                  color: c.textColor,
+                  usePointStyle: true,
+                  font: { family: 'Inter', size: 12, weight: '600' }
+                }
+              },
+              tooltip: {
+                backgroundColor: c.tooltipBg,
+                padding: 12,
+                titleFont: { family: 'Plus Jakarta Sans', size: 13, weight: '700' },
+                bodyFont: { family: 'Inter', size: 12 },
+                callbacks: {
+                  label: function(context) {
+                    const val = context.parsed.y;
+                    if (val === null) return '';
+                    return `${context.dataset.label}: ${val.toFixed(2).replace('.', ',')}%`;
+                  },
+                  afterBody: function(items) {
+                    const idx = items[0].dataIndex;
+                    const notes = [
+                      'Konteks: Awal pandemi COVID-19',
+                      'Konteks: Puncak pengangguran era pandemi',
+                      'Konteks: Titik balik pemulihan mobilitas',
+                      'Konteks: Ekspansi sektor jasa & kuliner',
+                      'Konteks: Penurunan tajam -1,43% poin',
+                      'Konteks: 99.306 jiwa menganggur dari 1,375 juta angkatan kerja',
+                      'Konteks: Terendah dalam 6 tahun (Rilis BPS Nov 2026)'
+                    ];
+                    return '\n' + notes[idx];
+                  }
+                }
+              }
+            },
+            scales: {
+              x: {
+                grid: { display: false },
+                ticks: { color: c.mutedText, font: { family: 'Inter', size: 11, weight: '600' } }
+              },
+              y: {
+                min: 5,
+                max: 13,
+                grid: { color: c.gridColor },
+                ticks: {
+                  color: c.mutedText,
+                  font: { family: 'Inter', size: 11 },
+                  callback: (value) => value + '%'
+                }
+              }
+            }
+          }
+        });
+      }
+
+      // Tombol Toggle Garis Benchmark Jabar 2026
+      const toggleJabarBtn = document.getElementById('toggleJabarBenchmark');
+      const benchmarkBtnText = document.getElementById('benchmarkBtnText');
+
+      toggleJabarBtn.addEventListener('click', () => {
+        showJabarBenchmark = !showJabarBenchmark;
+        if (tptChartInstance) {
+          tptChartInstance.data.datasets[1].hidden = !showJabarBenchmark;
+          tptChartInstance.update();
+        }
+        benchmarkBtnText.textContent = showJabarBenchmark
+          ? 'Sembunyikan Garis Jabar (6,67%)'
+          : 'Tampilkan Garis Jabar (6,67%)';
+      });
+
+      // Grafik 2: Multi-Mode Chart (Gender / Target Pelatihan 2026 / Bandung vs Jabar)
+      function renderSecondaryChart(mode) {
+        const ctx = document.getElementById('secondaryChart').getContext('2d');
+        const c = getChartColors();
+        const titleEl = document.getElementById('secondaryChartTitle');
+        const subtitleEl = document.getElementById('secondaryChartSubtitle');
+        const insightEl = document.getElementById('secondaryChartInsight');
+
+        if (secondaryChartInstance) {
+          secondaryChartInstance.destroy();
+        }
+
+        if (mode === 'gender') {
+          titleEl.textContent = 'Perbandingan Gender (TPAK & TPT 2025)';
+          subtitleEl.textContent = 'Partisipasi & tingkat pengangguran menurut jenis kelamin (BPS 2025)';
+          insightEl.innerHTML = '<strong class="text-slate-900 dark:text-white">Sorotan Gender (BPS 2025):</strong> TPAK Laki-laki mencapai <strong>84,43%</strong>, jauh lebih tinggi dibanding Perempuan (<strong>51,90%</strong>). Namun dari sisi tingkat pengangguran, TPT Laki-laki tercatat <strong>8,02%</strong> sedangkan Perempuan lebih rendah di angka <strong>5,92%</strong>.';
+
+          secondaryChartInstance = new Chart(ctx, {
+            type: 'bar',
+            data: {
+              labels: ['TPAK (Partisipasi Kerja)', 'TPT (Pengangguran Terbuka)'],
+              datasets: [
+                {
+                  label: 'Laki-laki (%)',
+                  data: [84.43, 8.02],
+                  backgroundColor: c.bandungLine,
+                  borderRadius: 8,
+                  barPercentage: 0.55,
+                },
+                {
+                  label: 'Perempuan (%)',
+                  data: [51.90, 5.92],
+                  backgroundColor: c.tealBar,
+                  borderRadius: 8,
+                  barPercentage: 0.55,
+                }
+              ]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                legend: {
+                  position: 'top',
+                  labels: { color: c.textColor, usePointStyle: true, font: { family: 'Inter', size: 12, weight: '600' } }
+                },
+                tooltip: {
+                  backgroundColor: c.tooltipBg,
+                  callbacks: {
+                    label: (ctx) => `${ctx.dataset.label}: ${ctx.parsed.y.toFixed(2).replace('.', ',')}%`
+                  }
+                }
+              },
+              scales: {
+                x: {
+                  grid: { display: false },
+                  ticks: { color: c.mutedText, font: { family: 'Inter', size: 11, weight: '600' } }
+                },
+                y: {
+                  beginAtZero: true,
+                  max: 100,
+                  grid: { color: c.gridColor },
+                  ticks: { color: c.mutedText, callback: (v) => v + '%' }
+                }
+              }
+            }
+          });
+        } else if (mode === 'pelatihan') {
+          titleEl.textContent = 'Target Peserta Pelatihan Disnaker 2026';
+          subtitleEl.textContent = 'Total 17.120 peserta dalam 856 paket pelatihan & pemagangan';
+          insightEl.innerHTML = '<strong class="text-slate-900 dark:text-white">Strategi Penciptaan Kerja 2026:</strong> Sebanyak <strong>96,5%</strong> kuota peserta (16.520 orang dalam 826 paket) difokuskan pada <strong>Pelatihan Kewirausahaan</strong> untuk mendorong kemandirian ekonomi lokal.';
+
+          secondaryChartInstance = new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+              labels: [
+                'Kewirausahaan (16.520 org)',
+                'Berbasis Kompetensi (520 org)',
+                'Penyandang Disabilitas (40 org)',
+                'Pemagangan Dalam Negeri (40 org)'
+              ],
+              datasets: [{
+                data: [16520, 520, 40, 40],
+                backgroundColor: [c.bandungLine, c.tealBar, '#a855f7', c.jabarLine],
+                borderWidth: 2,
+                borderColor: htmlEl.classList.contains('dark') ? '#0f172a' : '#ffffff',
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              cutout: '62%',
+              plugins: {
+                legend: {
+                  position: 'bottom',
+                  labels: {
+                    color: c.textColor,
+                    usePointStyle: true,
+                    padding: 12,
+                    font: { family: 'Inter', size: 11, weight: '600' }
+                  }
+                },
+                tooltip: {
+                  backgroundColor: c.tooltipBg,
+                  callbacks: {
+                    label: (ctx) => ` ${ctx.label}`
+                  }
+                }
+              }
+            }
+          });
+        } else if (mode === 'bandung_jabar') {
+          titleEl.textContent = 'Kota Bandung vs Provinsi Jawa Barat (Ags 2026)';
+          subtitleEl.textContent = 'Perbandingan TPAK dan TPT berdasarkan rilis BPS November 2026';
+          insightEl.innerHTML = '<strong class="text-slate-900 dark:text-white">Komparasi Regional 2026:</strong> Warga usia kerja di Kota Bandung lebih aktif masuk pasar kerja (TPAK <strong>69,43%</strong> vs Jabar <strong>66,78%</strong>), namun daya serapnya masih menyisakan selisih TPT <strong>+0,49% poin</strong> di atas Jabar.';
+
+          secondaryChartInstance = new Chart(ctx, {
+            type: 'bar',
+            data: {
+              labels: ['TPAK Agustus 2026', 'TPT Agustus 2026'],
+              datasets: [
+                {
+                  label: 'Kota Bandung (%)',
+                  data: [69.43, 7.16],
+                  backgroundColor: c.bandungLine,
+                  borderRadius: 8,
+                  barPercentage: 0.55,
+                },
+                {
+                  label: 'Provinsi Jawa Barat (%)',
+                  data: [66.78, 6.67],
+                  backgroundColor: c.jabarLine,
+                  borderRadius: 8,
+                  barPercentage: 0.55,
+                }
+              ]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                legend: {
+                  position: 'top',
+                  labels: { color: c.textColor, usePointStyle: true, font: { family: 'Inter', size: 12, weight: '600' } }
+                },
+                tooltip: {
+                  backgroundColor: c.tooltipBg,
+                  callbacks: {
+                    label: (ctx) => `${ctx.dataset.label}: ${ctx.parsed.y.toFixed(2).replace('.', ',')}%`
+                  }
+                }
+              },
+              scales: {
+                x: {
+                  grid: { display: false },
+                  ticks: { color: c.mutedText, font: { family: 'Inter', size: 11, weight: '600' } }
+                },
+                y: {
+                  beginAtZero: true,
+                  max: 85,
+                  grid: { color: c.gridColor },
+                  ticks: { color: c.mutedText, callback: (v) => v + '%' }
+                }
+              }
+            }
+          });
+        }
+      }
+
+      // Event listener tombol mode Grafik 2
+      const chartModeBtns = document.querySelectorAll('.chart-mode-btn');
+      chartModeBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          currentSecondaryMode = btn.getAttribute('data-chart-mode');
+          chartModeBtns.forEach(b => {
+            b.classList.remove('bg-white', 'dark:bg-slate-700', 'text-slate-900', 'dark:text-white', 'shadow-sm');
+            b.classList.add('text-slate-600', 'dark:text-slate-300');
+          });
+          btn.classList.add('bg-white', 'dark:bg-slate-700', 'text-slate-900', 'dark:text-white', 'shadow-sm');
+          btn.classList.remove('text-slate-600', 'dark:text-slate-300');
+          renderSecondaryChart(currentSecondaryMode);
+        });
+      });
+
+      function updateChartsTheme() {
+        if (tptChartInstance) {
+          tptChartInstance.destroy();
+        }
+        initTptTrendChart();
+        renderSecondaryChart(currentSecondaryMode);
+      }
+
+      // Jalankan tema awal & grafik
+      applyTheme(isDark);
+
+      // -------------------- 4. FILTER INTERAKTIF 5W + 1H --------------------
+      const filterBtns = document.querySelectorAll('.w5h1-filter-btn');
+      const w5h1Cards = document.querySelectorAll('.w5h1-card');
+      const w5h1Grid = document.getElementById('w5h1CardsGrid');
+
+      filterBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const selected = btn.getAttribute('data-filter');
+
+          // Update gaya tombol aktif
+          filterBtns.forEach(b => {
+            b.classList.remove('bg-bandung-600', 'text-white', 'shadow-sm', 'font-bold');
+            b.classList.add('text-slate-600', 'dark:text-slate-300', 'font-semibold');
+          });
+          btn.classList.add('bg-bandung-600', 'text-white', 'shadow-sm', 'font-bold');
+          btn.classList.remove('text-slate-600', 'dark:text-slate-300', 'font-semibold');
+
+          // Tampilkan / sembunyikan kartu
+          if (selected === 'ALL') {
+            w5h1Grid.classList.remove('md:grid-cols-1', 'max-w-3xl', 'mx-auto');
+            w5h1Grid.classList.add('md:grid-cols-2');
+            w5h1Cards.forEach(card => card.classList.remove('hidden'));
+          } else {
+            w5h1Grid.classList.remove('md:grid-cols-2');
+            w5h1Grid.classList.add('md:grid-cols-1', 'max-w-3xl', 'mx-auto');
+            w5h1Cards.forEach(card => {
+              if (card.getAttribute('data-category') === selected) {
+                card.classList.remove('hidden');
+              } else {
+                card.classList.add('hidden');
+              }
+            });
+          }
+        });
+      });
+
+      // -------------------- 5. SALIN SUMBER DATA (ANTI-HOAKS) --------------------
+      const copyCitationBtn = document.getElementById('copyCitationBtn');
+      const toastNotification = document.getElementById('toastNotification');
+
+      copyCitationBtn.addEventListener('click', () => {
+        const citationText = [
+          'SUMBER DATA RESMI KONDISI KETENAGAKERJAAN KOTA BANDUNG 2026:',
+          '1. BPS Kota Bandung — Berita Resmi Statistik (BRS) Keadaan Ketenagakerjaan Kota Bandung Agustus 2026 (Rilis Nov 2026): TPT 2020 (11,19%), 2021 (11,46%), 2022 (9,55%), 2023 (8,83%), 2024 (7,40%), 2025 (7,22%), Agustus 2026 (7,16%); TPAK Ags 2026 (69,43%); Sakernas 2025 (Angkatan Kerja 1.375.036 jiwa, Bekerja ~1.275.730 jiwa, Pengangguran 99.306 jiwa, TPAK Laki-laki 84,43%, Perempuan 51,90%, TPT Laki-laki 8,02%, Perempuan 5,92%).',
+          '2. BPS Provinsi Jawa Barat — Keadaan Ketenagakerjaan Provinsi Jawa Barat Agustus 2026: TPT Jabar 6,67% & TPAK Jabar 66,78%.',
+          '3. Disnaker Kota Bandung — Program Pelatihan Kerja 2026 (856 paket untuk 17.120 peserta: 826 kewirausahaan, 26 berbasis kompetensi, 2 disabilitas, 2 pemagangan), Aplikasi NEW BIMMA, dan Job Fair Future Connect 2026 (30 perusahaan, 3.019 lowongan).',
+          '4. Pemerintah Provinsi Jawa Barat — Kepgub Jabar No. 561/Kep.862-Kesra/2025: UMK Kota Bandung 2026 sebesar Rp 4.737.678,00 (naik 5,68% dari UMK 2025 Rp 4.482.914,09).'
+        ].join('\n');
+
+        // Menggunakan textarea sementara + execCommand('copy') agar kompatibel di iframe/browser
+        const tempInput = document.createElement('textarea');
+        tempInput.value = citationText;
+        tempInput.style.position = 'fixed';
+        tempInput.style.opacity = '0';
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        try {
+          document.execCommand('copy');
+          toastNotification.classList.remove('hidden');
+          toastNotification.classList.add('flex');
+          setTimeout(() => {
+            toastNotification.classList.add('hidden');
+            toastNotification.classList.remove('flex');
+          }, 3200);
+        } catch (err) {
+          console.error('Gagal menyalin teks:', err);
+        }
+        document.body.removeChild(tempInput);
+      });
+    });
+  </script>
+</body>
+</html>

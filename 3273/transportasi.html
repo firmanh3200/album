@@ -1,0 +1,1587 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mobilitas Bandung 2026 — Storytelling Data & Panduan Transportasi 5W+1H</title>
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js via CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <!-- Lucide Icons via CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          colors: {
+            bandung: {
+              50: '#f0f9ff',
+              100: '#e0f2fe',
+              500: '#0ea5e9',
+              600: '#0284c7',
+              700: '#0369a1',
+              900: '#0c4a6e',
+            },
+            eco: {
+              500: '#10b981',
+              600: '#059669',
+            },
+            angkot: {
+              500: '#f59e0b',
+              600: '#d97706',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Anti-flicker theme initialization -->
+  <script>
+    (function () {
+      try {
+        const savedTheme = localStorage.getItem('bandung-mobility-theme');
+        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
+          document.documentElement.classList.add('dark');
+        } else {
+          document.documentElement.classList.remove('dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-300 antialiased selection:bg-bandung-500 selection:text-white">
+
+  <!-- ========================================================= -->
+  <!-- 1. STICKY HEADER NAVIGASI & TOGGLE DARK/LIGHT MODE        -->
+  <!-- ========================================================= -->
+  <header class="sticky top-0 z-50 w-full backdrop-blur-md bg-white/85 dark:bg-slate-900/85 border-b border-slate-200/80 dark:border-slate-800 transition-colors duration-300">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 md:h-20">
+        <!-- Brand / Logo -->
+        <a href="#top" class="flex items-center gap-3 group">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-bandung-600 via-eco-500 to-angkot-500 flex items-center justify-center text-white shadow-md shadow-bandung-500/20 group-hover:scale-105 transition-transform">
+            <i data-lucide="bus" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <span class="font-display font-extrabold text-base sm:text-lg tracking-tight text-slate-900 dark:text-white block leading-none">
+              Mobilitas Bandung <span class="text-bandung-600 dark:text-bandung-500">2026</span>
+            </span>
+            <span class="text-[11px] font-medium text-slate-500 dark:text-slate-400 tracking-wide">
+              Data Terverifikasi &bull; Kerangka 5W+1H
+            </span>
+          </div>
+        </a>
+
+        <!-- Desktop Navigation Links -->
+        <nav class="hidden lg:flex items-center gap-1 text-sm font-medium">
+          <a href="#kerangka-5w1h" class="px-3.5 py-2 rounded-lg text-slate-600 hover:text-bandung-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:text-bandung-400 dark:hover:bg-slate-800/70 transition-colors">
+            5W+1H
+          </a>
+          <a href="#data-kemacetan" class="px-3.5 py-2 rounded-lg text-slate-600 hover:text-bandung-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:text-bandung-400 dark:hover:bg-slate-800/70 transition-colors">
+            Data & Kemacetan
+          </a>
+          <a href="#moda-koridor" class="px-3.5 py-2 rounded-lg text-slate-600 hover:text-bandung-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:text-bandung-400 dark:hover:bg-slate-800/70 transition-colors">
+            Moda & Koridor
+          </a>
+          <a href="#transformasi-2026" class="px-3.5 py-2 rounded-lg text-slate-600 hover:text-bandung-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:text-bandung-400 dark:hover:bg-slate-800/70 transition-colors">
+            Transformasi BRT & Udara
+          </a>
+          <a href="#sumber-data" class="px-3.5 py-2 rounded-lg text-slate-600 hover:text-bandung-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:text-bandung-400 dark:hover:bg-slate-800/70 transition-colors">
+            Sumber Data
+          </a>
+        </nav>
+
+        <!-- Actions: Dark/Light Toggle & Mobile Menu Button -->
+        <div class="flex items-center gap-2 sm:gap-3">
+          <span class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-eco-500/10 text-eco-600 dark:text-eco-400 border border-eco-500/20">
+            <span class="w-1.5 h-1.5 rounded-full bg-eco-500 animate-pulse"></span>
+            Fact-Checked 2026
+          </span>
+
+          <button
+            id="theme-toggle"
+            type="button"
+            aria-label="Ubah Mode Gelap atau Terang"
+            class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition-all focus:outline-none focus:ring-2 focus:ring-bandung-500"
+          >
+            <i data-lucide="sun" class="w-5 h-5 hidden dark:block text-angkot-500"></i>
+            <i data-lucide="moon" class="w-5 h-5 block dark:hidden text-bandung-600"></i>
+          </button>
+
+          <button
+            id="mobile-menu-btn"
+            type="button"
+            aria-label="Buka Menu Navigasi"
+            class="lg:hidden p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700"
+          >
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Navigation Drawer -->
+      <div id="mobile-menu" class="hidden lg:hidden pb-4 pt-2 border-t border-slate-200 dark:border-slate-800">
+        <div class="flex flex-col gap-1 text-sm font-medium">
+          <a href="#kerangka-5w1h" class="mobile-nav-link px-3 py-2.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">1. Kerangka 5W+1H Transportasi</a>
+          <a href="#data-kemacetan" class="mobile-nav-link px-3 py-2.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">2. Data & Peta Kemacetan</a>
+          <a href="#moda-koridor" class="mobile-nav-link px-3 py-2.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">3. Direktori Moda & Koridor</a>
+          <a href="#transformasi-2026" class="mobile-nav-link px-3 py-2.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">4. Transformasi BRT & Bandara</a>
+          <a href="#sumber-data" class="mobile-nav-link px-3 py-2.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">5. Verifikasi Sumber Data (Anti-Hoax)</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================= -->
+  <!-- 2. HERO SECTION & 4 KARTU KPI UTAMA                       -->
+  <!-- ========================================================= -->
+  <section id="top" class="relative overflow-hidden pt-10 pb-16 md:pt-16 md:pb-24">
+    <!-- Decorative Gradient Background -->
+    <div class="absolute inset-0 -z-10 pointer-events-none overflow-hidden">
+      <div class="absolute -top-24 right-1/4 w-96 h-96 rounded-full bg-bandung-500/10 dark:bg-bandung-500/15 blur-3xl"></div>
+      <div class="absolute top-32 left-10 w-80 h-80 rounded-full bg-eco-500/10 dark:bg-eco-500/10 blur-3xl"></div>
+      <div class="absolute bottom-0 right-10 w-72 h-72 rounded-full bg-angkot-500/10 dark:bg-angkot-500/10 blur-3xl"></div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <!-- Top Badges -->
+      <div class="flex flex-wrap items-center gap-2.5 mb-6">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-bandung-100 text-bandung-700 dark:bg-bandung-900/60 dark:text-bandung-300 border border-bandung-200 dark:border-bandung-800">
+          <i data-lucide="bar-chart-3" class="w-3.5 h-3.5"></i>
+          Laporan Jurnalisme Data &bull; Cekungan Bandung
+        </span>
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-angkot-500/15 text-angkot-600 dark:text-amber-300 border border-angkot-500/30">
+          <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+          100% Rujukan BPS, Dishub & TomTom
+        </span>
+      </div>
+
+      <!-- Hero Headline & Narrative -->
+      <div class="max-w-4xl">
+        <h1 class="font-display font-extrabold text-3xl sm:text-5xl lg:text-6xl tracking-tight text-slate-900 dark:text-white leading-[1.15] mb-6">
+          Paradoks Kota Kembang: <span class="text-transparent bg-clip-text bg-gradient-to-r from-bandung-600 via-eco-500 to-angkot-500">Menembus Kemacetan</span> Menuju Era Transit Modern 2026–2027
+        </h1>
+        <p class="text-base sm:text-lg md:text-xl text-slate-600 dark:text-slate-300 leading-relaxed mb-8">
+          Dikenal sebagai kota kreatif dan destinasi wisata utama, Bandung kini menghadapi tantangan mobilitas paling krusial di Indonesia dengan indeks kemacetan <strong class="text-slate-900 dark:text-white font-semibold">64,1%</strong>. Di balik antrean kendaraan di Pasteur hingga Soekarno-Hatta, tahun 2026 menjadi titik balik sejarah: ekspansi <strong class="text-bandung-600 dark:text-bandung-400 font-semibold">Metro Jabar Trans</strong>, pembangunan <strong class="text-eco-600 dark:text-eco-400 font-semibold">232 halte BRT</strong>, integrasi <strong class="text-slate-900 dark:text-white font-semibold">Kereta Cepat Whoosh</strong>, hingga reaktivasi <strong class="text-angkot-600 dark:text-amber-400 font-semibold">Bandara Husein Sastranegara</strong>.
+        </p>
+
+        <!-- CTA Buttons -->
+        <div class="flex flex-wrap items-center gap-3 sm:gap-4 mb-12">
+          <a href="#kerangka-5w1h" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-bandung-600 hover:bg-bandung-700 text-white font-semibold text-sm shadow-lg shadow-bandung-600/25 transition-all">
+            <i data-lucide="compass" class="w-4 h-4"></i>
+            Eksplorasi Jawaban 5W+1H
+          </a>
+          <a href="#moda-koridor" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 font-semibold text-sm border border-slate-200 dark:border-slate-700 shadow-sm transition-all">
+            <i data-lucide="search" class="w-4 h-4 text-eco-500"></i>
+            Cari Rute & Tarif Moda
+          </a>
+        </div>
+      </div>
+
+      <!-- 4 Kartu KPI Utama (Key Metrics) -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+        <!-- KPI 1 -->
+        <div class="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-sm hover:shadow-md transition-all">
+          <div class="flex items-center justify-between mb-3">
+            <span class="p-2.5 rounded-xl bg-bandung-500/10 text-bandung-600 dark:text-bandung-400">
+              <i data-lucide="car-front" class="w-5 h-5"></i>
+            </span>
+            <span class="text-[11px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400">
+              BPS / Bapenda Jabar
+            </span>
+          </div>
+          <div class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900 dark:text-white mb-1">
+            1.543.517
+          </div>
+          <p class="text-sm font-semibold text-slate-700 dark:text-slate-200">Unit Kendaraan Bermotor</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed">
+            Terdaftar khusus di Kota Bandung (didominasi 71,4% sepeda motor), belum termasuk komuter Bandung Raya.
+          </p>
+        </div>
+
+        <!-- KPI 2 -->
+        <div class="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-sm hover:shadow-md transition-all">
+          <div class="flex items-center justify-between mb-3">
+            <span class="p-2.5 rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400">
+              <i data-lucide="gauge" class="w-5 h-5"></i>
+            </span>
+            <span class="text-[11px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-rose-500/10 text-rose-600 dark:text-rose-400">
+              TomTom Index
+            </span>
+          </div>
+          <div class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900 dark:text-white mb-1">
+            64,1% <span class="text-base font-bold text-rose-600 dark:text-rose-400">(#1 RI)</span>
+          </div>
+          <p class="text-sm font-semibold text-slate-700 dark:text-slate-200">Tingkat Kemacetan Kota</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed">
+            Kecepatan rata-rata hanya <strong>18,5 km/jam</strong>; waktu tempuh 10 km rata-rata memakan 32+ menit.
+          </p>
+        </div>
+
+        <!-- KPI 3 -->
+        <div class="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-sm hover:shadow-md transition-all">
+          <div class="flex items-center justify-between mb-3">
+            <span class="p-2.5 rounded-xl bg-eco-500/10 text-eco-600 dark:text-eco-400">
+              <i data-lucide="bus-front" class="w-5 h-5"></i>
+            </span>
+            <span class="text-[11px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-eco-500/10 text-eco-600 dark:text-eco-400">
+              Dishub Jabar / MJT
+            </span>
+          </div>
+          <div class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900 dark:text-white mb-1">
+            6 Koridor + 2 Feeder
+          </div>
+          <p class="text-sm font-semibold text-slate-700 dark:text-slate-200">Metro Jabar Trans (MJT)</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed">
+            Tarif terintegrasi <strong>Rp4.900</strong> (Umum) & <strong>Rp2.000</strong> (Pelajar/Lansia/Difabel) via non-tunai.
+          </p>
+        </div>
+
+        <!-- KPI 4 -->
+        <div class="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-sm hover:shadow-md transition-all">
+          <div class="flex items-center justify-between mb-3">
+            <span class="p-2.5 rounded-xl bg-angkot-500/15 text-angkot-600 dark:text-amber-400">
+              <i data-lucide="construction" class="w-5 h-5"></i>
+            </span>
+            <span class="text-[11px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-angkot-500/15 text-angkot-600 dark:text-amber-400">
+              Dishub Bandung 2026
+            </span>
+          </div>
+          <div class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900 dark:text-white mb-1">
+            232 Halte BRT
+          </div>
+          <p class="text-sm font-semibold text-slate-700 dark:text-slate-200">& 21 km Koridor Khusus</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed">
+            Pembangunan fisik berlangsung sepanjang 2026 menuju operasi penuh BRT Bandung Raya 2027.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- 3. BAGIAN INTERAKTIF 5W+1H (TABS + ACCORDION RINGKASAN)   -->
+  <!-- ========================================================= -->
+  <section id="kerangka-5w1h" class="py-16 md:py-24 bg-white dark:bg-slate-900/60 border-y border-slate-200/80 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <!-- Section Header -->
+      <div class="max-w-3xl mb-10">
+        <span class="text-xs font-bold uppercase tracking-widest text-bandung-600 dark:text-bandung-400 block mb-2">
+          Bedah Komprehensif 5W + 1H
+        </span>
+        <h2 class="font-display font-extrabold text-2xl sm:text-4xl text-slate-900 dark:text-white mb-4">
+          Memahami Ekosistem Transportasi Bandung Secara Utuh
+        </h2>
+        <p class="text-slate-600 dark:text-slate-300 text-sm sm:text-base leading-relaxed">
+          Pilih setiap dimensi pertanyaan di bawah ini untuk menelusuri fakta lapangan, aktor kebijakan, simpul kemacetan, linimasa pembangunan 2026–2027, hingga panduan praktis bermobilitas di Kota Bandung.
+        </p>
+      </div>
+
+      <!-- Interactive 5W+1H Selector Tabs -->
+      <div role="tablist" aria-label="Navigasi 5W+1H Transportasi Bandung" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 mb-8">
+        <button data-tab="what" class="tab-5w1h-btn active flex items-center justify-center gap-2 px-4 py-3.5 rounded-xl font-display font-bold text-sm border transition-all bg-bandung-600 text-white border-bandung-600 shadow-md shadow-bandung-600/20">
+          <i data-lucide="layers" class="w-4 h-4"></i>
+          <span>WHAT (Apa)</span>
+        </button>
+        <button data-tab="who" class="tab-5w1h-btn flex items-center justify-center gap-2 px-4 py-3.5 rounded-xl font-display font-bold text-sm border transition-all bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-bandung-500">
+          <i data-lucide="users" class="w-4 h-4"></i>
+          <span>WHO (Siapa)</span>
+        </button>
+        <button data-tab="where" class="tab-5w1h-btn flex items-center justify-center gap-2 px-4 py-3.5 rounded-xl font-display font-bold text-sm border transition-all bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-bandung-500">
+          <i data-lucide="map-pin" class="w-4 h-4"></i>
+          <span>WHERE (Di Mana)</span>
+        </button>
+        <button data-tab="when" class="tab-5w1h-btn flex items-center justify-center gap-2 px-4 py-3.5 rounded-xl font-display font-bold text-sm border transition-all bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-bandung-500">
+          <i data-lucide="clock" class="w-4 h-4"></i>
+          <span>WHEN (Kapan)</span>
+        </button>
+        <button data-tab="why" class="tab-5w1h-btn flex items-center justify-center gap-2 px-4 py-3.5 rounded-xl font-display font-bold text-sm border transition-all bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-bandung-500">
+          <i data-lucide="help-circle" class="w-4 h-4"></i>
+          <span>WHY (Mengapa)</span>
+        </button>
+        <button data-tab="how" class="tab-5w1h-btn flex items-center justify-center gap-2 px-4 py-3.5 rounded-xl font-display font-bold text-sm border transition-all bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-bandung-500">
+          <i data-lucide="route" class="w-4 h-4"></i>
+          <span>HOW (Bagaimana)</span>
+        </button>
+      </div>
+
+      <!-- Dynamic 5W+1H Content Panel -->
+      <div id="tab-5w1h-content" class="rounded-3xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 sm:p-8 lg:p-10 shadow-sm transition-all">
+        <!-- Content populated dynamically via JavaScript -->
+      </div>
+
+      <!-- Quick Visual Overview Cards (All 6 At-A-Glance Accordion for Mobile/Quick Read) -->
+      <div class="mt-8">
+        <button id="toggle-all-5w1h" type="button" class="inline-flex items-center gap-2 text-sm font-semibold text-bandung-600 dark:text-bandung-400 hover:underline">
+          <i data-lucide="list-collapse" class="w-4 h-4"></i>
+          <span>Tampilkan Ringkasan Seluruh 5W+1H Sekaligus</span>
+        </button>
+
+        <div id="all-5w1h-summary" class="hidden grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-5">
+          <div class="p-5 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+            <span class="text-xs font-bold text-bandung-600 dark:text-bandung-400">WHAT &bull; EKOSISTEM MODA</span>
+            <h4 class="font-display font-bold text-base mt-1 mb-2 text-slate-900 dark:text-white">Darat, Rel, Udara & Mikromobilitas</h4>
+            <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">Mencakup bus BRT Metro Jabar Trans (6 koridor + 2 feeder), TMB, DAMRI, 1.958 angkot, 7 bus wisata Bandros, 435 sepeda BOSEH, Commuter Line Bandung Raya, Kereta Cepat Whoosh + KA Feeder, serta Bandara Husein Sastranegara.</p>
+          </div>
+          <div class="p-5 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+            <span class="text-xs font-bold text-eco-600 dark:text-eco-400">WHO &bull; AKTOR & PENGGUNA</span>
+            <h4 class="font-display font-bold text-base mt-1 mb-2 text-slate-900 dark:text-white">Regulator, Operator & Jutaan Komuter</h4>
+            <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">Dikelola bersama oleh Dishub Kota Bandung, Dishub Pemprov Jabar, Kemenhub (BPTD), PT KAI, PT KCIC, dan koperasi angkot (Kobanter/Kobusi), melayani 1,54 juta pemilik kendaraan serta jutaan komuter aglomerasi Cekungan Bandung.</p>
+          </div>
+          <div class="p-5 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+            <span class="text-xs font-bold text-angkot-600 dark:text-amber-400">WHERE &bull; SIMPUL & KORIDOR KRITIS</span>
+            <h4 class="font-display font-bold text-base mt-1 mb-2 text-slate-900 dark:text-white">Gerbang Antarmoda & Titik Padat</h4>
+            <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">Simpul utama berpusat di Terminal Leuwipanjang, Terminal Cicaheum, Stasiun Bandung, Stasiun Padalarang, Stasiun Tegalluar Summarecon, dan Bandara Husein. Ruas terpadat: Pasteur, Soekarno-Hatta, Dago, dan Kiaracondong.</p>
+          </div>
+          <div class="p-5 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+            <span class="text-xs font-bold text-purple-600 dark:text-purple-400">WHEN &bull; JAM OPERASIONAL & LINIMASA</span>
+            <h4 class="font-display font-bold text-base mt-1 mb-2 text-slate-900 dark:text-white">Jadwal Harian & Momentum 2026–2027</h4>
+            <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">MJT beroperasi 04.30–20.30 WIB (puncak macet 06.30–09.00 & 16.00–19.30 WIB). Maret–Nov 2026: pembangunan 232 halte BRT; Agustus/September 2026: reaktivasi Bandara Husein; 2027: operasi penuh 20 jalur BRT Bandung Raya.</p>
+          </div>
+          <div class="p-5 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+            <span class="text-xs font-bold text-rose-600 dark:text-rose-400">WHY &bull; AKAR KRISIS & URGENSI</span>
+            <h4 class="font-display font-bold text-base mt-1 mb-2 text-slate-900 dark:text-white">Ketimpangan Rasio Jalan vs Kendaraan</h4>
+            <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">Panjang jalan Kota Bandung stagnan di 1.172,78 km, sementara kendaraan pribadi menembus 1,54 juta unit (2,95 juta di Bandung Raya). Tanpa reformasi angkutan massal, kerugian ekonomi akibat kemacetan terus membengkak.</p>
+          </div>
+          <div class="p-5 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+            <span class="text-xs font-bold text-cyan-600 dark:text-cyan-400">HOW &bull; CARA PAKAI & SOLUSI SISTEM</span>
+            <h4 class="font-display font-bold text-base mt-1 mb-2 text-slate-900 dark:text-white">Integrasi Non-Tunai & Rerouting Angkot</h4>
+            <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">Penumpang memakai KUE (e-Money, Flazz, Brizzi, TapCash) atau QRIS/QRIS Tap untuk MJT (Rp4.900/Rp2.000), integrasi gratis Whoosh + KA Feeder menuju sisi barat Stasiun Bandung, serta konversi angkot menjadi pengumpan BRT.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- 4. DATA STORYTELLING & VISUALISASI INTERAKTIF (CHART.JS)  -->
+  <!-- ========================================================= -->
+  <section id="data-kemacetan" class="py-16 md:py-24">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <!-- Section Header -->
+      <div class="max-w-3xl mb-14">
+        <span class="text-xs font-bold uppercase tracking-widest text-eco-600 dark:text-eco-400 block mb-2">
+          Visualisasi Data Terverifikasi
+        </span>
+        <h2 class="font-display font-extrabold text-2xl sm:text-4xl text-slate-900 dark:text-white mb-4">
+          Tiga Babak Cerita di Balik Angka Mobilitas Bandung
+        </h2>
+        <p class="text-slate-600 dark:text-slate-300 text-sm sm:text-base leading-relaxed">
+          Data statistik resmi dari BPS Provinsi Jawa Barat, TomTom Traffic Index, dan Dinas Perhubungan Kota Bandung mengungkap mengapa peralihan ke transportasi massal bukan lagi pilihan, melainkan keharusan.
+        </p>
+      </div>
+
+      <!-- BAB 1: Ledakan Kendaraan vs Kapasitas Jalan -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center mb-16 p-6 sm:p-8 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+        <div class="lg:col-span-6 space-y-4">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-bandung-500/10 text-bandung-600 dark:text-bandung-400">
+            BAB 1 &bull; KETIMPANGAN KAPASITAS RUANG
+          </div>
+          <h3 class="font-display font-extrabold text-xl sm:text-2xl text-slate-900 dark:text-white">
+            Ledakan 1,54 Juta Kendaraan di Atas 1.172,78 Km Jalan
+          </h3>
+          <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+            Berdasarkan catatan <strong class="text-slate-900 dark:text-white">BPS Provinsi Jawa Barat</strong>, jumlah kendaraan bermotor yang terdaftar di Kota Bandung mencapai <strong class="text-bandung-600 dark:text-bandung-400">1.543.517 unit</strong>—dan melonjak hingga <strong class="text-slate-900 dark:text-white">2,95 juta unit</strong> jika menghitung aglomerasi Bandung Raya (Kab. Bandung, Bandung Barat, dan Kota Cimahi).
+          </p>
+          <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+            Sebanyak <strong class="text-slate-900 dark:text-white">71,4% (~1,10 juta unit)</strong> di antaranya adalah sepeda motor, disusul mobil penumpang <strong class="text-slate-900 dark:text-white">24,1% (~372,8 ribu unit)</strong>. Jika seluruh kendaraan di Kota Bandung berbaris bersamaan di jalan raya kota sepanjang <strong>1.172,78 km</strong>, kapasitas ruang jalan langsung terlampaui berkali-kali lipat.
+          </p>
+          <div class="pt-2 flex flex-wrap gap-3 text-xs font-medium text-slate-500 dark:text-slate-400">
+            <span class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800">Motor: ~1.102.000 unit (71,4%)</span>
+            <span class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800">Mobil Penumpang: ~372.800 unit (24,1%)</span>
+            <span class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800">Truk & Bus: ~71.500 unit (4,5%)</span>
+          </div>
+        </div>
+        <div class="lg:col-span-6">
+          <div class="p-4 sm:p-6 rounded-2xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/80 dark:border-slate-800">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-bold text-slate-700 dark:text-slate-200">Komposisi Kendaraan Bermotor Kota Bandung</span>
+              <span class="text-[11px] text-slate-500 dark:text-slate-400">Sumber: BPS Jabar</span>
+            </div>
+            <div class="relative h-64 sm:h-72 w-full">
+              <canvas id="chartKendaraan"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BAB 2: Peta Kemacetan Indonesia — Bandung Lampaui Jakarta -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center mb-16 p-6 sm:p-8 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+        <div class="lg:col-span-6 order-2 lg:order-1">
+          <div class="p-4 sm:p-6 rounded-2xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/80 dark:border-slate-800">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-bold text-slate-700 dark:text-slate-200">Indeks Tingkat Kemacetan Kota Besar Indonesia (%)</span>
+              <span class="text-[11px] text-slate-500 dark:text-slate-400">Sumber: TomTom Traffic Index</span>
+            </div>
+            <div class="relative h-64 sm:h-72 w-full">
+              <canvas id="chartKemacetan"></canvas>
+            </div>
+          </div>
+        </div>
+        <div class="lg:col-span-6 space-y-4 order-1 lg:order-2">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-rose-500/10 text-rose-600 dark:text-rose-400">
+            BAB 2 &bull; PETA KEMACETAN NASIONAL
+          </div>
+          <h3 class="font-display font-extrabold text-xl sm:text-2xl text-slate-900 dark:text-white">
+            Bandung Lampaui Jakarta sebagai Kota Termacet di Indonesia
+          </h3>
+          <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+            Data telemetri <strong class="text-slate-900 dark:text-white">TomTom Traffic Index</strong> menempatkan Kota Bandung di peringkat teratas kota termacet di Indonesia dengan tingkat kemacetan <strong class="text-rose-600 dark:text-rose-400">64,1%</strong>, melampaui Jakarta (<strong class="text-slate-900 dark:text-white">59,8%</strong>), Medan (<strong class="text-slate-900 dark:text-white">54,7%</strong>), dan Palembang (<strong class="text-slate-900 dark:text-white">52,7%</strong>).
+          </p>
+          <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+            Kecepatan rata-rata kendaraan di pusat Kota Bandung merosot ke angka <strong class="text-slate-900 dark:text-white">18,5 km/jam</strong>. Karakteristik jalan peninggalan kolonial yang sempit dan pola grid terpusat membuat arus wisatawan akhir pekan maupun komuter harian mudah terkunci di titik-titik botol (<em>bottleneck</em>).
+          </p>
+          <div class="p-3.5 rounded-xl bg-rose-500/5 border border-rose-500/20 text-xs text-slate-700 dark:text-slate-300">
+            <strong>Dampak Nyata:</strong> Setiap pengendara di Bandung rata-rata kehilangan lebih dari <strong>100+ jam per tahun</strong> terjebak kemacetan pada jam sibuk pagi dan sore.
+          </div>
+        </div>
+      </div>
+
+      <!-- BAB 3: Transisi Angkot Konvensional ke Bus Modern -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center p-6 sm:p-8 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+        <div class="lg:col-span-6 space-y-4">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-eco-500/10 text-eco-600 dark:text-eco-400">
+            BAB 3 &bull; REFORMASI ANGKUTAN MASSAL
+          </div>
+          <h3 class="font-display font-extrabold text-xl sm:text-2xl text-slate-900 dark:text-white">
+            Transisi dari 1.958 Angkot Konvensional ke 450 Armada BRT Modern
+          </h3>
+          <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+            Menurut portal <strong class="text-slate-900 dark:text-white">Manajemen Angkutan Dishub Kota Bandung</strong>, tulang punggung angkutan jalan kota selama puluhan tahun ditopang oleh <strong class="text-angkot-600 dark:text-amber-400">1.958 unit angkot aktif</strong>, dilengkapi <strong class="text-slate-900 dark:text-white">7 bus wisata Bandros</strong> dan <strong class="text-slate-900 dark:text-white">435 unit sepeda publik BOSEH</strong>.
+          </p>
+          <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+            Melalui skema <strong class="text-eco-600 dark:text-eco-400">BRT Metropolitan Bandung Raya</strong> yang sedang dibangun sepanjang 2026 menuju operasi penuh 2027, pemerintah menyiapkan <strong class="text-slate-900 dark:text-white">450 armada bus modern</strong> (termasuk bus listrik) pada 20 jalur terintegrasi dengan target kapasitas angkut mencapai <strong class="text-bandung-600 dark:text-bandung-400">238.277 penumpang per hari</strong>—sekaligus merangkul sopir dan operator angkot ke dalam sistem pengumpan (<em>feeder</em>).
+          </p>
+        </div>
+        <div class="lg:col-span-6">
+          <div class="p-4 sm:p-6 rounded-2xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/80 dark:border-slate-800">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-bold text-slate-700 dark:text-slate-200">Armada Eksisting vs Proyeksi BRT Bandung Raya</span>
+              <span class="text-[11px] text-slate-500 dark:text-slate-400">Sumber: Dishub Bandung</span>
+            </div>
+            <div class="relative h-64 sm:h-72 w-full">
+              <canvas id="chartArmada"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- 5. DIREKTORI & PENCARIAN INTERAKTIF MODA TRANSPORTASI     -->
+  <!-- ========================================================= -->
+  <section id="moda-koridor" class="py-16 md:py-24 bg-white dark:bg-slate-900/60 border-y border-slate-200/80 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <!-- Section Header -->
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+        <div class="max-w-2xl">
+          <span class="text-xs font-bold uppercase tracking-widest text-angkot-600 dark:text-amber-400 block mb-2">
+            Panduan Rute, Tarif & Jadwal 2026
+          </span>
+          <h2 class="font-display font-extrabold text-2xl sm:text-4xl text-slate-900 dark:text-white mb-3">
+            Direktori Interaktif Moda & Koridor Bandung
+          </h2>
+          <p class="text-slate-600 dark:text-slate-300 text-sm sm:text-base">
+            Cari koridor Metro Jabar Trans, Trans Metro Bandung, Whoosh + KA Feeder, Commuter Line, Angkot/Bandros/BOSEH, hingga jadwal penerbangan Bandung secara real-time.
+          </p>
+        </div>
+
+        <!-- Counter Badge -->
+        <div class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 self-start md:self-auto">
+          <i data-lucide="filter" class="w-4 h-4 text-bandung-600"></i>
+          <span>Menampilkan <strong id="result-count" class="text-bandung-600 dark:text-bandung-400">14</strong> layanan terverifikasi</span>
+        </div>
+      </div>
+
+      <!-- Search & Filter Controls -->
+      <div class="flex flex-col lg:flex-row gap-4 mb-8">
+        <!-- Real-time Search Input -->
+        <div class="relative flex-1">
+          <i data-lucide="search" class="w-5 h-5 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          <input
+            id="koridor-search"
+            type="text"
+            placeholder="Cari rute, stasiun, halte, atau tujuan (misal: Leuwipanjang, Dago, Whoosh, Jatinangor, Husein)..."
+            class="w-full pl-12 pr-10 py-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-bandung-500 transition-all"
+          />
+          <button id="clear-search" type="button" class="hidden absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+            <i data-lucide="x-circle" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <!-- Category Filter Pills -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button data-filter="all" class="filter-moda-btn active px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-bandung-600 text-white shadow-sm transition-all">
+            Semua Moda
+          </button>
+          <button data-filter="bus" class="filter-moda-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all">
+            Bus BRT / MJT & TMB
+          </button>
+          <button data-filter="rail" class="filter-moda-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all">
+            Kereta Api & Whoosh
+          </button>
+          <button data-filter="micro" class="filter-moda-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all">
+            Angkot & Wisata / Sepeda
+          </button>
+          <button data-filter="air" class="filter-moda-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all">
+            Penerbangan
+          </button>
+        </div>
+      </div>
+
+      <!-- Cards Grid -->
+      <div id="moda-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- Populated dynamically via JS -->
+      </div>
+
+      <!-- Empty State -->
+      <div id="moda-empty" class="hidden text-center py-14 px-4 rounded-3xl bg-slate-50 dark:bg-slate-900 border border-dashed border-slate-300 dark:border-slate-700">
+        <i data-lucide="search-x" class="w-10 h-10 text-slate-400 mx-auto mb-3"></i>
+        <h3 class="font-display font-bold text-lg text-slate-800 dark:text-white mb-1">Rute atau Moda Tidak Ditemukan</h3>
+        <p class="text-sm text-slate-500 dark:text-slate-400 mb-4">Coba kata kunci lain seperti "Dago", "Soreang", "Padalarang", atau reset filter kategori.</p>
+        <button id="reset-filter-btn" type="button" class="px-4 py-2 rounded-xl bg-bandung-600 text-white text-xs font-semibold hover:bg-bandung-700">
+          Reset Pencarian & Filter
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- 6. TRANSFORMASI BRT BANDUNG RAYA & REAKTIVASI BANDARA     -->
+  <!-- ========================================================= -->
+  <section id="transformasi-2026" class="py-16 md:py-24">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="max-w-3xl mb-12">
+        <span class="text-xs font-bold uppercase tracking-widest text-bandung-600 dark:text-bandung-400 block mb-2">
+          Peta Jalan Infrastruktur 2026–2027
+        </span>
+        <h2 class="font-display font-extrabold text-2xl sm:text-4xl text-slate-900 dark:text-white mb-4">
+          Transformasi BRT Metropolitan & Konektivitas Udara
+        </h2>
+        <p class="text-slate-600 dark:text-slate-300 text-sm sm:text-base leading-relaxed">
+          Tahun 2026 menjadi fase eksekusi konstruksi fisik terbesar dalam sejarah transportasi massal Cekungan Bandung, beriringan dengan kembalinya konektivitas udara di pusat kota.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <!-- Card 1: Proyek Strategis BRT Bandung Raya -->
+        <div class="p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-bandung-900 via-slate-900 to-slate-950 text-white border border-bandung-700/50 shadow-xl relative overflow-hidden">
+          <div class="absolute -right-10 -bottom-10 w-52 h-52 rounded-full bg-bandung-500/20 blur-2xl pointer-events-none"></div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-bandung-500/20 text-bandung-300 border border-bandung-400/30 mb-4">
+            <i data-lucide="milestone" class="w-3.5 h-3.5"></i>
+            PROYEK STRATEGIS NASIONAL & DAERAH
+          </div>
+          <h3 class="font-display font-extrabold text-2xl mb-3">
+            BRT Metropolitan Bandung Raya (Target Rampung 2027)
+          </h3>
+          <p class="text-sm text-slate-300 leading-relaxed mb-6">
+            Dinas Perhubungan Kota Bandung bersama Kemenhub dan Pemprov Jabar membangun jalur khusus (<em>dedicated lane</em>) sepanjang <strong class="text-white">21 km</strong> dan <strong class="text-white">232 titik halte</strong> modern sejak Maret–November 2026.
+          </p>
+
+          <div class="grid grid-cols-2 gap-3.5 mb-6">
+            <div class="p-4 rounded-2xl bg-white/5 border border-white/10">
+              <div class="font-display font-extrabold text-2xl text-bandung-400">20 Jalur</div>
+              <div class="text-xs text-slate-300 mt-1">Koridor utama & pengumpan terintegrasi se-Bandung Raya</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-white/5 border border-white/10">
+              <div class="font-display font-extrabold text-2xl text-eco-400">450 Bus</div>
+              <div class="text-xs text-slate-300 mt-1">Armada modern rendah emisi & bus listrik</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-white/5 border border-white/10">
+              <div class="font-display font-extrabold text-2xl text-amber-400">238.277</div>
+              <div class="text-xs text-slate-300 mt-1">Target kapasitas penumpang harian</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-white/5 border border-white/10">
+              <div class="font-display font-extrabold text-2xl text-cyan-300">232 Halte</div>
+              <div class="text-xs text-slate-300 mt-1">Dilengkapi akses difabel & tapping non-tunai</div>
+            </div>
+          </div>
+
+          <div class="text-xs text-slate-400 flex items-center gap-2">
+            <i data-lucide="info" class="w-4 h-4 text-bandung-400 shrink-0"></i>
+            <span>Sumber: Rilis Resmi Dinas Perhubungan Kota Bandung (Maret–November 2026).</span>
+          </div>
+        </div>
+
+        <!-- Card 2: Dual-Airport Strategy & Integrasi Rel Cepat -->
+        <div class="flex flex-col gap-6">
+          <!-- Bandara Husein & Kertajati -->
+          <div class="p-6 sm:p-7 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex-1">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-angkot-500/15 text-angkot-600 dark:text-amber-400">
+                <i data-lucide="plane" class="w-3.5 h-3.5"></i>
+                KONEKTIVITAS UDARA 2026
+              </span>
+              <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Pemprov Jabar & Pemkot Bandung</span>
+            </div>
+            <h3 class="font-display font-bold text-xl text-slate-900 dark:text-white mb-2.5">
+              Reaktivasi Bandara Husein Sastranegara & Sinergi Kertajati
+            </h3>
+            <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
+              Mulai <strong>Agustus/September 2026</strong>, Bandara Internasional Husein Sastranegara kembali mengaktifkan penerbangan komersial domestik rute jarak pendek/menengah untuk mendongkrak pariwisata dan mobilitas bisnis langsung di jantung Kota Bandung. Sementara itu, <strong>Bandara Internasional Kertajati (BIJB)</strong> tetap difokuskan untuk penerbangan haji, umrah, dan rute jarak jauh dengan dukungan akses Tol Cisumdawu.
+            </p>
+            <div class="flex flex-wrap gap-2 text-xs font-semibold">
+              <span class="px-3 py-1 rounded-lg bg-bandung-500/10 text-bandung-700 dark:text-bandung-300">Husein: Rute Domestik & Bisnis Pusat Kota</span>
+              <span class="px-3 py-1 rounded-lg bg-eco-500/10 text-eco-700 dark:text-eco-300">Kertajati: Haji, Umrah & Jarak Jauh</span>
+            </div>
+          </div>
+
+          <!-- Integrasi Whoosh + KA Feeder Update 2026 -->
+          <div class="p-6 sm:p-7 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex-1">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-eco-500/10 text-eco-600 dark:text-eco-400">
+                <i data-lucide="train-front" class="w-3.5 h-3.5"></i>
+                UPDATE KERETA CEPAT 2026
+              </span>
+              <span class="text-xs font-medium text-slate-500 dark:text-slate-400">PT KCIC & PT KAI</span>
+            </div>
+            <h3 class="font-display font-bold text-xl text-slate-900 dark:text-white mb-2.5">
+              Jakarta–Bandung 45 Menit via Whoosh & Ruang Tunggu Baru Stasiun Bandung
+            </h3>
+            <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+              Pemegang tiket Kereta Cepat <strong>Whoosh</strong> (Halim–Padalarang–Tegalluar Summarecon) mendapatkan fasilitas <strong>KA Feeder gratis</strong> rute Padalarang–Cimahi–Stasiun Bandung (±18 menit). Per <strong>Maret 2026</strong>, PT KCIC dan PT KAI mengoperasikan akses ruang tunggu baru terintegrasi di <strong>sisi barat Stasiun Bandung</strong> untuk memperlancar perpindahan penumpang ke angkutan kota.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- 7. VERIFIKASI DATA & DAFTAR SUMBER RESMI (ANTI-HOAX)      -->
+  <!-- ========================================================= -->
+  <section id="sumber-data" class="py-16 md:py-24 bg-slate-100/80 dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+        <div class="max-w-3xl">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-eco-500/15 text-eco-700 dark:text-eco-300 border border-eco-500/30 mb-3">
+            <i data-lucide="shield-check" class="w-4 h-4"></i>
+            STANDAR JURNALISME DATA & ANTI-MISINFORMASI
+          </div>
+          <h2 class="font-display font-extrabold text-2xl sm:text-4xl text-slate-900 dark:text-white mb-3">
+            Verifikasi Data & Daftar Sumber Resmi
+          </h2>
+          <p class="text-slate-600 dark:text-slate-300 text-sm sm:text-base leading-relaxed">
+            Seluruh statistik, tarif, jumlah armada, dan jadwal proyek dalam laporan interaktif ini bersumber langsung dari publikasi resmi pemerintah, operator transportasi, dan lembaga riset lalu lintas bereputasi.
+          </p>
+        </div>
+      </div>
+
+      <!-- 8 Verified Official Sources Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+        <!-- Source 1 -->
+        <div class="p-5 rounded-2xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex items-start gap-4">
+          <div class="w-9 h-9 rounded-xl bg-bandung-500/10 text-bandung-600 dark:text-bandung-400 font-display font-extrabold text-sm flex items-center justify-center shrink-0">
+            01
+          </div>
+          <div>
+            <h3 class="font-display font-bold text-base text-slate-900 dark:text-white">
+              Open Data Kota Bandung & Manajemen Angkutan Dishub
+            </h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 mb-2">
+              Dinas Perhubungan Kota Bandung &bull; Pembaruan Data Armada 2026
+            </p>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mb-2">
+              Rujukan jumlah 1.958 unit angkot aktif, 7 unit bus wisata Bandros, dan 435 unit sepeda publik BOSEH.
+            </p>
+            <div class="flex flex-wrap gap-2 text-xs font-mono text-bandung-600 dark:text-bandung-400">
+              <span class="px-2 py-0.5 rounded bg-bandung-50 dark:bg-bandung-950 border border-bandung-200 dark:border-bandung-800">opendata.bandung.go.id</span>
+              <span class="px-2 py-0.5 rounded bg-bandung-50 dark:bg-bandung-950 border border-bandung-200 dark:border-bandung-800">angkutandishub.bandung.go.id</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Source 2 -->
+        <div class="p-5 rounded-2xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex items-start gap-4">
+          <div class="w-9 h-9 rounded-xl bg-bandung-500/10 text-bandung-600 dark:text-bandung-400 font-display font-extrabold text-sm flex items-center justify-center shrink-0">
+            02
+          </div>
+          <div>
+            <h3 class="font-display font-bold text-base text-slate-900 dark:text-white">
+              Dinas Perhubungan Kota Bandung (Rilis Proyek BRT)
+            </h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 mb-2">
+              Pemerintah Kota Bandung &bull; Maret – November 2026
+            </p>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mb-2">
+              Rujukan pembangunan fisik 232 halte BRT, jalur khusus 21 km, target 450 bus, dan proyeksi 238.277 penumpang/hari menuju 2027.
+            </p>
+            <span class="inline-block text-xs font-mono px-2 py-0.5 rounded bg-bandung-50 dark:bg-bandung-950 text-bandung-600 dark:text-bandung-400 border border-bandung-200 dark:border-bandung-800">dishub.bandung.go.id</span>
+          </div>
+        </div>
+
+        <!-- Source 3 -->
+        <div class="p-5 rounded-2xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex items-start gap-4">
+          <div class="w-9 h-9 rounded-xl bg-eco-500/10 text-eco-600 dark:text-eco-400 font-display font-extrabold text-sm flex items-center justify-center shrink-0">
+            03
+          </div>
+          <div>
+            <h3 class="font-display font-bold text-base text-slate-900 dark:text-white">
+              Dishub Provinsi Jawa Barat & Portal Metro Jabar Trans
+            </h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 mb-2">
+              Pemerintah Provinsi Jawa Barat &bull; Operasional 2026
+            </p>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mb-2">
+              Rujukan 6 koridor utama + 2 feeder MJT, jam operasional 04.30–20.30 WIB, serta tarif Rp4.900 (Umum) & Rp2.000 (Khusus) berbasis KUE/QRIS.
+            </p>
+            <div class="flex flex-wrap gap-2 text-xs font-mono text-eco-600 dark:text-eco-400">
+              <span class="px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950 border border-emerald-200 dark:border-emerald-800">dishub.jabarprov.go.id</span>
+              <span class="px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950 border border-emerald-200 dark:border-emerald-800">mjt.trans.my.id</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Source 4 -->
+        <div class="p-5 rounded-2xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex items-start gap-4">
+          <div class="w-9 h-9 rounded-xl bg-eco-500/10 text-eco-600 dark:text-eco-400 font-display font-extrabold text-sm flex items-center justify-center shrink-0">
+            04
+          </div>
+          <div>
+            <h3 class="font-display font-bold text-base text-slate-900 dark:text-white">
+              Badan Pusat Statistik (BPS) Prov. Jawa Barat & Kota Bandung
+            </h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 mb-2">
+              Publikasi Daerah Dalam Angka & Statistik Transportasi (2025/2026)
+            </p>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mb-2">
+              Rujukan populasi 1.543.517 unit kendaraan bermotor di Kota Bandung (2,95 juta di Bandung Raya) serta panjang jaringan jalan 1.172,78 km.
+            </p>
+            <span class="inline-block text-xs font-mono px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950 text-eco-600 dark:text-eco-400 border border-emerald-200 dark:border-emerald-800">jabar.bps.go.id</span>
+          </div>
+        </div>
+
+        <!-- Source 5 -->
+        <div class="p-5 rounded-2xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex items-start gap-4">
+          <div class="w-9 h-9 rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400 font-display font-extrabold text-sm flex items-center justify-center shrink-0">
+            05
+          </div>
+          <div>
+            <h3 class="font-display font-bold text-base text-slate-900 dark:text-white">
+              TomTom Traffic Index (Global Traffic Report)
+            </h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 mb-2">
+              TomTom International BV &bull; Data Telemetri Lalu Lintas Kota
+            </p>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mb-2">
+              Rujukan indeks kemacetan Kota Bandung sebesar 64,1% (#1 tertinggi di Indonesia dibanding Jakarta 59,8%, Medan 54,7%, Palembang 52,7%) dan kecepatan rata-rata 18,5 km/jam.
+            </p>
+            <span class="inline-block text-xs font-mono px-2 py-0.5 rounded bg-rose-50 dark:bg-rose-950 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800">tomtom.com/traffic-index</span>
+          </div>
+        </div>
+
+        <!-- Source 6 -->
+        <div class="p-5 rounded-2xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex items-start gap-4">
+          <div class="w-9 h-9 rounded-xl bg-angkot-500/15 text-angkot-600 dark:text-amber-400 font-display font-extrabold text-sm flex items-center justify-center shrink-0">
+            06
+          </div>
+          <div>
+            <h3 class="font-display font-bold text-base text-slate-900 dark:text-white">
+              PT Kereta Cepat Indonesia China (KCIC) & PT KAI
+            </h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 mb-2">
+              Rilis Operasional Whoosh & KA Feeder &bull; Maret 2026
+            </p>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mb-2">
+              Rujukan operasional Kereta Cepat Whoosh (350 km/jam), integrasi gratis KA Feeder Padalarang–Bandung, dan pembukaan akses ruang tunggu baru sisi barat Stasiun Bandung.
+            </p>
+            <span class="inline-block text-xs font-mono px-2 py-0.5 rounded bg-amber-50 dark:bg-amber-950 text-angkot-600 dark:text-amber-400 border border-amber-200 dark:border-amber-800">kcic.co.id</span>
+          </div>
+        </div>
+
+        <!-- Source 7 -->
+        <div class="p-5 rounded-2xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex items-start gap-4">
+          <div class="w-9 h-9 rounded-xl bg-angkot-500/15 text-angkot-600 dark:text-amber-400 font-display font-extrabold text-sm flex items-center justify-center shrink-0">
+            07
+          </div>
+          <div>
+            <h3 class="font-display font-bold text-base text-slate-900 dark:text-white">
+              Portal Resmi Pemprov Jawa Barat & Pemkot Bandung
+            </h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 mb-2">
+              Siaran Pers Kebijakan Transportasi & Konektivitas Udara &bull; 2026
+            </p>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mb-2">
+              Rujukan kebijakan reaktivasi penerbangan komersial Bandara Internasional Husein Sastranegara (Agustus/September 2026) serta pembagian peran dengan BIJB Kertajati.
+            </p>
+            <div class="flex flex-wrap gap-2 text-xs font-mono text-angkot-600 dark:text-amber-400">
+              <span class="px-2 py-0.5 rounded bg-amber-50 dark:bg-amber-950 border border-amber-200 dark:border-amber-800">jabarprov.go.id</span>
+              <span class="px-2 py-0.5 rounded bg-amber-50 dark:bg-amber-950 border border-amber-200 dark:border-amber-800">bandung.go.id</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Source 8 -->
+        <div class="p-5 rounded-2xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex items-start gap-4">
+          <div class="w-9 h-9 rounded-xl bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 font-display font-extrabold text-sm flex items-center justify-center shrink-0">
+            08
+          </div>
+          <div>
+            <h3 class="font-display font-bold text-base text-slate-900 dark:text-white">
+              Transport for Bandung (Komunitas & Pemetaan Transit)
+            </h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 mb-2">
+              Peta Jaringan Transportasi Umum Cekungan Bandung &bull; Januari 2026
+            </p>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mb-2">
+              Rujukan pemetaan integrasi rute antarmoda antara koridor MJT, TMB, DAMRI, Commuter Line Bandung Raya, dan titik transit strategis.
+            </p>
+            <span class="inline-block text-xs font-mono px-2 py-0.5 rounded bg-cyan-50 dark:bg-cyan-950 text-cyan-600 dark:text-cyan-400 border border-cyan-200 dark:border-cyan-800">transportforbandung.org</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- FOOTER                                                    -->
+  <!-- ========================================================= -->
+  <footer class="py-10 bg-white dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
+      <div class="flex items-center gap-2.5">
+        <span class="w-2.5 h-2.5 rounded-full bg-eco-500"></span>
+        <span><strong>Mobilitas Bandung 2026</strong> &mdash; Storytelling Data Transportasi Terverifikasi (5W+1H).</span>
+      </div>
+      <div>
+        Disusun berdasarkan data publik BPS Jabar, Dishub Bandung, Dishub Jabar, KCIC &amp; TomTom Index.
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========================================================= -->
+  <!-- JAVASCRIPT LOGIC: INTERACTIVITY, CHARTS & THEME TOGGLE    -->
+  <!-- ========================================================= -->
+  <script>
+    // Initialize Lucide Icons
+    lucide.createIcons();
+
+    // -----------------------------------------------------------
+    // 1. DATA UNTUK KERANGKA 5W+1H
+    // -----------------------------------------------------------
+    const data5W1H = {
+      what: {
+        badge: 'WHAT • APA SAJA EKOSISTEM TRANSPORTASINYA?',
+        badgeColor: 'bg-bandung-500/10 text-bandung-600 dark:text-bandung-400',
+        title: 'Empat Pilar Moda Transportasi Cekungan Bandung di Tahun 2026',
+        lead: 'Ekosistem mobilitas Kota Bandung tidak lagi bertumpu pada satu jenis kendaraan, melainkan terbagi ke dalam empat matra transportasi yang saling terhubung:',
+        points: [
+          {
+            icon: 'bus-front',
+            heading: 'Angkutan Jalan Modern (Bus BRT & Kota)',
+            desc: 'Dipimpin oleh Metro Jabar Trans (MJT) dengan 6 koridor utama dan 2 rute feeder ber-AC dan pembayaran non-tunai, didukung Trans Metro Bandung (TMB) serta bus DAMRI perkotaan.'
+          },
+          {
+            icon: 'train-front',
+            heading: 'Transportasi Berbasis Rel (Cepat & Komuter)',
+            desc: 'Kereta Cepat Whoosh (Jakarta–Padalarang–Tegalluar) yang terhubung dengan KA Feeder gratis ke pusat kota, serta Commuter Line Bandung Raya & Garut yang melintasi poros barat–timur.'
+          },
+          {
+            icon: 'car',
+            heading: 'Angkutan Eksisting, Wisata & Mikromobilitas',
+            desc: 'Sebanyak 1.958 armada angkot aktif yang sedang ditata ulang menjadi pengumpan, 7 unit bus wisata ikonik Bandros, dan 435 unit sepeda berbagi publik BOSEH di titik pusat kota.'
+          },
+          {
+            icon: 'plane',
+            heading: 'Transportasi Udara & Konektivitas Tol',
+            desc: 'Bandara Internasional Husein Sastranegara (reaktivasi penerbangan domestik jarak pendek/menengah mulai Agustus/September 2026) yang bersinergi dengan BIJB Kertajati via Tol Cisumdawu.'
+          }
+        ],
+        highlightBox: 'Catatan Fakta: Total panjang jaringan jalan di Kota Bandung tercatat 1.172,78 km (BPS Jabar) yang menopang pergerakan lebih dari 1,54 juta kendaraan terdaftar di dalam kota.'
+      },
+      who: {
+        badge: 'WHO • SIAPA PEMANGKU KEPENTINGAN & PENGGUNANYA?',
+        badgeColor: 'bg-eco-500/10 text-eco-600 dark:text-eco-400',
+        title: 'Kolaborasi Lintas Lembaga dan Jutaan Pelaku Perjalanan Harian',
+        lead: 'Pengelolaan transportasi di Bandung melibatkan pembagian kewenangan antara pemerintah kota, provinsi, pusat, BUMN, hingga koperasi angkutan lokal:',
+        points: [
+          {
+            icon: 'building-2',
+            heading: 'Pemerintah Kota Bandung (Dishub Kota Bandung)',
+            desc: 'Bertanggung jawab atas manajemen lalu lintas dalam kota, TMB, penataan 1.958 angkot, bus Bandros, sepeda BOSEH, serta konstruksi fisik 232 halte BRT.'
+          },
+          {
+            icon: 'landmark',
+            heading: 'Pemprov Jawa Barat & Kementerian Perhubungan',
+            desc: 'Dishub Jabar mengelola operasional Metro Jabar Trans (MJT) lintas wilayah aglomerasi, sementara Kemenhub (BPTD) mendukung pendanaan infrastruktur BRT Metropolitan Bandung Raya.'
+          },
+          {
+            icon: 'train',
+            heading: 'Operator BUMN, Swasta & Koperasi Angkot',
+            desc: 'PT KAI (Commuter Line & KA Feeder), PT KCIC (Whoosh), Perum DAMRI, Angkasa Pura Indonesia, serta koperasi pengemudi angkot (Kobanter Baru, Kobutri, Kopamas).'
+          },
+          {
+            icon: 'users',
+            heading: '1,54 Juta Pemilik Kendaraan & Komuter Aglomerasi',
+            desc: 'Masyarakat Kota Bandung (~2,5 juta jiwa) ditambah jutaan pekerja, mahasiswa (Jatinangor, Dipatiukur, Tamansari), serta jutaan wisatawan akhir pekan dari Jabodetabek.'
+          }
+        ],
+        highlightBox: 'Inklusi Sosial: Sistem MJT memberikan tarif khusus Rp2.000 bagi pelajar, mahasiswa, lanjut usia (lansia), dan penyandang disabilitas melalui registrasi kartu khusus.'
+      },
+      where: {
+        badge: 'WHERE • DI MANA SIMPUL UTAMA & KORIDOR KRITIS?',
+        badgeColor: 'bg-angkot-500/15 text-angkot-600 dark:text-amber-400',
+        title: 'Peta Simpul Antarmoda dan Titik Bottleneck Lalu Lintas',
+        lead: 'Pergerakan penumpang dan kendaraan di Cekungan Bandung terkonsentrasi pada simpul transit strategis dan koridor arteri utama:',
+        points: [
+          {
+            icon: 'navigation',
+            heading: 'Simpul Terminal & Bus Perkotaan',
+            desc: 'Terminal Leuwipanjang (gerbang barat/selatan & hub utama MJT Koridor 1, 4, 6), Terminal Cicaheum (gerbang timur), Halte Alun-Alun Bandung, serta Halte BEC & Dipatiukur.'
+          },
+          {
+            icon: 'train-front',
+            heading: 'Simpul Perkeretaapian Utama',
+            desc: 'Stasiun Bandung (hub pusat kota dengan ruang tunggu baru sisi barat untuk KA Feeder), Stasiun Kiaracondong, Stasiun Padalarang (hub Whoosh), dan Stasiun Tegalluar Summarecon.'
+          },
+          {
+            icon: 'alert-triangle',
+            heading: 'Koridor Rawan Kemacetan (Bottleneck)',
+            desc: 'Gerbang Tol Pasteur–Dr. Djunjunan, koridor Soekarno-Hatta (terutama simpang Kiaracondong & Buahbatu), kawasan wisata Dago (Ir. H. Juanda), Setiabudi–Lembang, serta Cibiru.'
+          },
+          {
+            icon: 'plane-takeoff',
+            heading: 'Gerbang Udara Pusat Kota',
+            desc: 'Bandara Husein Sastranegara di kawasan Cicendo (hanya ±15 menit dari Stasiun Bandung), memudahkan akses wisatawan langsung ke jantung kota.'
+          }
+        ],
+        highlightBox: 'Pembangunan Jalur Khusus: Koridor khusus BRT sepanjang 21 km difokuskan pada poros timur–barat dan pusat kota untuk memisahkan bus dari kemacetan kendaraan pribadi.'
+      },
+      when: {
+        badge: 'WHEN • KAPAN DINAMIKA HARIAN & LINIMASA 2026–2027?',
+        badgeColor: 'bg-purple-500/10 text-purple-600 dark:text-purple-400',
+        title: 'Ritme Jam Sibuk Harian dan Tonggak Transformasi 2026–2027',
+        lead: 'Memahami waktu operasional moda dan jadwal proyek konstruksi sangat penting agar perjalanan tidak terhambat:',
+        points: [
+          {
+            icon: 'clock',
+            heading: 'Jam Operasional Angkutan Massal Harian',
+            desc: 'Bus Metro Jabar Trans (MJT) beroperasi setiap hari pukul 04.30 – 20.30 WIB. Commuter Line Bandung Raya beroperasi mulai dini hari (±04.25 WIB) hingga larut malam (±23.30 WIB).'
+          },
+          {
+            icon: 'flame',
+            heading: 'Puncak Kemacetan Harian & Akhir Pekan',
+            desc: 'Hari kerja: Pagi pukul 06.30–09.00 WIB (arus sekolah & kantor) dan Sore pukul 16.00–19.30 WIB. Akhir pekan: Jumat sore hingga Minggu malam akibat arus wisata dari Tol Cipularang.'
+          },
+          {
+            icon: 'hammer',
+            heading: 'Maret – November 2026: Konstruksi Fisik BRT & Ruang Tunggu',
+            desc: 'Maret 2026 menandai pengoperasian ruang tunggu baru sisi barat Stasiun Bandung serta dimulainya pembangunan 232 titik halte BRT dan jalur khusus 21 km sepanjang tahun 2026.'
+          },
+          {
+            icon: 'calendar-check',
+            heading: 'Agustus/September 2026 & Target Penuh 2027',
+            desc: 'Reaktivasi penerbangan komersial Bandara Husein dimulai Agustus/September 2026, disusul operasi penuh 20 jalur dan 450 armada BRT Metropolitan Bandung Raya pada tahun 2027.'
+          }
+        ],
+        highlightBox: 'Tips Perjalanan 2026: Selama konstruksi 232 halte BRT berlangsung di beberapa ruas jalan utama, gunakan aplikasi peta real-time atau beralih ke MJT/Commuter Line.'
+      },
+      why: {
+        badge: 'WHY • MENGAPA KRISIS MACET TERJADI & REFORMASI MENDESAK?',
+        badgeColor: 'bg-rose-500/10 text-rose-600 dark:text-rose-400',
+        title: 'Akar Masalah Struktural: Pertumbuhan Jalan Nyaris Nol vs Ledakan Kendaraan',
+        lead: 'Status Bandung sebagai kota termacet di Indonesia (64,1% versi TomTom) lahir dari akumulasi faktor geografis, tata ruang, dan ketergantungan kendaraan pribadi:',
+        points: [
+          {
+            icon: 'trending-up',
+            heading: 'Ketimpangan Rasio Jalan dan Kendaraan',
+            desc: 'Penambahan panjang jalan kota (1.172,78 km) nyaris tidak bergerak karena keterbatasan lahan perkotaan, sementara kendaraan bermotor mencapai 1,54 juta unit (2,95 juta di Bandung Raya).'
+          },
+          {
+            icon: 'compass',
+            heading: 'Morfologi Cekungan & Jalan Bersejarah Sempit',
+            desc: 'Topografi cekungan membuat pergerakan dari pinggiran (Cimahi, Soreang, Baleendah, Jatinangor) menyempit masuk ke pusat kota dengan lebar jalan yang terbatas.'
+          },
+          {
+            icon: 'alert-octagon',
+            heading: 'Menurunnya Daya Tarik Angkot Konvensional',
+            desc: 'Sistem ngetem tanpa jadwal pasti dan rute yang tumpang tindih membuat warga beralih ke sepeda motor (71,4% dari total kendaraan) untuk mengejar kepastian waktu.'
+          },
+          {
+            icon: 'leaf',
+            heading: 'Urgensi Ekonomi, Emisi & Kualitas Hidup',
+            desc: 'Kecepatan rata-rata 18,5 km/jam menggerus produktivitas ekonomi dan meningkatkan polusi udara. Satu bus BRT mampu menggantikan puluhan mobil dan ratusan sepeda motor di jalan.'
+          }
+        ],
+        highlightBox: 'Data Kunci: Jika 238.277 penumpang/hari beralih ke BRT Bandung Raya pada 2027, beban volume kendaraan di koridor utama dapat ditekan secara signifikan.'
+      },
+      how: {
+        badge: 'HOW • BAGAIMANA CARA BERMOBILITAS & SOLUSI SISTEMNYA?',
+        badgeColor: 'bg-cyan-500/10 text-cyan-600 dark:text-cyan-400',
+        title: 'Panduan Praktis Naik Transportasi Publik Terintegrasi di Bandung',
+        lead: 'Masyarakat dan wisatawan kini dapat menjelajahi Bandung Raya secara efisien dan hemat dengan mengikuti langkah integrasi berikut:',
+        points: [
+          {
+            icon: 'credit-card',
+            heading: '1. Siapkan Pembayaran Non-Tunai (KUE / QRIS / QRIS Tap)',
+            desc: 'Seluruh bus Metro Jabar Trans (MJT) dan TMB tidak menerima uang tunai. Gunakan Kartu Uang Elektronik (e-Money Mandiri, Flazz BCA, Brizzi BRI, TapCash BNI) atau scan QRIS / QRIS Tap.'
+          },
+          {
+            icon: 'repeat',
+            heading: '2. Manfaatkan Integrasi Transit Antar-Koridor',
+            desc: 'Gunakan tarif flat Rp4.900 (Umum) atau Rp2.000 (Pelajar/Lansia/Difabel) untuk menjangkau koridor strategis seperti Leuwipanjang–Dago, Dipatiukur–Jatinangor, atau Alun-Alun–Kota Baru Parahyangan.'
+          },
+          {
+            icon: 'zap',
+            heading: '3. Kombinasi Whoosh + KA Feeder ke Pusat Kota',
+            desc: 'Dari Jakarta, turun di Stasiun Padalarang lalu langsung naik KA Feeder gratis (18 menit) menuju ruang tunggu baru sisi barat Stasiun Bandung, lalu lanjut jalan kaki atau naik MJT/BOSEH.'
+          },
+          {
+            icon: 'git-merge',
+            heading: '4. Strategi Rerouting Angkot Menjadi Feeder BRT',
+            desc: 'Pemerintah menata ulang 1.958 angkot agar tidak lagi bersaing di jalur utama bus, melainkan melayani jalan-jalan lingkungan perumahan menuju halte-halte BRT terdekat.'
+          }
+        ],
+        highlightBox: 'Aplikasi Pendukung: Unduh aplikasi MitraDarat / portal mjt.trans.my.id untuk memantau posisi bus Metro Jabar Trans secara langsung sebelum menuju halte.'
+      }
+    };
+
+    const tabButtons = document.querySelectorAll('.tab-5w1h-btn');
+    const tabContentEl = document.getElementById('tab-5w1h-content');
+
+    function render5W1HTab(key) {
+      const item = data5W1H[key];
+      if (!item) return;
+
+      tabContentEl.innerHTML = `
+        <div class="animate-fadeIn">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold ${item.badgeColor} mb-3">
+            ${item.badge}
+          </div>
+          <h3 class="font-display font-extrabold text-xl sm:text-3xl text-slate-900 dark:text-white mb-3">
+            ${item.title}
+          </h3>
+          <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed mb-7 max-w-4xl">
+            ${item.lead}
+          </p>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5 mb-6">
+            ${item.points.map(pt => `
+              <div class="p-5 rounded-2xl bg-white dark:bg-slate-950/80 border border-slate-200/90 dark:border-slate-800 flex items-start gap-4">
+                <div class="p-2.5 rounded-xl bg-bandung-500/10 text-bandung-600 dark:text-bandung-400 shrink-0 mt-0.5">
+                  <i data-lucide="${pt.icon}" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <h4 class="font-display font-bold text-base text-slate-900 dark:text-white mb-1.5">${pt.heading}</h4>
+                  <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">${pt.desc}</p>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="p-4 rounded-2xl bg-bandung-500/10 dark:bg-bandung-500/15 border border-bandung-500/25 flex items-start sm:items-center gap-3 text-xs sm:text-sm text-slate-800 dark:text-slate-200">
+            <i data-lucide="sparkles" class="w-5 h-5 text-bandung-600 dark:text-bandung-400 shrink-0"></i>
+            <span>${item.highlightBox}</span>
+          </div>
+        </div>
+      `;
+      lucide.createIcons();
+    }
+
+    tabButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        tabButtons.forEach(b => {
+          b.classList.remove('active', 'bg-bandung-600', 'text-white', 'border-bandung-600', 'shadow-md', 'shadow-bandung-600/20');
+          b.classList.add('bg-slate-50', 'dark:bg-slate-800', 'text-slate-700', 'dark:text-slate-200', 'border-slate-200', 'dark:border-slate-700');
+        });
+        btn.classList.add('active', 'bg-bandung-600', 'text-white', 'border-bandung-600', 'shadow-md', 'shadow-bandung-600/20');
+        btn.classList.remove('bg-slate-50', 'dark:bg-slate-800', 'text-slate-700', 'dark:text-slate-200', 'border-slate-200', 'dark:border-slate-700');
+        render5W1HTab(btn.dataset.tab);
+      });
+    });
+
+    // Initial render for WHAT tab
+    render5W1HTab('what');
+
+    // Toggle All 5W+1H Summary
+    const toggleAllBtn = document.getElementById('toggle-all-5w1h');
+    const allSummaryEl = document.getElementById('all-5w1h-summary');
+    toggleAllBtn.addEventListener('click', () => {
+      const isHidden = allSummaryEl.classList.contains('hidden');
+      if (isHidden) {
+        allSummaryEl.classList.remove('hidden');
+        allSummaryEl.classList.add('grid');
+        toggleAllBtn.querySelector('span').textContent = 'Sembunyikan Ringkasan Sekaligus';
+      } else {
+        allSummaryEl.classList.add('hidden');
+        allSummaryEl.classList.remove('grid');
+        toggleAllBtn.querySelector('span').textContent = 'Tampilkan Ringkasan Seluruh 5W+1H Sekaligus';
+      }
+    });
+
+    // -----------------------------------------------------------
+    // 2. DATA & FILTER DIREKTORI MODA TRANSPORTASI BANDUNG
+    // -----------------------------------------------------------
+    const modaTransportasi = [
+      {
+        category: 'bus',
+        badge: 'Metro Jabar Trans (MJT)',
+        badgeStyle: 'bg-bandung-500/10 text-bandung-600 dark:text-bandung-400',
+        title: 'Koridor 1: Leuwipanjang – Soreang (via Tol Soroja)',
+        route: 'Terminal Leuwipanjang • Tol Soroja • Pemkab Bandung Soreang • Gading Tutuka',
+        tarif: 'Rp4.900 (Umum) / Rp2.000 (Pelajar/Lansia/Difabel)',
+        jam: '04.30 – 20.30 WIB • Wajib Non-Tunai (KUE / QRIS / QRIS Tap)',
+        sumber: 'Dishub Jabar / mjt.trans.my.id'
+      },
+      {
+        category: 'bus',
+        badge: 'Metro Jabar Trans (MJT)',
+        badgeStyle: 'bg-bandung-500/10 text-bandung-600 dark:text-bandung-400',
+        title: 'Koridor 2: Alun-Alun Bandung – Kota Baru Parahyangan',
+        route: 'Alun-Alun Bandung • Sudirman • Cimahi • Padalarang • Kota Baru Parahyangan',
+        tarif: 'Rp4.900 (Umum) / Rp2.000 (Pelajar/Lansia/Difabel)',
+        jam: '04.30 – 20.30 WIB • Terhubung Stasiun Padalarang (Whoosh)',
+        sumber: 'Dishub Jabar / mjt.trans.my.id'
+      },
+      {
+        category: 'bus',
+        badge: 'Metro Jabar Trans (MJT)',
+        badgeStyle: 'bg-bandung-500/10 text-bandung-600 dark:text-bandung-400',
+        title: 'Koridor 3: Baleendah – BEC (Bandung Electronic Center)',
+        route: 'Baleendah • Bojongsoang • Buahbatu • Pelajar Pejuang • Merdeka • BEC',
+        tarif: 'Rp4.900 (Umum) / Rp2.000 (Pelajar/Lansia/Difabel)',
+        jam: '04.30 – 20.30 WIB • Melayani komuter Bandung Selatan ke pusat kota',
+        sumber: 'Dishub Jabar / mjt.trans.my.id'
+      },
+      {
+        category: 'bus',
+        badge: 'Metro Jabar Trans (MJT)',
+        badgeStyle: 'bg-bandung-500/10 text-bandung-600 dark:text-bandung-400',
+        title: 'Koridor 4: Leuwipanjang – Dago (Ir. H. Juanda)',
+        route: 'Terminal Leuwipanjang • Tegallega • Merdeka • Balai Kota • Dago / Unpad / ITB',
+        tarif: 'Rp4.900 (Umum) / Rp2.000 (Pelajar/Lansia/Difabel)',
+        jam: '04.30 – 20.30 WIB • Poros selatan ke kawasan pendidikan & wisata utara',
+        sumber: 'Dishub Jabar / mjt.trans.my.id'
+      },
+      {
+        category: 'bus',
+        badge: 'Metro Jabar Trans (MJT)',
+        badgeStyle: 'bg-bandung-500/10 text-bandung-600 dark:text-bandung-400',
+        title: 'Koridor 5: Dipatiukur – Jatinangor (via Tol Padaleunyi)',
+        route: 'Simpang Dago / Dipatiukur • Gasibu • Tol Padaleunyi • Cileunyi • Kawasan Kampus Jatinangor',
+        tarif: 'Rp4.900 (Umum) / Rp2.000 (Pelajar/Lansia/Difabel)',
+        jam: '04.30 – 20.30 WIB • Koridor favorit mahasiswa Unpad, ITB, IPDN, Ikopin',
+        sumber: 'Dishub Jabar / mjt.trans.my.id'
+      },
+      {
+        category: 'bus',
+        badge: 'Metro Jabar Trans (MJT)',
+        badgeStyle: 'bg-bandung-500/10 text-bandung-600 dark:text-bandung-400',
+        title: 'Koridor 6 & Feeder 1–2 MJT (Majalaya, Cicadas, Pasar Baru)',
+        route: 'K6: Leuwipanjang–Majalaya | F1: Simpang Soetta Kiaracondong–Pasar Baru ABC | F2: Cicadas–Elang',
+        tarif: 'Rp4.900 (Umum) / Rp2.000 (Pelajar/Lansia/Difabel)',
+        jam: '04.30 – 20.30 WIB • Pengumpan terintegrasi kawasan niaga & timur kota',
+        sumber: 'Dishub Jabar / mjt.trans.my.id'
+      },
+      {
+        category: 'bus',
+        badge: 'Trans Metro Bandung & DAMRI',
+        badgeStyle: 'bg-eco-500/10 text-eco-600 dark:text-eco-400',
+        title: 'TMB & DAMRI Perkotaan (Cibiru, Cicaheum, Cibeureum, Sarijadi)',
+        route: 'Cibiru–Cibeureum • Cicaheum–Cibeureum • Cicaheum–Sarijadi • Leuwipanjang–Antapani',
+        tarif: 'Rp4.000 – Rp7.000 (Non-Tunai / QRIS / KUE)',
+        jam: '05.00 – 20.00 WIB • Melintasi poros Soekarno-Hatta, Asia Afrika, Suci',
+        sumber: 'Dishub Kota Bandung'
+      },
+      {
+        category: 'rail',
+        badge: 'Kereta Cepat & KA Feeder',
+        badgeStyle: 'bg-rose-500/10 text-rose-600 dark:text-rose-400',
+        title: 'Whoosh (350 km/jam) + KA Feeder Gratis Stasiun Bandung',
+        route: 'Halim – Karawang – Padalarang – Tegalluar Summarecon | KA Feeder: Padalarang–Cimahi–Stasiun Bandung',
+        tarif: 'Whoosh mulai Rp175.000–Rp250.000 • KA Feeder GRATIS (termasuk tiket Whoosh)',
+        jam: '06.00 – 21.30 WIB • Akses ruang tunggu baru sisi barat Stasiun Bandung (Update Maret 2026)',
+        sumber: 'PT KCIC & PT KAI (2026)'
+      },
+      {
+        category: 'rail',
+        badge: 'KAI Commuter',
+        badgeStyle: 'bg-rose-500/10 text-rose-600 dark:text-rose-400',
+        title: 'Commuter Line Bandung Raya & Commuter Line Garut',
+        route: 'Padalarang – Cimahi – Stasiun Bandung – Kiaracondong – Gedebage – Cicalengka – Garut / Purwakarta',
+        tarif: 'Rp4.000 – Rp5.000 (Bandung Raya) • Pemesanan via Access by KAI / KMT',
+        jam: '04.25 – 23.30 WIB • Bebas macet melintasi poros barat ke timur Bandung Raya',
+        sumber: 'PT KAI Commuter'
+      },
+      {
+        category: 'micro',
+        badge: 'Angkot Kota Bandung',
+        badgeStyle: 'bg-angkot-500/15 text-angkot-600 dark:text-amber-400',
+        title: '38 Trayek Angkutan Kota (1.958 Armada Aktif)',
+        route: 'Abdul Muis–Dago • St. Hall–Gedebage • Ciroyom–Cicaheum • Kalapa–Ledeng • Margahayu–Ledeng',
+        tarif: 'Rp5.000 – Rp10.000 (berdasarkan jarak) • Dalam proses integrasi feeder BRT',
+        jam: '05.00 – 22.00 WIB • Menjangkau jalan lingkungan dan pemukiman padat',
+        sumber: 'Manajemen Angkutan Dishub Bandung'
+      },
+      {
+        category: 'micro',
+        badge: 'Wisata & Mikromobilitas',
+        badgeStyle: 'bg-angkot-500/15 text-angkot-600 dark:text-amber-400',
+        title: 'Bus Wisata Bandros (7 Unit) & Sepeda Publik BOSEH (435 Unit)',
+        route: 'Bandros: Alun-Alun, Braga, Gedung Sate, Dago | BOSEH: Shelter Alun-Alun, Merdeka, Dago, Taman Lansia',
+        tarif: 'Bandros: Rp20.000/tiket • BOSEH: Rp1.000/jam pertama (via kartu/aplikasi)',
+        jam: '08.00 – 17.00 WIB • Pilihan ramah lingkungan untuk keliling heritage pusat kota',
+        sumber: 'Open Data Kota Bandung'
+      },
+      {
+        category: 'air',
+        badge: 'Penerbangan Pusat Kota',
+        badgeStyle: 'bg-cyan-500/10 text-cyan-600 dark:text-cyan-400',
+        title: 'Bandara Internasional Husein Sastranegara (BDO)',
+        route: 'Cicendo, Pusat Kota Bandung (±15 menit dari Stasiun Bandung & Gerbang Tol Pasteur)',
+        tarif: 'Reaktivasi penerbangan komersial domestik jarak pendek/menengah mulai Agustus/September 2026',
+        jam: 'Mendukung konektivitas wisata & perjalanan bisnis cepat langsung ke tengah kota',
+        sumber: 'Pemprov Jabar & Pemkot Bandung (2026)'
+      },
+      {
+        category: 'air',
+        badge: 'Penerbangan Jarak Jauh',
+        badgeStyle: 'bg-cyan-500/10 text-cyan-600 dark:text-cyan-400',
+        title: 'Bandara Internasional Jawa Barat (BIJB) Kertajati (KJT)',
+        route: 'Majalengka • Terhubung via Tol Cisumdawu (±60–75 menit dari Bandung) & shuttle DAMRI/travel',
+        tarif: 'Shuttle Bandung–Kertajati mulai Rp80.000 – Rp150.000',
+        jam: 'Difokuskan untuk penerbangan Haji, Umrah, dan rute domestik/internasional jarak jauh',
+        sumber: 'Pemprov Jabar & BIJB'
+      },
+      {
+        category: 'bus',
+        badge: 'Proyek BRT 2026–2027',
+        badgeStyle: 'bg-bandung-500/10 text-bandung-600 dark:text-bandung-400',
+        title: 'BRT Metropolitan Bandung Raya (20 Jalur & 232 Halte)',
+        route: '21 km jalur khusus (dedicated lane) melintasi Kota Bandung, Cimahi, Kab. Bandung, KBB, Sumedang',
+        tarif: 'Target operasi penuh 2027 dengan 450 bus modern & kapasitas 238.277 penumpang/hari',
+        jam: 'Konstruksi 232 titik halte berlangsung Maret–November 2026',
+        sumber: 'Dishub Kota Bandung (2026)'
+      }
+    ];
+
+    const modaGrid = document.getElementById('moda-grid');
+    const modaEmpty = document.getElementById('moda-empty');
+    const resultCount = document.getElementById('result-count');
+    const searchInput = document.getElementById('koridor-search');
+    const clearSearchBtn = document.getElementById('clear-search');
+    const filterBtns = document.querySelectorAll('.filter-moda-btn');
+    const resetFilterBtn = document.getElementById('reset-filter-btn');
+
+    let currentFilter = 'all';
+    let currentSearch = '';
+
+    function renderModaCards() {
+      const q = currentSearch.trim().toLowerCase();
+      const filtered = modaTransportasi.filter(item => {
+        const matchCat = currentFilter === 'all' || item.category === currentFilter;
+        const haystack = `${item.badge} ${item.title} ${item.route} ${item.tarif} ${item.jam}`.toLowerCase();
+        const matchQuery = !q || haystack.includes(q);
+        return matchCat && matchQuery;
+      });
+
+      resultCount.textContent = filtered.length;
+
+      if (filtered.length === 0) {
+        modaGrid.classList.add('hidden');
+        modaEmpty.classList.remove('hidden');
+        return;
+      }
+
+      modaGrid.classList.remove('hidden');
+      modaEmpty.classList.add('hidden');
+
+      modaGrid.innerHTML = filtered.map(item => `
+        <article class="p-6 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 hover:border-bandung-500/60 dark:hover:border-bandung-500/60 shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="px-3 py-1 rounded-full text-xs font-bold ${item.badgeStyle}">
+                ${item.badge}
+              </span>
+            </div>
+            <h3 class="font-display font-bold text-lg text-slate-900 dark:text-white leading-snug mb-3">
+              ${item.title}
+            </h3>
+            <div class="space-y-2.5 text-xs sm:text-sm text-slate-600 dark:text-slate-300 mb-4">
+              <div class="flex items-start gap-2.5">
+                <i data-lucide="map-pin" class="w-4 h-4 text-bandung-600 dark:text-bandung-400 shrink-0 mt-0.5"></i>
+                <span>${item.route}</span>
+              </div>
+              <div class="flex items-start gap-2.5">
+                <i data-lucide="ticket" class="w-4 h-4 text-eco-600 dark:text-eco-400 shrink-0 mt-0.5"></i>
+                <span class="font-medium text-slate-800 dark:text-slate-200">${item.tarif}</span>
+              </div>
+              <div class="flex items-start gap-2.5">
+                <i data-lucide="clock" class="w-4 h-4 text-angkot-600 dark:text-amber-400 shrink-0 mt-0.5"></i>
+                <span>${item.jam}</span>
+              </div>
+            </div>
+          </div>
+          <div class="pt-3 border-t border-slate-200/80 dark:border-slate-800 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+            <span>Sumber Verifikasi:</span>
+            <span class="font-semibold text-slate-700 dark:text-slate-300">${item.sumber}</span>
+          </div>
+        </article>
+      `).join('');
+
+      lucide.createIcons();
+    }
+
+    filterBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        filterBtns.forEach(b => {
+          b.classList.remove('active', 'bg-bandung-600', 'text-white', 'shadow-sm');
+          b.classList.add('bg-slate-100', 'dark:bg-slate-800', 'text-slate-700', 'dark:text-slate-200');
+        });
+        btn.classList.add('active', 'bg-bandung-600', 'text-white', 'shadow-sm');
+        btn.classList.remove('bg-slate-100', 'dark:bg-slate-800', 'text-slate-700', 'dark:text-slate-200');
+        currentFilter = btn.dataset.filter;
+        renderModaCards();
+      });
+    });
+
+    searchInput.addEventListener('input', (e) => {
+      currentSearch = e.target.value;
+      if (currentSearch.length > 0) {
+        clearSearchBtn.classList.remove('hidden');
+      } else {
+        clearSearchBtn.classList.add('hidden');
+      }
+      renderModaCards();
+    });
+
+    clearSearchBtn.addEventListener('click', () => {
+      searchInput.value = '';
+      currentSearch = '';
+      clearSearchBtn.classList.add('hidden');
+      renderModaCards();
+    });
+
+    resetFilterBtn.addEventListener('click', () => {
+      searchInput.value = '';
+      currentSearch = '';
+      clearSearchBtn.classList.add('hidden');
+      currentFilter = 'all';
+      filterBtns.forEach((b, idx) => {
+        if (idx === 0) {
+          b.classList.add('active', 'bg-bandung-600', 'text-white', 'shadow-sm');
+          b.classList.remove('bg-slate-100', 'dark:bg-slate-800', 'text-slate-700', 'dark:text-slate-200');
+        } else {
+          b.classList.remove('active', 'bg-bandung-600', 'text-white', 'shadow-sm');
+          b.classList.add('bg-slate-100', 'dark:bg-slate-800', 'text-slate-700', 'dark:text-slate-200');
+        }
+      });
+      renderModaCards();
+    });
+
+    // Initial render for Moda Directory
+    renderModaCards();
+
+    // -----------------------------------------------------------
+    // 3. CHART.JS VISUALIZATIONS (RESPONSIVE & THEME-AWARE)
+    // -----------------------------------------------------------
+    let chartKendaraanInstance = null;
+    let chartKemacetanInstance = null;
+    let chartArmadaInstance = null;
+
+    function getChartThemeColors() {
+      const isDark = document.documentElement.classList.contains('dark');
+      return {
+        textColor: isDark ? '#cbd5e1' : '#334155',
+        gridColor: isDark ? 'rgba(148, 163, 184, 0.12)' : 'rgba(15, 23, 42, 0.08)',
+        borderColor: isDark ? '#0f172a' : '#ffffff'
+      };
+    }
+
+    function initOrUpdateCharts() {
+      const colors = getChartThemeColors();
+
+      // Destroy existing instances if re-rendering on theme change
+      if (chartKendaraanInstance) chartKendaraanInstance.destroy();
+      if (chartKemacetanInstance) chartKemacetanInstance.destroy();
+      if (chartArmadaInstance) chartArmadaInstance.destroy();
+
+      // Chart 1: Doughnut - Komposisi Kendaraan Bermotor Kota Bandung (Total 1.543.517)
+      const ctx1 = document.getElementById('chartKendaraan').getContext('2d');
+      chartKendaraanInstance = new Chart(ctx1, {
+        type: 'doughnut',
+        data: {
+          labels: [
+            'Sepeda Motor (1.102.017 unit • 71,4%)',
+            'Mobil Penumpang (372.800 unit • 24,1%)',
+            'Mobil Barang / Truk (63.200 unit • 4,1%)',
+            'Bus (5.500 unit • 0,4%)'
+          ],
+          datasets: [{
+            data: [1102017, 372800, 63200, 5500],
+            backgroundColor: ['#0284c7', '#f59e0b', '#10b981', '#8b5cf6'],
+            borderColor: colors.borderColor,
+            borderWidth: 3,
+            hoverOffset: 8
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '62%',
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: {
+                color: colors.textColor,
+                font: { family: 'Inter', size: 11 },
+                padding: 12,
+                usePointStyle: true
+              }
+            },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => ` ${ctx.label}`
+              }
+            }
+          }
+        }
+      });
+
+      // Chart 2: Horizontal Bar - Perbandingan Indeks Kemacetan Kota Besar Indonesia
+      const ctx2 = document.getElementById('chartKemacetan').getContext('2d');
+      chartKemacetanInstance = new Chart(ctx2, {
+        type: 'bar',
+        data: {
+          labels: ['Bandung', 'Jakarta', 'Medan', 'Palembang'],
+          datasets: [{
+            label: 'Indeks Kemacetan (%)',
+            data: [64.1, 59.8, 54.7, 52.7],
+            backgroundColor: ['#e11d48', '#0284c7', '#10b981', '#f59e0b'],
+            borderRadius: 8,
+            barThickness: 28
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            x: {
+              min: 0,
+              max: 80,
+              grid: { color: colors.gridColor },
+              ticks: {
+                color: colors.textColor,
+                font: { family: 'Inter', size: 11 },
+                callback: (val) => val + '%'
+              }
+            },
+            y: {
+              grid: { display: false },
+              ticks: {
+                color: colors.textColor,
+                font: { family: 'Plus Jakarta Sans', weight: 'bold', size: 12 }
+              }
+            }
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => ` Tingkat Kemacetan: ${ctx.parsed.x}%`
+              }
+            }
+          }
+        }
+      });
+
+      // Chart 3: Bar Chart - Armada Eksisting vs Target BRT Bandung Raya
+      const ctx3 = document.getElementById('chartArmada').getContext('2d');
+      chartArmadaInstance = new Chart(ctx3, {
+        type: 'bar',
+        data: {
+          labels: [
+            'Angkot Aktif',
+            'Target Bus BRT 2027',
+            'Sepeda BOSEH',
+            'Bus Bandros'
+          ],
+          datasets: [{
+            label: 'Jumlah Unit Armada',
+            data: [1958, 450, 435, 7],
+            backgroundColor: ['#f59e0b', '#0284c7', '#10b981', '#8b5cf6'],
+            borderRadius: 8,
+            barThickness: 36
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: {
+              beginAtZero: true,
+              grid: { color: colors.gridColor },
+              ticks: {
+                color: colors.textColor,
+                font: { family: 'Inter', size: 11 }
+              }
+            },
+            x: {
+              grid: { display: false },
+              ticks: {
+                color: colors.textColor,
+                font: { family: 'Inter', weight: '600', size: 11 }
+              }
+            }
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => ` ${ctx.parsed.y.toLocaleString('id-ID')} Unit`
+              }
+            }
+          }
+        }
+      });
+    }
+
+    // Initialize Charts on load
+    window.addEventListener('DOMContentLoaded', initOrUpdateCharts);
+
+    // -----------------------------------------------------------
+    // 4. DARK / LIGHT MODE TOGGLE & MOBILE NAVIGATION
+    // -----------------------------------------------------------
+    const themeToggleBtn = document.getElementById('theme-toggle');
+    themeToggleBtn.addEventListener('click', () => {
+      const htmlEl = document.documentElement;
+      htmlEl.classList.toggle('dark');
+      const isDarkNow = htmlEl.classList.contains('dark');
+      try {
+        localStorage.setItem('bandung-mobility-theme', isDarkNow ? 'dark' : 'light');
+      } catch (e) {}
+      // Re-render charts so text and grid colors adapt seamlessly
+      initOrUpdateCharts();
+    });
+
+    // Mobile Menu Toggle
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    const mobileNavLinks = document.querySelectorAll('.mobile-nav-link');
+
+    mobileMenuBtn.addEventListener('click', () => {
+      mobileMenu.classList.toggle('hidden');
+    });
+
+    mobileNavLinks.forEach(link => {
+      link.addEventListener('click', () => {
+        mobileMenu.classList.add('hidden');
+      });
+    });
+  </script>
+</body>
+</html>

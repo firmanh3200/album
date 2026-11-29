@@ -1,0 +1,1358 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Denyut Nadi Ekonomi Paris van Java: Pertumbuhan Ekonomi Kota Bandung (5W+1H)</title>
+    
+    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Konfigurasi Tailwind untuk Dark Mode & Font Custom -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        bandung: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            200: '#bae6fd',
+                            300: '#7dd3fc',
+                            400: '#38bdf8',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                            800: '#075985',
+                            900: '#0c4a6e',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Inisialisasi Tema Awal sebelum Render untuk mencegah FOUC -->
+    <script>
+        if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+        } else {
+            document.documentElement.classList.remove('dark');
+        }
+    </script>
+
+    <style>
+        /* Kustomisasi Scrollbar & Transisi Halus */
+        body {
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+        
+        .glass-card {
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+
+        /* Styling Custom Range Slider */
+        input[type=range] {
+            -webkit-appearance: none;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 22px;
+            width: 22px;
+            border-radius: 50%;
+            background: #0284c7;
+            cursor: pointer;
+            margin-top: -8px;
+            box-shadow: 0 0 10px rgba(2, 132, 199, 0.5);
+            transition: transform 0.15s ease;
+        }
+        .dark input[type=range]::-webkit-slider-thumb {
+            background: #38bdf8;
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.6);
+        }
+        input[type=range]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 6px;
+            cursor: pointer;
+            border-radius: 999px;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 antialiased selection:bg-bandung-500 selection:text-white">
+
+    <!-- ==================== 1. HEADER STICKY & NAVIGASI ==================== -->
+    <header class="sticky top-0 z-50 w-full border-b border-slate-200/80 dark:border-slate-800/80 bg-white/85 dark:bg-slate-950/85 glass-card transition-colors duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <!-- Logo / Brand -->
+                <a href="#" class="flex items-center gap-2.5 group">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-bandung-500 to-emerald-500 flex items-center justify-center text-white font-display font-bold shadow-md group-hover:scale-105 transition-transform">
+                        BDG
+                    </div>
+                    <div>
+                        <span class="font-display font-bold text-base sm:text-lg tracking-tight text-slate-900 dark:text-white block leading-none">
+                            Ekonomi<span class="text-bandung-600 dark:text-bandung-400">Bandung</span>
+                        </span>
+                        <span class="text-[11px] font-medium text-slate-500 dark:text-slate-400 tracking-wider uppercase">
+                            Data Storytelling 5W+1H
+                        </span>
+                    </div>
+                </a>
+
+                <!-- Navigasi Desktop -->
+                <nav class="hidden md:flex items-center space-x-1 lg:space-x-2 text-sm font-medium">
+                    <a href="#kerangka-5w1h" class="px-3 py-2 rounded-lg text-slate-600 hover:text-bandung-600 hover:bg-bandung-50 dark:text-slate-300 dark:hover:text-bandung-400 dark:hover:bg-slate-800/70 transition-colors">
+                        Ringkasan 5W+1H
+                    </a>
+                    <a href="#tren-pertumbuhan" class="px-3 py-2 rounded-lg text-slate-600 hover:text-bandung-600 hover:bg-bandung-50 dark:text-slate-300 dark:hover:text-bandung-400 dark:hover:bg-slate-800/70 transition-colors">
+                        Tren Pertumbuhan
+                    </a>
+                    <a href="#mesin-ekonomi" class="px-3 py-2 rounded-lg text-slate-600 hover:text-bandung-600 hover:bg-bandung-50 dark:text-slate-300 dark:hover:text-bandung-400 dark:hover:bg-slate-800/70 transition-colors">
+                        Mesin Penggerak
+                    </a>
+                    <a href="#kesejahteraan" class="px-3 py-2 rounded-lg text-slate-600 hover:text-bandung-600 hover:bg-bandung-50 dark:text-slate-300 dark:hover:text-bandung-400 dark:hover:bg-slate-800/70 transition-colors">
+                        Kesejahteraan
+                    </a>
+                    <a href="#simulasi" class="px-3 py-2 rounded-lg text-slate-600 hover:text-bandung-600 hover:bg-bandung-50 dark:text-slate-300 dark:hover:text-bandung-400 dark:hover:bg-slate-800/70 transition-colors">
+                        Simulasi
+                    </a>
+                    <a href="#sumber-data" class="px-3 py-2 rounded-lg text-slate-600 hover:text-bandung-600 hover:bg-bandung-50 dark:text-slate-300 dark:hover:text-bandung-400 dark:hover:bg-slate-800/70 transition-colors">
+                        Sumber Data
+                    </a>
+                </nav>
+
+                <!-- Tombol Aksi Kanan: Dark/Light Mode Toggle & Menu Mobile -->
+                <div class="flex items-center gap-2">
+                    <button id="theme-toggle" type="button" aria-label="Ganti Mode Tema" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-amber-400 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-bandung-500">
+                        <i data-lucide="sun" id="icon-sun" class="w-5 h-5 hidden dark:block"></i>
+                        <i data-lucide="moon" id="icon-moon" class="w-5 h-5 block dark:hidden"></i>
+                    </button>
+
+                    <!-- Tombol Hamburger Mobile -->
+                    <button id="mobile-menu-btn" type="button" aria-label="Buka Menu" class="md:hidden p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors">
+                        <i data-lucide="menu" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dropdown Navigasi Mobile -->
+        <div id="mobile-menu" class="hidden md:hidden border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 pt-2 pb-4 space-y-1 shadow-lg">
+            <a href="#kerangka-5w1h" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-bandung-50 dark:hover:bg-slate-800">Ringkasan & 5W+1H</a>
+            <a href="#tren-pertumbuhan" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-bandung-50 dark:hover:bg-slate-800">Tren Pertumbuhan (2014–2026)</a>
+            <a href="#mesin-ekonomi" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-bandung-50 dark:hover:bg-slate-800">Mesin Penggerak Ekonomi</a>
+            <a href="#kesejahteraan" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-bandung-50 dark:hover:bg-slate-800">Kesejahteraan & Pemerataan</a>
+            <a href="#simulasi" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-bandung-50 dark:hover:bg-slate-800">Kalkulator Simulasi</a>
+            <a href="#sumber-data" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-bandung-50 dark:hover:bg-slate-800">Sumber Data Resmi (Anti-Hoaks)</a>
+        </div>
+    </header>
+
+    <!-- ==================== 2. HERO SECTION & KPI UTAMA ==================== -->
+    <section class="relative overflow-hidden pt-10 pb-16 sm:pt-16 sm:pb-24 border-b border-slate-200/70 dark:border-slate-800/70">
+        <!-- Ornamen Latar Belakang Gradasi -->
+        <div class="absolute inset-0 -z-10 pointer-events-none">
+            <div class="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-bandung-400/15 dark:bg-bandung-500/10 blur-3xl"></div>
+            <div class="absolute top-1/2 -left-24 w-80 h-80 rounded-full bg-emerald-400/15 dark:bg-emerald-500/10 blur-3xl"></div>
+        </div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="max-w-3xl">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-bandung-100/80 dark:bg-bandung-900/50 border border-bandung-200 dark:border-bandung-700/60 text-bandung-800 dark:text-bandung-300 text-xs font-semibold mb-6">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <span>Laporan Berbasis Data Resmi BPS, Open Data Bandung & Pemprov Jabar</span>
+                </div>
+
+                <h1 class="font-display font-extrabold text-3xl sm:text-5xl lg:text-[3.25rem] tracking-tight text-slate-900 dark:text-white leading-[1.15] mb-5">
+                    Denyut Nadi Ekonomi <span class="text-transparent bg-clip-text bg-gradient-to-r from-bandung-600 via-cyan-500 to-emerald-500 dark:from-bandung-400 dark:via-cyan-300 dark:to-emerald-400">Paris van Java</span>: Menelusuri Pertumbuhan Ekonomi Kota Bandung
+                </h1>
+
+                <p class="text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed mb-8">
+                    Dari tekanan kontraksi pandemi hingga melesat di atas 5,8% pada pertengahan 2026. Telusuri bagaimana perdagangan, inovasi digital, dan denyut kreatif warga membentuk masa depan ekonomi ibu kota Jawa Barat melalui kerangka <strong class="text-slate-900 dark:text-white font-semibold">5W+1H</strong> yang terverifikasi.
+                </p>
+            </div>
+
+            <!-- 4 Kartu KPI Utama -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mt-4">
+                <!-- KPI 1 -->
+                <div class="p-6 rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-200/90 dark:border-slate-800 shadow-sm hover:shadow-md transition-all">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Pertumbuhan TW II 2026</span>
+                        <span class="p-2 rounded-lg bg-emerald-100 dark:bg-emerald-950/80 text-emerald-600 dark:text-emerald-400">
+                            <i data-lucide="trending-up" class="w-4 h-4"></i>
+                        </span>
+                    </div>
+                    <div class="flex items-baseline gap-2">
+                        <span class="font-display font-extrabold text-3xl sm:text-4xl text-emerald-600 dark:text-emerald-400">+5,80%</span>
+                        <span class="text-xs font-medium text-slate-500 dark:text-slate-400">YoY</span>
+                    </div>
+                    <p class="text-xs text-slate-600 dark:text-slate-400 mt-2">
+                        PDRB ADHB mencapai <strong class="text-slate-800 dark:text-slate-200">Rp 109,72 Triliun</strong> pada Triwulan II 2026.
+                    </p>
+                </div>
+
+                <!-- KPI 2 -->
+                <div class="p-6 rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-200/90 dark:border-slate-800 shadow-sm hover:shadow-md transition-all">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Pertumbuhan TW I 2026</span>
+                        <span class="p-2 rounded-lg bg-bandung-100 dark:bg-bandung-950/80 text-bandung-600 dark:text-bandung-400">
+                            <i data-lucide="activity" class="w-4 h-4"></i>
+                        </span>
+                    </div>
+                    <div class="flex items-baseline gap-2">
+                        <span class="font-display font-extrabold text-3xl sm:text-4xl text-bandung-600 dark:text-bandung-400">+5,76%</span>
+                        <span class="text-xs font-medium text-slate-500 dark:text-slate-400">YoY</span>
+                    </div>
+                    <p class="text-xs text-slate-600 dark:text-slate-400 mt-2">
+                        Mengakselerasi capaian tahun penuh 2025 yang berada di kisaran <strong class="text-slate-800 dark:text-slate-200">5,23%–5,30%</strong>.
+                    </p>
+                </div>
+
+                <!-- KPI 3 -->
+                <div class="p-6 rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-200/90 dark:border-slate-800 shadow-sm hover:shadow-md transition-all">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Inflasi YoY (Des 2025)</span>
+                        <span class="p-2 rounded-lg bg-amber-100 dark:bg-amber-950/80 text-amber-600 dark:text-amber-400">
+                            <i data-lucide="shield-check" class="w-4 h-4"></i>
+                        </span>
+                    </div>
+                    <div class="flex items-baseline gap-2">
+                        <span class="font-display font-extrabold text-3xl sm:text-4xl text-amber-600 dark:text-amber-400">2,69%</span>
+                        <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Terkendali</span>
+                    </div>
+                    <p class="text-xs text-slate-600 dark:text-slate-400 mt-2">
+                        Stabilitas harga terjaga dalam rentang sasaran nasional sehingga daya beli warga terpelihara.
+                    </p>
+                </div>
+
+                <!-- KPI 4 -->
+                <div class="p-6 rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-200/90 dark:border-slate-800 shadow-sm hover:shadow-md transition-all">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Gini Ratio (2025)</span>
+                        <span class="p-2 rounded-lg bg-cyan-100 dark:bg-cyan-950/80 text-cyan-600 dark:text-cyan-400">
+                            <i data-lucide="scale" class="w-4 h-4"></i>
+                        </span>
+                    </div>
+                    <div class="flex items-baseline gap-2">
+                        <span class="font-display font-extrabold text-3xl sm:text-4xl text-slate-900 dark:text-white">0,420</span>
+                        <span class="text-xs font-semibold text-emerald-600 dark:text-emerald-400">Membaik dari 0,440</span>
+                    </div>
+                    <p class="text-xs text-slate-600 dark:text-slate-400 mt-2">
+                        Ketimpangan menyempit 2 tahun beruntun, namun masih di atas level prapandemi (0,402).
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 3. BAGIAN 1: KERANGKA 5W+1H INTERAKTIF ==================== -->
+    <section id="kerangka-5w1h" class="py-16 sm:py-20 bg-white dark:bg-slate-900/40 border-b border-slate-200/70 dark:border-slate-800/70">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="max-w-3xl mb-10">
+                <span class="text-xs font-bold uppercase tracking-widest text-bandung-600 dark:text-bandung-400">Bedah Komprehensif</span>
+                <h2 class="font-display font-bold text-2xl sm:text-4xl text-slate-900 dark:text-white mt-1 mb-3">
+                    Memahami Ekonomi Bandung Lewat 5W + 1H
+                </h2>
+                <p class="text-slate-600 dark:text-slate-300 text-sm sm:text-base">
+                    Klik setiap pilar pertanyaan di bawah ini untuk mengeksplorasi fakta lapangan, pelaku utama, momentum historis, hingga strategi dan tantangan ke depan secara mendalam.
+                </p>
+            </div>
+
+            <!-- Navigasi Tab Interaktif 5W+1H -->
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 mb-8" role="tablist" aria-label="Kerangka 5W+1H">
+                <button onclick="select5W1H('what')" id="tab-what" class="tab-5w1h active-tab flex flex-col items-start p-4 rounded-2xl border text-left transition-all cursor-pointer bg-bandung-600 text-white border-bandung-600 shadow-md">
+                    <span class="text-xs font-bold uppercase tracking-wider opacity-85">01. WHAT</span>
+                    <span class="font-display font-bold text-base sm:text-lg mt-0.5">Apa Terjadi?</span>
+                </button>
+                <button onclick="select5W1H('who')" id="tab-who" class="tab-5w1h flex flex-col items-start p-4 rounded-2xl border text-left transition-all cursor-pointer bg-slate-50 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-bandung-400">
+                    <span class="text-xs font-bold uppercase tracking-wider text-bandung-600 dark:text-bandung-400">02. WHO</span>
+                    <span class="font-display font-bold text-base sm:text-lg mt-0.5">Siapa Pelaku?</span>
+                </button>
+                <button onclick="select5W1H('where')" id="tab-where" class="tab-5w1h flex flex-col items-start p-4 rounded-2xl border text-left transition-all cursor-pointer bg-slate-50 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-bandung-400">
+                    <span class="text-xs font-bold uppercase tracking-wider text-bandung-600 dark:text-bandung-400">03. WHERE</span>
+                    <span class="font-display font-bold text-base sm:text-lg mt-0.5">Di Mana Pusatnya?</span>
+                </button>
+                <button onclick="select5W1H('when')" id="tab-when" class="tab-5w1h flex flex-col items-start p-4 rounded-2xl border text-left transition-all cursor-pointer bg-slate-50 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-bandung-400">
+                    <span class="text-xs font-bold uppercase tracking-wider text-bandung-600 dark:text-bandung-400">04. WHEN</span>
+                    <span class="font-display font-bold text-base sm:text-lg mt-0.5">Kapan Momentum?</span>
+                </button>
+                <button onclick="select5W1H('why')" id="tab-why" class="tab-5w1h flex flex-col items-start p-4 rounded-2xl border text-left transition-all cursor-pointer bg-slate-50 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-bandung-400">
+                    <span class="text-xs font-bold uppercase tracking-wider text-bandung-600 dark:text-bandung-400">05. WHY</span>
+                    <span class="font-display font-bold text-base sm:text-lg mt-0.5">Mengapa Tumbuh?</span>
+                </button>
+                <button onclick="select5W1H('how')" id="tab-how" class="tab-5w1h flex flex-col items-start p-4 rounded-2xl border text-left transition-all cursor-pointer bg-slate-50 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-bandung-400">
+                    <span class="text-xs font-bold uppercase tracking-wider text-bandung-600 dark:text-bandung-400">06. HOW</span>
+                    <span class="font-display font-bold text-base sm:text-lg mt-0.5">Bagaimana Strategi?</span>
+                </button>
+            </div>
+
+            <!-- Kontainer Konten Dinamis 5W+1H -->
+            <div id="content-5w1h-box" class="p-6 sm:p-8 lg:p-10 rounded-3xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm transition-all duration-300">
+                <!-- Diisi melalui JavaScript -->
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 4. BAGIAN 2A: GRAFIK 1 - LINTASAN LPE (2014–2026) ==================== -->
+    <section id="tren-pertumbuhan" class="py-16 sm:py-20 border-b border-slate-200/70 dark:border-slate-800/70">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-10">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-widest text-emerald-600 dark:text-emerald-400">Lintasan Historis & Kuartalan</span>
+                    <h2 class="font-display font-bold text-2xl sm:text-4xl text-slate-900 dark:text-white mt-1">
+                        Jejak Laju Pertumbuhan Ekonomi (2014 – TW II 2026)
+                    </h2>
+                </div>
+
+                <!-- Filter Interaktif Grafik 1 -->
+                <div class="inline-flex flex-wrap gap-2 p-1.5 rounded-xl bg-slate-200/70 dark:bg-slate-800 self-start">
+                    <button onclick="updateLPEChart('all')" id="filter-lpe-all" class="lpe-filter-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm transition-all">
+                        Semua Periode (2014–2026)
+                    </button>
+                    <button onclick="updateLPEChart('recovery')" id="filter-lpe-recovery" class="lpe-filter-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-all">
+                        Pandemi & Pemulihan (2020–2026)
+                    </button>
+                    <button onclick="updateLPEChart('quarterly')" id="filter-lpe-quarterly" class="lpe-filter-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-all">
+                        Akselerasi 2025–2026
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                <!-- Area Chart.js (7 kolom) -->
+                <div class="lg:col-span-7 p-5 sm:p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="font-display font-bold text-base sm:text-lg text-slate-800 dark:text-slate-100">
+                            Laju Pertumbuhan Ekonomi Kota Bandung (% YoY)
+                        </h3>
+                        <span class="text-xs px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 font-medium">
+                            Sumber: BPS & Open Data Bandung
+                        </span>
+                    </div>
+                    <div class="relative w-full h-72 sm:h-80">
+                        <canvas id="chartLPE"></canvas>
+                    </div>
+                </div>
+
+                <!-- Storytelling Narasi Fase Pertumbuhan (5 kolom) -->
+                <div class="lg:col-span-5 space-y-4">
+                    <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border-l-4 border-amber-500 shadow-sm">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-amber-600 dark:text-amber-400 uppercase">2014 – 2019</span>
+                            <span class="text-xs font-semibold text-slate-500">Rata-rata &gt;7%</span>
+                        </div>
+                        <h4 class="font-display font-bold text-base text-slate-900 dark:text-white mt-0.5">Era Emas Ekspansi 7%</h4>
+                        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">
+                            Sebelum pandemi, Kota Bandung konsisten tumbuh tinggi di atas 7% (7,72% pada 2014 hingga 7,08% pada 2018 dan 6,79% pada 2019), jauh melampaui rata-rata nasional.
+                        </p>
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border-l-4 border-rose-500 shadow-sm">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-rose-600 dark:text-rose-400 uppercase">Tahun 2020</span>
+                            <span class="text-xs font-semibold text-rose-600 dark:text-rose-400">-2,28%</span>
+                        </div>
+                        <h4 class="font-display font-bold text-base text-slate-900 dark:text-white mt-0.5">Guncangan Pandemi COVID-19</h4>
+                        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">
+                            Pembatasan mobilitas memukul sektor pariwisata, perhotelan, dan ritel fisik, menyeret ekonomi ke zona kontraksi -2,28% setelah bertahun-tahun tumbuh pesat.
+                        </p>
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border-l-4 border-bandung-500 shadow-sm">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-bandung-600 dark:text-bandung-400 uppercase">2021 – 2025</span>
+                            <span class="text-xs font-semibold text-bandung-600 dark:text-bandung-400">3,76% → ~5,25%</span>
+                        </div>
+                        <h4 class="font-display font-bold text-base text-slate-900 dark:text-white mt-0.5">Pemulihan Tangguh & Stabilisasi</h4>
+                        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">
+                            Rebound cepat di 2021 (3,76%) dan memuncak pada 2022 (5,41%). Setelah sempat melandai di 2023 (5,07%) dan 2024 (4,99%), Bandung kembali menguat pada 2025 di kisaran 5,23%–5,30%.
+                        </p>
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border-l-4 border-emerald-500 shadow-sm">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-emerald-600 dark:text-emerald-400 uppercase">Triwulan I & II 2026</span>
+                            <span class="text-xs font-semibold text-emerald-600 dark:text-emerald-400">5,76% & 5,80%</span>
+                        </div>
+                        <h4 class="font-display font-bold text-base text-slate-900 dark:text-white mt-0.5">Akselerasi Baru 2026</h4>
+                        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">
+                            Memasuki 2026, ekonomi Bandung menembus 5,76% pada Triwulan I dan meningkat lagi menjadi 5,80% pada Triwulan II—tertinggi kedua di kawasan Bandung Raya.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 5. BAGIAN 2B: GRAFIK 2 - MESIN PENGGERAK EKONOMI ==================== -->
+    <section id="mesin-ekonomi" class="py-16 sm:py-20 bg-white dark:bg-slate-900/40 border-b border-slate-200/70 dark:border-slate-800/70">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="max-w-3xl mb-10">
+                <span class="text-xs font-bold uppercase tracking-widest text-bandung-600 dark:text-bandung-400">Struktur Lapangan Usaha</span>
+                <h2 class="font-display font-bold text-2xl sm:text-4xl text-slate-900 dark:text-white mt-1 mb-3">
+                    Mesin Penggerak Utama Pertumbuhan Ekonomi
+                </h2>
+                <p class="text-slate-600 dark:text-slate-300 text-sm sm:text-base">
+                    Sebagai kota jasa dan perdagangan tanpa sumber daya tambang besar, Bandung bertumpu pada sektor tersier. Grafik berikut menunjukkan <strong>kontribusi sumber pertumbuhan (dalam poin persentase)</strong> dari 5 sektor kunci selama periode 2020–2025 dan proyeksi 2026.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                <!-- Grafik 2 (8 Kolom) -->
+                <div class="lg:col-span-8 p-5 sm:p-6 rounded-3xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                        <h3 class="font-display font-bold text-base sm:text-lg text-slate-800 dark:text-slate-100">
+                            Sumber Pertumbuhan Ekonomi Menurut Lapangan Usaha (Poin %)
+                        </h3>
+                        <span class="text-xs px-2.5 py-1 rounded-md bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700">
+                            Data: BPS Kota Bandung & Kajian UNISBA (2026)
+                        </span>
+                    </div>
+                    <div class="relative w-full h-80 sm:h-96">
+                        <canvas id="chartSectors"></canvas>
+                    </div>
+                </div>
+
+                <!-- Sorotan Sektor Kunci (4 Kolom) -->
+                <div class="lg:col-span-4 space-y-4">
+                    <div class="p-5 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                        <div class="flex items-center gap-3 mb-2">
+                            <div class="w-9 h-9 rounded-xl bg-bandung-100 dark:bg-bandung-900/60 text-bandung-600 dark:text-bandung-400 flex items-center justify-center">
+                                <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-display font-bold text-sm sm:text-base text-slate-900 dark:text-white">Perdagangan Besar & Eceran</h4>
+                                <span class="text-xs font-semibold text-emerald-600 dark:text-emerald-400">Kontribusi 2025: +1,36 poin %</span>
+                            </div>
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                            Tulang punggung utama ekonomi Bandung. Meski sempat terkontraksi -2,13 poin saat pandemi 2020, sektor ini pulih konsisten dan diproyeksikan menyumbang <strong>1,21 poin %</strong> pada 2026.
+                        </p>
+                    </div>
+
+                    <div class="p-5 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                        <div class="flex items-center gap-3 mb-2">
+                            <div class="w-9 h-9 rounded-xl bg-cyan-100 dark:bg-cyan-900/60 text-cyan-600 dark:text-cyan-400 flex items-center justify-center">
+                                <i data-lucide="wifi" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-display font-bold text-sm sm:text-base text-slate-900 dark:text-white">Informasi & Komunikasi (TIK)</h4>
+                                <span class="text-xs font-semibold text-cyan-600 dark:text-cyan-400">Kontribusi 2025: +0,98 poin %</span>
+                            </div>
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                            "Penyelamat" saat krisis 2020 dengan lonjakan kontribusi <strong>+4,57 poin %</strong> akibat pergeseran aktivitas ke ruang digital. Kini tetap menjadi motor kedua terbesar (proyeksi <strong>1,09 poin %</strong> di 2026).
+                        </p>
+                    </div>
+
+                    <div class="p-5 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                        <div class="flex items-center gap-3 mb-2">
+                            <div class="w-9 h-9 rounded-xl bg-amber-100 dark:bg-amber-900/60 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+                                <i data-lucide="truck" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-display font-bold text-sm sm:text-base text-slate-900 dark:text-white">Transportasi & Pergudangan</h4>
+                                <span class="text-xs font-semibold text-amber-600 dark:text-amber-400">Kontribusi 2025: +0,86 poin %</span>
+                            </div>
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                            Didorong oleh mobilitas wisata akhir pekan, konektivitas kereta cepat/tol, serta logistik e-commerce, melampaui sektor konstruksi (0,34%) dan industri pengolahan (0,002%).
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 6. BAGIAN 2C: GRAFIK 3 - PARADOKS PERTUMBUHAN & PEMERATAAN ==================== -->
+    <section id="kesejahteraan" class="py-16 sm:py-20 border-b border-slate-200/70 dark:border-slate-800/70">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="max-w-3xl mb-10">
+                <span class="text-xs font-bold uppercase tracking-widest text-amber-600 dark:text-amber-400">Refleksi Kritis & Inklusivitas</span>
+                <h2 class="font-display font-bold text-2xl sm:text-4xl text-slate-900 dark:text-white mt-1 mb-3">
+                    Paradoks Pertumbuhan: Ketimpangan & Kemiskinan (2020–2025)
+                </h2>
+                <p class="text-slate-600 dark:text-slate-300 text-sm sm:text-base">
+                    Angka pertumbuhan ekonomi yang tinggi tidak otomatis dirasakan merata oleh seluruh lapisan warga. Data BPS memperlihatkan dinamika menarik antara penurunan jumlah penduduk miskin dan pergerakan rasio ketimpangan (Gini Ratio).
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                <!-- Narasi Refleksi Kritis (5 Kolom) -->
+                <div class="lg:col-span-5 space-y-5 order-2 lg:order-1">
+                    <div class="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+                        <h3 class="font-display font-bold text-lg text-slate-900 dark:text-white mb-3 flex items-center gap-2">
+                            <i data-lucide="alert-circle" class="w-5 h-5 text-amber-500"></i>
+                            Dua Sisi Mata Uang Ekonomi Bandung
+                        </h3>
+                        <ul class="space-y-3.5 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                            <li class="flex items-start gap-2.5">
+                                <span class="w-2 h-2 rounded-full bg-emerald-500 mt-1.5 shrink-0"></span>
+                                <span><strong>Penurunan Kemiskinan:</strong> Jumlah penduduk miskin berhasil ditekan dari puncak pandemi <strong>112.500 jiwa (2021)</strong> menjadi <strong>99.120 jiwa (2025)</strong> seiring pembukaan lapangan kerja sektor jasa.</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <span class="w-2 h-2 rounded-full bg-amber-500 mt-1.5 shrink-0"></span>
+                                <span><strong>Lonjakan Ketimpangan (2020–2023):</strong> Saat ekonomi pulih pascapandemi, Gini Ratio justru melonjak dari <strong>0,402 (2020)</strong> ke puncak <strong>0,459 (2022–2023)</strong>—artinya kelompok berpendapatan atas pulih jauh lebih cepat dibandingkan pekerja informal.</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <span class="w-2 h-2 rounded-full bg-bandung-500 mt-1.5 shrink-0"></span>
+                                <span><strong>Perbaikan Bertahap (2024–2025):</strong> Gini Ratio turun menjadi <strong>0,440 (2024)</strong> dan <strong>0,420 (2025)</strong>. Namun, angka ini masih berada dalam kategori <em>ketimpangan sedang</em> dan lebih tinggi dibanding kondisi prapandemi (0,402).</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="p-5 rounded-2xl bg-amber-50/90 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60">
+                        <p class="text-xs sm:text-sm text-amber-900 dark:text-amber-200 font-medium">
+                            <strong>Catatan Kebijakan:</strong> Tantangan RPJMD Kota Bandung 2026–2030 bukan sekadar mengejar angka pertumbuhan 8%, melainkan memastikan 99.120 warga miskin dan pelaku usaha mikro ikut naik kelas.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Grafik 3 Dual-Axis (7 Kolom) -->
+                <div class="lg:col-span-7 p-5 sm:p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm order-1 lg:order-2">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                        <h3 class="font-display font-bold text-base sm:text-lg text-slate-800 dark:text-slate-100">
+                            Gini Ratio vs Jumlah Penduduk Miskin (2020–2025)
+                        </h3>
+                        <span class="text-xs px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400">
+                            Sumber: BPS Kota Bandung
+                        </span>
+                    </div>
+                    <div class="relative w-full h-72 sm:h-80">
+                        <canvas id="chartInequality"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 7. BAGIAN 3: KALKULATOR SIMULASI PROYEKSI PDRB ==================== -->
+    <section id="simulasi" class="py-16 sm:py-20 bg-white dark:bg-slate-900/40 border-b border-slate-200/70 dark:border-slate-800/70">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="max-w-3xl mb-10">
+                <span class="text-xs font-bold uppercase tracking-widest text-emerald-600 dark:text-emerald-400">Eksplorasi Interaktif</span>
+                <h2 class="font-display font-bold text-2xl sm:text-4xl text-slate-900 dark:text-white mt-1 mb-3">
+                    Simulasi Proyeksi Ekonomi Bandung (2026–2029)
+                </h2>
+                <p class="text-slate-600 dark:text-slate-300 text-sm sm:text-base">
+                    Wali Kota Bandung menargetkan akselerasi pertumbuhan ekonomi menuju <strong>8,0% pada 2029</strong>. Geser pengatur laju pertumbuhan tahunan di bawah ini untuk melihat estimasi nilai tambah PDRB (basis estimasi tahunan 2025 sebesar ~Rp 395 Triliun) dan kontribusi dua sektor motor utama.
+                </p>
+            </div>
+
+            <div class="p-6 sm:p-8 lg:p-10 rounded-3xl bg-gradient-to-br from-slate-50 to-bandung-50/50 dark:from-slate-900 dark:to-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                    <!-- Kontrol Slider (5 Kolom) -->
+                    <div class="lg:col-span-5 space-y-6">
+                        <div>
+                            <div class="flex items-center justify-between mb-2">
+                                <label for="growth-slider" class="text-sm font-bold text-slate-800 dark:text-slate-200">
+                                    Target Rata-rata Pertumbuhan Tahunan:
+                                </label>
+                                <span id="slider-value-badge" class="px-3 py-1 rounded-full bg-bandung-600 text-white font-display font-bold text-base">
+                                    5,8%
+                                </span>
+                            </div>
+                            <input type="range" id="growth-slider" min="5.0" max="8.0" step="0.1" value="5.8" class="w-full bg-slate-300 dark:bg-slate-700 rounded-lg">
+                            <div class="flex justify-between text-xs text-slate-500 dark:text-slate-400 mt-2 font-medium">
+                                <span>5,0% (Konservatif)</span>
+                                <span>5,8% (Tren TW II 2026)</span>
+                                <span>8,0% (Target 2029)</span>
+                            </div>
+                        </div>
+
+                        <!-- Tombol Preset Skenario -->
+                        <div class="space-y-2">
+                            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">Pilih Skenario Cepat:</span>
+                            <div class="flex flex-wrap gap-2">
+                                <button onclick="setSimulationRate(5.3)" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-bandung-500 text-slate-700 dark:text-slate-200 transition-colors">
+                                    Moderat (5,3% - Capaian 2025)
+                                </button>
+                                <button onclick="setSimulationRate(5.8)" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-bandung-500 text-slate-700 dark:text-slate-200 transition-colors">
+                                    Momentum Kini (5,8% - TW II 2026)
+                                </button>
+                                <button onclick="setSimulationRate(8.0)" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-emerald-500 text-emerald-700 dark:text-emerald-400 transition-colors">
+                                    Target RPJMD 2029 (8,0%)
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="scenario-description" class="p-4 rounded-2xl bg-white/80 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                            <!-- Diperbarui otomatis via JS -->
+                        </div>
+                    </div>
+
+                    <!-- Hasil Output Simulasi (7 Kolom) -->
+                    <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="p-5 rounded-2xl bg-white dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 shadow-sm">
+                            <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase">Estimasi PDRB ADHB (2029)</span>
+                            <div id="sim-pdrb-2029" class="font-display font-extrabold text-2xl sm:text-3xl text-bandung-600 dark:text-bandung-400 mt-1">
+                                Rp 494,9 T
+                            </div>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5">
+                                Proyeksi akumulasi 4 tahun (2026–2029) dari basis ~Rp 395 Triliun.
+                            </p>
+                        </div>
+
+                        <div class="p-5 rounded-2xl bg-white dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 shadow-sm">
+                            <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase">Nilai Tambah Ekonomi (4 Thn)</span>
+                            <div id="sim-added-value" class="font-display font-extrabold text-2xl sm:text-3xl text-emerald-600 dark:text-emerald-400 mt-1">
+                                +Rp 99,9 T
+                            </div>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5">
+                                Tambahan perputaran uang baru di Kota Bandung hingga 2029.
+                            </p>
+                        </div>
+
+                        <div class="p-5 rounded-2xl bg-white dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 shadow-sm">
+                            <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase">Peran Perdagangan (~25,8% Share)</span>
+                            <div id="sim-trade-share" class="font-display font-extrabold text-xl sm:text-2xl text-slate-900 dark:text-white mt-1">
+                                +Rp 25,8 T
+                            </div>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5">
+                                Estimasi nilai tambah dari sektor perdagangan besar, eceran & UMKM.
+                            </p>
+                        </div>
+
+                        <div class="p-5 rounded-2xl bg-white dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 shadow-sm">
+                            <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase">Peran Sektor TIK (~18,5% Share)</span>
+                            <div id="sim-ict-share" class="font-display font-extrabold text-xl sm:text-2xl text-cyan-600 dark:text-cyan-400 mt-1">
+                                +Rp 18,5 T
+                            </div>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5">
+                                Estimasi nilai tambah dari ekosistem digital, perangkat lunak & telekomunikasi.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 8. BAGIAN 4: DIREKTORI SUMBER DATA RESMI (ANTI-HOAKS) ==================== -->
+    <section id="sumber-data" class="py-16 sm:py-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+                <div class="max-w-3xl">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 text-xs font-bold mb-3">
+                        <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                        <span>Verifikasi Fakta & Anti-Halusinasi AI</span>
+                    </div>
+                    <h2 class="font-display font-bold text-2xl sm:text-4xl text-slate-900 dark:text-white">
+                        Direktori Sumber Data Resmi
+                    </h2>
+                    <p class="text-slate-600 dark:text-slate-300 text-sm sm:text-base mt-2">
+                        Seluruh angka, persentase, dan indikator sosial-ekonomi pada halaman ini merujuk langsung pada dokumen publikasi resmi pemerintah, lembaga statistik negara, dan kajian akademik terverifikasi berikut ini:
+                    </p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Sumber 1 -->
+                <div class="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col justify-between hover:border-bandung-400 transition-colors">
+                    <div>
+                        <div class="flex items-center justify-between text-xs font-bold text-bandung-600 dark:text-bandung-400 mb-2">
+                            <span>01 • LEMBAGA STATISTIK RESMI</span>
+                            <span>Rilis 2025–2026</span>
+                        </div>
+                        <h3 class="font-display font-bold text-base text-slate-900 dark:text-white mb-2">
+                            Badan Pusat Statistik (BPS) Kota Bandung
+                        </h3>
+                        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
+                            Publikasi <em>Produk Domestik Regional Bruto (PDRB) Kota Bandung Menurut Lapangan Usaha 2021–2025</em> (Rilis April 2026) serta <em>Infografik Perkembangan Inflasi Kota Bandung Desember 2025</em> (Inflasi YoY 2,69%).
+                        </p>
+                    </div>
+                    <a href="https://bandungkota.bps.go.id" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-xs font-semibold text-bandung-600 dark:text-bandung-400 hover:underline">
+                        <span>Kunjungi bandungkota.bps.go.id</span>
+                        <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                    </a>
+                </div>
+
+                <!-- Sumber 2 -->
+                <div class="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col justify-between hover:border-bandung-400 transition-colors">
+                    <div>
+                        <div class="flex items-center justify-between text-xs font-bold text-bandung-600 dark:text-bandung-400 mb-2">
+                            <span>02 • PORTAL DATA TERBUKA</span>
+                            <span>Historis 2014–2023</span>
+                        </div>
+                        <h3 class="font-display font-bold text-base text-slate-900 dark:text-white mb-2">
+                            Open Data Kota Bandung
+                        </h3>
+                        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
+                            Dataset terstruktur <em>Laju Pertumbuhan Ekonomi (LPE) di Kota Bandung Tahun 2014–2023</em> yang mendokumentasikan lintasan pertumbuhan dari era 7% (2014–2018), kontraksi -2,28% (2020), hingga pemulihan pascapandemi.
+                        </p>
+                    </div>
+                    <a href="https://opendata.bandung.go.id" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-xs font-semibold text-bandung-600 dark:text-bandung-400 hover:underline">
+                        <span>Kunjungi opendata.bandung.go.id</span>
+                        <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                    </a>
+                </div>
+
+                <!-- Sumber 3 -->
+                <div class="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col justify-between hover:border-bandung-400 transition-colors">
+                    <div>
+                        <div class="flex items-center justify-between text-xs font-bold text-emerald-600 dark:text-emerald-400 mb-2">
+                            <span>03 • RILIS PEMERINTAH DAERAH</span>
+                            <span>Feb & Sep 2026</span>
+                        </div>
+                        <h3 class="font-display font-bold text-base text-slate-900 dark:text-white mb-2">
+                            Portal Pemprov Jawa Barat & Diskominfo Kota Bandung
+                        </h3>
+                        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
+                            Siaran pers resmi <em>"Ekonomi Kota Bandung Tumbuh 5,80 Persen pada Triwulan II 2026"</em> (24 September 2026, nilai PDRB Rp 109,72 triliun) dan <em>"Ekonomi Bandung Tumbuh 5,3 Persen"</em> (8 Februari 2026).
+                        </p>
+                    </div>
+                    <a href="https://jabarprov.go.id" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-xs font-semibold text-bandung-600 dark:text-bandung-400 hover:underline">
+                        <span>Kunjungi jabarprov.go.id</span>
+                        <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                    </a>
+                </div>
+
+                <!-- Sumber 4 -->
+                <div class="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col justify-between hover:border-bandung-400 transition-colors">
+                    <div>
+                        <div class="flex items-center justify-between text-xs font-bold text-cyan-600 dark:text-cyan-400 mb-2">
+                            <span>04 • KAJIAN AKADEMIK</span>
+                            <span>Vol. 6 No. 2, 2026</span>
+                        </div>
+                        <h3 class="font-display font-bold text-base text-slate-900 dark:text-white mb-2">
+                            Bandung Conference Series: Economics Studies (UNISBA)
+                        </h3>
+                        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
+                            Artikel ilmiah <em>"Proyeksi Sumber Pertumbuhan Ekonomi Kota Bandung Tahun 2026"</em> yang memetakan rincian kontribusi poin persentase lapangan usaha utama (Perdagangan, TIK, Transportasi, Konstruksi, dan Industri).
+                        </p>
+                    </div>
+                    <a href="https://proceedings.unisba.ac.id" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-xs font-semibold text-bandung-600 dark:text-bandung-400 hover:underline">
+                        <span>Akses Prosiding UNISBA</span>
+                        <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                    </a>
+                </div>
+
+                <!-- Sumber 5 -->
+                <div class="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col justify-between hover:border-bandung-400 transition-colors">
+                    <div>
+                        <div class="flex items-center justify-between text-xs font-bold text-amber-600 dark:text-amber-400 mb-2">
+                            <span>05 • JURNALISME DATA</span>
+                            <span>Oktober 2026</span>
+                        </div>
+                        <h3 class="font-display font-bold text-base text-slate-900 dark:text-white mb-2">
+                            Analisis Sosial-Ekonomi BandungBergerak.id (Basis Data BPS)
+                        </h3>
+                        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
+                            Laporan investigasi data berbasis statistik BPS mengenai perkembangan ketimpangan <em>Gini Ratio Kota Bandung 2020–2025</em> (0,402 ke 0,420) dan penurunan penduduk miskin dari 112.500 menjadi 99.120 jiwa.
+                        </p>
+                    </div>
+                    <a href="https://bandungbergerak.id" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-xs font-semibold text-bandung-600 dark:text-bandung-400 hover:underline">
+                        <span>Kunjungi bandungbergerak.id</span>
+                        <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                    </a>
+                </div>
+
+                <!-- Sumber 6 -->
+                <div class="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col justify-between hover:border-bandung-400 transition-colors">
+                    <div>
+                        <div class="flex items-center justify-between text-xs font-bold text-slate-500 dark:text-slate-400 mb-2">
+                            <span>06 • PERSPEKTIF DUNIA USAHA</span>
+                            <span>Februari 2026</span>
+                        </div>
+                        <h3 class="font-display font-bold text-base text-slate-900 dark:text-white mb-2">
+                            APINDO Kota Bandung & Evaluasi Fiskal Daerah
+                        </h3>
+                        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
+                            Tinjauan Asosiasi Pengusaha Indonesia (APINDO) Kota Bandung terkait ketahanan sektor usaha, serapan tenaga kerja (TPT ~7% pada Agustus 2025), serta dampak efisiensi anggaran (Inpres No. 1 Tahun 2025).
+                        </p>
+                    </div>
+                    <span class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-slate-400">
+                        <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+                        <span>Dokumentasi Rilis Media & Kebijakan Daerah</span>
+                    </span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 9. FOOTER ==================== -->
+    <footer class="border-t border-slate-200 dark:border-slate-800 bg-slate-100/70 dark:bg-slate-950 py-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="text-center sm:text-left">
+                <p class="font-display font-bold text-sm text-slate-900 dark:text-white">
+                    Data Storytelling: Pertumbuhan Ekonomi Kota Bandung (5W+1H)
+                </p>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                    Disusun berdasarkan data terverifikasi BPS Kota Bandung, Open Data Bandung, Pemprov Jabar, dan Kajian Akademik (2026).
+                </p>
+            </div>
+            <a href="#" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:border-bandung-500 transition-colors">
+                <span>Kembali ke Atas</span>
+                <i data-lucide="arrow-up" class="w-3.5 h-3.5"></i>
+            </a>
+        </div>
+    </footer>
+
+    <!-- ==================== 10. LOGIKA JAVASCRIPT INTERAKTIF ==================== -->
+    <script>
+        // Inisialisasi Ikon Lucide
+        lucide.createIcons();
+
+        // -------------------- A. DATA KONTEN 5W+1H --------------------
+        const data5W1H = {
+            what: {
+                badge: "01. WHAT — APA YANG TERJADI?",
+                title: "Pemulihan Pascapandemi yang Solid & Akselerasi Menuju 5,80% pada 2026",
+                summary: "Ekonomi Kota Bandung tidak hanya berhasil bangkit dari tekanan pandemi COVID-19, tetapi juga memasuki fase akselerasi pertumbuhan baru pada tahun 2026.",
+                points: [
+                    {
+                        label: "Pemulihan Bertahap (2020–2025)",
+                        desc: "Setelah terkontraksi sebesar -2,28% pada 2020, ekonomi Bandung rebound menjadi 3,76% (2021) dan 5,41% (2022). Setelah stabil di angka 5,07% (2023) dan 4,99% (2024), laju pertumbuhan kembali menguat di kisaran 5,23%–5,30% pada 2025."
+                    },
+                    {
+                        label: "Lompatan Kuartalan 2026",
+                        desc: "Pada Triwulan I 2026, ekonomi tumbuh 5,76% (y-on-y) dan meningkat lagi menjadi 5,80% (y-on-y) pada Triwulan II 2026."
+                    },
+                    {
+                        label: "Skala Ekonomi Triliunan Rupiah",
+                        desc: "Nilai Produk Domestik Regional Bruto (PDRB) Atas Dasar Harga Berlaku (ADHB) Kota Bandung tercatat mencapai Rp 109,72 triliun hanya dalam satu kuartal (Triwulan II 2026)."
+                    }
+                ],
+                highlightStat: "+5,80%",
+                highlightLabel: "Laju Pertumbuhan TW II 2026 (YoY)"
+            },
+            who: {
+                badge: "02. WHO — SIAPA PELAKU & PENERIMA MANFAATNYA?",
+                title: "Sinergi UMKM, Ekosistem Digital, Dunia Usaha, dan Pemerintah Kota",
+                summary: "Pertumbuhan ekonomi Bandung digerakkan oleh struktur ekonomi berbasis warga dan kreativitas perkotaan, serta berdampak langsung pada penurunan angka kemiskinan.",
+                points: [
+                    {
+                        label: "Motor Penggerak Riil",
+                        desc: "Pelaku UMKM, pedagang besar dan eceran, pelaku industri kreatif/kuliner, penyedia jasa transportasi, serta inovator sektor Teknologi Informasi & Komunikasi (TIK)."
+                    },
+                    {
+                        label: "Kebijakan Pemerintah & Dunia Usaha",
+                        desc: "Pemerintah Kota Bandung di bawah kepemimpinan Wali Kota Muhammad Farhan (menargetkan pertumbuhan menuju 8% pada 2029) bersinergi dengan asosiasi usaha seperti APINDO Kota Bandung."
+                    },
+                    {
+                        label: "Dampak bagi Masyarakat",
+                        desc: "Jumlah penduduk miskin turun dari 112.500 jiwa (2021) menjadi 99.120 jiwa (2025), sementara Tingkat Pengangguran Terbuka (TPT) berada di kisaran ~7% (Agustus 2025)."
+                    }
+                ],
+                highlightStat: "99.120",
+                highlightLabel: "Penduduk Miskin 2025 (Turun dari 112.500 di 2021)"
+            },
+            where: {
+                badge: "03. WHERE — DI MANA PUSAT & KONTEKS REGIONALNYA?",
+                title: "Episentrum Kawasan Metropolitan Bandung Raya & Ibu Kota Jawa Barat",
+                summary: "Sebagai jantung administratif, pendidikan, dan perdagangan Jawa Barat, kinerja ekonomi Kota Bandung menjadi barometer utama kawasan Bandung Raya.",
+                points: [
+                    {
+                        label: "Peringkat Regional Bandung Raya",
+                        desc: "Pada Triwulan II 2026, pertumbuhan 5,80% menempatkan Kota Bandung sebagai daerah dengan laju pertumbuhan ekonomi tertinggi kedua di kawasan Bandung Raya."
+                    },
+                    {
+                        label: "Koridor Aktivitas Perkotaan",
+                        desc: "Aktivitas ekonomi terkonsentrasi pada pusat-pusat perdagangan dan ritel, kawasan wisata kuliner & fesyen, koridor jasa pendidikan/kesehatan, serta hub startup dan industri digital."
+                    },
+                    {
+                        label: "Konektivitas Antarwilayah",
+                        desc: "Dukungan aksesibilitas transportasi antarwilayah (jalan tol dan kereta cepat) memperkuat arus wisatawan dan belanja konsumsi dari luar kota ke Bandung."
+                    }
+                ],
+                highlightStat: "Peringkat #2",
+                highlightLabel: "Laju Pertumbuhan Tertinggi di Bandung Raya (TW II 2026)"
+            },
+            when: {
+                badge: "04. WHEN — KAPAN MOMENTUM PENTING TERJADI?",
+                title: "Kronologi Transformasi 2020–2026 Menuju Fondasi RPJMD 2026–2030",
+                summary: "Perjalanan ekonomi Bandung dalam enam tahun terakhir ditandai oleh empat titik balik krusial yang membentuk ketahanan ekonominya hari ini.",
+                points: [
+                    {
+                        label: "2020 (Titik Balik Digital)",
+                        desc: "Ekonomi terkontraksi -2,28%, namun sektor Informasi & Komunikasi justru melonjak dengan kontribusi +4,57 poin persentase saat masyarakat beralih ke layanan daring."
+                    },
+                    {
+                        label: "2021–2023 (Fase Pemulihan)",
+                        desc: "Pembukaan kembali aktivitas sosial mendorong rebound 3,76% (2021), puncak pemulihan 5,41% (2022), dan konsolidasi 5,07% (2023)."
+                    },
+                    {
+                        label: "2024–2026 (Stabilitas & Akselerasi)",
+                        desc: "Inflasi Desember 2025 terkendali di 2,69%, membuka ruang bagi akselerasi pertumbuhan 5,76% di TW I 2026 dan 5,80% di TW II 2026 sebagai pijakan RPJMD 2026–2030."
+                    }
+                ],
+                highlightStat: "2,69%",
+                highlightLabel: "Inflasi Terkendali (Desember 2025 YoY)"
+            },
+            why: {
+                badge: "05. WHY — MENGAPA EKONOMI BANDUNG TUMBUH KUAT?",
+                title: "Dominasi Sektor Tersier yang Adaptif, Konsumsi Kuat & Harga Terkendali",
+                summary: "Berbeda dengan daerah berbasis manufaktur berat atau komoditas mentah, struktur ekonomi Bandung bertumpu pada jasa dan perdagangan yang cepat beradaptasi.",
+                points: [
+                    {
+                        label: "Dominasi Perdagangan & Jasa",
+                        desc: "Sektor Perdagangan Besar & Eceran menjadi penyumbang pertumbuhan terbesar (1,36 poin % pada 2025), ditopang tingginya konsumsi rumah tangga warga dan wisatawan akhir pekan."
+                    },
+                    {
+                        label: "Akselerasi Ekonomi Digital",
+                        desc: "Sektor Informasi & Komunikasi menyumbang 0,98 poin % pada 2025 (dan diproyeksikan naik ke 1,09 poin % pada 2026), memperlihatkan tingginya adopsi digital pelaku usaha Bandung."
+                    },
+                    {
+                        label: "Stabilitas Harga & Mobilitas",
+                        desc: "Pengendalian inflasi daerah menjaga daya beli masyarakat tetap solid, sementara sektor Transportasi & Pergudangan menyumbang 0,86 poin % pada 2025."
+                    }
+                ],
+                highlightStat: "+1,36 Poin %",
+                highlightLabel: "Kontribusi Sektor Perdagangan terhadap Pertumbuhan (2025)"
+            },
+            how: {
+                badge: "06. HOW — BAGAIMANA STRATEGI & TANTANGAN KE DEPAN?",
+                title: "Mengejar Target Pertumbuhan 8% Sambil Menjawab Tantangan Ketimpangan",
+                summary: "Pemerintah Kota Bandung menyiapkan langkah akselerasi investasi dan UMKM, namun tetap harus mewaspadai tantangan ketimpangan dan tekanan fiskal.",
+                points: [
+                    {
+                        label: "Strategi Penguatan Ekonomi",
+                        desc: "Mempermudah iklim investasi, meningkatkan produktivitas UMKM, menjaga kelancaran distribusi pangan untuk meredam inflasi musiman, serta memacu ekonomi kreatif dan digital."
+                    },
+                    {
+                        label: "Tantangan Pemerataan (Gini Ratio)",
+                        desc: "Meski Gini Ratio membaik dari 0,440 (2024) menjadi 0,420 (2025), angka ini masih lebih tinggi dibandingkan level prapandemi 0,402 (2020). Sebanyak 99.120 warga miskin masih membutuhkan jaring pengaman yang tepat sasaran."
+                    },
+                    {
+                        label: "Risiko Fiskal & Eksternal",
+                        desc: "Kebijakan efisiensi anggaran (seperti Inpres No. 1 Tahun 2025) menuntut Pemkot Bandung dan dunia usaha untuk lebih kreatif mencari sumber pembiayaan investasi non-APBD."
+                    }
+                ],
+                highlightStat: "0,420",
+                highlightLabel: "Gini Ratio 2025 (Tantangan Pemerataan Inklusif)"
+            }
+        };
+
+        function select5W1H(key) {
+            // Update tampilan tombol tab
+            document.querySelectorAll('.tab-5w1h').forEach(btn => {
+                btn.classList.remove('bg-bandung-600', 'text-white', 'border-bandung-600', 'shadow-md');
+                btn.classList.add('bg-slate-50', 'dark:bg-slate-800/80', 'text-slate-700', 'dark:text-slate-200', 'border-slate-200', 'dark:border-slate-700');
+                const spanLabel = btn.querySelector('span:first-child');
+                spanLabel.classList.remove('opacity-85');
+                spanLabel.classList.add('text-bandung-600', 'dark:text-bandung-400');
+            });
+
+            const activeBtn = document.getElementById(`tab-${key}`);
+            activeBtn.classList.remove('bg-slate-50', 'dark:bg-slate-800/80', 'text-slate-700', 'dark:text-slate-200', 'border-slate-200', 'dark:border-slate-700');
+            activeBtn.classList.add('bg-bandung-600', 'text-white', 'border-bandung-600', 'shadow-md');
+            const activeSpan = activeBtn.querySelector('span:first-child');
+            activeSpan.classList.remove('text-bandung-600', 'dark:text-bandung-400');
+            activeSpan.classList.add('opacity-85');
+
+            // Render konten
+            const item = data5W1H[key];
+            const box = document.getElementById('content-5w1h-box');
+            
+            const pointsHTML = item.points.map(pt => `
+                <div class="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/80">
+                    <h4 class="font-display font-bold text-sm sm:text-base text-slate-900 dark:text-white mb-1.5 flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-bandung-500"></span>
+                        ${pt.label}
+                    </h4>
+                    <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                        ${pt.desc}
+                    </p>
+                </div>
+            `).join('');
+
+            box.innerHTML = `
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+                    <div class="lg:col-span-4 space-y-4">
+                        <span class="inline-block px-3 py-1 rounded-full bg-bandung-100 dark:bg-bandung-950 text-bandung-700 dark:text-bandung-300 text-xs font-bold">
+                            ${item.badge}
+                        </span>
+                        <h3 class="font-display font-bold text-xl sm:text-2xl text-slate-900 dark:text-white leading-snug">
+                            ${item.title}
+                        </h3>
+                        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                            ${item.summary}
+                        </p>
+                        <div class="p-5 rounded-2xl bg-gradient-to-br from-bandung-600 to-cyan-600 text-white shadow-md">
+                            <div class="font-display font-extrabold text-3xl sm:text-4xl">${item.highlightStat}</div>
+                            <div class="text-xs font-medium opacity-90 mt-1">${item.highlightLabel}</div>
+                        </div>
+                    </div>
+                    <div class="lg:col-span-8 space-y-3.5">
+                        ${pointsHTML}
+                    </div>
+                </div>
+            `;
+        }
+
+        // Muat default tab 'what'
+        select5W1H('what');
+
+
+        // -------------------- B. KONFIGURASI GRAFIK CHART.JS --------------------
+        let chartLPEInstance = null;
+        let chartSectorsInstance = null;
+        let chartInequalityInstance = null;
+
+        // Dataset Resmi LPE Kota Bandung
+        const lpeDatasets = {
+            all: {
+                labels: ['2014', '2015', '2016', '2017', '2018', '2019', '2020', '2021', '2022', '2023', '2024', '2025*', 'TW I 26', 'TW II 26'],
+                values: [7.72, 7.64, 7.79, 7.21, 7.08, 6.79, -2.28, 3.76, 5.41, 5.07, 4.99, 5.27, 5.76, 5.80]
+            },
+            recovery: {
+                labels: ['2020', '2021', '2022', '2023', '2024', '2025*', 'TW I 2026', 'TW II 2026'],
+                values: [-2.28, 3.76, 5.41, 5.07, 4.99, 5.27, 5.76, 5.80]
+            },
+            quarterly: {
+                labels: ['2024 (Tahunan)', '2025* (Kisaran 5,23-5,30%)', 'Triwulan I 2026', 'Triwulan II 2026'],
+                values: [4.99, 5.27, 5.76, 5.80]
+            }
+        };
+
+        let currentLPEFilter = 'all';
+
+        function getChartThemeColors() {
+            const isDark = document.documentElement.classList.contains('dark');
+            return {
+                textColor: isDark ? '#cbd5e1' : '#475569',
+                gridColor: isDark ? 'rgba(148, 163, 184, 0.12)' : 'rgba(148, 163, 184, 0.2)',
+                tooltipBg: isDark ? '#0f172a' : '#ffffff',
+                tooltipText: isDark ? '#f8fafc' : '#0f172a',
+                tooltipBorder: isDark ? '#334155' : '#e2e8f0'
+            };
+        }
+
+        function renderAllCharts() {
+            const theme = getChartThemeColors();
+
+            // 1. GRAFIK LPE (Line / Area Chart)
+            const ctxLPE = document.getElementById('chartLPE').getContext('2d');
+            if (chartLPEInstance) chartLPEInstance.destroy();
+
+            const activeData = lpeDatasets[currentLPEFilter];
+            const pointColors = activeData.values.map(v => v < 0 ? '#f43f5e' : (v >= 5.7 ? '#10b981' : '#0284c7'));
+
+            chartLPEInstance = new Chart(ctxLPE, {
+                type: 'line',
+                data: {
+                    labels: activeData.labels,
+                    datasets: [{
+                        label: 'Laju Pertumbuhan Ekonomi (%)',
+                        data: activeData.values,
+                        borderColor: '#0284c7',
+                        backgroundColor: 'rgba(2, 132, 199, 0.14)',
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.35,
+                        pointBackgroundColor: pointColors,
+                        pointBorderColor: '#ffffff',
+                        pointBorderWidth: 2,
+                        pointRadius: 5,
+                        pointHoverRadius: 7
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: theme.tooltipBg,
+                            titleColor: theme.tooltipText,
+                            bodyColor: theme.tooltipText,
+                            borderColor: theme.tooltipBorder,
+                            borderWidth: 1,
+                            padding: 12,
+                            callbacks: {
+                                label: (ctx) => ` Pertumbuhan: ${ctx.parsed.y > 0 ? '+' : ''}${ctx.parsed.y.toFixed(2)}%`
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            ticks: { color: theme.textColor, font: { size: 11 } },
+                            grid: { display: false }
+                        },
+                        y: {
+                            ticks: {
+                                color: theme.textColor,
+                                font: { size: 11 },
+                                callback: (val) => val + '%'
+                            },
+                            grid: { color: theme.gridColor }
+                        }
+                    }
+                }
+            });
+
+            // 2. GRAFIK MESIN PENGGERAK EKONOMI (Grouped Bar Chart)
+            const ctxSectors = document.getElementById('chartSectors').getContext('2d');
+            if (chartSectorsInstance) chartSectorsInstance.destroy();
+
+            chartSectorsInstance = new Chart(ctxSectors, {
+                type: 'bar',
+                data: {
+                    labels: ['2020 (Pandemi)', '2022 (Rebound)', '2024', '2025', '2026 (Proyeksi)'],
+                    datasets: [
+                        {
+                            label: 'Perdagangan Besar & Eceran',
+                            data: [-2.13, 1.48, 1.29, 1.36, 1.21],
+                            backgroundColor: '#0284c7',
+                            borderRadius: 6
+                        },
+                        {
+                            label: 'Informasi & Komunikasi (TIK)',
+                            data: [4.57, 1.05, 0.94, 0.98, 1.09],
+                            backgroundColor: '#06b6d4',
+                            borderRadius: 6
+                        },
+                        {
+                            label: 'Transportasi & Pergudangan',
+                            data: [-1.45, 1.12, 0.82, 0.86, 0.84],
+                            backgroundColor: '#10b981',
+                            borderRadius: 6
+                        },
+                        {
+                            label: 'Konstruksi',
+                            data: [-0.88, 0.41, 0.36, 0.34, 0.38],
+                            backgroundColor: '#f59e0b',
+                            borderRadius: 6
+                        },
+                        {
+                            label: 'Industri Pengolahan',
+                            data: [-1.62, 0.45, 0.12, 0.002, 0.15],
+                            backgroundColor: '#8b5cf6',
+                            borderRadius: 6
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { color: theme.textColor, boxWidth: 12, padding: 14, font: { size: 11 } }
+                        },
+                        tooltip: {
+                            backgroundColor: theme.tooltipBg,
+                            titleColor: theme.tooltipText,
+                            bodyColor: theme.tooltipText,
+                            borderColor: theme.tooltipBorder,
+                            borderWidth: 1,
+                            padding: 12,
+                            callbacks: {
+                                label: (ctx) => ` ${ctx.dataset.label}: ${ctx.parsed.y > 0 ? '+' : ''}${ctx.parsed.y} poin %`
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            ticks: { color: theme.textColor, font: { size: 11, weight: '600' } },
+                            grid: { display: false }
+                        },
+                        y: {
+                            title: {
+                                display: true,
+                                text: 'Kontribusi Pertumbuhan (Poin %)',
+                                color: theme.textColor,
+                                font: { size: 11 }
+                            },
+                            ticks: { color: theme.textColor, font: { size: 11 } },
+                            grid: { color: theme.gridColor }
+                        }
+                    }
+                }
+            });
+
+            // 3. GRAFIK PARADOKS PERTUMBUHAN & PEMERATAAN (Mixed Bar + Line Dual Axis)
+            const ctxInequality = document.getElementById('chartInequality').getContext('2d');
+            if (chartInequalityInstance) chartInequalityInstance.destroy();
+
+            chartInequalityInstance = new Chart(ctxInequality, {
+                type: 'bar',
+                data: {
+                    labels: ['2020', '2021', '2022', '2023', '2024', '2025'],
+                    datasets: [
+                        {
+                            type: 'line',
+                            label: 'Gini Ratio (Indeks Ketimpangan)',
+                            data: [0.402, 0.427, 0.459, 0.459, 0.440, 0.420],
+                            borderColor: '#f59e0b',
+                            backgroundColor: '#f59e0b',
+                            borderWidth: 3,
+                            pointRadius: 5,
+                            tension: 0.3,
+                            yAxisID: 'yGini'
+                        },
+                        {
+                            type: 'bar',
+                            label: 'Penduduk Miskin (Ribu Jiwa)',
+                            data: [100.02, 112.50, 109.82, 102.80, 100.55, 99.12],
+                            backgroundColor: 'rgba(14, 165, 233, 0.35)',
+                            borderColor: '#0ea5e9',
+                            borderWidth: 1.5,
+                            borderRadius: 8,
+                            yAxisID: 'yPoverty'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { color: theme.textColor, boxWidth: 12, padding: 14, font: { size: 11 } }
+                        },
+                        tooltip: {
+                            backgroundColor: theme.tooltipBg,
+                            titleColor: theme.tooltipText,
+                            bodyColor: theme.tooltipText,
+                            borderColor: theme.tooltipBorder,
+                            borderWidth: 1,
+                            padding: 12
+                        }
+                    },
+                    scales: {
+                        x: {
+                            ticks: { color: theme.textColor, font: { size: 11 } },
+                            grid: { display: false }
+                        },
+                        yGini: {
+                            type: 'linear',
+                            position: 'left',
+                            min: 0.38,
+                            max: 0.48,
+                            title: { display: true, text: 'Gini Ratio', color: '#f59e0b', font: { size: 11, weight: 'bold' } },
+                            ticks: { color: theme.textColor, font: { size: 11 } },
+                            grid: { color: theme.gridColor }
+                        },
+                        yPoverty: {
+                            type: 'linear',
+                            position: 'right',
+                            min: 80,
+                            max: 125,
+                            title: { display: true, text: 'Penduduk Miskin (Ribu Jiwa)', color: '#0ea5e9', font: { size: 11, weight: 'bold' } },
+                            ticks: { color: theme.textColor, font: { size: 11 } },
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Filter Grafik 1
+        function updateLPEChart(filterKey) {
+            currentLPEFilter = filterKey;
+            document.querySelectorAll('.lpe-filter-btn').forEach(btn => {
+                btn.classList.remove('bg-white', 'dark:bg-slate-700', 'text-slate-900', 'dark:text-white', 'shadow-sm');
+                btn.classList.add('text-slate-600', 'dark:text-slate-300');
+            });
+            const active = document.getElementById(`filter-lpe-${filterKey}`);
+            active.classList.remove('text-slate-600', 'dark:text-slate-300');
+            active.classList.add('bg-white', 'dark:bg-slate-700', 'text-slate-900', 'dark:text-white', 'shadow-sm');
+            renderAllCharts();
+        }
+
+        // -------------------- C. KALKULATOR SIMULASI PROYEKSI --------------------
+        const slider = document.getElementById('growth-slider');
+        const sliderBadge = document.getElementById('slider-value-badge');
+        const simPdrbEl = document.getElementById('sim-pdrb-2029');
+        const simAddedEl = document.getElementById('sim-added-value');
+        const simTradeEl = document.getElementById('sim-trade-share');
+        const simIctEl = document.getElementById('sim-ict-share');
+        const scenarioDescEl = document.getElementById('scenario-description');
+
+        function calculateSimulation(ratePercent) {
+            const basePDRB = 395.0; // Estimasi basis PDRB tahunan 2025 (~Rp 395 Triliun)
+            const r = ratePercent / 100;
+            // Proyeksi majemuk 4 tahun (2026, 2027, 2028, 2029)
+            const projected2029 = basePDRB * Math.pow(1 + r, 4);
+            const addedValue = projected2029 - basePDRB;
+            
+            // Proporsi kontribusi historis struktur ekonomi Bandung
+            const tradeShare = addedValue * 0.258; // ~25.8% kontribusi perdagangan
+            const ictShare = addedValue * 0.185;   // ~18.5% kontribusi TIK
+
+            const fmt = (num) => num.toLocaleString('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+
+            sliderBadge.textContent = `${ratePercent.toFixed(1).replace('.', ',')}%`;
+            simPdrbEl.textContent = `Rp ${fmt(projected2029)} T`;
+            simAddedEl.textContent = `+Rp ${fmt(addedValue)} T`;
+            simTradeEl.textContent = `+Rp ${fmt(tradeShare)} T`;
+            simIctEl.textContent = `+Rp ${fmt(ictShare)} T`;
+
+            if (ratePercent < 5.6) {
+                scenarioDescEl.innerHTML = `<strong>Skenario Moderat (${ratePercent.toFixed(1).replace('.', ',')}%):</strong> Mengikuti pola pertumbuhan stabil tahun 2025. Ekonomi tumbuh sehat dengan inflasi terjaga, namun membutuhkan akselerasi tambahan untuk mencapai target RPJMD.`;
+            } else if (ratePercent < 7.0) {
+                scenarioDescEl.innerHTML = `<strong>Skenario Akselerasi (${ratePercent.toFixed(1).replace('.', ',')}%):</strong> Selaras dengan momentum Triwulan I & II 2026 (5,76%–5,80%). Ditopang kuat oleh ekspansi perdagangan digital, wisata perkotaan, dan investasi swasta.`;
+            } else {
+                scenarioDescEl.innerHTML = `<strong>Skenario Optimis Target 2029 (${ratePercent.toFixed(1).replace('.', ',')}%):</strong> Mendekati target strategis Wali Kota Bandung menuju 8%. Membutuhkan lonjakan investasi padat karya, hilirisasi ekonomi kreatif, dan perluasan pasar ekspor jasa.`;
+            }
+        }
+
+        function setSimulationRate(val) {
+            slider.value = val;
+            calculateSimulation(val);
+        }
+
+        slider.addEventListener('input', (e) => {
+            calculateSimulation(parseFloat(e.target.value));
+        });
+
+        // Inisialisasi simulasi awal
+        calculateSimulation(5.8);
+
+
+        // -------------------- D. DARK / LIGHT MODE TOGGLE & MOBILE MENU --------------------
+        const themeToggleBtn = document.getElementById('theme-toggle');
+        themeToggleBtn.addEventListener('click', () => {
+            const htmlEl = document.documentElement;
+            if (htmlEl.classList.contains('dark')) {
+                htmlEl.classList.remove('dark');
+                localStorage.setItem('theme', 'light');
+            } else {
+                htmlEl.classList.add('dark');
+                localStorage.setItem('theme', 'dark');
+            }
+            // Perbarui warna grafik secara instan mengikuti tema baru
+            renderAllCharts();
+        });
+
+        // Mobile menu toggle
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        document.querySelectorAll('.mobile-nav-link').forEach(link => {
+            link.addEventListener('click', () => {
+                mobileMenu.classList.add('hidden');
+            });
+        });
+
+        // Render grafik setelah halaman siap
+        window.addEventListener('DOMContentLoaded', () => {
+            renderAllCharts();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,1230 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pariwisata Kota Bandung — Data Storytelling & Eksplorasi 5W+1H</title>
+    
+    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        bandung: {
+                            blue: '#0056B3',
+                            royal: '#0284C7',
+                            emerald: '#059669',
+                            amber: '#D97706',
+                            slate: '#0F172A'
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+
+    <style>
+        /* Custom scrollbar & subtle animations */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(100, 116, 139, 0.4);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(100, 116, 139, 0.6);
+        }
+        .glass-header {
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+        .tab-active {
+            background-color: #0284C7;
+            color: #ffffff;
+            box-shadow: 0 4px 14px 0 rgba(2, 132, 199, 0.35);
+        }
+        .dark .tab-active {
+            background-color: #38BDF8;
+            color: #0F172A;
+            box-shadow: 0 4px 14px 0 rgba(56, 189, 248, 0.3);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-300 antialiased selection:bg-sky-500 selection:text-white">
+
+    <!-- STICKY HEADER -->
+    <header class="sticky top-0 z-50 w-full glass-header bg-white/85 dark:bg-slate-900/85 border-b border-slate-200/80 dark:border-slate-800/80 transition-colors duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 md:h-20">
+                <!-- Brand Logo -->
+                <a href="#" class="flex items-center gap-3 group">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-600 to-emerald-600 flex items-center justify-center text-white shadow-md group-hover:scale-105 transition-transform">
+                        <i data-lucide="compass" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <span class="font-display font-extrabold text-lg md:text-xl tracking-tight text-slate-900 dark:text-white block leading-none">
+                            Bandung<span class="text-sky-600 dark:text-sky-400">Insight</span>
+                        </span>
+                        <span class="text-[11px] font-medium text-slate-500 dark:text-slate-400 tracking-wide uppercase">
+                            Data & Pariwisata Resmi
+                        </span>
+                    </div>
+                </a>
+
+                <!-- Desktop Navigation -->
+                <nav class="hidden lg:flex items-center gap-1 bg-slate-100/80 dark:bg-slate-800/80 p-1.5 rounded-full border border-slate-200/60 dark:border-slate-700/60">
+                    <a href="#ringkasan" class="px-4 py-1.5 rounded-full text-sm font-medium text-slate-700 dark:text-slate-300 hover:text-sky-600 dark:hover:text-sky-400 hover:bg-white dark:hover:bg-slate-700/70 transition-all">Ringkasan Data</a>
+                    <a href="#storytelling" class="px-4 py-1.5 rounded-full text-sm font-medium text-slate-700 dark:text-slate-300 hover:text-sky-600 dark:hover:text-sky-400 hover:bg-white dark:hover:bg-slate-700/70 transition-all">Storytelling Data</a>
+                    <a href="#eksplorasi-5w1h" class="px-4 py-1.5 rounded-full text-sm font-medium text-slate-700 dark:text-slate-300 hover:text-sky-600 dark:hover:text-sky-400 hover:bg-white dark:hover:bg-slate-700/70 transition-all">Eksplorasi 5W+1H</a>
+                    <a href="#klaster-wisata" class="px-4 py-1.5 rounded-full text-sm font-medium text-slate-700 dark:text-slate-300 hover:text-sky-600 dark:hover:text-sky-400 hover:bg-white dark:hover:bg-slate-700/70 transition-all">Klaster Wisata</a>
+                    <a href="#sumber-data" class="px-4 py-1.5 rounded-full text-sm font-medium text-slate-700 dark:text-slate-300 hover:text-sky-600 dark:hover:text-sky-400 hover:bg-white dark:hover:bg-slate-700/70 transition-all">Sumber Data</a>
+                </nav>
+
+                <!-- Controls: Theme Toggle & Mobile Menu Button -->
+                <div class="flex items-center gap-2">
+                    <button id="themeToggle" aria-label="Ubah Mode Gelap atau Terang" class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition-all text-sm font-medium">
+                        <i id="themeIconSun" data-lucide="sun" class="w-4 h-4 text-amber-500 hidden dark:block"></i>
+                        <i id="themeIconMoon" data-lucide="moon" class="w-4 h-4 text-sky-600 block dark:hidden"></i>
+                        <span id="themeLabel" class="hidden sm:inline">Mode Gelap</span>
+                    </button>
+
+                    <button id="mobileMenuBtn" aria-label="Buka Menu Navigasi" class="lg:hidden p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700">
+                        <i data-lucide="menu" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Dropdown Navigation -->
+        <div id="mobileMenu" class="hidden lg:hidden bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-4 pt-2 pb-4 space-y-1">
+            <a href="#ringkasan" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-base font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">Ringkasan Data</a>
+            <a href="#storytelling" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-base font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">Storytelling Data</a>
+            <a href="#eksplorasi-5w1h" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-base font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">Eksplorasi 5W+1H</a>
+            <a href="#klaster-wisata" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-base font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">Klaster Wisata</a>
+            <a href="#sumber-data" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-base font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">Sumber Data</a>
+        </div>
+    </header>
+
+    <!-- HERO SECTION & RINGKASAN DATA -->
+    <section id="ringkasan" class="relative overflow-hidden pt-10 pb-16 md:pt-16 md:pb-24">
+        <!-- Decorative Background Blobs -->
+        <div class="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-6xl h-96 bg-gradient-to-tr from-sky-500/10 via-emerald-500/10 to-amber-500/10 blur-3xl -z-10 rounded-full"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-4xl mx-auto">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-sky-50 dark:bg-sky-950/70 border border-sky-200 dark:border-sky-800/80 text-sky-700 dark:text-sky-300 text-xs sm:text-sm font-semibold mb-6">
+                    <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600 dark:text-emerald-400"></i>
+                    <span>Berbasis Dataset Resmi: Open Data Bandung, Disbudpar & BPS</span>
+                </div>
+                
+                <h1 class="font-display font-extrabold text-3xl sm:text-5xl lg:text-6xl tracking-tight text-slate-900 dark:text-white leading-[1.15] mb-6">
+                    Membaca Wajah Pariwisata <span class="text-transparent bg-clip-text bg-gradient-to-r from-sky-600 to-emerald-600 dark:from-sky-400 dark:to-emerald-400">Kota Bandung</span> Lewat Data
+                </h1>
+                
+                <p class="text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed mb-8 max-w-3xl mx-auto">
+                    Eksplorasi komprehensif berbasis fakta mengenai transformasi <em>Paris van Java</em> menjadi episentrum ekonomi kreatif, kuliner, dan mobilitas 25 juta perjalanan wisatawan. Bebas klaim spekulatif, dilengkapi referensi statistik terverifikasi.
+                </p>
+
+                <div class="flex flex-wrap items-center justify-center gap-3 mb-14">
+                    <a href="#storytelling" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white font-semibold shadow-lg shadow-sky-600/25 transition-all">
+                        <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
+                        <span>Jelajahi Storytelling Data</span>
+                    </a>
+                    <a href="#eksplorasi-5w1h" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-800 dark:text-white font-semibold border border-slate-200 dark:border-slate-700 shadow-sm transition-all">
+                        <i data-lucide="help-circle" class="w-5 h-5 text-emerald-600 dark:text-emerald-400"></i>
+                        <span>Panduan Lengkap 5W+1H</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- KEY STATS CARDS (ANIMATED COUNTERS) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                <!-- Card 1 -->
+                <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm hover:shadow-md transition-all">
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="p-2.5 rounded-xl bg-sky-100 dark:bg-sky-900/50 text-sky-600 dark:text-sky-400">
+                            <i data-lucide="users" class="w-6 h-6"></i>
+                        </span>
+                        <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400">
+                            MPD 2025
+                        </span>
+                    </div>
+                    <div class="font-display font-extrabold text-3xl text-slate-900 dark:text-white mb-1">
+                        ~<span class="counter" data-target="25">0</span> Juta
+                    </div>
+                    <h3 class="text-sm font-semibold text-slate-700 dark:text-slate-300">Total Perjalanan Wisatawan</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5">
+                        ~12 juta travelers pada Semester I 2026 (BPS & Disbudpar, Agu 2026).
+                    </p>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm hover:shadow-md transition-all">
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="p-2.5 rounded-xl bg-amber-100 dark:bg-amber-900/50 text-amber-600 dark:text-amber-400">
+                            <i data-lucide="utensils" class="w-6 h-6"></i>
+                        </span>
+                        <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-400">
+                            78,06% Dominasi
+                        </span>
+                    </div>
+                    <div class="font-display font-extrabold text-3xl text-slate-900 dark:text-white mb-1">
+                        <span class="counter" data-target="1448">0</span> Unit
+                    </div>
+                    <h3 class="text-sm font-semibold text-slate-700 dark:text-slate-300">Objek Wisata Kuliner</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5">
+                        Dari total 1.855 unit objek wisata terdata di Disbudpar Kota Bandung.
+                    </p>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm hover:shadow-md transition-all">
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="p-2.5 rounded-xl bg-emerald-100 dark:bg-emerald-900/50 text-emerald-600 dark:text-emerald-400">
+                            <i data-lucide="bed-double" class="w-6 h-6"></i>
+                        </span>
+                        <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-sky-100 dark:bg-sky-950 text-sky-700 dark:text-sky-400">
+                            Okupansi 2024
+                        </span>
+                    </div>
+                    <div class="font-display font-extrabold text-3xl text-slate-900 dark:text-white mb-1">
+                        <span class="counter" data-target="67.63" data-decimals="2">0</span>%
+                    </div>
+                    <h3 class="text-sm font-semibold text-slate-700 dark:text-slate-300">Tingkat Penghunian Kamar</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5">
+                        Melampaui rata-rata pra-pandemi 2019 (56,31%) menurut Disbudpar.
+                    </p>
+                </div>
+
+                <!-- Card 4 -->
+                <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm hover:shadow-md transition-all">
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="p-2.5 rounded-xl bg-indigo-100 dark:bg-indigo-900/50 text-indigo-600 dark:text-indigo-400">
+                            <i data-lucide="map-pin" class="w-6 h-6"></i>
+                        </span>
+                        <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-400">
+                            >95% Wisnus
+                        </span>
+                    </div>
+                    <div class="font-display font-extrabold text-3xl text-slate-900 dark:text-white mb-1">
+                        <span class="counter" data-target="30">0</span> Kecamatan
+                    </div>
+                    <h3 class="text-sm font-semibold text-slate-700 dark:text-slate-300">Sebaran Klaster Kota</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5">
+                        Berfungsi sebagai hub utama akomodasi & transportasi Bandung Raya.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- DATA STORYTELLING SECTION -->
+    <section id="storytelling" class="py-16 md:py-24 bg-white dark:bg-slate-900/60 border-y border-slate-200/80 dark:border-slate-800/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="max-w-3xl mb-12">
+                <span class="text-xs font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400">Narasi Visual Berbasis Statistik</span>
+                <h2 class="font-display font-extrabold text-2xl sm:text-4xl text-slate-900 dark:text-white mt-2 mb-4">
+                    Storytelling Data: Tiga Babak Dinamika Pariwisata Bandung
+                </h2>
+                <p class="text-slate-600 dark:text-slate-300 text-base leading-relaxed">
+                    Angka statistik bukan sekadar deretan digit. Berikut adalah tiga cerita utama di balik pemulihan cepat, struktur ekonomi kreatif, dan denyut musiman pariwisata Kota Bandung.
+                </p>
+            </div>
+
+            <div class="space-y-12">
+                <!-- BAB 1: BANGKIT DARI PANDEMI HINGGA ERA 25 JUTA PERJALANAN -->
+                <div class="bg-slate-50 dark:bg-slate-900 rounded-3xl p-6 sm:p-8 lg:p-10 border border-slate-200 dark:border-slate-800 shadow-sm">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                        <div class="lg:col-span-5 space-y-4">
+                            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-100 dark:bg-sky-900/50 text-sky-700 dark:text-sky-300 text-xs font-bold">
+                                BABAK 1 • PEMULIHAN & MOBILITAS
+                            </div>
+                            <h3 class="font-display font-bold text-2xl text-slate-900 dark:text-white leading-snug">
+                                Bangkit dari Pandemi hingga Era 25 Juta Perjalanan
+                            </h3>
+                            <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+                                Pada tahun 2020, pembatasan sosial memangkas kunjungan objek wisata Kota Bandung sebesar <strong>61,6%</strong> (dari 8,42 juta pada 2019 menjadi 3,23 juta). Namun, pemulihan berjalan progresif hingga mencapai <strong>7,75 juta kunjungan</strong> pada 2023.
+                            </p>
+                            <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+                                Memasuki era integrasi <strong>Mobile Positioning Data (MPD)</strong> oleh BPS & Disbudpar yang mencatat seluruh pergerakan perjalanan wisata (bukan hanya tiket masuk objek), Kota Bandung membukukan <strong>~25 juta perjalanan sepanjang 2025</strong> dan <strong>~12 juta perjalanan pada Semester I 2026</strong>.
+                            </p>
+                            <div class="p-4 rounded-2xl bg-white dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/80 text-xs text-slate-600 dark:text-slate-300">
+                                <strong class="text-slate-900 dark:text-white block mb-1">💡 Insight Penting:</strong>
+                                Lebih dari <strong>95%</strong> wisatawan adalah Wisatawan Nusantara (Wisnus). Pada Oktober 2025 saja tercatat 2.088.836 perjalanan Wisnus (+10,15% dibanding bulan sebelumnya).
+                            </div>
+                        </div>
+
+                        <div class="lg:col-span-7 bg-white dark:bg-slate-950 p-4 sm:p-6 rounded-2xl border border-slate-200 dark:border-slate-800">
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                                <div>
+                                    <h4 class="font-display font-bold text-sm sm:text-base text-slate-900 dark:text-white">Tren Kunjungan Objek Wisata (2019–2023)</h4>
+                                    <p class="text-xs text-slate-500 dark:text-slate-400">Sumber: Open Data Kota Bandung / Disbudpar (Pencatatan Destinasi)</p>
+                                </div>
+                                <div class="flex gap-1.5">
+                                    <button onclick="switchBab1Chart('historis')" id="btnChartHistoris" class="px-3 py-1 rounded-lg text-xs font-semibold bg-sky-600 text-white transition">2019–2023 (Destinasi)</button>
+                                    <button onclick="switchBab1Chart('mpd')" id="btnChartMpd" class="px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 transition">2025–2026 (Skala MPD)</button>
+                                </div>
+                            </div>
+                            <div class="relative h-72 sm:h-80 w-full">
+                                <canvas id="chartBab1"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- BAB 2: ANATOMI KOTA KULINER & KREATIF -->
+                <div class="bg-slate-50 dark:bg-slate-900 rounded-3xl p-6 sm:p-8 lg:p-10 border border-slate-200 dark:border-slate-800 shadow-sm">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                        <div class="lg:col-span-7 order-2 lg:order-1 bg-white dark:bg-slate-950 p-4 sm:p-6 rounded-2xl border border-slate-200 dark:border-slate-800">
+                            <div class="mb-4">
+                                <h4 class="font-display font-bold text-sm sm:text-base text-slate-900 dark:text-white">Komposisi 1.855 Unit Objek Wisata Kota Bandung</h4>
+                                <p class="text-xs text-slate-500 dark:text-slate-400">Sumber: Open Data Kota Bandung (Disbudpar) — Klik legenda untuk filter</p>
+                            </div>
+                            <div class="relative h-72 sm:h-80 w-full">
+                                <canvas id="chartBab2"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="lg:col-span-5 order-1 lg:order-2 space-y-4">
+                            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-100 dark:bg-amber-900/50 text-amber-700 dark:text-amber-300 text-xs font-bold">
+                                BABAK 2 • STRUKTUR EKONOMI KREATIF
+                            </div>
+                            <h3 class="font-display font-bold text-2xl text-slate-900 dark:text-white leading-snug">
+                                Anatomi Kota Kuliner & Kreatif
+                            </h3>
+                            <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+                                Berbeda dengan kabupaten tetangga yang mengandalkan bentang alam pegunungan, kekuatan utama wilayah administrasi Kota Bandung bertumpu pada gaya hidup urban dan kreativitas manusia.
+                            </p>
+                            <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+                                Dari total <strong>1.855 objek wisata</strong> yang terdata di Disbudpar, sebanyak <strong>1.448 unit (78,06%)</strong> adalah wisata kuliner dan <strong>326 unit (17,57%)</strong> merupakan wisata belanja. Keduanya menyumbang lebih dari 95% ekosistem daya tarik kota.
+                            </p>
+                            <div class="grid grid-cols-2 gap-3 pt-2">
+                                <div class="p-3.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                                    <span class="text-xs text-slate-500 dark:text-slate-400 block">Buatan & Rekreasi</span>
+                                    <span class="font-display font-bold text-lg text-slate-900 dark:text-white">31 Unit</span>
+                                </div>
+                                <div class="p-3.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                                    <span class="text-xs text-slate-500 dark:text-slate-400 block">Sejarah, Edukasi, Budaya & Religi</span>
+                                    <span class="font-display font-bold text-lg text-slate-900 dark:text-white">50 Unit</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- BAB 3: DENYUT OKUPANSI HOTEL & MUSIM LIBURAN -->
+                <div class="bg-slate-50 dark:bg-slate-900 rounded-3xl p-6 sm:p-8 lg:p-10 border border-slate-200 dark:border-slate-800 shadow-sm">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                        <div class="lg:col-span-5 space-y-4">
+                            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 text-xs font-bold">
+                                BABAK 3 • AKOMODASI & MUSIMAN
+                            </div>
+                            <h3 class="font-display font-bold text-2xl text-slate-900 dark:text-white leading-snug">
+                                Denyut Okupansi Hotel & Ritme Akhir Pekan
+                            </h3>
+                            <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+                                Tingkat Penghunian Kamar (TPK) hotel menjadi barometer paling jujur atas lama tinggal wisatawan. Setelah terpuruk di angka <strong>35,01% pada 2021</strong>, okupansi hotel Kota Bandung melesat stabil di kisaran <strong>65%–68%</strong> pada periode 2022–2024.
+                            </p>
+                            <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+                                Pada tahun 2025, data bulanan BPS menunjukkan ritme musiman yang jelas: stabil di kisaran 50%–53% pada bulan reguler (Jan–Jun 2025), lalu melonjak hingga <strong>58,86% pada November 2025</strong> (dengan hotel bintang menembus <strong>63,84%</strong>) menjelang puncak libur akhir tahun.
+                            </p>
+                        </div>
+
+                        <div class="lg:col-span-7 bg-white dark:bg-slate-950 p-4 sm:p-6 rounded-2xl border border-slate-200 dark:border-slate-800">
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                                <div>
+                                    <h4 class="font-display font-bold text-sm sm:text-base text-slate-900 dark:text-white">Tingkat Penghunian Kamar (TPK) Hotel (%)</h4>
+                                    <p class="text-xs text-slate-500 dark:text-slate-400">Sumber: Disbudpar (Tahunan) & BPS Kota Bandung (Bulanan 2025)</p>
+                                </div>
+                                <div class="flex gap-1.5">
+                                    <button onclick="switchBab3Chart('tahunan')" id="btnTpkTahunan" class="px-3 py-1 rounded-lg text-xs font-semibold bg-emerald-600 text-white transition">Tahunan (2019–2024)</button>
+                                    <button onclick="switchBab3Chart('bulanan')" id="btnTpkBulanan" class="px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 transition">Bulanan BPS 2025</button>
+                                </div>
+                            </div>
+                            <div class="relative h-72 sm:h-80 w-full">
+                                <canvas id="chartBab3"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- EKSPLORASI 5W + 1H INTERAKTIF -->
+    <section id="eksplorasi-5w1h" class="py-16 md:py-24">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+                <div class="max-w-2xl">
+                    <span class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Anatomi Informasi Terstruktur</span>
+                    <h2 class="font-display font-extrabold text-2xl sm:text-4xl text-slate-900 dark:text-white mt-2">
+                        Menjawab 5W + 1H Pariwisata Kota Bandung
+                    </h2>
+                    <p class="text-slate-600 dark:text-slate-300 mt-3 text-base">
+                        Pilih tab dimensi di bawah atau gunakan pencarian cepat untuk membedah fakta geografis, profil wisatawan, waktu kunjungan, hingga strategi transportasi.
+                    </p>
+                </div>
+
+                <!-- Search Input -->
+                <div class="relative w-full md:w-72">
+                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                    <input type="text" id="search5w1h" placeholder="Cari kata kunci (misal: Whoosh, Lembang)..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-sky-500">
+                </div>
+            </div>
+
+            <!-- Interactive 5W+1H Tabs -->
+            <div class="flex flex-wrap gap-2 mb-8" id="tabs5w1h">
+                <button data-tab="all" class="tab-btn tab-active px-4 py-2.5 rounded-xl text-sm font-bold transition-all">Semua (5W+1H)</button>
+                <button data-tab="what" class="tab-btn px-4 py-2.5 rounded-xl text-sm font-bold bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-sky-400 transition-all">WHAT (Apa)</button>
+                <button data-tab="who" class="tab-btn px-4 py-2.5 rounded-xl text-sm font-bold bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-sky-400 transition-all">WHO (Siapa)</button>
+                <button data-tab="where" class="tab-btn px-4 py-2.5 rounded-xl text-sm font-bold bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-sky-400 transition-all">WHERE (Di Mana)</button>
+                <button data-tab="when" class="tab-btn px-4 py-2.5 rounded-xl text-sm font-bold bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-sky-400 transition-all">WHEN (Kapan)</button>
+                <button data-tab="why" class="tab-btn px-4 py-2.5 rounded-xl text-sm font-bold bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-sky-400 transition-all">WHY (Mengapa)</button>
+                <button data-tab="how" class="tab-btn px-4 py-2.5 rounded-xl text-sm font-bold bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-sky-400 transition-all">HOW (Bagaimana)</button>
+            </div>
+
+            <!-- 5W+1H Cards Grid -->
+            <div id="grid5w1h" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                
+                <!-- WHAT -->
+                <article data-category="what" class="card-5w1h bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between gap-3 mb-4">
+                            <span class="px-3 py-1 rounded-lg bg-sky-100 dark:bg-sky-950 text-sky-700 dark:text-sky-300 font-display font-extrabold text-xs tracking-wider uppercase">WHAT • Identitas & Daya Tarik</span>
+                            <i data-lucide="sparkles" class="w-5 h-5 text-sky-600 dark:text-sky-400"></i>
+                        </div>
+                        <h3 class="font-display font-bold text-xl text-slate-900 dark:text-white mb-3">
+                            Julukan Ikonik & Ragam 1.855 Objek Wisata
+                        </h3>
+                        <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
+                            Kota Bandung menyandang julukan <strong>"Paris van Java"</strong>, <strong>"Kota Kembang"</strong>, <strong>"Kota Kreatif"</strong>, dan <strong>"Kota Kuliner"</strong>. Secara administratif, daya tarik wisatanya didominasi oleh sektor kuliner (1.448 unit) dan belanja (326 unit), dilengkapi wisata buatan (31), sejarah (16), pendidikan (16), budaya (10), dan religi (8).
+                        </p>
+                        <div class="p-3.5 rounded-2xl bg-amber-50/80 dark:bg-amber-950/40 border border-amber-200/80 dark:border-amber-800/60 text-xs text-amber-900 dark:text-amber-200">
+                            <strong>Klarifikasi Batas Administrasi:</strong> Ikon dalam Kota Bandung meliputi Jalan Braga, Gedung Sate, Saung Angklung Udjo, Trans Studio Bandung, Kiara Artha Park, Museum Geologi, & Masjid Raya Bandung. Sementara <em>Lembang</em> masuk wilayah <strong>Kab. Bandung Barat</strong>, dan <em>Ciwidey/Pangalengan</em> masuk <strong>Kab. Bandung</strong>.
+                        </div>
+                    </div>
+                </article>
+
+                <!-- WHO -->
+                <article data-category="who" class="card-5w1h bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between gap-3 mb-4">
+                            <span class="px-3 py-1 rounded-lg bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 font-display font-extrabold text-xs tracking-wider uppercase">WHO • Profil Wisatawan</span>
+                            <i data-lucide="users" class="w-5 h-5 text-emerald-600 dark:text-emerald-400"></i>
+                        </div>
+                        <h3 class="font-display font-bold text-xl text-slate-900 dark:text-white mb-3">
+                            Dominasi Wisatawan Nusantara (>95%) & Pasar ASEAN
+                        </h3>
+                        <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
+                            Lebih dari <strong>95%</strong> pengunjung Kota Bandung adalah Wisatawan Nusantara (Wisnus), terutama pelancong akhir pekan dari Jabodetabek dan kota-kota di Pulau Jawa. Wisatawan mancanegara (Wisman) didominasi oleh pelancong asal <strong>Malaysia, Singapura, dan Eropa</strong>.
+                        </p>
+                        <ul class="space-y-2 text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+                            <li class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-500 shrink-0"></i><span><strong>2019 (Pra-Pandemi):</strong> 8.175.221 Wisnus & 252.842 Wisman.</span></li>
+                            <li class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-500 shrink-0"></i><span><strong>2023 (Akselerasi):</strong> 7.713.937 Wisnus & 38.570 Wisman.</span></li>
+                            <li class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-500 shrink-0"></i><span><strong>2025–Sem I 2026 (MPD):</strong> ~25 juta perjalanan (2025) & ~12 juta (Sem I 2026).</span></li>
+                        </ul>
+                    </div>
+                </article>
+
+                <!-- WHERE -->
+                <article data-category="where" class="card-5w1h bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between gap-3 mb-4">
+                            <span class="px-3 py-1 rounded-lg bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-display font-extrabold text-xs tracking-wider uppercase">WHERE • Sebaran Wilayah</span>
+                            <i data-lucide="map" class="w-5 h-5 text-indigo-600 dark:text-indigo-400"></i>
+                        </div>
+                        <h3 class="font-display font-bold text-xl text-slate-900 dark:text-white mb-3">
+                            Empat Klaster Tematik & Peran Hub Bandung Raya
+                        </h3>
+                        <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
+                            Tersebar di 30 kecamatan Kota Bandung dalam empat klaster utama: <strong>Heritage</strong> (Braga–Asia Afrika–Gedung Sate), <strong>Kuliner & Gaya Hidup</strong> (Dago, Riau, Cihampelas, Cihapit, Cibadak, Lengkong Kecil), <strong>Seni & Budaya</strong> (Padasuka, Dago Pojok), serta <strong>Ruang Hijau & Rekreasi</strong> (Babakan Siliwangi, Kiara Artha Park).
+                        </p>
+                        <div class="p-3.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-xs text-slate-600 dark:text-slate-300">
+                            <strong>Peran Hub Aglomerasi:</strong> Kota Bandung menjadi pusat akomodasi hotel, kuliner malam, dan simpul transportasi bagi wisatawan yang juga berwisata ke Bandung Utara (Lembang) dan Bandung Selatan (Ciwidey).
+                        </div>
+                    </div>
+                </article>
+
+                <!-- WHEN -->
+                <article data-category="when" class="card-5w1h bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between gap-3 mb-4">
+                            <span class="px-3 py-1 rounded-lg bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-300 font-display font-extrabold text-xs tracking-wider uppercase">WHEN • Waktu & Musim</span>
+                            <i data-lucide="calendar-clock" class="w-5 h-5 text-amber-600 dark:text-amber-400"></i>
+                        </div>
+                        <h3 class="font-display font-bold text-xl text-slate-900 dark:text-white mb-3">
+                            Puncak Akhir Pekan & Waktu Terbaik Berkunjung
+                        </h3>
+                        <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
+                            Lonjakan kunjungan terjadi rutin setiap <strong>Jumat–Minggu</strong>, libur panjang (<em>long weekend</em>), libur sekolah (Juni–Juli), serta libur Natal & Tahun Baru (Desember–Januari), tercermin dari lonjakan TPK hotel hingga 58,86% (dan 63,84% pada hotel bintang) di November 2025.
+                        </p>
+                        <ul class="space-y-2 text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+                            <li class="flex items-center gap-2"><i data-lucide="sun" class="w-4 h-4 text-amber-500 shrink-0"></i><span><strong>Cuaca Ideal (Mei–September):</strong> Musim kemarau, sangat nyaman untuk <em>walking tour</em> heritage & ruang terbuka.</span></li>
+                            <li class="flex items-center gap-2"><i data-lucide="clock" class="w-4 h-4 text-sky-500 shrink-0"></i><span><strong>Anti-Macet (Selasa–Kamis):</strong> Waktu terbaik menikmati kafe & kuliner tanpa antrean panjang akhir pekan.</span></li>
+                        </ul>
+                    </div>
+                </article>
+
+                <!-- WHY -->
+                <article data-category="why" class="card-5w1h bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between gap-3 mb-4">
+                            <span class="px-3 py-1 rounded-lg bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300 font-display font-extrabold text-xs tracking-wider uppercase">WHY • Faktor Penarik</span>
+                            <i data-lucide="heart" class="w-5 h-5 text-rose-600 dark:text-rose-400"></i>
+                        </div>
+                        <h3 class="font-display font-bold text-xl text-slate-900 dark:text-white mb-3">
+                            Konektivitas Cepat, Iklim Cekungan & Inovasi Kreatif
+                        </h3>
+                        <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
+                            Mengapa Bandung selalu menjadi magnet utama? Pertama, revolusi aksesibilitas melalui <strong>Kereta Cepat Whoosh</strong>, Tol Cipularang, dan Tol Cisumdawu memangkas waktu tempuh dari Jakarta dan Bandara Kertajati secara drastis.
+                        </p>
+                        <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                            Kedua, suhu udara Cekungan Bandung yang sejuk (rata-rata <strong>23°C–27°C</strong>) berpadu dengan lanskap arsitektur kolonial <em>Art Deco</em> dan ekosistem anak muda yang terus melahirkan tren kuliner serta fesyen baru setiap musim.
+                        </p>
+                    </div>
+                </article>
+
+                <!-- HOW -->
+                <article data-category="how" class="card-5w1h bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between gap-3 mb-4">
+                            <span class="px-3 py-1 rounded-lg bg-teal-100 dark:bg-teal-950 text-teal-700 dark:text-teal-300 font-display font-extrabold text-xs tracking-wider uppercase">HOW • Akses & Pengelolaan</span>
+                            <i data-lucide="train" class="w-5 h-5 text-teal-600 dark:text-teal-400"></i>
+                        </div>
+                        <h3 class="font-display font-bold text-xl text-slate-900 dark:text-white mb-3">
+                            Cara Menuju Bandung & Strategi Pariwisata Berkelanjutan
+                        </h3>
+                        <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
+                            <strong>Akses Masuk:</strong> Kereta Cepat Whoosh (30–45 menit dari Halim ke Padalarang/Tegalluar + KA Feeder ke Stasiun Bandung), KA Parahyangan, maupun kendaraan pribadi via Tol Cipularang/Cisumdawu. Di dalam kota tersedia bus wisata <strong>Bandros</strong>, Trans Metro Bandung, dan transportasi daring.
+                        </p>
+                        <div class="p-3.5 rounded-2xl bg-teal-50/80 dark:bg-teal-950/40 border border-teal-200/80 dark:border-teal-800/60 text-xs text-teal-900 dark:text-teal-200">
+                            <strong>Strategi Disbudpar Kota Bandung:</strong> Pemerataan destinasi ke wilayah timur & selatan kota, penguatan <em>Calendar of Events (CoE)</em>, digitalisasi informasi, serta peningkatan lama tinggal (<em>length of stay</em>) dan belanja wisatawan.
+                        </div>
+                    </div>
+                </article>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- DIREKTORI KLASTER WISATA INTERAKTIF -->
+    <section id="klaster-wisata" class="py-16 md:py-24 bg-white dark:bg-slate-900/60 border-t border-slate-200/80 dark:border-slate-800/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-10">
+                <span class="text-xs font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400">Panduan Lapangan</span>
+                <h2 class="font-display font-extrabold text-2xl sm:text-4xl text-slate-900 dark:text-white mt-2 mb-3">
+                    Eksplorasi Klaster Destinasi Kota Bandung
+                </h2>
+                <p class="text-slate-600 dark:text-slate-300 text-sm sm:text-base">
+                    Filter destinasi unggulan di dalam wilayah administrasi Kota Bandung lengkap dengan estimasi jam kunjungan terbaik agar perjalanan Anda lebih terencana.
+                </p>
+            </div>
+
+            <!-- Filter Buttons -->
+            <div class="flex flex-wrap items-center justify-center gap-2 mb-10" id="clusterFilters">
+                <button data-cluster="all" class="cluster-btn tab-active px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all">Semua Klaster</button>
+                <button data-cluster="heritage" class="cluster-btn px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all">Sejarah & Heritage</button>
+                <button data-cluster="kuliner" class="cluster-btn px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all">Kuliner & Belanja</button>
+                <button data-cluster="budaya" class="cluster-btn px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all">Seni & Budaya</button>
+                <button data-cluster="rekreasi" class="cluster-btn px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all">Ruang Terbuka & Rekreasi</button>
+            </div>
+
+            <!-- Cluster Cards Grid -->
+            <div id="clusterGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Populated dynamically via JS for clean filtering -->
+            </div>
+        </div>
+    </section>
+
+    <!-- TRANSPARANSI & SUMBER DATA RESMI (ANTI-HOAX) -->
+    <section id="sumber-data" class="py-16 md:py-24 bg-slate-100/80 dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-10 border border-slate-200 dark:border-slate-800 shadow-sm">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 pb-8 border-b border-slate-200 dark:border-slate-800">
+                    <div class="max-w-3xl">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 text-xs font-bold mb-3">
+                            <i data-lucide="file-check-2" class="w-4 h-4"></i>
+                            <span>VERIFIKASI DATA & ANTI-HALUSINASI</span>
+                        </div>
+                        <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900 dark:text-white">
+                            Transparansi & Sumber Data Resmi
+                        </h2>
+                        <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 mt-2 leading-relaxed">
+                            Seluruh angka, klasifikasi objek wisata, dan tren okupansi dalam halaman ini bersumber dari publikasi resmi pemerintah dan lembaga statistik yang dapat diaudit secara publik.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Catatan Metodologi Penting -->
+                <div class="my-8 p-5 rounded-2xl bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800/70">
+                    <h3 class="font-display font-bold text-base text-sky-900 dark:text-sky-200 flex items-center gap-2 mb-2">
+                        <i data-lucide="info" class="w-5 h-5 text-sky-600 dark:text-sky-400"></i>
+                        Catatan Metodologi: Pencatatan Destinasi vs. Mobile Positioning Data (MPD)
+                    </h3>
+                    <p class="text-xs sm:text-sm text-sky-800 dark:text-sky-300 leading-relaxed">
+                        Untuk mencegah misinformasi dalam membaca statistik pariwisata: <strong>(1) Data 2019–2023 (3,2 juta – 8,4 juta)</strong> merupakan rekapitulasi laporan kunjungan pada objek wisata dan akomodasi terdata di Disbudpar Kota Bandung. <strong>(2) Data 2025–2026 (~25 juta perjalanan/tahun)</strong> menggunakan metodologi baru <em>Mobile Positioning Data (MPD)</em> dari BPS yang merekam seluruh mobilitas perjalanan wisatawan nusantara yang masuk dan beraktivitas di wilayah Kota Bandung, termasuk wisata kuliner jalanan dan kunjungan non-tiket.
+                    </p>
+                </div>
+
+                <!-- Tabel / Daftar Dataset Rujukan -->
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-slate-200 dark:border-slate-800 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                                <th class="py-3.5 px-4">Nama Dataset / Publikasi</th>
+                                <th class="py-3.5 px-4">Instansi Penerbit</th>
+                                <th class="py-3.5 px-4">Cakupan Data</th>
+                                <th class="py-3.5 px-4 text-right">Portal Resmi</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-200 dark:divide-slate-800 text-xs sm:text-sm">
+                            <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
+                                <td class="py-4 px-4 font-semibold text-slate-900 dark:text-white">Jumlah Objek Wisata Berdasarkan Kategori di Kota Bandung</td>
+                                <td class="py-4 px-4 text-slate-600 dark:text-slate-300">Dinas Kebudayaan dan Pariwisata (Disbudpar) Kota Bandung</td>
+                                <td class="py-4 px-4 text-slate-600 dark:text-slate-300">1.855 unit objek wisata (Kuliner, Belanja, Buatan, Sejarah, dll.)</td>
+                                <td class="py-4 px-4 text-right">
+                                    <a href="https://opendata.bandung.go.id" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-sky-600 dark:text-sky-400 font-semibold hover:underline">
+                                        Open Data Bandung <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
+                                <td class="py-4 px-4 font-semibold text-slate-900 dark:text-white">Data Kunjungan Wisatawan Mancanegara dan Domestik Kota Bandung</td>
+                                <td class="py-4 px-4 text-slate-600 dark:text-slate-300">Disbudpar Kota Bandung</td>
+                                <td class="py-4 px-4 text-slate-600 dark:text-slate-300">Deret waktu historis kunjungan wisatawan 2019–2023</td>
+                                <td class="py-4 px-4 text-right">
+                                    <a href="https://opendata.bandung.go.id" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-sky-600 dark:text-sky-400 font-semibold hover:underline">
+                                        Open Data Bandung <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
+                                <td class="py-4 px-4 font-semibold text-slate-900 dark:text-white">Statistik Mobilitas Wisatawan Nusantara (MPD) & TPK Hotel Bulanan</td>
+                                <td class="py-4 px-4 text-slate-600 dark:text-slate-300">Badan Pusat Statistik (BPS) Kota Bandung</td>
+                                <td class="py-4 px-4 text-slate-600 dark:text-slate-300">~25 juta perjalanan (2025), TPK bulanan 2025 (Jan–Nov)</td>
+                                <td class="py-4 px-4 text-right">
+                                    <a href="https://bandungkota.bps.go.id" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-sky-600 dark:text-sky-400 font-semibold hover:underline">
+                                        BPS Kota Bandung <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
+                                <td class="py-4 px-4 font-semibold text-slate-900 dark:text-white">Rilis Resmi Capaian Kunjungan Wisatawan Semester I 2026</td>
+                                <td class="py-4 px-4 text-slate-600 dark:text-slate-300">Diskominfo Pemprov Jawa Barat & Disbudpar Kota Bandung (31 Agu 2026)</td>
+                                <td class="py-4 px-4 text-slate-600 dark:text-slate-300">~12 juta travelers Semester I 2026 & proyeksi tahunan</td>
+                                <td class="py-4 px-4 text-right">
+                                    <a href="https://jabarprov.go.id" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-sky-600 dark:text-sky-400 font-semibold hover:underline">
+                                        Portal Jabarprov <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 py-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
+            <div class="flex items-center gap-2">
+                <span class="font-display font-bold text-slate-800 dark:text-slate-200">BandungInsight</span>
+                <span>•</span>
+                <span>Visualisasi Informasi Pariwisata Kota Bandung Berbasis Data Terbuka</span>
+            </div>
+            <div>
+                <span>Wilayah Administrasi: Kota Bandung, Jawa Barat • Diperbarui 2026</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // 1. Initialize Lucide Icons
+        lucide.createIcons();
+
+        // 2. Dark / Light Mode Management (with localStorage persistence)
+        const htmlEl = document.documentElement;
+        const themeToggleBtn = document.getElementById('themeToggle');
+        const themeLabel = document.getElementById('themeLabel');
+
+        function applyTheme(theme) {
+            if (theme === 'dark') {
+                htmlEl.classList.add('dark');
+                if (themeLabel) themeLabel.textContent = 'Mode Terang';
+            } else {
+                htmlEl.classList.remove('dark');
+                if (themeLabel) themeLabel.textContent = 'Mode Gelap';
+            }
+            updateChartsTheme();
+        }
+
+        // Check saved preference or system preference
+        const savedTheme = localStorage.getItem('bandung-theme');
+        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const initialTheme = savedTheme ? savedTheme : (prefersDark ? 'dark' : 'light');
+        applyTheme(initialTheme);
+
+        themeToggleBtn.addEventListener('click', () => {
+            const isDark = htmlEl.classList.contains('dark');
+            const nextTheme = isDark ? 'light' : 'dark';
+            localStorage.setItem('bandung-theme', nextTheme);
+            applyTheme(nextTheme);
+        });
+
+        // 3. Mobile Menu Toggle
+        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+        const mobileMenu = document.getElementById('mobileMenu');
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+        document.querySelectorAll('.mobile-nav-link').forEach(link => {
+            link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+        });
+
+        // 4. Animated Number Counters
+        function animateCounters() {
+            const counters = document.querySelectorAll('.counter');
+            counters.forEach(counter => {
+                const target = parseFloat(counter.getAttribute('data-target'));
+                const decimals = parseInt(counter.getAttribute('data-decimals') || '0', 10);
+                const duration = 1400;
+                const startTime = performance.now();
+
+                function update(currentTime) {
+                    const elapsed = currentTime - startTime;
+                    const progress = Math.min(elapsed / duration, 1);
+                    // Ease out cubic
+                    const ease = 1 - Math.pow(1 - progress, 3);
+                    const current = target * ease;
+
+                    if (decimals > 0) {
+                        counter.textContent = current.toFixed(decimals).replace('.', ',');
+                    } else {
+                        counter.textContent = Math.floor(current).toLocaleString('id-ID');
+                    }
+
+                    if (progress < 1) {
+                        requestAnimationFrame(update);
+                    } else {
+                        counter.textContent = decimals > 0
+                            ? target.toFixed(decimals).replace('.', ',')
+                            : target.toLocaleString('id-ID');
+                    }
+                }
+                requestAnimationFrame(update);
+            });
+        }
+        window.addEventListener('DOMContentLoaded', animateCounters);
+
+        // 5. Chart.js Visualizations
+        let chartBab1Instance = null;
+        let chartBab2Instance = null;
+        let chartBab3Instance = null;
+        let currentBab1Mode = 'historis';
+        let currentBab3Mode = 'tahunan';
+
+        function getChartColors() {
+            const isDark = htmlEl.classList.contains('dark');
+            return {
+                textColor: isDark ? '#CBD5E1' : '#334155',
+                gridColor: isDark ? 'rgba(148, 163, 184, 0.12)' : 'rgba(15, 23, 42, 0.08)',
+                tooltipBg: isDark ? '#0F172A' : '#FFFFFF',
+                tooltipText: isDark ? '#F8FAFC' : '#0F172A',
+                tooltipBorder: isDark ? '#334155' : '#E2E8F0'
+            };
+        }
+
+        function renderBab1Chart(mode) {
+            currentBab1Mode = mode;
+            const ctx = document.getElementById('chartBab1').getContext('2d');
+            const colors = getChartColors();
+
+            if (chartBab1Instance) chartBab1Instance.destroy();
+
+            // Update button styling
+            const btnHist = document.getElementById('btnChartHistoris');
+            const btnMpd = document.getElementById('btnChartMpd');
+            if (mode === 'historis') {
+                btnHist.className = 'px-3 py-1 rounded-lg text-xs font-semibold bg-sky-600 text-white transition';
+                btnMpd.className = 'px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 transition';
+            } else {
+                btnMpd.className = 'px-3 py-1 rounded-lg text-xs font-semibold bg-sky-600 text-white transition';
+                btnHist.className = 'px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 transition';
+            }
+
+            if (mode === 'historis') {
+                chartBab1Instance = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['2019 (Pra-Pandemi)', '2020 (Pandemi)', '2021 (Pemulihan)', '2022 (Rebound)', '2023 (Akselerasi)'],
+                        datasets: [
+                            {
+                                label: 'Wisatawan Domestik (Wisnus)',
+                                data: [8175221, 3229090, 4973649, 6546960, 7713937],
+                                backgroundColor: '#0284C7',
+                                borderRadius: 6
+                            },
+                            {
+                                label: 'Wisatawan Mancanegara (Wisman)',
+                                data: [252842, 3021, 33961, 37285, 38570],
+                                backgroundColor: '#10B981',
+                                borderRadius: 6
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { labels: { color: colors.textColor, font: { family: 'Inter', size: 12 } } },
+                            tooltip: {
+                                backgroundColor: colors.tooltipBg,
+                                titleColor: colors.tooltipText,
+                                bodyColor: colors.tooltipText,
+                                borderColor: colors.tooltipBorder,
+                                borderWidth: 1,
+                                callbacks: {
+                                    label: (ctx) => `${ctx.dataset.label}: ${ctx.parsed.y.toLocaleString('id-ID')} jiwa`
+                                }
+                            }
+                        },
+                        scales: {
+                            x: {
+                                stacked: true,
+                                ticks: { color: colors.textColor, font: { size: 11 } },
+                                grid: { display: false }
+                            },
+                            y: {
+                                stacked: true,
+                                ticks: {
+                                    color: colors.textColor,
+                                    font: { size: 11 },
+                                    callback: (val) => (val / 1000000).toFixed(1) + ' Jt'
+                                },
+                                grid: { color: colors.gridColor }
+                            }
+                        }
+                    }
+                });
+            } else {
+                chartBab1Instance = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Tahun 2025 (Penuh)', 'Oktober 2025 (1 Bulan)', 'Semester I 2026 (Jan–Jun)'],
+                        datasets: [
+                            {
+                                label: 'Perjalanan Wisatawan (Mobile Positioning Data)',
+                                data: [25000000, 2088836, 12000000],
+                                backgroundColor: ['#0284C7', '#F59E0B', '#10B981'],
+                                borderRadius: 8,
+                                barThickness: 48
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                backgroundColor: colors.tooltipBg,
+                                titleColor: colors.tooltipText,
+                                bodyColor: colors.tooltipText,
+                                borderColor: colors.tooltipBorder,
+                                borderWidth: 1,
+                                callbacks: {
+                                    label: (ctx) => `Tercatat: ~${ctx.parsed.y.toLocaleString('id-ID')} perjalanan`
+                                }
+                            }
+                        },
+                        scales: {
+                            x: {
+                                ticks: { color: colors.textColor, font: { size: 12, weight: '600' } },
+                                grid: { display: false }
+                            },
+                            y: {
+                                ticks: {
+                                    color: colors.textColor,
+                                    callback: (val) => (val / 1000000) + ' Juta'
+                                },
+                                grid: { color: colors.gridColor }
+                            }
+                        }
+                    }
+                });
+            }
+        }
+
+        function switchBab1Chart(mode) {
+            renderBab1Chart(mode);
+        }
+
+        function renderBab2Chart() {
+            const ctx = document.getElementById('chartBab2').getContext('2d');
+            const colors = getChartColors();
+            if (chartBab2Instance) chartBab2Instance.destroy();
+
+            chartBab2Instance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: [
+                        'Kuliner (1.448)',
+                        'Belanja (326)',
+                        'Buatan (31)',
+                        'Sejarah (16)',
+                        'Pendidikan (16)',
+                        'Budaya (10)',
+                        'Religi (8)'
+                    ],
+                    datasets: [{
+                        label: 'Jumlah Unit Objek Wisata',
+                        data: [1448, 326, 31, 16, 16, 10, 8],
+                        backgroundColor: [
+                            '#D97706',
+                            '#0284C7',
+                            '#059669',
+                            '#6366F1',
+                            '#8B5CF6',
+                            '#EC4899',
+                            '#14B8A6'
+                        ],
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: colors.tooltipBg,
+                            titleColor: colors.tooltipText,
+                            bodyColor: colors.tooltipText,
+                            borderColor: colors.tooltipBorder,
+                            borderWidth: 1,
+                            callbacks: {
+                                label: (ctx) => {
+                                    const val = ctx.parsed.x;
+                                    const pct = ((val / 1855) * 100).toFixed(2);
+                                    return `${val.toLocaleString('id-ID')} unit (${pct}% dari total)`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            ticks: { color: colors.textColor, font: { size: 11 } },
+                            grid: { color: colors.gridColor }
+                        },
+                        y: {
+                            ticks: { color: colors.textColor, font: { size: 12, weight: '500' } },
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+        }
+
+        function renderBab3Chart(mode) {
+            currentBab3Mode = mode;
+            const ctx = document.getElementById('chartBab3').getContext('2d');
+            const colors = getChartColors();
+            if (chartBab3Instance) chartBab3Instance.destroy();
+
+            const btnTahunan = document.getElementById('btnTpkTahunan');
+            const btnBulanan = document.getElementById('btnTpkBulanan');
+            if (mode === 'tahunan') {
+                btnTahunan.className = 'px-3 py-1 rounded-lg text-xs font-semibold bg-emerald-600 text-white transition';
+                btnBulanan.className = 'px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 transition';
+            } else {
+                btnBulanan.className = 'px-3 py-1 rounded-lg text-xs font-semibold bg-emerald-600 text-white transition';
+                btnTahunan.className = 'px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 transition';
+            }
+
+            if (mode === 'tahunan') {
+                chartBab3Instance = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: ['2019', '2020', '2021', '2022', '2023', '2024'],
+                        datasets: [{
+                            label: 'TPK Hotel Tahunan (%)',
+                            data: [56.31, 38.20, 35.01, 65.00, 68.00, 67.63],
+                            borderColor: '#059669',
+                            backgroundColor: 'rgba(5, 150, 105, 0.15)',
+                            borderWidth: 3,
+                            pointBackgroundColor: '#059669',
+                            pointRadius: 5,
+                            fill: true,
+                            tension: 0.35
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { labels: { color: colors.textColor } },
+                            tooltip: {
+                                backgroundColor: colors.tooltipBg,
+                                titleColor: colors.tooltipText,
+                                bodyColor: colors.tooltipText,
+                                borderColor: colors.tooltipBorder,
+                                borderWidth: 1,
+                                callbacks: {
+                                    label: (ctx) => `Okupansi: ${ctx.parsed.y}%`
+                                }
+                            }
+                        },
+                        scales: {
+                            x: { ticks: { color: colors.textColor }, grid: { display: false } },
+                            y: {
+                                min: 20,
+                                max: 80,
+                                ticks: { color: colors.textColor, callback: (v) => v + '%' },
+                                grid: { color: colors.gridColor }
+                            }
+                        }
+                    }
+                });
+            } else {
+                chartBab3Instance = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: ['Jan 2025', 'Feb 2025', 'Mei 2025', 'Jun 2025', 'Nov 2025 (Gabungan)', 'Nov 2025 (Bintang)'],
+                        datasets: [{
+                            label: 'TPK Bulanan BPS 2025 (%)',
+                            data: [53.95, 50.93, 53.03, 52.43, 58.86, 63.84],
+                            borderColor: '#0284C7',
+                            backgroundColor: 'rgba(2, 132, 199, 0.15)',
+                            borderWidth: 3,
+                            pointBackgroundColor: ['#0284C7', '#0284C7', '#0284C7', '#0284C7', '#F59E0B', '#10B981'],
+                            pointRadius: 6,
+                            fill: true,
+                            tension: 0.3
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { labels: { color: colors.textColor } },
+                            tooltip: {
+                                backgroundColor: colors.tooltipBg,
+                                titleColor: colors.tooltipText,
+                                bodyColor: colors.tooltipText,
+                                borderColor: colors.tooltipBorder,
+                                borderWidth: 1,
+                                callbacks: {
+                                    label: (ctx) => `TPK: ${ctx.parsed.y}%`
+                                }
+                            }
+                        },
+                        scales: {
+                            x: { ticks: { color: colors.textColor, font: { size: 11 } }, grid: { display: false } },
+                            y: {
+                                min: 40,
+                                max: 70,
+                                ticks: { color: colors.textColor, callback: (v) => v + '%' },
+                                grid: { color: colors.gridColor }
+                            }
+                        }
+                    }
+                });
+            }
+        }
+
+        function switchBab3Chart(mode) {
+            renderBab3Chart(mode);
+        }
+
+        function updateChartsTheme() {
+            if (document.getElementById('chartBab1')) renderBab1Chart(currentBab1Mode);
+            if (document.getElementById('chartBab2')) renderBab2Chart();
+            if (document.getElementById('chartBab3')) renderBab3Chart(currentBab3Mode);
+        }
+
+        // Initial render of charts
+        renderBab1Chart('historis');
+        renderBab2Chart();
+        renderBab3Chart('tahunan');
+
+        // 6. Interactive 5W+1H Tabs & Search Filter
+        const tabButtons = document.querySelectorAll('.tab-btn');
+        const cards5w1h = document.querySelectorAll('.card-5w1h');
+        const searchInput = document.getElementById('search5w1h');
+        let activeTab5w1h = 'all';
+
+        function filter5w1h() {
+            const query = searchInput.value.toLowerCase().trim();
+            cards5w1h.forEach(card => {
+                const category = card.getAttribute('data-category');
+                const text = card.textContent.toLowerCase();
+                const matchesTab = (activeTab5w1h === 'all' || category === activeTab5w1h);
+                const matchesSearch = (query === '' || text.includes(query));
+
+                if (matchesTab && matchesSearch) {
+                    card.classList.remove('hidden');
+                } else {
+                    card.classList.add('hidden');
+                }
+            });
+        }
+
+        tabButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                tabButtons.forEach(b => {
+                    b.classList.remove('tab-active');
+                    b.classList.add('bg-white', 'dark:bg-slate-900', 'text-slate-700', 'dark:text-slate-300', 'border', 'border-slate-200', 'dark:border-slate-800');
+                });
+                btn.classList.add('tab-active');
+                btn.classList.remove('bg-white', 'dark:bg-slate-900', 'text-slate-700', 'dark:text-slate-300', 'border', 'border-slate-200', 'dark:border-slate-800');
+                activeTab5w1h = btn.getAttribute('data-tab');
+                filter5w1h();
+            });
+        });
+
+        searchInput.addEventListener('input', filter5w1h);
+
+        // 7. Cluster Directory Data & Filter
+        const clustersData = [
+            {
+                title: 'Koridor Braga & Asia Afrika',
+                category: 'heritage',
+                badge: 'Sejarah & Heritage',
+                badgeColor: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300',
+                location: 'Kec. Sumur Bandung',
+                bestTime: '07.00–10.00 WIB atau 16.00–21.00 WIB',
+                desc: 'Jantung arsitektur kolonial Art Deco Kota Bandung, Gedung Merdeka, titik Nol Kilometer, serta deretan kafe klasik dan galeri seni jalanan.',
+                tip: 'Gunakan transportasi umum atau parkir di kantong parkir luar jalan utama saat akhir pekan karena diberlakukan rekayasa lalu lintas.'
+            },
+            {
+                title: 'Gedung Sate & Museum Geologi',
+                category: 'heritage',
+                badge: 'Sejarah & Edukasi',
+                badgeColor: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300',
+                location: 'Jl. Diponegoro, Kec. Bandung Wetan',
+                bestTime: '09.00–15.00 WIB (Selasa–Minggu)',
+                desc: 'Ikon pemerintahan Jawa Barat dengan arsitektur Indo-Eropa yang megah, bersebelahan langsung dengan Museum Geologi dan Lapangan Gasibu.',
+                tip: 'Pesan tiket masuk Museum Gedung Sate dan Museum Geologi secara daring sebelum datang pada musim liburan sekolah.'
+            },
+            {
+                title: 'Sentra Kuliner Cihapit, Cibadak & Lengkong',
+                category: 'kuliner',
+                badge: 'Kuliner & Gaya Hidup',
+                badgeColor: 'bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300',
+                location: 'Bandung Wetan, Astanaanyar & Lengkong',
+                bestTime: '08.00–13.00 (Cihapit) | 18.00–23.00 (Cibadak/Lengkong)',
+                desc: 'Representasi kekuatan 1.448 unit kuliner Bandung: dari kuliner legendaris di dalam Pasar Cihapit hingga wisata kuliner malam kaki lima di Cibadak dan Lengkong Kecil.',
+                tip: 'Siapkan pembayaran non-tunai (QRIS) yang sudah digunakan hampir di seluruh tenant kuliner Kota Bandung.'
+            },
+            {
+                title: 'Koridor Dago, Riau & Cihampelas',
+                category: 'kuliner',
+                badge: 'Belanja & Fesyen',
+                badgeColor: 'bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300',
+                location: 'Kec. Coblong & Bandung Wetan',
+                bestTime: '10.00–20.00 WIB',
+                desc: 'Pusat 326 unit wisata belanja Kota Bandung: deretan factory outlet di Jl. LLRE Martadinata (Riau), distro lokal, hingga Teras Cihampelas & Ciwalk.',
+                tip: 'Manfaatkan bus wisata Bandros dari Alun-Alun atau Gasibu untuk menyusuri koridor bersejarah Dago dan Riau tanpa lelah menyetir.'
+            },
+            {
+                title: 'Saung Angklung Udjo & Padasuka',
+                category: 'budaya',
+                badge: 'Seni & Budaya',
+                badgeColor: 'bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300',
+                location: 'Jl. Padasuka, Kec. Cibeunying Kidul',
+                bestTime: '15.00–17.30 WIB (Jadwal Pertunjukan Sore)',
+                desc: 'Ekosistem pelestarian seni bambu dan angklung (Warisan Budaya Takbenda UNESCO) yang menawarkan pertunjukan interaktif bersama wisatawan.',
+                tip: 'Destinasi unggulan di Bandung bagian timur yang membantu pemerataan arus wisatawan dari pusat kota.'
+            },
+            {
+                title: 'Kiara Artha Park & Babakan Siliwangi',
+                category: 'rekreasi',
+                badge: 'Ruang Terbuka & Rekreasi',
+                badgeColor: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300',
+                location: 'Kiaracondong & Coblong',
+                bestTime: '07.00–10.00 (Baksil) | 16.00–21.00 (Kiara Artha)',
+                desc: 'Perpaduan ruang terbuka hijau hutan kota (Forest Walk Babakan Siliwangi) dan taman tematik modern keluarga dengan atraksi air mancur menari.',
+                tip: 'Cocok untuk wisata keluarga ramah anak dan lansia dengan jalur pedestrian yang tertata rapi.'
+            }
+        ];
+
+        const clusterGrid = document.getElementById('clusterGrid');
+        const clusterButtons = document.querySelectorAll('.cluster-btn');
+
+        function renderClusters(filter = 'all') {
+            clusterGrid.innerHTML = '';
+            const filtered = filter === 'all' ? clustersData : clustersData.filter(item => item.category === filter);
+
+            filtered.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'bg-slate-50 dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 flex flex-col justify-between hover:shadow-md transition-all';
+                card.innerHTML = `
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <span class="px-2.5 py-1 rounded-lg text-xs font-bold ${item.badgeColor}">${item.badge}</span>
+                            <span class="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1">
+                                <i data-lucide="map-pin" class="w-3.5 h-3.5"></i> ${item.location}
+                            </span>
+                        </div>
+                        <h3 class="font-display font-bold text-lg text-slate-900 dark:text-white mb-2">${item.title}</h3>
+                        <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-4">${item.desc}</p>
+                    </div>
+                    <div class="pt-4 border-t border-slate-200/80 dark:border-slate-800 space-y-2 text-xs">
+                        <div class="flex items-start gap-2 text-slate-700 dark:text-slate-300">
+                            <i data-lucide="clock" class="w-4 h-4 text-sky-600 dark:text-sky-400 shrink-0 mt-0.5"></i>
+                            <span><strong>Jam Terbaik:</strong> ${item.bestTime}</span>
+                        </div>
+                        <div class="flex items-start gap-2 text-slate-600 dark:text-slate-400">
+                            <i data-lucide="lightbulb" class="w-4 h-4 text-amber-500 shrink-0 mt-0.5"></i>
+                            <span><strong>Tips:</strong> ${item.tip}</span>
+                        </div>
+                    </div>
+                `;
+                clusterGrid.appendChild(card);
+            });
+            lucide.createIcons();
+        }
+
+        clusterButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                clusterButtons.forEach(b => {
+                    b.classList.remove('tab-active');
+                    b.classList.add('bg-slate-100', 'dark:bg-slate-800', 'text-slate-700', 'dark:text-slate-300');
+                });
+                btn.classList.add('tab-active');
+                btn.classList.remove('bg-slate-100', 'dark:bg-slate-800', 'text-slate-700', 'dark:text-slate-300');
+                renderClusters(btn.getAttribute('data-cluster'));
+            });
+        });
+
+        renderClusters('all');
+    </script>
+</body>
+</html>
