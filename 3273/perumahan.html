@@ -1,0 +1,1257 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Storytelling: Kondisi Perumahan & Lingkungan Kota Bandung (5W+1H)</title>
+    
+    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        emerald: {
+                            50: '#ecfdf5',
+                            100: '#d1fae5',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857',
+                            800: '#065f46',
+                            900: '#064e3b',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Chart.js via CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+    <!-- Inline Custom Styles for subtle glassmorphism, transitions & scrollbars -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+        h1, h2, h3, h4, .font-display {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        .glass-header {
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+        .card-hover {
+            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-3px);
+        }
+        /* Custom Range Slider */
+        input[type=range] {
+            -webkit-appearance: none;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 20px;
+            width: 20px;
+            border-radius: 50%;
+            background: #059669;
+            cursor: pointer;
+            margin-top: -7px;
+            box-shadow: 0 2px 6px rgba(5, 150, 105, 0.4);
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 6px;
+            cursor: pointer;
+            background: #cbd5e1;
+            border-radius: 999px;
+        }
+        .dark input[type=range]::-webkit-slider-runnable-track {
+            background: #334155;
+        }
+    </style>
+
+    <!-- Prevent Flash of Wrong Theme -->
+    <script>
+        (function() {
+            const savedTheme = localStorage.getItem('bdg_theme');
+            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        })();
+    </script>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 antialiased selection:bg-emerald-500 selection:text-white">
+
+    <!-- ==================== 1. STICKY HEADER & NAVIGATION ==================== -->
+    <header class="sticky top-0 z-50 glass-header bg-white/85 dark:bg-slate-900/85 border-b border-slate-200/80 dark:border-slate-800/80 transition-colors">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 md:h-18">
+                <!-- Brand / Title -->
+                <a href="#ringkasan" class="flex items-center gap-3 group">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 flex items-center justify-center text-white shadow-md shadow-emerald-600/20 group-hover:scale-105 transition-transform">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-4M9 9v.01M9 12v.01M9 15v.01M9 18v.01"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <span class="font-display font-bold text-sm sm:text-base tracking-tight text-slate-900 dark:text-white block leading-none">
+                            Bandung Urban Pulse
+                        </span>
+                        <span class="text-[11px] font-medium text-emerald-600 dark:text-emerald-400 tracking-wide">
+                            Perumahan & Lingkungan (5W+1H)
+                        </span>
+                    </div>
+                </a>
+
+                <!-- Desktop Navigation -->
+                <nav class="hidden lg:flex items-center gap-1 text-sm font-medium">
+                    <a href="#ringkasan" class="px-3 py-2 rounded-lg text-slate-600 dark:text-slate-300 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-slate-100/80 dark:hover:bg-slate-800/80 transition">Ringkasan</a>
+                    <a href="#analisis-5w1h" class="px-3 py-2 rounded-lg text-slate-600 dark:text-slate-300 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-slate-100/80 dark:hover:bg-slate-800/80 transition">Analisis 5W+1H</a>
+                    <a href="#visualisasi-data" class="px-3 py-2 rounded-lg text-slate-600 dark:text-slate-300 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-slate-100/80 dark:hover:bg-slate-800/80 transition">Visualisasi Data</a>
+                    <a href="#peta-wilayah" class="px-3 py-2 rounded-lg text-slate-600 dark:text-slate-300 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-slate-100/80 dark:hover:bg-slate-800/80 transition">Data Kelurahan</a>
+                    <a href="#solusi-aksi" class="px-3 py-2 rounded-lg text-slate-600 dark:text-slate-300 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-slate-100/80 dark:hover:bg-slate-800/80 transition">Solusi & Aksi</a>
+                    <a href="#sumber-data" class="px-3 py-2 rounded-lg text-slate-600 dark:text-slate-300 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-slate-100/80 dark:hover:bg-slate-800/80 transition">Sumber Data</a>
+                </nav>
+
+                <!-- Right Controls: Theme Toggle & Mobile Menu Button -->
+                <div class="flex items-center gap-2">
+                    <button id="themeToggle" type="button" aria-label="Ubah Mode Gelap atau Terang"
+                        class="flex items-center gap-2 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100/80 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 hover:border-emerald-500 dark:hover:border-emerald-400 transition text-xs font-semibold">
+                        <!-- Sun Icon (shown in dark mode) -->
+                        <svg id="sunIcon" class="w-4 h-4 text-amber-400 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <circle cx="12" cy="12" r="5"></circle>
+                            <path stroke-linecap="round" d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path>
+                        </svg>
+                        <!-- Moon Icon (shown in light mode) -->
+                        <svg id="moonIcon" class="w-4 h-4 text-slate-700 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path>
+                        </svg>
+                        <span id="themeLabel" class="hidden sm:inline">Mode Gelap</span>
+                    </button>
+
+                    <!-- Mobile Menu Trigger -->
+                    <button id="mobileMenuBtn" type="button" aria-label="Buka Menu Navigasi"
+                        class="lg:hidden p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Mobile Dropdown Navigation -->
+            <div id="mobileMenu" class="hidden lg:hidden pb-4 pt-2 border-t border-slate-200 dark:border-slate-800 space-y-1 text-sm font-medium">
+                <a href="#ringkasan" class="mobile-nav-link block px-3 py-2.5 rounded-lg hover:bg-emerald-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200">Ringkasan & KPI</a>
+                <a href="#analisis-5w1h" class="mobile-nav-link block px-3 py-2.5 rounded-lg hover:bg-emerald-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200">Analisis 5W+1H</a>
+                <a href="#visualisasi-data" class="mobile-nav-link block px-3 py-2.5 rounded-lg hover:bg-emerald-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200">Visualisasi Data</a>
+                <a href="#peta-wilayah" class="mobile-nav-link block px-3 py-2.5 rounded-lg hover:bg-emerald-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200">Data Kelurahan Prioritas</a>
+                <a href="#solusi-aksi" class="mobile-nav-link block px-3 py-2.5 rounded-lg hover:bg-emerald-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200">Solusi & Aksi</a>
+                <a href="#sumber-data" class="mobile-nav-link block px-3 py-2.5 rounded-lg hover:bg-emerald-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200">Sumber Data Terverifikasi</a>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <!-- ==================== 2. HERO SECTION & KEY METRICS ==================== -->
+        <section id="ringkasan" class="relative overflow-hidden pt-10 pb-14 md:pt-16 md:pb-20 border-b border-slate-200/70 dark:border-slate-800/70">
+            <!-- Subtle Background Decorative Gradient -->
+            <div class="absolute inset-0 -z-10 pointer-events-none">
+                <div class="absolute top-0 left-1/4 w-96 h-96 bg-emerald-500/10 dark:bg-emerald-500/10 rounded-full blur-3xl"></div>
+                <div class="absolute bottom-0 right-1/4 w-96 h-96 bg-teal-500/10 dark:bg-teal-500/10 rounded-full blur-3xl"></div>
+            </div>
+
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <!-- Verified Data Badge -->
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-50 dark:bg-emerald-950/70 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 text-xs font-semibold mb-6">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <span>Laporan Berbasis Data Terverifikasi • Open Data Bandung, DPKP, DLH & Pemprov Jabar</span>
+                </div>
+
+                <!-- Hero Heading & Storytelling Lead -->
+                <div class="max-w-4xl">
+                    <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-[1.15] mb-5">
+                        Menata Ruang Hidup di Kota Kembang: <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 to-teal-500 dark:from-emerald-400 dark:to-teal-300">Potret Perumahan & Lingkungan Kota Bandung</span>
+                    </h1>
+                    <p class="text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed mb-8">
+                        Di atas luas wilayah kota yang tetap sebesar <strong class="text-slate-900 dark:text-white">16.729,65 hektare</strong>, Kota Bandung menopang kehidupan lebih dari <strong class="text-slate-900 dark:text-white">2,61 juta jiwa</strong>. Pertumbuhan urban ini memicu dua sisi cerita: keberhasilan memangkas kawasan kumuh hingga <strong class="text-emerald-600 dark:text-emerald-400">62,4% dalam lima tahun</strong>, sekaligus tantangan besar berupa <em class="not-italic font-medium text-slate-800 dark:text-slate-200">backlog</em> 90.000 rumah, defisit ruang terbuka hijau, dan tekanan 1.496,3 ton sampah setiap harinya.
+                    </p>
+                </div>
+
+                <!-- 4 Key Metrics (KPI Cards) -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 mt-8">
+                    <!-- KPI 1: Penduduk -->
+                    <div class="card-hover p-5 sm:p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-sm">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Populasi Kota</span>
+                            <span class="p-2 rounded-xl bg-teal-50 dark:bg-teal-950/60 text-teal-600 dark:text-teal-400">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                </svg>
+                            </span>
+                        </div>
+                        <div class="text-2xl sm:text-3xl font-extrabold font-display text-slate-900 dark:text-white">2,61 Juta Jiwa</div>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5 leading-snug">
+                            Tepatnya <strong>2.605.916 jiwa</strong> (2025). Kepadatan mencapai ±15.576 jiwa/km².
+                        </p>
+                        <div class="mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px]">
+                            <span class="text-emerald-600 dark:text-emerald-400 font-semibold">+8,0% sejak 2017</span>
+                            <span class="text-slate-400">Disdukcapil / Open Data</span>
+                        </div>
+                    </div>
+
+                    <!-- KPI 2: Backlog Perumahan -->
+                    <div class="card-hover p-5 sm:p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-sm">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Backlog Rumah</span>
+                            <span class="p-2 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+                                </svg>
+                            </span>
+                        </div>
+                        <div class="text-2xl sm:text-3xl font-extrabold font-display text-slate-900 dark:text-white">~90.000 KK</div>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5 leading-snug">
+                            Keluarga belum memiliki rumah layak milik sendiri akibat tingginya harga lahan kota.
+                        </p>
+                        <div class="mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px]">
+                            <span class="text-amber-600 dark:text-amber-400 font-semibold">Tantangan Hunian MBR</span>
+                            <span class="text-slate-400">Pemprov Jabar (2026)</span>
+                        </div>
+                    </div>
+
+                    <!-- KPI 3: Luas Wilayah Kumuh -->
+                    <div class="card-hover p-5 sm:p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-sm">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Kawasan Kumuh</span>
+                            <span class="p-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 17h8m0 0V9m0 8l-8-8-4 4-6-6"/>
+                                </svg>
+                            </span>
+                        </div>
+                        <div class="text-2xl sm:text-3xl font-extrabold font-display text-emerald-600 dark:text-emerald-400">269,48 Ha</div>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5 leading-snug">
+                            Luas kumuh (2024), menyusut tajam dari <strong>716,01 Ha</strong> pada tahun 2019.
+                        </p>
+                        <div class="mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px]">
+                            <span class="text-emerald-600 dark:text-emerald-400 font-semibold">Turun 62,4% (5 Tahun)</span>
+                            <span class="text-slate-400">DPKP Kota Bandung</span>
+                        </div>
+                    </div>
+
+                    <!-- KPI 4: Timbulan Sampah -->
+                    <div class="card-hover p-5 sm:p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-sm">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Timbulan Sampah</span>
+                            <span class="p-2 rounded-xl bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                                </svg>
+                            </span>
+                        </div>
+                        <div class="text-2xl sm:text-3xl font-extrabold font-display text-slate-900 dark:text-white">1.496,3 Ton</div>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5 leading-snug">
+                            Produksi sampah harian warga, didominasi <strong>~46,6% sisa makanan/organik</strong>.
+                        </p>
+                        <div class="mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px]">
+                            <span class="text-rose-600 dark:text-rose-400 font-semibold">Per Hari (2024–2025)</span>
+                            <span class="text-slate-400">DLH / Pemkot Bandung</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 3. ANALISIS INTERAKTIF 5W + 1H ==================== -->
+        <section id="analisis-5w1h" class="py-14 md:py-20 bg-slate-100/60 dark:bg-slate-900/40 border-b border-slate-200/70 dark:border-slate-800/70">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="max-w-3xl mb-10">
+                    <span class="text-xs font-bold uppercase tracking-widest text-emerald-600 dark:text-emerald-400">Bedah Komprehensif 5W + 1H</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-1.5">
+                        Memahami Akar Masalah & Dinamika Tata Ruang Bandung
+                    </h2>
+                    <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 mt-2">
+                        Pilih setiap dimensi pertanyaan di bawah ini untuk menelusuri fakta lapangan, aktor yang terlibat, lokasi prioritas, serta strategi penanganan resmi.
+                    </p>
+                </div>
+
+                <!-- Interactive 5W+1H Filter Tabs -->
+                <div class="flex flex-wrap gap-2 mb-8" role="tablist" aria-label="Filter Analisis 5W+1H">
+                    <button type="button" data-tab="all" class="w-tab-btn active px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 text-white shadow-sm transition">
+                        Semua (6 Dimensi)
+                    </button>
+                    <button type="button" data-tab="what" class="w-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:border-emerald-500 transition">
+                        1. WHAT (Apa)
+                    </button>
+                    <button type="button" data-tab="who" class="w-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:border-emerald-500 transition">
+                        2. WHO (Siapa)
+                    </button>
+                    <button type="button" data-tab="where" class="w-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:border-emerald-500 transition">
+                        3. WHERE (Di Mana)
+                    </button>
+                    <button type="button" data-tab="when" class="w-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:border-emerald-500 transition">
+                        4. WHEN (Kapan)
+                    </button>
+                    <button type="button" data-tab="why" class="w-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:border-emerald-500 transition">
+                        5. WHY (Mengapa)
+                    </button>
+                    <button type="button" data-tab="how" class="w-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:border-emerald-500 transition">
+                        6. HOW (Bagaimana)
+                    </button>
+                </div>
+
+                <!-- 5W+1H Cards Grid -->
+                <div id="cards5w1hContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- WHAT -->
+                    <article data-category="what" class="w-card card-hover p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-4">
+                                <span class="px-3 py-1 rounded-lg bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 text-xs font-extrabold tracking-wider">WHAT • APA YANG TERJADI?</span>
+                                <span class="text-xs font-mono text-slate-400">01/06</span>
+                            </div>
+                            <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-3">Krisis Keterjangkauan Hunian & Tekanan Ekologis</h3>
+                            <ul class="space-y-2.5 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                                <li class="flex items-start gap-2">
+                                    <span class="text-emerald-500 font-bold mt-0.5">•</span>
+                                    <span><strong>Backlog Kepemilikan Rumah:</strong> Sekitar <strong>90.000 keluarga</strong> di Kota Bandung belum memiliki rumah sendiri (Data Pemprov Jabar 2026).</span>
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <span class="text-emerald-500 font-bold mt-0.5">•</span>
+                                    <span><strong>Perbaikan Rutilahu & Kumuh:</strong> Penanganan <strong>1.719 unit Rutilahu</strong> pada 2024 menekan luas permukiman kumuh menjadi 269,48 Ha.</span>
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <span class="text-emerald-500 font-bold mt-0.5">•</span>
+                                    <span><strong>Beban Sampah & Defisit RTH:</strong> Timbulan sampah <strong>1.496,3 ton/hari</strong> (~46,6% sisa makanan) serta capaian RTH publik sekitar <strong>12,15%–17%</strong> (masih di bawah target ideal 30% UU No. 26/2007).</span>
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <span class="text-emerald-500 font-bold mt-0.5">•</span>
+                                    <span><strong>Banjir Luapan Anak Sungai:</strong> Genangan dan luapan air saat hujan intensitas tinggi akibat penyempitan saluran dan sampah.</span>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="mt-5 pt-3 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-400">
+                            Sumber: DPKP, DLH Kota Bandung & Pemprov Jabar
+                        </div>
+                    </article>
+
+                    <!-- WHO -->
+                    <article data-category="who" class="w-card card-hover p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-4">
+                                <span class="px-3 py-1 rounded-lg bg-teal-100 dark:bg-teal-950 text-teal-700 dark:text-teal-300 text-xs font-extrabold tracking-wider">WHO • SIAPA YANG TERLIBAT?</span>
+                                <span class="text-xs font-mono text-slate-400">02/06</span>
+                            </div>
+                            <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-3">2,61 Juta Warga & Ekosistem Pemangku Kepentingan</h3>
+                            <ul class="space-y-2.5 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                                <li class="flex items-start gap-2">
+                                    <span class="text-teal-500 font-bold mt-0.5">•</span>
+                                    <span><strong>Kelompok Rentan Utama:</strong> <strong>2.605.916 penduduk</strong> terdampak kualitas lingkungan, terutama <strong>Masyarakat Berpenghasilan Rendah (MBR)</strong> dan warga bantaran sungai (Cikalintu, Citepus).</span>
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <span class="text-teal-500 font-bold mt-0.5">•</span>
+                                    <span><strong>Instansi Pemerintah Daerah:</strong> Pemkot Bandung melalui <strong>DPKP</strong> (perumahan & RTH), <strong>DLH</strong> (persampahan), <strong>DSDABM</strong> (drainase & sungai), serta Pemprov Jawa Barat.</span>
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <span class="text-teal-500 font-bold mt-0.5">•</span>
+                                    <span><strong>Penggerak Komunitas:</strong> Kader <strong>Kang Pisman</strong>, bank sampah induk/unit, serta pengembang properti dalam penyediaan hunian berimbang.</span>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="mt-5 pt-3 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-400">
+                            Sumber: Disdukcapil & Portal Resmi Pemkot Bandung
+                        </div>
+                    </article>
+
+                    <!-- WHERE -->
+                    <article data-category="where" class="w-card card-hover p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-4">
+                                <span class="px-3 py-1 rounded-lg bg-cyan-100 dark:bg-cyan-950 text-cyan-700 dark:text-cyan-300 text-xs font-extrabold tracking-wider">WHERE • DI MANA TITIK FOKUSNYA?</span>
+                                <span class="text-xs font-mono text-slate-400">03/06</span>
+                            </div>
+                            <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-3">30 Kecamatan, Kantong Padat & Koridor Sungai</h3>
+                            <ul class="space-y-2.5 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                                <li class="flex items-start gap-2">
+                                    <span class="text-cyan-500 font-bold mt-0.5">•</span>
+                                    <span><strong>Cakupan Wilayah Administrasi:</strong> Seluas <strong>16.729,65 Ha</strong> yang terbagi ke dalam <strong>30 Kecamatan</strong> dan <strong>151 Kelurahan</strong>.</span>
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <span class="text-cyan-500 font-bold mt-0.5">•</span>
+                                    <span><strong>Kantong Permukiman Padat & Eks-Kumuh:</strong> Kecamatan <strong>Babakan Ciparay</strong> (Kel. Sukahaji 30,85 Ha & Babakan 17,41 Ha), <strong>Astanaanyar</strong> (Nyengseret, Cibadak, Pelindung Hewan), dan <strong>Bandung Kulon</strong>.</span>
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <span class="text-cyan-500 font-bold mt-0.5">•</span>
+                                    <span><strong>Titik Rawan Luapan Sungai:</strong> Koridor Sungai Cikalintu (Coblong), kawasan Batu Rengat (Bandung Kulon), serta sub-DAS Cikapundung.</span>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="mt-5 pt-3 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-400">
+                            Sumber: SK Wali Kota Penetapan Lokasi Kumuh & Open Data DPKP
+                        </div>
+                    </article>
+
+                    <!-- WHEN -->
+                    <article data-category="when" class="w-card card-hover p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-4">
+                                <span class="px-3 py-1 rounded-lg bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 text-xs font-extrabold tracking-wider">WHEN • KAPAN DINAMIKA TERJADI?</span>
+                                <span class="text-xs font-mono text-slate-400">04/06</span>
+                            </div>
+                            <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-3">Linimasa Transformasi 2019–2026</h3>
+                            <ul class="space-y-2.5 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                                <li class="flex items-start gap-2">
+                                    <span class="text-indigo-500 font-bold mt-0.5">•</span>
+                                    <span><strong>2019–2024 (Penurunan Kumuh):</strong> Luas kawasan kumuh turun konsisten setiap tahun: 716,01 Ha (2019) → 491,95 Ha (2020) → 468,03 Ha (2021) → 389,15 Ha (2022) → 315,33 Ha (2023) → <strong>269,48 Ha (2024)</strong>.</span>
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <span class="text-indigo-500 font-bold mt-0.5">•</span>
+                                    <span><strong>2023–Agustus 2025 (Darurat & Pemulihan Sampah):</strong> Pasca-kebakaran TPA Sarimukti (2023), Pemkot Bandung mengakselerasi pengolahan mandiri hingga menuntaskan <strong>136 titik tumpukan sampah liar pada Agustus 2025</strong>.</span>
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <span class="text-indigo-500 font-bold mt-0.5">•</span>
+                                    <span><strong>2025–2026:</strong> Pemutakhiran data populasi 2,61 juta jiwa, target 17% RTH kota, dan integrasi skema pembiayaan backlog 90.000 rumah bersama Pemprov Jabar.</span>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="mt-5 pt-3 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-400">
+                            Sumber: Open Data Bandung & Rilis Resmi Pemkot (2023–2026)
+                        </div>
+                    </article>
+
+                    <!-- WHY -->
+                    <article data-category="why" class="w-card card-hover p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-4">
+                                <span class="px-3 py-1 rounded-lg bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-300 text-xs font-extrabold tracking-wider">WHY • MENGAPA MASALAH MUNCUL?</span>
+                                <span class="text-xs font-mono text-slate-400">05/06</span>
+                            </div>
+                            <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-3">Akar Struktural Tekanan Ruang & Lingkungan</h3>
+                            <ul class="space-y-2.5 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                                <li class="flex items-start gap-2">
+                                    <span class="text-amber-500 font-bold mt-0.5">•</span>
+                                    <span><strong>Lahan Tetap vs Populasi Naik:</strong> Penduduk tumbuh dari 2.412.458 (2017) menjadi 2.605.916 jiwa (2025) di atas luas kota yang tidak bertambah (16.729,65 Ha).</span>
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <span class="text-amber-500 font-bold mt-0.5">•</span>
+                                    <span><strong>Harga Lahan & Hunian Informal:</strong> Tingginya harga tanah mendorong warga berpenghasilan rendah membangun hunian padat di sempadan sungai dan gang sempit.</span>
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <span class="text-amber-500 font-bold mt-0.5">•</span>
+                                    <span><strong>Alih Fungsi Kawasan Utara & Perilaku Konsumsi:</strong> Berkurangnya area resapan di Kawasan Bandung Utara (KBU) serta minimnya pemilahan sampah organik dari sumber rumah tangga.</span>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="mt-5 pt-3 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-400">
+                            Sumber: Analisis RTRW Kota Bandung & Dataset BPS/DLH
+                        </div>
+                    </article>
+
+                    <!-- HOW -->
+                    <article data-category="how" class="w-card card-hover p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-4">
+                                <span class="px-3 py-1 rounded-lg bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 text-xs font-extrabold tracking-wider">HOW • BAGAIMANA SOLUSINYA?</span>
+                                <span class="text-xs font-mono text-slate-400">06/06</span>
+                            </div>
+                            <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-3">Intervensi Terpadu Hunian Layak & Sirkular</h3>
+                            <ul class="space-y-2.5 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                                <li class="flex items-start gap-2">
+                                    <span class="text-emerald-500 font-bold mt-0.5">•</span>
+                                    <span><strong>Rutilahu & Hunian Vertikal:</strong> Bedah <strong>1.719 unit Rutilahu</strong> per tahun, optimalisasi Rusunawa MBR, serta program penataan kawasan kumuh kewenangan kota (&lt;10 Ha).</span>
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <span class="text-emerald-500 font-bold mt-0.5">•</span>
+                                    <span><strong>Sanitasi Aman:</strong> Pembangunan SPALD-T (Sistem Pengelolaan Air Limbah Domestik Terpusat) dan tangki septik komunal/individual di wilayah padat.</span>
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <span class="text-emerald-500 font-bold mt-0.5">•</span>
+                                    <span><strong>Strategi 3 Tahap & Kang Pisman:</strong> Pengolahan organik di tingkat kewilayahan (maggot BSF, komposter, biodigester), pemilahan di hulu, serta normalisasi kirmir dan drainase sungai.</span>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="mt-5 pt-3 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-400">
+                            Sumber: Program Prioritas DPKP, DLH & DSDABM Bandung
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 4. DATA STORYTELLING & VISUALISASI INTERAKTIF ==================== -->
+        <section id="visualisasi-data" class="py-14 md:py-20 border-b border-slate-200/70 dark:border-slate-800/70">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="max-w-3xl mb-12">
+                    <span class="text-xs font-bold uppercase tracking-widest text-emerald-600 dark:text-emerald-400">Visualisasi Data & Narasi</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-1.5">
+                        Membaca Angka di Balik Perubahan Kota
+                    </h2>
+                    <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 mt-2">
+                        Tiga grafik interaktif berikut merangkum capaian pengentasan permukiman kumuh, anatomi timbulan sampah harian, serta dinamika pertumbuhan penduduk terhadap ketersediaan Ruang Terbuka Hijau (RTH).
+                    </p>
+                </div>
+
+                <!-- CHART 1: Tren Penurunan Kawasan Kumuh (Full Width Highlight) -->
+                <div class="p-6 sm:p-8 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm mb-8">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                        <div class="lg:col-span-4 space-y-4">
+                            <span class="inline-block px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 text-xs font-bold">
+                                Grafik 1 • Capaian Infrastruktur Permukiman
+                            </span>
+                            <h3 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">
+                                Luas Kawasan Kumuh Menyusut 62,4% dalam Lima Tahun
+                            </h3>
+                            <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                                Berdasarkan data resmi Dinas Perumahan dan Kawasan Permukiman (DPKP) Kota Bandung, luas wilayah kumuh berhasil ditekan secara konsisten dari <strong>716,01 hektare (2019)</strong> menjadi <strong>269,48 hektare (2024)</strong>—atau berkurang seluas <strong>446,53 hektare</strong>.
+                            </p>
+                            <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 text-xs text-slate-600 dark:text-slate-300 space-y-1.5">
+                                <div class="font-bold text-slate-900 dark:text-white">Faktor Kunci Keberhasilan:</div>
+                                <p>1. Peningkatan kualitas jalan lingkungan & drainase mikro.</p>
+                                <p>2. Perbaikan ribuan unit Rutilahu dan akses sanitasi layak.</p>
+                                <p>3. Kolaborasi Kotaku & anggaran kewilayahan (PIPPK).</p>
+                            </div>
+                        </div>
+                        <div class="lg:col-span-8">
+                            <div class="relative h-72 sm:h-80 w-full">
+                                <canvas id="slumTrendChart"></canvas>
+                            </div>
+                            <p class="text-[11px] text-slate-400 mt-3 text-right">
+                                Sumber: Dataset Luas Wilayah Kumuh Kota Bandung 2019–2024 — DPKP / Open Data Kota Bandung.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CHART 2 & CHART 3 Grid -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <!-- CHART 2: Komposisi Sampah & Simulator -->
+                    <div class="p-6 sm:p-8 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+                        <div>
+                            <span class="inline-block px-3 py-1 rounded-full bg-amber-50 dark:bg-amber-950 text-amber-700 dark:text-amber-300 text-xs font-bold mb-3">
+                                Grafik 2 • Anatomi Sampah Kota
+                            </span>
+                            <h3 class="text-xl font-bold text-slate-900 dark:text-white mb-2">
+                                Hampir Separuh Sampah Bandung Adalah Sisa Makanan
+                            </h3>
+                            <p class="text-sm text-slate-600 dark:text-slate-300 mb-5 leading-relaxed">
+                                Dari total <strong>1.496,3 ton sampah/hari</strong>, komposisi terbesar berasal dari <strong>sisa makanan/organik (~46,6%)</strong>, diikuti plastik (~19,5%) dan kertas (~13,7%). Artinya, pemilahan sampah organik dari dapur rumah tangga adalah kunci utama mengurangi beban TPA.
+                            </p>
+
+                            <div class="relative h-64 w-full mb-6">
+                                <canvas id="wasteCompositionChart"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Interactive Citizen Impact Simulator -->
+                        <div class="p-4 sm:p-5 rounded-2xl bg-emerald-50/80 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/80">
+                            <div class="flex items-center justify-between mb-2">
+                                <label for="organicSlider" class="text-xs sm:text-sm font-bold text-emerald-900 dark:text-emerald-200">
+                                    Simulator Dampak: Jika Warga Memilah Sampah Organik
+                                </label>
+                                <span id="sliderPercentDisplay" class="px-2.5 py-0.5 rounded-lg bg-emerald-600 text-white text-xs font-extrabold">30%</span>
+                            </div>
+                            <input id="organicSlider" type="range" min="10" max="100" step="5" value="30" class="w-full my-2">
+                            <div class="grid grid-cols-2 gap-3 mt-3 text-xs">
+                                <div class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-emerald-100 dark:border-slate-800">
+                                    <span class="text-slate-500 dark:text-slate-400 block">Sampah Tereduksi / Hari</span>
+                                    <strong id="savedDailyTon" class="text-base sm:text-lg font-extrabold text-emerald-600 dark:text-emerald-400">209,2 Ton</strong>
+                                </div>
+                                <div class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-emerald-100 dark:border-slate-800">
+                                    <span class="text-slate-500 dark:text-slate-400 block">Setara Truk Sampah / Hari</span>
+                                    <strong id="savedTrucks" class="text-base sm:text-lg font-extrabold text-teal-600 dark:text-teal-400">~35 Truk</strong>
+                                </div>
+                            </div>
+                            <p class="text-[11px] text-emerald-800/80 dark:text-emerald-300/80 mt-2">
+                                *Asumsi: Proporsi sisa makanan 46,6% dari 1.496,3 ton/hari (≈697,3 ton organik/hari) & kapasitas 1 truk sampah ±6 ton.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- CHART 3: Pertumbuhan Penduduk & Kesenjangan RTH -->
+                    <div class="p-6 sm:p-8 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+                        <div>
+                            <span class="inline-block px-3 py-1 rounded-full bg-teal-50 dark:bg-teal-950 text-teal-700 dark:text-teal-300 text-xs font-bold mb-3">
+                                Grafik 3 • Demografi & Ruang Hijau
+                            </span>
+                            <h3 class="text-xl font-bold text-slate-900 dark:text-white mb-2">
+                                Populasi Terus Tumbuh vs Kesenjangan Target RTH 30%
+                            </h3>
+                            <p class="text-sm text-slate-600 dark:text-slate-300 mb-5 leading-relaxed">
+                                Penduduk Kota Bandung naik dari <strong>2.412.458 jiwa (2017)</strong> menjadi <strong>2.605.916 jiwa (2025)</strong>. Di sisi lain, ketersediaan Ruang Terbuka Hijau (RTH) masih menghadapi tantangan besar untuk mengejar amanat <strong>30% luas wilayah</strong> (20% publik + 10% privat) sesuai UU No. 26 Tahun 2007.
+                            </p>
+
+                            <div class="relative h-64 w-full mb-6">
+                                <canvas id="populationChart"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- RTH Gap Visual Progress Bar -->
+                        <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-3">
+                            <div class="flex items-center justify-between text-xs font-bold">
+                                <span class="text-slate-700 dark:text-slate-200">Perbandingan Capaian RTH Kota Bandung vs Mandat UU</span>
+                                <span class="text-emerald-600 dark:text-emerald-400">Target: 30,0%</span>
+                            </div>
+                            
+                            <!-- Bar 1: Data Inventarisasi DPKP -->
+                            <div>
+                                <div class="flex justify-between text-[11px] text-slate-600 dark:text-slate-300 mb-1">
+                                    <span>RTH Terdata Inventarisasi DPKP (~2.032 Ha)</span>
+                                    <span class="font-bold">12,15%</span>
+                                </div>
+                                <div class="w-full h-2.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+                                    <div class="h-full bg-teal-500 rounded-full" style="width: 40.5%;"></div>
+                                </div>
+                            </div>
+
+                            <!-- Bar 2: Klaim Capaian RTH Total Pemkot -->
+                            <div>
+                                <div class="flex justify-between text-[11px] text-slate-600 dark:text-slate-300 mb-1">
+                                    <span>Capaian RTH Publik & Privat (Laporan Pemkot 2025)</span>
+                                    <span class="font-bold">~17,0%</span>
+                                </div>
+                                <div class="w-full h-2.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+                                    <div class="h-full bg-emerald-500 rounded-full" style="width: 56.6%;"></div>
+                                </div>
+                            </div>
+
+                            <p class="text-[11px] text-slate-500 dark:text-slate-400 pt-1">
+                                Catatan Metodologi: Perbedaan angka 12,15% (RTH publik terverifikasi aset) dan ~17% (akumulasi RTH publik + privat) mencerminkan kebutuhan akuisisi lahan taman kota dan penghijauan pekarangan warga.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 5. DATA WILAYAH KELURAHAN PRIORITAS ==================== -->
+        <section id="peta-wilayah" class="py-14 md:py-20 bg-slate-100/60 dark:bg-slate-900/40 border-b border-slate-200/70 dark:border-slate-800/70">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+                    <div class="max-w-2xl">
+                        <span class="text-xs font-bold uppercase tracking-widest text-emerald-600 dark:text-emerald-400">Sebaran Spasial & Kewilayahan</span>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-1.5">
+                            Eksplorasi Data Kawasan Permukiman Prioritas
+                        </h2>
+                        <p class="text-sm text-slate-600 dark:text-slate-300 mt-2">
+                            Telusuri sampel data kelurahan dengan luasan kawasan permukiman kumuh historis & fokus penanganan infrastruktur berdasarkan SK Wali Kota Bandung & Dataset DPKP.
+                        </p>
+                    </div>
+
+                    <!-- Search & Kecamatan Filter -->
+                    <div class="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
+                        <div class="relative">
+                            <input id="searchKelurahan" type="text" placeholder="Cari kelurahan / kecamatan..."
+                                class="w-full sm:w-64 pl-9 pr-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            <svg class="w-4 h-4 text-slate-400 absolute left-3 top-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <circle cx="11" cy="11" r="8"></circle>
+                                <path stroke-linecap="round" d="M21 21l-4.35-4.35"></path>
+                            </svg>
+                        </div>
+                        <select id="filterKecamatan" aria-label="Filter Berdasarkan Kecamatan"
+                            class="px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            <option value="ALL">Semua Kecamatan</option>
+                            <option value="Babakan Ciparay">Babakan Ciparay</option>
+                            <option value="Astanaanyar">Astanaanyar</option>
+                            <option value="Andir">Andir</option>
+                            <option value="Antapani">Antapani</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Responsive Table Card -->
+                <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-700 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                                    <th class="py-3.5 px-4 sm:px-6">Kelurahan</th>
+                                    <th class="py-3.5 px-4 sm:px-6">Kecamatan</th>
+                                    <th class="py-3.5 px-4 sm:px-6 text-right">Luas Kumuh Terdata (Ha)</th>
+                                    <th class="py-3.5 px-4 sm:px-6">Kewenangan Penanganan</th>
+                                    <th class="py-3.5 px-4 sm:px-6">Fokus Intervensi Utama</th>
+                                </tr>
+                            </thead>
+                            <tbody id="kelurahanTableBody" class="divide-y divide-slate-100 dark:divide-slate-800 text-sm">
+                                <!-- Populated dynamically via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <div id="emptyTableMessage" class="hidden py-10 text-center text-sm text-slate-500 dark:text-slate-400">
+                        Tidak ada kelurahan yang cocok dengan kata kunci pencarian Anda.
+                    </div>
+                    <div class="px-4 sm:px-6 py-3 bg-slate-50/70 dark:bg-slate-800/40 border-t border-slate-200/70 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400 flex flex-wrap justify-between gap-2">
+                        <span>*Berdasarkan klasifikasi UU No. 1/2011: Luas &lt;10 Ha kewenangan Pemkot, 10–15 Ha Pemprov, &gt;15 Ha Pemerintah Pusat.</span>
+                        <span class="font-semibold text-emerald-600 dark:text-emerald-400">Sumber: Dataset DPKP Open Data Bandung</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 6. SOLUSI STRATEGIS & AKSI KOLABORATIF ==================== -->
+        <section id="solusi-aksi" class="py-14 md:py-20 border-b border-slate-200/70 dark:border-slate-800/70">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="max-w-3xl mb-10">
+                    <span class="text-xs font-bold uppercase tracking-widest text-emerald-600 dark:text-emerald-400">Peta Jalan & Partisipasi Publik</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-1.5">
+                        Empat Pilar Solusi Menuju Bandung Layak Huni
+                    </h2>
+                    <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 mt-2">
+                        Menyelesaikan persoalan perumahan dan lingkungan membutuhkan sinergi kebijakan pemerintah daerah serta perubahan kebiasaan harian di tingkat rumah tangga.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Pillar 1 -->
+                    <div class="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex gap-4">
+                        <div class="w-12 h-12 shrink-0 rounded-2xl bg-emerald-100 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-display font-extrabold text-lg">
+                            01
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-1.5">Akselerasi Rutilahu & Hunian Vertikal MBR</h3>
+                            <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                                Melanjutkan program bedah Rumah Tidak Layak Huni (1.719 unit pada 2024), optimalisasi Rusunawa (seperti Rancacili & Sadang Serang), serta skema pembiayaan mikro perumahan bagi 90.000 KK dalam daftar backlog.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Pillar 2 -->
+                    <div class="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex gap-4">
+                        <div class="w-12 h-12 shrink-0 rounded-2xl bg-teal-100 dark:bg-teal-950 text-teal-600 dark:text-teal-400 flex items-center justify-center font-display font-extrabold text-lg">
+                            02
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-1.5">Gerakan Kang Pisman & Pengolahan Organik Hulu</h3>
+                            <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                                Mengimplementasikan <strong>Kurangi, Pisahkan, Manfaatkan</strong> melalui budidaya maggot BSF, lubang biopori, komposter komunal, dan kawasan bebas sampah (KBS) untuk menekan pengiriman 1.496,3 ton sampah/hari ke TPA.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Pillar 3 -->
+                    <div class="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex gap-4">
+                        <div class="w-12 h-12 shrink-0 rounded-2xl bg-cyan-100 dark:bg-cyan-950 text-cyan-600 dark:text-cyan-400 flex items-center justify-center font-display font-extrabold text-lg">
+                            03
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-1.5">Sanitasi Aman & Restorasi Sempadan Sungai</h3>
+                            <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                                Perluasan jaringan air limbah domestik terpusat (SPALD-T), pembangunan tangki septik komunal di gang padat, serta pemeliharaan kirmir dan pengerukan sedimentasi anak sungai Cikapundung, Cikalintu, dan Citepus.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Pillar 4 -->
+                    <div class="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex gap-4">
+                        <div class="w-12 h-12 shrink-0 rounded-2xl bg-indigo-100 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-display font-extrabold text-lg">
+                            04
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-1.5">Perluasan RTH Mikro & Proteksi Bandung Utara</h3>
+                            <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                                Pengembangan taman tematik kewilayahan, pemanfaatan lahan aset pemerintah untuk ruang hijau publik, pengawasan ketat izin mendirikan bangunan di Kawasan Bandung Utara (KBU), serta gerakan Buruan SAE.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 7. TRANSPARANSI & VERIFIKASI SUMBER RESMI (ANTI-HOAX) ==================== -->
+        <section id="sumber-data" class="py-14 md:py-20 bg-slate-100/80 dark:bg-slate-900/60">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="p-6 sm:p-8 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-slate-200 dark:border-slate-800">
+                        <div>
+                            <div class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 mb-1">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                                </svg>
+                                Panel Verifikasi Anti-Hoaks & Audit Data
+                            </div>
+                            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">
+                                Daftar Rujukan Resmi & Metodologi Data
+                            </h2>
+                        </div>
+                        <button id="copyCitationBtn" type="button"
+                            class="self-start md:self-auto inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-emerald-600 text-white text-xs font-semibold hover:opacity-90 transition">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                                <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"></path>
+                            </svg>
+                            <span id="copyBtnText">Salin Sitasi Referensi</span>
+                        </button>
+                    </div>
+
+                    <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-5 mb-6 leading-relaxed">
+                        Seluruh angka statistik dalam laporan visual ini dihimpun dari portal resmi pemerintah dan publikasi media arus utama terverifikasi untuk mencegah disinformasi. Klik tautan di bawah untuk memverifikasi dataset asli secara mandiri:
+                    </p>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
+                        <!-- Source 1 -->
+                        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80">
+                            <div class="font-bold text-slate-900 dark:text-white mb-1">1. Open Data Kota Bandung — DPKP (Kawasan Kumuh & Rutilahu)</div>
+                            <p class="text-slate-600 dark:text-slate-300 text-xs mb-2">
+                                Dataset <em>Luas Wilayah Kumuh Kota Bandung (2019–2024: 716,01 Ha turun ke 269,48 Ha)</em>, Rincian Luas Kumuh per Kelurahan, serta Capaian Perbaikan 1.719 Unit Rutilahu (2024).
+                            </p>
+                            <a href="https://opendata.bandung.go.id/dataset" target="_blank" rel="noopener noreferrer"
+                               class="inline-flex items-center gap-1 font-semibold text-emerald-600 dark:text-emerald-400 hover:underline">
+                                opendata.bandung.go.id/dataset ↗
+                            </a>
+                        </div>
+
+                        <!-- Source 2 -->
+                        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80">
+                            <div class="font-bold text-slate-900 dark:text-white mb-1">2. Open Data Kota Bandung — Disdukcapil (Kependudukan)</div>
+                            <p class="text-slate-600 dark:text-slate-300 text-xs mb-2">
+                                Dataset <em>Jumlah Penduduk Kota Bandung (2017–2025: 2.412.458 hingga 2.605.916 jiwa)</em> dan pembagian administrasi 30 Kecamatan, 151 Kelurahan (luas 16.729,65 Ha).
+                            </p>
+                            <a href="https://opendata.bandung.go.id/organisasi/dinas-kependudukan-dan-pencatatan-sipil" target="_blank" rel="noopener noreferrer"
+                               class="inline-flex items-center gap-1 font-semibold text-emerald-600 dark:text-emerald-400 hover:underline">
+                                opendata.bandung.go.id (Disdukcapil) ↗
+                            </a>
+                        </div>
+
+                        <!-- Source 3 -->
+                        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80">
+                            <div class="font-bold text-slate-900 dark:text-white mb-1">3. Open Data & Portal Resmi Pemkot Bandung — DLH (Persampahan & RTH)</div>
+                            <p class="text-slate-600 dark:text-slate-300 text-xs mb-2">
+                                Data Timbulan Sampah Harian <strong>1.496,3 ton/hari</strong>, Komposisi Sampah berdasarkan jenisnya (sisa makanan ~46,6%), penuntasan 136 titik tumpukan sampah (Agustus 2025), serta laporan capaian RTH kota.
+                            </p>
+                            <a href="https://www.bandung.go.id" target="_blank" rel="noopener noreferrer"
+                               class="inline-flex items-center gap-1 font-semibold text-emerald-600 dark:text-emerald-400 hover:underline">
+                                www.bandung.go.id ↗
+                            </a>
+                        </div>
+
+                        <!-- Source 4 -->
+                        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80">
+                            <div class="font-bold text-slate-900 dark:text-white mb-1">4. Portal Resmi Pemprov Jawa Barat & JDIH Kota Bandung</div>
+                            <p class="text-slate-600 dark:text-slate-300 text-xs mb-2">
+                                Rilis resmi Pemprov Jabar mengenai <strong>Backlog ~90.000 rumah</strong> di Kota Bandung (2026) serta SK Wali Kota Bandung tentang Penetapan Lokasi Perumahan dan Permukiman Kumuh.
+                            </p>
+                            <div class="flex flex-wrap gap-4">
+                                <a href="https://jabarprov.go.id" target="_blank" rel="noopener noreferrer"
+                                   class="inline-flex items-center gap-1 font-semibold text-emerald-600 dark:text-emerald-400 hover:underline">
+                                    jabarprov.go.id ↗
+                                </a>
+                                <a href="https://jdih.bandung.go.id" target="_blank" rel="noopener noreferrer"
+                                   class="inline-flex items-center gap-1 font-semibold text-emerald-600 dark:text-emerald-400 hover:underline">
+                                    jdih.bandung.go.id ↗
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Methodology Footnote -->
+                    <div class="mt-6 p-4 rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-900/60 text-xs text-slate-700 dark:text-slate-300">
+                        <strong>Catatan Metodologi & Konteks Data:</strong> Angka persentase komposisi sampah merupakan proporsi rata-rata dataset tahunan DLH Kota Bandung pada Open Data Bandung. Angka RTH 12,15% merujuk pada RTH publik yang terinventarisasi aset oleh DPKP, sedangkan ~17% mencakup akumulasi RTH publik dan privat dalam pelaporan kinerja tata ruang kota terhadap target 30% UU No. 26 Tahun 2007 tentang Penataan Ruang.
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="py-8 bg-white dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div>
+                <strong class="text-slate-800 dark:text-slate-200">Bandung Urban Pulse</strong> — Laporan Data Storytelling Perumahan & Lingkungan Kota Bandung (5W+1H).
+            </div>
+            <div>
+                Disusun berdasarkan Open Data Pemerintah Kota Bandung, Pemprov Jabar & BPS.
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==================== INTERACTIVE JAVASCRIPT LOGIC ==================== -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // 1. DARK / LIGHT MODE TOGGLE WITH LOCALSTORAGE
+            const htmlEl = document.documentElement;
+            const themeToggleBtn = document.getElementById('themeToggle');
+            const themeLabel = document.getElementById('themeLabel');
+
+            function updateThemeLabel() {
+                const isDark = htmlEl.classList.contains('dark');
+                if (themeLabel) {
+                    themeLabel.textContent = isDark ? 'Mode Terang' : 'Mode Gelap';
+                }
+            }
+            updateThemeLabel();
+
+            themeToggleBtn.addEventListener('click', () => {
+                htmlEl.classList.toggle('dark');
+                const isDark = htmlEl.classList.contains('dark');
+                localStorage.setItem('bdg_theme', isDark ? 'dark' : 'light');
+                updateThemeLabel();
+                updateChartsTheme();
+            });
+
+            // 2. MOBILE MENU TOGGLE
+            const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+            const mobileMenu = document.getElementById('mobileMenu');
+            mobileMenuBtn.addEventListener('click', () => {
+                mobileMenu.classList.toggle('hidden');
+            });
+            document.querySelectorAll('.mobile-nav-link').forEach(link => {
+                link.addEventListener('click', () => {
+                    mobileMenu.classList.add('hidden');
+                });
+            });
+
+            // 3. INTERACTIVE 5W + 1H FILTER TABS
+            const tabButtons = document.querySelectorAll('.w-tab-btn');
+            const wCards = document.querySelectorAll('.w-card');
+
+            tabButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const selected = btn.getAttribute('data-tab');
+
+                    // Update active button styling
+                    tabButtons.forEach(b => {
+                        b.classList.remove('bg-emerald-600', 'text-white', 'font-bold', 'shadow-sm');
+                        b.classList.add('bg-white', 'dark:bg-slate-800', 'text-slate-700', 'dark:text-slate-200', 'border', 'border-slate-200', 'dark:border-slate-700');
+                    });
+                    btn.classList.remove('bg-white', 'dark:bg-slate-800', 'text-slate-700', 'dark:text-slate-200', 'border', 'border-slate-200', 'dark:border-slate-700');
+                    btn.classList.add('bg-emerald-600', 'text-white', 'font-bold', 'shadow-sm');
+
+                    // Filter cards
+                    wCards.forEach(card => {
+                        const cat = card.getAttribute('data-category');
+                        if (selected === 'all' || cat === selected) {
+                            card.classList.remove('hidden');
+                        } else {
+                            card.classList.add('hidden');
+                        }
+                    });
+                });
+            });
+
+            // 4. CHART.JS VISUALIZATIONS
+            let slumChartInstance, wasteChartInstance, popChartInstance;
+
+            function getChartThemeColors() {
+                const isDark = htmlEl.classList.contains('dark');
+                return {
+                    textColor: isDark ? '#cbd5e1' : '#475569',
+                    gridColor: isDark ? 'rgba(148, 163, 184, 0.12)' : 'rgba(148, 163, 184, 0.2)',
+                    tooltipBg: isDark ? '#0f172a' : '#1e293b',
+                };
+            }
+
+            function initCharts() {
+                const colors = getChartThemeColors();
+
+                // Chart 1: Luas Kawasan Kumuh 2019-2024 (DPKP Kota Bandung)
+                const ctxSlum = document.getElementById('slumTrendChart').getContext('2d');
+                slumChartInstance = new Chart(ctxSlum, {
+                    type: 'line',
+                    data: {
+                        labels: ['2019', '2020', '2021', '2022', '2023', '2024'],
+                        datasets: [{
+                            label: 'Luas Kawasan Kumuh (Hektare)',
+                            data: [716.01, 491.95, 468.03, 389.15, 315.33, 269.48],
+                            borderColor: '#059669',
+                            backgroundColor: 'rgba(16, 185, 129, 0.16)',
+                            borderWidth: 3.5,
+                            pointBackgroundColor: '#059669',
+                            pointBorderColor: '#ffffff',
+                            pointBorderWidth: 2,
+                            pointRadius: 5.5,
+                            pointHoverRadius: 7.5,
+                            fill: true,
+                            tension: 0.32
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                labels: { color: colors.textColor, font: { family: 'Inter', weight: '600' } }
+                            },
+                            tooltip: {
+                                backgroundColor: colors.tooltipBg,
+                                callbacks: {
+                                    label: (ctx) => ` ${ctx.parsed.y.toLocaleString('id-ID')} Hektare`
+                                }
+                            }
+                        },
+                        scales: {
+                            x: {
+                                grid: { display: false },
+                                ticks: { color: colors.textColor, font: { weight: '600' } }
+                            },
+                            y: {
+                                beginAtZero: true,
+                                max: 800,
+                                grid: { color: colors.gridColor },
+                                ticks: {
+                                    color: colors.textColor,
+                                    callback: (val) => val + ' Ha'
+                                }
+                            }
+                        }
+                    }
+                });
+
+                // Chart 2: Komposisi Sampah Kota Bandung (Proporsi Dataset DLH)
+                const ctxWaste = document.getElementById('wasteCompositionChart').getContext('2d');
+                wasteChartInstance = new Chart(ctxWaste, {
+                    type: 'doughnut',
+                    data: {
+                        labels: [
+                            'Sisa Makanan / Organik (~46,6%)',
+                            'Plastik (~19,5%)',
+                            'Kertas & Karton (~13,7%)',
+                            'Limbah B3 / Residu Lainnya (~12,2%)',
+                            'Kain, Karet, Logam & Daun (~8,0%)'
+                        ],
+                        datasets: [{
+                            data: [46.6, 19.5, 13.7, 12.2, 8.0],
+                            backgroundColor: [
+                                '#10b981', // Emerald
+                                '#f59e0b', // Amber
+                                '#0ea5e9', // Sky
+                                '#f43f5e', // Rose
+                                '#8b5cf6'  // Violet
+                            ],
+                            borderWidth: 2,
+                            borderColor: htmlEl.classList.contains('dark') ? '#0f172a' : '#ffffff',
+                            hoverOffset: 8
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: '62%',
+                        plugins: {
+                            legend: {
+                                position: 'right',
+                                labels: {
+                                    color: colors.textColor,
+                                    boxWidth: 12,
+                                    padding: 12,
+                                    font: { family: 'Inter', size: 11, weight: '500' }
+                                }
+                            },
+                            tooltip: {
+                                backgroundColor: colors.tooltipBg,
+                                callbacks: {
+                                    label: (ctx) => {
+                                        const pct = ctx.parsed;
+                                        const ton = ((pct / 100) * 1496.3).toFixed(1);
+                                        return ` ${pct}% (±${ton} Ton/hari)`;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+
+                // Chart 3: Pertumbuhan Penduduk Kota Bandung 2017-2025 (Disdukcapil)
+                const ctxPop = document.getElementById('populationChart').getContext('2d');
+                popChartInstance = new Chart(ctxPop, {
+                    type: 'bar',
+                    data: {
+                        labels: ['2017', '2019', '2021', '2023', '2025'],
+                        datasets: [{
+                            label: 'Jumlah Penduduk (Jiwa)',
+                            data: [2412458, 2480464, 2527854, 2569107, 2605916],
+                            backgroundColor: [
+                                'rgba(20, 184, 166, 0.65)',
+                                'rgba(20, 184, 166, 0.72)',
+                                'rgba(13, 148, 136, 0.80)',
+                                'rgba(5, 150, 105, 0.88)',
+                                '#059669'
+                            ],
+                            borderRadius: 8,
+                            maxBarThickness: 44
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                labels: { color: colors.textColor, font: { family: 'Inter', weight: '600' } }
+                            },
+                            tooltip: {
+                                backgroundColor: colors.tooltipBg,
+                                callbacks: {
+                                    label: (ctx) => ` ${ctx.parsed.y.toLocaleString('id-ID')} Jiwa`
+                                }
+                            }
+                        },
+                        scales: {
+                            x: {
+                                grid: { display: false },
+                                ticks: { color: colors.textColor, font: { weight: '600' } }
+                            },
+                            y: {
+                                min: 2200000,
+                                max: 2700000,
+                                grid: { color: colors.gridColor },
+                                ticks: {
+                                    color: colors.textColor,
+                                    callback: (val) => (val / 1000000).toFixed(2) + ' Jt'
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            function updateChartsTheme() {
+                const colors = getChartThemeColors();
+                const isDark = htmlEl.classList.contains('dark');
+
+                [slumChartInstance, popChartInstance].forEach(chart => {
+                    if (!chart) return;
+                    chart.options.plugins.legend.labels.color = colors.textColor;
+                    chart.options.plugins.tooltip.backgroundColor = colors.tooltipBg;
+                    chart.options.scales.x.ticks.color = colors.textColor;
+                    chart.options.scales.y.ticks.color = colors.textColor;
+                    chart.options.scales.y.grid.color = colors.gridColor;
+                    chart.update();
+                });
+
+                if (wasteChartInstance) {
+                    wasteChartInstance.options.plugins.legend.labels.color = colors.textColor;
+                    wasteChartInstance.options.plugins.tooltip.backgroundColor = colors.tooltipBg;
+                    wasteChartInstance.data.datasets[0].borderColor = isDark ? '#0f172a' : '#ffffff';
+                    wasteChartInstance.update();
+                }
+            }
+
+            initCharts();
+
+            // 5. SIMULATOR DAMPAK PILAH SAMPAH ORGANIK WARGA
+            const organicSlider = document.getElementById('organicSlider');
+            const sliderPercentDisplay = document.getElementById('sliderPercentDisplay');
+            const savedDailyTon = document.getElementById('savedDailyTon');
+            const savedTrucks = document.getElementById('savedTrucks');
+
+            function updateWasteSimulator() {
+                const pct = parseInt(organicSlider.value, 10);
+                sliderPercentDisplay.textContent = pct + '%';
+                // Total daily waste = 1496.3 ton; organic fraction ~46.6% = 697.28 ton
+                const totalOrganic = 1496.3 * 0.466;
+                const reducedTon = (totalOrganic * (pct / 100));
+                const trucks = Math.round(reducedTon / 6);
+
+                savedDailyTon.textContent = reducedTon.toFixed(1).replace('.', ',') + ' Ton';
+                savedTrucks.textContent = '~' + trucks + ' Truk';
+            }
+            organicSlider.addEventListener('input', updateWasteSimulator);
+            updateWasteSimulator();
+
+            // 6. TABEL INTERAKTIF DATA KELURAHAN PRIORITAS (OPEN DATA DPKP)
+            const kelurahanData = [
+                { kelurahan: 'Sukahaji', kecamatan: 'Babakan Ciparay', luas: '30,85', kewenangan: 'Pusat (>15 Ha)', fokus: 'Drainase lingkungan, jalan setapak & sanitasi komunal' },
+                { kelurahan: 'Babakan', kecamatan: 'Babakan Ciparay', luas: '17,41', kewenangan: 'Pusat (>15 Ha)', fokus: 'Penataan hunian padat, proteksi kebakaran & Rutilahu' },
+                { kelurahan: 'Babakan Ciparay', kecamatan: 'Babakan Ciparay', luas: '14,68', kewenangan: 'Provinsi (10–15 Ha)', fokus: 'Perbaikan saluran air limbah domestik (SPALD-T)' },
+                { kelurahan: 'Cirangrang', kecamatan: 'Babakan Ciparay', luas: '13,56', kewenangan: 'Provinsi (10–15 Ha)', fokus: 'Peningkatan kualitas jalan lingkungan & pengelolaan sampah' },
+                { kelurahan: 'Nyengseret', kecamatan: 'Astanaanyar', luas: '10,83', kewenangan: 'Provinsi (10–15 Ha)', fokus: 'Penataan koridor sempadan sungai & perbaikan Rutilahu' },
+                { kelurahan: 'Antapani Kidul', kecamatan: 'Antapani', luas: '10,59', kewenangan: 'Provinsi (10–15 Ha)', fokus: 'Normalisasi drainase mikro & ruang terbuka publik' },
+                { kelurahan: 'Cibadak', kecamatan: 'Astanaanyar', luas: '9,18', kewenangan: 'Pemkot (<10 Ha)', fokus: 'Sanitasi aman & penataan kawasan komersial-permukiman' },
+                { kelurahan: 'Kebon Jeruk', kecamatan: 'Andir', luas: '7,69', kewenangan: 'Pemkot (<10 Ha)', fokus: 'Perbaikan Rutilahu, jalur evakuasi & sistem hidran' },
+                { kelurahan: 'Pelindung Hewan', kecamatan: 'Astanaanyar', luas: '6,85', kewenangan: 'Pemkot (<10 Ha)', fokus: 'Penataan permukiman bantaran & akses air bersih' }
+            ];
+
+            const tableBody = document.getElementById('kelurahanTableBody');
+            const emptyMsg = document.getElementById('emptyTableMessage');
+            const searchInput = document.getElementById('searchKelurahan');
+            const filterSelect = document.getElementById('filterKecamatan');
+
+            function renderKelurahanTable() {
+                const query = searchInput.value.toLowerCase().trim();
+                const kecFilter = filterSelect.value;
+
+                const filtered = kelurahanData.filter(item => {
+                    const matchQuery = item.kelurahan.toLowerCase().includes(query) ||
+                                       item.kecamatan.toLowerCase().includes(query) ||
+                                       item.fokus.toLowerCase().includes(query);
+                    const matchKec = kecFilter === 'ALL' || item.kecamatan === kecFilter;
+                    return matchQuery && matchKec;
+                });
+
+                tableBody.innerHTML = '';
+                if (filtered.length === 0) {
+                    emptyMsg.classList.remove('hidden');
+                    return;
+                }
+                emptyMsg.classList.add('hidden');
+
+                filtered.forEach(row => {
+                    const tr = document.createElement('tr');
+                    tr.className = 'hover:bg-slate-50/90 dark:hover:bg-slate-800/50 transition';
+
+                    let badgeClass = 'bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300';
+                    if (row.kewenangan.includes('Pusat')) {
+                        badgeClass = 'bg-amber-50 dark:bg-amber-950 text-amber-700 dark:text-amber-300';
+                    } else if (row.kewenangan.includes('Provinsi')) {
+                        badgeClass = 'bg-teal-50 dark:bg-teal-950 text-teal-700 dark:text-teal-300';
+                    }
+
+                    tr.innerHTML = `
+                        <td class="py-3.5 px-4 sm:px-6 font-bold text-slate-900 dark:text-white">${row.kelurahan}</td>
+                        <td class="py-3.5 px-4 sm:px-6 text-slate-600 dark:text-slate-300">${row.kecamatan}</td>
+                        <td class="py-3.5 px-4 sm:px-6 text-right font-mono font-bold text-slate-800 dark:text-slate-200">${row.luas} Ha</td>
+                        <td class="py-3.5 px-4 sm:px-6">
+                            <span class="inline-block px-2.5 py-1 rounded-lg text-xs font-semibold ${badgeClass}">${row.kewenangan}</span>
+                        </td>
+                        <td class="py-3.5 px-4 sm:px-6 text-slate-600 dark:text-slate-300 text-xs sm:text-sm">${row.fokus}</td>
+                    `;
+                    tableBody.appendChild(tr);
+                });
+            }
+
+            searchInput.addEventListener('input', renderKelurahanTable);
+            filterSelect.addEventListener('change', renderKelurahanTable);
+            renderKelurahanTable();
+
+            // 7. COPY CITATION BUTTON (USING DOCUMENT.EXECCOMMAND FOR IFRAME COMPATIBILITY)
+            const copyBtn = document.getElementById('copyCitationBtn');
+            const copyBtnText = document.getElementById('copyBtnText');
+
+            copyBtn.addEventListener('click', () => {
+                const citationText = "Sumber Data Terverifikasi: Open Data Kota Bandung (opendata.bandung.go.id - Dataset DPKP Luas Kumuh 2019-2024: 716,01 Ha turun ke 269,48 Ha & 1.719 Rutilahu; Disdukcapil Penduduk 2025: 2.605.916 jiwa; DLH Timbulan Sampah 1.496,3 ton/hari) & Portal Resmi Pemprov Jabar (jabarprov.go.id - Backlog ~90.000 rumah Kota Bandung).";
+                
+                const tempInput = document.createElement('textarea');
+                tempInput.value = citationText;
+                document.body.appendChild(tempInput);
+                tempInput.select();
+                try {
+                    document.execCommand('copy');
+                    copyBtnText.textContent = 'Sitasi Berhasil Disalin!';
+                    setTimeout(() => {
+                        copyBtnText.textContent = 'Salin Sitasi Referensi';
+                    }, 2500);
+                } catch (err) {
+                    copyBtnText.textContent = 'Gagal Menyalin';
+                }
+                document.body.removeChild(tempInput);
+            });
+        });
+    </script>
+</body>
+</html>

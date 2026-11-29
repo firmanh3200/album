@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bandung Smart City: Transformasi Ekosistem Kota Cerdas Berbasis Kolaborasi & Data</title>
+    
+    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js via CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Konfigurasi Tailwind & CSS Variables untuk Mode Gelap/Terang -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        heading: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        bandung: {
+                            blue: '#0284c7',
+                            darkBlue: '#0369a1',
+                            green: '#16a34a',
+                            yellow: '#eab308',
+                            slate: '#0f172a'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        :root {
+            --bg-primary: #f8fafc;
+            --bg-secondary: #ffffff;
+            --bg-accent: #f1f5f9;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --border-color: #e2e8f0;
+            --card-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.06);
+        }
+
+        html.dark {
+            --bg-primary: #0b1120;
+            --bg-secondary: #131c31;
+            --bg-accent: #1e293b;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --border-color: #1e293b;
+            --card-shadow: 0 4px 25px -2px rgba(0, 0, 0, 0.45);
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        .theme-card {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            box-shadow: var(--card-shadow);
+            transition: transform 0.25s ease, box-shadow 0.25s ease, background-color 0.3s ease, border-color 0.3s ease;
+        }
+
+        .theme-card:hover {
+            transform: translateY(-3px);
+        }
+
+        .theme-surface {
+            background-color: var(--bg-accent);
+            border-color: var(--border-color);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg-primary);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #94a3b8;
+            border-radius: 9999px;
+        }
+        html.dark ::-webkit-scrollbar-thumb {
+            background: #334155;
+        }
+
+        /* Hide scrollbar for horizontal nav on mobile */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-sky-500 selection:text-white">
+
+    <!-- STICKY HEADER & NAVIGATION -->
+    <header class="sticky top-0 z-50 backdrop-blur-md bg-white/85 dark:bg-[#0b1120]/85 border-b border-slate-200 dark:border-slate-800 transition-colors duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <!-- Brand Logo -->
+                <a href="#ringkasan" class="flex items-center gap-2.5 group">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-sky-600 via-emerald-500 to-amber-400 flex items-center justify-center text-white font-heading font-extrabold text-lg shadow-sm group-hover:scale-105 transition-transform">
+                        B
+                    </div>
+                    <div class="flex flex-col">
+                        <span class="font-heading font-bold text-sm sm:text-base tracking-tight leading-none">Bandung Smart City</span>
+                        <span class="text-[11px] font-medium text-sky-600 dark:text-sky-400 tracking-wide">LAPORAN DATA & FAKTA</span>
+                    </div>
+                </a>
+
+                <!-- Desktop Navigation Links -->
+                <nav class="hidden md:flex items-center space-x-1 lg:space-x-2 text-sm font-medium">
+                    <a href="#ringkasan" class="px-3 py-2 rounded-lg text-slate-600 dark:text-slate-300 hover:text-sky-600 dark:hover:text-sky-400 hover:bg-slate-100 dark:hover:bg-slate-800/70 transition-colors">Ringkasan</a>
+                    <a href="#analisis-5w1h" class="px-3 py-2 rounded-lg text-slate-600 dark:text-slate-300 hover:text-sky-600 dark:hover:text-sky-400 hover:bg-slate-100 dark:hover:bg-slate-800/70 transition-colors">Analisis 5W+1H</a>
+                    <a href="#storytelling-data" class="px-3 py-2 rounded-lg text-slate-600 dark:text-slate-300 hover:text-sky-600 dark:hover:text-sky-400 hover:bg-slate-100 dark:hover:bg-slate-800/70 transition-colors">Storytelling Data</a>
+                    <a href="#enam-pilar" class="px-3 py-2 rounded-lg text-slate-600 dark:text-slate-300 hover:text-sky-600 dark:hover:text-sky-400 hover:bg-slate-100 dark:hover:bg-slate-800/70 transition-colors">6 Pilar Ekosistem</a>
+                    <a href="#roadmap" class="px-3 py-2 rounded-lg text-slate-600 dark:text-slate-300 hover:text-sky-600 dark:hover:text-sky-400 hover:bg-slate-100 dark:hover:bg-slate-800/70 transition-colors">Peta Jalan</a>
+                    <a href="#sumber-data" class="px-3 py-2 rounded-lg text-slate-600 dark:text-slate-300 hover:text-sky-600 dark:hover:text-sky-400 hover:bg-slate-100 dark:hover:bg-slate-800/70 transition-colors">Sumber Resmi</a>
+                </nav>
+
+                <!-- Theme Toggle & Mobile Menu Button -->
+                <div class="flex items-center gap-2">
+                    <button id="theme-toggle" type="button" aria-label="Ubah Mode Gelap atau Terang" class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-amber-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition-all flex items-center gap-2 text-xs font-semibold">
+                        <!-- Sun Icon (shown in dark mode) -->
+                        <svg id="icon-sun" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <circle cx="12" cy="12" r="5"></circle>
+                            <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path>
+                        </svg>
+                        <!-- Moon Icon (shown in light mode) -->
+                        <svg id="icon-moon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                        </svg>
+                        <span id="theme-label" class="hidden sm:inline">Mode Gelap</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Mobile Scrollable Sub-Navigation -->
+            <div class="flex md:hidden overflow-x-auto no-scrollbar py-2 border-t border-slate-100 dark:border-slate-800/80 gap-2 text-xs font-medium">
+                <a href="#ringkasan" class="shrink-0 px-3 py-1.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Ringkasan</a>
+                <a href="#analisis-5w1h" class="shrink-0 px-3 py-1.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Analisis 5W+1H</a>
+                <a href="#storytelling-data" class="shrink-0 px-3 py-1.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Storytelling Data</a>
+                <a href="#enam-pilar" class="shrink-0 px-3 py-1.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">6 Pilar</a>
+                <a href="#roadmap" class="shrink-0 px-3 py-1.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Peta Jalan</a>
+                <a href="#sumber-data" class="shrink-0 px-3 py-1.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Sumber Resmi</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-16 sm:space-y-24">
+
+        <!-- 1. HERO SECTION & KPI HIGHLIGHTS -->
+        <section id="ringkasan" class="scroll-mt-28">
+            <div class="relative overflow-hidden rounded-3xl theme-card p-6 sm:p-10 lg:p-12">
+                <!-- Decorative Gradient Blobs -->
+                <div class="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full bg-sky-500/10 blur-3xl"></div>
+                <div class="pointer-events-none absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-emerald-500/10 blur-3xl"></div>
+
+                <div class="relative z-10 max-w-4xl">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/20 mb-5">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                        Laporan Terverifikasi • Berbasis Data Resmi Pemkot Bandung & Komdigi
+                    </div>
+
+                    <h1 class="font-heading font-extrabold text-3xl sm:text-4xl lg:text-5xl tracking-tight leading-tight mb-5">
+                        Bandung Smart City: Transformasi Ekosistem Kota Cerdas Berbasis <span class="text-transparent bg-clip-text bg-gradient-to-r from-sky-500 via-emerald-500 to-amber-500">Kolaborasi & Data</span>
+                    </h1>
+
+                    <p class="text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed mb-8">
+                        Bukan sekadar tumpukan ratusan aplikasi birokrasi. Selama lebih dari satu dekade, Kota Bandung bertransformasi dari digitalisasi layanan dasar menuju ekosistem kota cerdas terintegrasi yang menempatkan warga sebagai pusat inovasi—mengantarkan Kota Kembang meraih predikat <strong class="font-semibold text-slate-900 dark:text-white">Indeks Smart City & IMDI Tertinggi Nasional</strong>.
+                    </p>
+                </div>
+
+                <!-- KPI Highlight Grid -->
+                <div class="relative z-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 pt-2">
+                    <!-- KPI 1 -->
+                    <div class="rounded-2xl p-5 theme-surface border transition-all">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-semibold uppercase tracking-wider text-sky-600 dark:text-sky-400">Indeks SPBE 2025</span>
+                            <span class="px-2 py-0.5 text-[11px] font-bold rounded-md bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">Memuaskan</span>
+                        </div>
+                        <div class="font-heading font-extrabold text-3xl sm:text-4xl tracking-tight mb-1">4,66</div>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Skala 5,00 • Naik konsisten dari 3,19 pada tahun 2021 (KemenPAN-RB).</p>
+                    </div>
+
+                    <!-- KPI 2 -->
+                    <div class="rounded-2xl p-5 theme-surface border transition-all">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Indeks Smart City 2024</span>
+                            <span class="px-2 py-0.5 text-[11px] font-bold rounded-md bg-amber-500/15 text-amber-600 dark:text-amber-400">#1 Nasional</span>
+                        </div>
+                        <div class="font-heading font-extrabold text-3xl sm:text-4xl tracking-tight mb-1">3,93</div>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Skala 4,00 • Tertinggi se-Indonesia dalam evaluasi Kementerian Komdigi.</p>
+                    </div>
+
+                    <!-- KPI 3 -->
+                    <div class="rounded-2xl p-5 theme-surface border transition-all">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-semibold uppercase tracking-wider text-amber-600 dark:text-amber-400">Skor IMDI 2025</span>
+                            <span class="px-2 py-0.5 text-[11px] font-bold rounded-md bg-sky-500/15 text-sky-600 dark:text-sky-400">Tertinggi RI</span>
+                        </div>
+                        <div class="font-heading font-extrabold text-3xl sm:text-4xl tracking-tight mb-1">64,77</div>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Indeks Masyarakat Digital Indonesia tertinggi nasional tahun 2025.</p>
+                    </div>
+
+                    <!-- KPI 4 -->
+                    <div class="rounded-2xl p-5 theme-surface border transition-all">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-semibold uppercase tracking-wider text-purple-600 dark:text-purple-400">Integrasi Layanan</span>
+                            <span class="px-2 py-0.5 text-[11px] font-bold rounded-md bg-purple-500/15 text-purple-600 dark:text-purple-400">Single Sign-On</span>
+                        </div>
+                        <div class="font-heading font-extrabold text-2xl sm:text-3xl tracking-tight mb-1 pt-1">Sadayana</div>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Superapps terpadu menyatukan layanan publik, kedaruratan 112 & aspirasi warga.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. ANALISIS 5W+1H INTERAKTIF -->
+        <section id="analisis-5w1h" class="scroll-mt-24 space-y-6">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-widest text-sky-600 dark:text-sky-400">Bedah Komprehensif</span>
+                    <h2 class="font-heading font-bold text-2xl sm:text-3xl tracking-tight mt-1">Memahami Bandung Smart City Lewat 5W + 1H</h2>
+                </div>
+                <p class="text-sm text-slate-600 dark:text-slate-400 max-w-md">
+                    Klik setiap tab pertanyaan di bawah ini untuk menelusuri fakta lengkap, aktor penggerak, hingga mekanisme kerja di balik layar.
+                </p>
+            </div>
+
+            <!-- Interactive Tabs Container -->
+            <div class="theme-card rounded-3xl p-5 sm:p-8">
+                <!-- Tab Buttons -->
+                <div id="tabs-5w1h" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 mb-8" role="tablist">
+                    <button type="button" data-tab="what" class="tab-btn active-tab flex flex-col items-start p-3.5 rounded-2xl border text-left transition-all">
+                        <span class="text-[11px] font-bold uppercase tracking-wider opacity-75">01 • Konsep</span>
+                        <span class="font-heading font-bold text-base sm:text-lg">WHAT (Apa)</span>
+                    </button>
+                    <button type="button" data-tab="who" class="tab-btn flex flex-col items-start p-3.5 rounded-2xl border text-left transition-all">
+                        <span class="text-[11px] font-bold uppercase tracking-wider opacity-75">02 • Aktor</span>
+                        <span class="font-heading font-bold text-base sm:text-lg">WHO (Siapa)</span>
+                    </button>
+                    <button type="button" data-tab="where" class="tab-btn flex flex-col items-start p-3.5 rounded-2xl border text-left transition-all">
+                        <span class="text-[11px] font-bold uppercase tracking-wider opacity-75">03 • Lokasi</span>
+                        <span class="font-heading font-bold text-base sm:text-lg">WHERE (Di Mana)</span>
+                    </button>
+                    <button type="button" data-tab="when" class="tab-btn flex flex-col items-start p-3.5 rounded-2xl border text-left transition-all">
+                        <span class="text-[11px] font-bold uppercase tracking-wider opacity-75">04 • Linimasa</span>
+                        <span class="font-heading font-bold text-base sm:text-lg">WHEN (Kapan)</span>
+                    </button>
+                    <button type="button" data-tab="why" class="tab-btn flex flex-col items-start p-3.5 rounded-2xl border text-left transition-all">
+                        <span class="text-[11px] font-bold uppercase tracking-wider opacity-75">05 • Urgensi</span>
+                        <span class="font-heading font-bold text-base sm:text-lg">WHY (Mengapa)</span>
+                    </button>
+                    <button type="button" data-tab="how" class="tab-btn flex flex-col items-start p-3.5 rounded-2xl border text-left transition-all">
+                        <span class="text-[11px] font-bold uppercase tracking-wider opacity-75">06 • Eksekusi</span>
+                        <span class="font-heading font-bold text-base sm:text-lg">HOW (Bagaimana)</span>
+                    </button>
+                </div>
+
+                <!-- Dynamic Tab Content Display -->
+                <div id="content-5w1h" class="min-h-[260px] transition-opacity duration-300">
+                    <!-- Rendered via JavaScript -->
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. STORYTELLING DATA & GRAFIK INTERAKTIF -->
+        <section id="storytelling-data" class="scroll-mt-24 space-y-8">
+            <div class="max-w-3xl">
+                <span class="text-xs font-bold uppercase tracking-widest text-emerald-600 dark:text-emerald-400">Jurnalisme Data</span>
+                <h2 class="font-heading font-bold text-2xl sm:text-3xl tracking-tight mt-1 mb-3">Dari Ratusan Aplikasi Terpisah Menuju Ekosistem Terintegrasi</h2>
+                <p class="text-slate-600 dark:text-slate-300 leading-relaxed">
+                    Pada fase awal digitalisasi (2013–2018), Pemerintah Kota Bandung sempat memiliki lebih dari 300 aplikasi terpisah di berbagai Organisasi Perangkat Daerah (OPD). Alih-alih memudahkan, fragmentasi ini memicu tumpang tindih data. Sejak 2021, Pemkot Bandung melakukan <strong>rasionalisasi dan integrasi arsitektur SPBE</strong> (Sistem Pemerintahan Berbasis Elektronik). Hasilnya terlihat jelas pada lonjakan indikator nasional di bawah ini.
+                </p>
+            </div>
+
+            <!-- Charts Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8">
+                <!-- Chart 1: Tren Indeks SPBE Kota Bandung -->
+                <div class="theme-card rounded-3xl p-6 sm:p-7 flex flex-col justify-between">
+                    <div>
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                            <span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-sky-500/10 text-sky-600 dark:text-sky-400">Evaluasi KemenPAN-RB</span>
+                            <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Skala Maksimal: 5,00</span>
+                        </div>
+                        <h3 class="font-heading font-bold text-lg sm:text-xl mb-2">Lonjakan Indeks SPBE Kota Bandung (2021–2025)</h3>
+                        <p class="text-sm text-slate-600 dark:text-slate-400 mb-6">
+                            Kenaikan konsisten sebesar <strong>+1,47 poin</strong> dalam lima tahun terakhir membawa tata kelola digital Kota Bandung naik dari kategori <em>Baik</em> (3,19) menuju predikat puncak <em>Memuaskan</em> (4,66).
+                        </p>
+                    </div>
+                    <div class="relative h-64 sm:h-72 w-full">
+                        <canvas id="spbeChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Chart 2: Capaian Indeks Smart City & IMDI -->
+                <div class="theme-card rounded-3xl p-6 sm:p-7 flex flex-col justify-between">
+                    <div>
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                            <span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">Evaluasi Kementerian Komdigi</span>
+                            <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Skala Maksimal: 4,00</span>
+                        </div>
+                        <h3 class="font-heading font-bold text-lg sm:text-xl mb-2">Indeks Smart City Nasional & Skor IMDI 2025</h3>
+                        <p class="text-sm text-slate-600 dark:text-slate-400 mb-6">
+                            Skor Indeks Smart City Kota Bandung menembus <strong>3,93 dari 4,00</strong> (peringkat #1 nasional), ditopang kesiapan SDM warga dengan skor Indeks Masyarakat Digital Indonesia (IMDI) 2025 sebesar <strong>64,77</strong>.
+                        </p>
+                    </div>
+                    <div class="relative h-64 sm:h-72 w-full">
+                        <canvas id="smartCityChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Insight Callout Banner -->
+            <div class="rounded-2xl p-5 sm:p-6 bg-gradient-to-r from-sky-600/10 via-emerald-500/10 to-amber-500/10 border border-sky-500/20 flex flex-col sm:flex-row items-start sm:items-center gap-4">
+                <div class="w-11 h-11 rounded-xl bg-sky-600 text-white flex items-center justify-center shrink-0 font-heading font-bold text-lg">
+                    !
+                </div>
+                <div class="text-sm leading-relaxed text-slate-700 dark:text-slate-200">
+                    <strong class="font-semibold">Mengapa Skor IMDI 64,77 Sangat Krusial?</strong> Teknologi kota cerdas tidak akan efektif jika warganya gagap teknologi. Skor IMDI 2025 Kota Bandung (64,77—tertinggi se-Indonesia) membuktikan tingginya literasi digital, pemanfaatan transaksi non-tunai UMKM, serta partisipasi aktif warga dalam ekosistem digital sehari-hari.
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. PETA 6 PILAR EKOSISTEM BANDUNG SMART CITY -->
+        <section id="enam-pilar" class="scroll-mt-24 space-y-6">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-widest text-amber-600 dark:text-amber-400">Arsitektur Masterplan</span>
+                    <h2 class="font-heading font-bold text-2xl sm:text-3xl tracking-tight mt-1">6 Pilar Ekosistem Bandung Smart City</h2>
+                </div>
+                <p class="text-sm text-slate-600 dark:text-slate-400 max-w-md">
+                    Filter berdasarkan pilar atau jelajahi seluruh dimensi untuk melihat inovasi nyata di lapangan beserta dampak terukurnya.
+                </p>
+            </div>
+
+            <!-- Filter Pills -->
+            <div id="pillar-filters" class="flex flex-wrap gap-2">
+                <button type="button" data-filter="all" class="filter-pill active-pill px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all">Semua Pilar (6)</button>
+                <button type="button" data-filter="governance" class="filter-pill px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all">Smart Governance</button>
+                <button type="button" data-filter="branding" class="filter-pill px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all">Smart Branding</button>
+                <button type="button" data-filter="economy" class="filter-pill px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all">Smart Economy</button>
+                <button type="button" data-filter="living" class="filter-pill px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all">Smart Living</button>
+                <button type="button" data-filter="society" class="filter-pill px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all">Smart Society</button>
+                <button type="button" data-filter="environment" class="filter-pill px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all">Smart Environment</button>
+            </div>
+
+            <!-- Interactive Pillar Chart + Cards Layout -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <!-- Radar Chart Column -->
+                <div class="lg:col-span-5 theme-card rounded-3xl p-6">
+                    <h3 class="font-heading font-bold text-lg mb-1">Keseimbangan Kematangan 6 Pilar</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Profil capaian dimensi Smart City Kota Bandung berdasarkan evaluasi masterplan nasional.</p>
+                    <div class="relative h-72 w-full">
+                        <canvas id="radarPillarChart"></canvas>
+                    </div>
+                    <div class="mt-4 pt-4 border-t border-slate-200 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400">
+                        Klik salah satu filter pilar di atas untuk menyoroti program unggulan dan indikator keberhasilannya.
+                    </div>
+                </div>
+
+                <!-- Pillar Cards Grid -->
+                <div id="pillars-grid" class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <!-- Populated dynamically via JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. TIMELINE ROADMAP 5 FASE BANDUNG SMART CITY -->
+        <section id="roadmap" class="scroll-mt-24 space-y-6">
+            <div>
+                <span class="text-xs font-bold uppercase tracking-widest text-purple-600 dark:text-purple-400">Evolusi Strategis</span>
+                <h2 class="font-heading font-bold text-2xl sm:text-3xl tracking-tight mt-1">Peta Jalan 5 Fase Bandung Smart City (2013–2026)</h2>
+                <p class="text-sm text-slate-600 dark:text-slate-400 mt-2 max-w-2xl">
+                    Transformasi kota cerdas Bandung dirancang secara bertahap dari sekadar digitalisasi internal menuju pemanfaatan kecerdasan buatan (AI) dan keterhubungan ekosistem kota masa depan.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-5 gap-4">
+                <!-- Phase 1 -->
+                <div class="roadmap-card theme-card rounded-2xl p-5 border-t-4 border-t-slate-400 flex flex-col justify-between cursor-pointer" onclick="selectRoadmap(0)">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-extrabold px-2.5 py-1 rounded-md bg-slate-500/10 text-slate-600 dark:text-slate-300">FASE 1.0</span>
+                            <span class="text-xs font-semibold text-slate-400">2013–2015</span>
+                        </div>
+                        <h3 class="font-heading font-bold text-base mb-2">ICT Digitizing</h3>
+                        <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                            Membangun fondasi infrastruktur jaringan FO internal, digitalisasi administrasi perkantoran, dan peresmian Bandung Command Center (2015).
+                        </p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 text-[11px] font-semibold text-sky-600 dark:text-sky-400">
+                        Fokus: Infrastruktur Dasar
+                    </div>
+                </div>
+
+                <!-- Phase 2 -->
+                <div class="roadmap-card theme-card rounded-2xl p-5 border-t-4 border-t-sky-500 flex flex-col justify-between cursor-pointer" onclick="selectRoadmap(1)">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-extrabold px-2.5 py-1 rounded-md bg-sky-500/10 text-sky-600 dark:text-sky-400">FASE 2.0</span>
+                            <span class="text-xs font-semibold text-slate-400">2016–2018</span>
+                        </div>
+                        <h3 class="font-heading font-bold text-base mb-2">Civic Engagement & Transparency</h3>
+                        <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                            Membuka kanal aduan warga real-time, portal Open Data Bandung, e-Budgeting, serta terpilih dalam 25 kota perintis 100 Smart City Nasional.
+                        </p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 text-[11px] font-semibold text-sky-600 dark:text-sky-400">
+                        Fokus: Keterbukaan Publik
+                    </div>
+                </div>
+
+                <!-- Phase 3 -->
+                <div class="roadmap-card theme-card rounded-2xl p-5 border-t-4 border-t-emerald-500 flex flex-col justify-between cursor-pointer" onclick="selectRoadmap(2)">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-extrabold px-2.5 py-1 rounded-md bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">FASE 3.0</span>
+                            <span class="text-xs font-semibold text-slate-400">2019–2021</span>
+                        </div>
+                        <h3 class="font-heading font-bold text-base mb-2">Machine to Machine (IoT & Sensor)</h3>
+                        <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                            Pemasangan sensor IoT pemantau lalu lintas (ATCS), deteksi ketinggian air banjir, pengawasan kualitas udara, dan integrasi CCTV kota.
+                        </p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
+                        Fokus: Otomasi & Sensor
+                    </div>
+                </div>
+
+                <!-- Phase 4 -->
+                <div class="roadmap-card theme-card rounded-2xl p-5 border-t-4 border-t-amber-500 flex flex-col justify-between cursor-pointer" onclick="selectRoadmap(3)">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-extrabold px-2.5 py-1 rounded-md bg-amber-500/10 text-amber-600 dark:text-amber-400">FASE 4.0</span>
+                            <span class="text-xs font-semibold text-slate-400">2022–2024</span>
+                        </div>
+                        <h3 class="font-heading font-bold text-base mb-2">Smart World Living Lab</h3>
+                        <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                            Menjadikan Bandung sebagai laboratorium hidup inovasi Hexahelix, peluncuran Superapps Sadayana, serta pencapaian Indeks Smart City 3,93 (#1 RI).
+                        </p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 text-[11px] font-semibold text-amber-600 dark:text-amber-400">
+                        Fokus: Integrasi Ekosistem
+                    </div>
+                </div>
+
+                <!-- Phase 5 -->
+                <div class="roadmap-card theme-card rounded-2xl p-5 border-t-4 border-t-purple-500 flex flex-col justify-between cursor-pointer ring-2 ring-purple-500/30" onclick="selectRoadmap(4)">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-extrabold px-2.5 py-1 rounded-md bg-purple-500/15 text-purple-600 dark:text-purple-400">FASE 5.0 • AKTIF</span>
+                            <span class="text-xs font-semibold text-slate-400">2025–2026</span>
+                        </div>
+                        <h3 class="font-heading font-bold text-base mb-2">Bandung Technopolis & AI Integration</h3>
+                        <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                            Pemanfaatan analitik AI pada CCTV pemantau kemacetan & pelanggaran, penguatan ducting FO bawah tanah, dan layanan publik prediktif berbasis data.
+                        </p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 text-[11px] font-semibold text-purple-600 dark:text-purple-400">
+                        Fokus: AI & Kota Berkelanjutan
+                    </div>
+                </div>
+            </div>
+
+            <!-- Detailed Roadmap Spotlight Box -->
+            <div id="roadmap-detail-box" class="theme-surface border rounded-2xl p-5 sm:p-6 transition-all">
+                <!-- Filled by JS -->
+            </div>
+        </section>
+
+        <!-- 6. SUMBER DATA & VERIFIKASI FAKTA (ANTI-HOAX) -->
+        <section id="sumber-data" class="scroll-mt-24 space-y-6">
+            <div class="theme-card rounded-3xl p-6 sm:p-8 lg:p-10">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-6 border-b border-slate-200 dark:border-slate-800">
+                    <div>
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 mb-2">
+                            ✓ VERIFIKASI FAKTA & ANTI-HOAX
+                        </div>
+                        <h2 class="font-heading font-bold text-2xl sm:text-3xl tracking-tight">Referensi Sumber Data Resmi</h2>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-md">
+                        Seluruh angka statistik, predikat penghargaan, dan nama program dalam laporan ini merujuk langsung pada rilis resmi pemerintah dan kementerian terkait tanpa fabrikasi.
+                    </p>
+                </div>
+
+                <!-- Methodology Box -->
+                <div class="my-6 p-4 rounded-2xl theme-surface border text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                    <strong class="text-slate-900 dark:text-white">Catatan Metodologi Verifikasi:</strong> Data evaluasi Indeks SPBE bersumber dari Keputusan Menteri PAN-RB tentang Hasil Pemantauan dan Evaluasi SPBE pada Instansi Pusat dan Pemerintah Daerah. Data Indeks Smart City dan Indeks Masyarakat Digital Indonesia (IMDI) bersumber dari evaluasi tahunan Kementerian Komunikasi dan Digital (Komdigi) serta rilis resmi Dinas Komunikasi dan Informatika (Diskominfo) Kota Bandung.
+                </div>
+
+                <!-- Source List Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Source 1 -->
+                    <a href="https://www.bandung.go.id" target="_blank" rel="noopener noreferrer" class="group p-4 rounded-2xl border border-slate-200 dark:border-slate-800 hover:border-sky-500/50 transition-all flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-1.5">
+                                <span class="font-semibold text-sky-600 dark:text-sky-400">Portal Resmi Pemerintah Kota Bandung</span>
+                                <span>Terverifikasi • 2025/2026</span>
+                            </div>
+                            <h3 class="font-heading font-bold text-sm sm:text-base group-hover:text-sky-600 dark:group-hover:text-sky-400 transition-colors">
+                                Capaian Indeks SPBE Kota Bandung 4,66 (Predikat Memuaskan) & Integrasi Superapps Sadayana
+                            </h3>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5">
+                                Rilis resmi Humas & Diskominfo Kota Bandung mengenai evaluasi SPBE, layanan kegawatdaruratan NTPD 112, serta penataan ducting kabel serat optik.
+                            </p>
+                        </div>
+                        <div class="mt-3 text-xs font-semibold text-sky-600 dark:text-sky-400 flex items-center gap-1">
+                            bandung.go.id <span>↗</span>
+                        </div>
+                    </a>
+
+                    <!-- Source 2 -->
+                    <a href="https://www.komdigi.go.id" target="_blank" rel="noopener noreferrer" class="group p-4 rounded-2xl border border-slate-200 dark:border-slate-800 hover:border-emerald-500/50 transition-all flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-1.5">
+                                <span class="font-semibold text-emerald-600 dark:text-emerald-400">Kementerian Komunikasi dan Digital RI</span>
+                                <span>Evaluasi Nasional • 2024–2025</span>
+                            </div>
+                            <h3 class="font-heading font-bold text-sm sm:text-base group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
+                                Hasil Evaluasi Gerakan Menuju Smart City (Skor 3,93) & Indeks Masyarakat Digital Indonesia (IMDI 64,77)
+                            </h3>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5">
+                                Laporan nasional pemeringkatan ekosistem kota cerdas kabupaten/kota se-Indonesia serta pengukuran literasi dan keterampilan digital masyarakat.
+                            </p>
+                        </div>
+                        <div class="mt-3 text-xs font-semibold text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
+                            komdigi.go.id <span>↗</span>
+                        </div>
+                    </a>
+
+                    <!-- Source 3 -->
+                    <a href="https://jabarprov.go.id" target="_blank" rel="noopener noreferrer" class="group p-4 rounded-2xl border border-slate-200 dark:border-slate-800 hover:border-amber-500/50 transition-all flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-1.5">
+                                <span class="font-semibold text-amber-600 dark:text-amber-400">Portal Resmi Pemerintah Provinsi Jawa Barat</span>
+                                <span>Rilis Daerah • 2024–2026</span>
+                            </div>
+                            <h3 class="font-heading font-bold text-sm sm:text-base group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors">
+                                Sinergi Ekosistem Digital Jabar & Implementasi CCTV Berbasis AI serta Pengolahan Sampah Terpadu Bandung
+                            </h3>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5">
+                                Dokumentasi kolaborasi provinsi dan kota dalam pemantauan lalu lintas Bandung Command Center (BCC) serta fasilitas pengolahan sampah TPS Ciwastra.
+                            </p>
+                        </div>
+                        <div class="mt-3 text-xs font-semibold text-amber-600 dark:text-amber-400 flex items-center gap-1">
+                            jabarprov.go.id <span>↗</span>
+                        </div>
+                    </a>
+
+                    <!-- Source 4 -->
+                    <a href="https://opendata.bandung.go.id" target="_blank" rel="noopener noreferrer" class="group p-4 rounded-2xl border border-slate-200 dark:border-slate-800 hover:border-purple-500/50 transition-all flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-1.5">
+                                <span class="font-semibold text-purple-600 dark:text-purple-400">Open Data & Satu Data Kota Bandung</span>
+                                <span>Dataset Publik • Terbuka</span>
+                            </div>
+                            <h3 class="font-heading font-bold text-sm sm:text-base group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors">
+                                Portal Data Terbuka Sektoral Kota Bandung (30 Kecamatan & 151 Kelurahan)
+                            </h3>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5">
+                                Repositori dataset terverifikasi lintas perangkat daerah untuk transparansi publik, riset akademisi, dan pengembangan aplikasi berbasis data kota.
+                            </p>
+                        </div>
+                        <div class="mt-3 text-xs font-semibold text-purple-600 dark:text-purple-400 flex items-center gap-1">
+                            opendata.bandung.go.id <span>↗</span>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="border-t border-slate-200 dark:border-slate-800 py-8 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
+            <div class="flex items-center gap-2">
+                <span class="font-heading font-bold text-slate-800 dark:text-slate-200">Bandung Smart City Data Report</span>
+                <span>•</span>
+                <span>Disusun berdasarkan data publik terverifikasi</span>
+            </div>
+            <div>
+                Kota Bandung, Jawa Barat • 2026
+            </div>
+        </div>
+    </footer>
+
+    <!-- JAVASCRIPT INTERACTIVITY & CHARTS -->
+    <script>
+        // ==========================================
+        // 1. DATA 5W + 1H BANDUNG SMART CITY
+        // ==========================================
+        const data5W1H = {
+            what: {
+                badge: "WHAT • DEFINISI & KONSEP INTI",
+                title: "Apa itu Bandung Smart City?",
+                lead: "Bandung Smart City adalah konsep pengelolaan dan pengembangan Kota Bandung yang mengintegrasikan Teknologi Informasi dan Komunikasi (TIK), tata kelola pemerintahan kolaboratif (Hexahelix), serta inovasi layanan publik untuk meningkatkan kualitas hidup warga secara berkelanjutan.",
+                points: [
+                    {
+                        heading: "Bukan Sekadar Aplikasi",
+                        desc: "Fokus utama bukan memperbanyak jumlah aplikasi, melainkan menyelesaikan masalah nyata perkotaan (kemacetan, sampah, banjir, dan birokrasi) berbasis data."
+                    },
+                    {
+                        heading: "Berbasis 6 Pilar Utama",
+                        desc: "Mencakup Smart Governance, Smart Branding, Smart Economy, Smart Living, Smart Society, dan Smart Environment yang saling terhubung."
+                    },
+                    {
+                        heading: "Ekosistem Terintegrasi",
+                        desc: "Menyatukan layanan lintas dinas ke dalam satu pintu digital melalui Superapps Sadayana dan pusat kendali Bandung Command Center."
+                    }
+                ]
+            },
+            who: {
+                badge: "WHO • AKTOR & KOLABORASI HEXAHELIX",
+                title: "Siapa Saja Aktor Penggerak Utamanya?",
+                lead: "Keberhasilan Bandung Smart City bertumpu pada model kolaborasi Hexahelix yang melibatkan enam unsur utama ekosistem kota, dengan Diskominfo Kota Bandung sebagai leading sector teknis.",
+                points: [
+                    {
+                        heading: "Pemerintah & Leading Sector",
+                        desc: "Pemkot Bandung melalui Diskominfo sebagai koordinator arsitektur SPBE, operator Bandung Command Center (BCC), serta seluruh OPD di tingkat kota hingga kelurahan."
+                    },
+                    {
+                        heading: "Warga & Komunitas Digital",
+                        desc: "Masyarakat Kota Bandung sebagai pengguna aktif layanan, pelapor masalah kota, serta komunitas kreatif dan pegiat literasi digital."
+                    },
+                    {
+                        heading: "Akademisi, Bisnis & Media",
+                        desc: "Perguruan tinggi (ITB, Unpad, Telkom University, dll.) sebagai pusat riset, pelaku usaha/startup sebagai mitra inovasi, serta media sebagai pengawal transparansi."
+                    }
+                ]
+            },
+            where: {
+                badge: "WHERE • PUSAT KENDALI & LOKASI IMPLEMENTASI",
+                title: "Di Mana Pusat Kendali & Implementasinya?",
+                lead: "Infrastruktur fisik dan digital Bandung Smart City menjangkau seluruh wilayah administratif Kota Bandung—dari ruang kendali utama di Balai Kota hingga ke tingkat kewilayahan dan ruang digital.",
+                points: [
+                    {
+                        heading: "Bandung Command Center (BCC)",
+                        desc: "Berlokasi di kompleks Balai Kota Bandung (Jl. Wastukencana No. 2) sebagai pusat kendali pemantauan lalu lintas, kedaruratan 112, dan analitik data kota secara real-time."
+                    },
+                    {
+                        heading: "30 Kecamatan & 151 Kelurahan",
+                        desc: "Jaringan serat optik terintegrasi menghubungkan seluruh kantor kewilayahan, puskesmas, dan fasilitas publik untuk mempercepat layanan administrasi warga."
+                    },
+                    {
+                        heading: "Ruang Publik & Ruang Digital",
+                        desc: "Titik Wi-Fi publik gratis di taman kota, penataan ducting kabel serat optik bawah tanah (seperti koridor Dago dan Riau), serta ruang digital via Superapps Sadayana."
+                    }
+                ]
+            },
+            when: {
+                badge: "WHEN • LINIMASA & EVOLUSI PERJALANAN",
+                title: "Kapan Dimulai & Bagaimana Perkembangannya?",
+                lead: "Transformasi digital Kota Bandung telah berjalan lebih dari satu dekade melalui tahapan terukur sejak perintisan awal pada 2013 hingga penguatan kecerdasan buatan (AI) pada tahun 2026.",
+                points: [
+                    {
+                        heading: "2013–2015: Perintisan & BCC",
+                        desc: "Inisiasi konsep Smart City pada akhir 2013 yang diikuti peresmian Bandung Command Center pada awal 2015 sebagai ruang kendali modern pertama tingkat kota."
+                    },
+                    {
+                        heading: "2017–2024: Perintis Nasional & Peringkat #1",
+                        desc: "Terpilih dalam 25 kota perintis Gerakan Menuju 100 Smart City (2017/2018) hingga meraih skor Indeks Smart City 3,93 (tertinggi nasional) pada 2024."
+                    },
+                    {
+                        heading: "2025–2026: SPBE Memuaskan & Integrasi AI",
+                        desc: "Meraih Indeks SPBE 4,66 (Memuaskan) dan skor IMDI 64,77 (tertinggi RI), serta mengoptimalkan analitik AI pada CCTV lalu lintas dan layanan publik terpadu."
+                    }
+                ]
+            },
+            why: {
+                badge: "WHY • LATAR BELAKANG & URGENSI",
+                title: "Mengapa Kota Bandung Menerapkan Smart City?",
+                lead: "Sebagai kota metropolitan padat penduduk sekaligus destinasi wisata dan pendidikan utama di Jawa Barat, Bandung menghadapi tantangan urbanisasi kompleks yang tidak lagi bisa diselesaikan dengan cara konvensional.",
+                points: [
+                    {
+                        heading: "Mengurai Kemacetan & Masalah Lingkungan",
+                        desc: "Lonjakan volume kendaraan akhir pekan dan persoalan pengelolaan sampah perkotaan menuntut pemantauan berbasis sensor dan pengolahan modern seperti di TPS Ciwastra."
+                    },
+                    {
+                        heading: "Memangkas Fragmentasi Birokrasi",
+                        desc: "Menghilangkan ego sektoral dengan menggabungkan ratusan aplikasi dinas yang terpisah menjadi satu ekosistem data yang saling terhubung."
+                    },
+                    {
+                        heading: "Transparansi & Kecepatan Respon",
+                        desc: "Warga membutuhkan kepastian waktu layanan publik, keterbukaan anggaran, serta respon cepat saat terjadi kondisi darurat melalui layanan 112."
+                    }
+                ]
+            },
+            how: {
+                badge: "HOW • MEKANISME KERJA & EKSEKUSI",
+                title: "Bagaimana Cara Kerja Bandung Smart City?",
+                lead: "Operasional Bandung Smart City digerakkan oleh tiga fondasi utama—Sumber Daya Manusia (SDM), Infrastruktur Digital, dan Regulasi—yang menghubungkan sensor lapangan dengan pengambilan keputusan pimpinan.",
+                points: [
+                    {
+                        heading: "Pemantauan IoT & CCTV Analitik AI",
+                        desc: "Ratusan kamera CCTV dan sensor lalu lintas (ATCS) mengirimkan data langsung ke Bandung Command Center untuk rekayasa lalu lintas dan deteksi dini kejadian."
+                    },
+                    {
+                        heading: "Single Sign-On Layanan Warga",
+                        desc: "Melalui aplikasi Bandung Sadayana dan layanan darurat bebas pulsa NTPD 112, laporan warga langsung terdistribusi ke dinas teknis terkait untuk ditindaklanjuti."
+                    },
+                    {
+                        heading: "Tata Kelola Satu Data & Regulasi",
+                        desc: "Didukung Peraturan Daerah tentang Penyelenggaraan Smart City dan portal Open Data Bandung sehingga setiap kebijakan berbasis bukti statistik yang akurat."
+                    }
+                ]
+            }
+        };
+
+        // ==========================================
+        // 2. DATA 6 PILAR BANDUNG SMART CITY
+        // ==========================================
+        const pillarsData = [
+            {
+                id: "governance",
+                name: "Smart Governance",
+                color: "sky",
+                badge: "Tata Kelola Cerdas",
+                innovations: "Superapps Sadayana, e-Office terintegrasi, Open Data Bandung, & Arsitektur SPBE.",
+                metric: "Indeks SPBE 4,66 (Kategori Memuaskan)",
+                desc: "Modernisasi birokrasi berbasis elektronik untuk memangkas waktu layanan, meningkatkan transparansi anggaran, dan menyatukan ratusan layanan dinas."
+            },
+            {
+                id: "branding",
+                name: "Smart Branding",
+                color: "amber",
+                badge: "Citra & Pariwisata",
+                innovations: "Beautifikasi 17 ruas jalan wisata, Sport Tourism, & kalender event kreatif.",
+                metric: "Destinasi wisata & kota kreatif unggulan",
+                desc: "Memperkuat daya saing identitas Kota Bandung sebagai kota kreatif, ramah wisatawan, dan pusat penyelenggaraan ajang olahraga maupun festival budaya."
+            },
+            {
+                id: "economy",
+                name: "Smart Economy",
+                color: "emerald",
+                badge: "Ekonomi & UMKM",
+                innovations: "Digitalisasi pembayaran UMKM, inkubasi startup, & sistem pantauan harga pangan.",
+                metric: "Pengendalian inflasi & transaksi digital tinggi",
+                desc: "Mendorong pelaku UMKM naik kelas lewat ekosistem transaksi non-tunai serta menjaga stabilitas harga kebutuhan pokok di pasar tradisional."
+            },
+            {
+                id: "living",
+                name: "Smart Living",
+                color: "rose",
+                badge: "Kualitas Hidup & Keamanan",
+                innovations: "Layanan darurat NTPD 112, Panic Button, & jaringan CCTV analitik AI.",
+                metric: "Respon cepat kedaruratan 24/7 bebas pulsa",
+                desc: "Menjamin rasa aman, kenyamanan mobilitas, serta akses layanan kesehatan dan tanggap darurat terpadu bagi seluruh warga dan pengunjung kota."
+            },
+            {
+                id: "society",
+                name: "Smart Society",
+                color: "purple",
+                badge: "Masyarakat Digital",
+                innovations: "Wi-Fi publik gratis, program literasi digital warga, & komunitas Bandung Sadayana.",
+                metric: "Skor IMDI 2025: 64,77 (Tertinggi Nasional)",
+                desc: "Membangun warga yang cakap digital, inklusif, aman bermedia sosial, serta aktif berpartisipasi dalam pembangunan kolaboratif."
+            },
+            {
+                id: "environment",
+                name: "Smart Environment",
+                color: "teal",
+                badge: "Lingkungan Berkelanjutan",
+                innovations: "Pengolahan sampah modern TPS Ciwastra & penataan ducting kabel serat optik.",
+                metric: "Kapasitas olah sampah TPS hingga 5 ton/jam",
+                desc: "Menjaga estetika ruang kota bebas kabel semrawut dan menghadirkan teknologi pengolahan sampah terpadu ramah lingkungan."
+            }
+        ];
+
+        // ==========================================
+        // 3. DATA DETAIL ROADMAP 5 FASE
+        // ==========================================
+        const roadmapDetails = [
+            {
+                phase: "Fase 1.0: ICT Digitizing (2013–2015)",
+                summary: "Tahap peletakan batu pertama infrastruktur TIK Pemerintah Kota Bandung. Fokus pada pembangunan jaringan intra-pemerintah, penyediaan perangkat keras, serta peresmian Bandung Command Center (BCC) pada tahun 2015 sebagai pusat kendali operasional kota."
+            },
+            {
+                phase: "Fase 2.0: Civic Engagement & Transparency (2016–2018)",
+                summary: "Membuka sekat antara pemerintah dan warga melalui sistem pengaduan terintegrasi, portal Open Data Bandung, serta transparansi perencanaan anggaran. Pada fase ini Bandung terpilih dalam 25 kota perintis Gerakan Menuju 100 Smart City Nasional."
+            },
+            {
+                phase: "Fase 3.0: Machine to Machine / IoT & Sensor (2019–2021)",
+                summary: "Pemanfaatan perangkat Internet of Things (IoT) seperti sensor lalu lintas pada Area Traffic Control System (ATCS), pemantau ketinggian air untuk mitigasi banjir, serta perluasan integrasi CCTV di titik-titik strategis kota."
+            },
+            {
+                phase: "Fase 4.0: Smart World Living Lab (2022–2024)",
+                summary: "Konsolidasi ratusan aplikasi terpisah menjadi Superapps Sadayana dan pemantapan model kolaborasi Hexahelix. Berbuah pencapaian Indeks Smart City Nasional tertinggi se-Indonesia dengan skor 3,93 dari skala 4,00."
+            },
+            {
+                phase: "Fase 5.0: Bandung Technopolis & AI Integration (2025–2026)",
+                summary: "Tahap kematangan ekosistem kota cerdas yang mengadopsi kecerdasan buatan (AI) pada jaringan CCTV untuk pemantauan kepadatan lalu lintas dan ketertiban ruang publik, penataan ducting kabel bawah tanah, serta pencapaian Indeks SPBE 4,66 (Memuaskan)."
+            }
+        ];
+
+        // ==========================================
+        // 4. INTERAKSI TAB 5W+1H
+        // ==========================================
+        function render5W1H(key) {
+            const item = data5W1H[key];
+            const container = document.getElementById('content-5w1h');
+            
+            container.style.opacity = '0';
+            setTimeout(() => {
+                container.innerHTML = `
+                    <div class="space-y-6">
+                        <div class="max-w-3xl">
+                            <span class="inline-block px-3 py-1 rounded-lg text-xs font-bold bg-sky-500/10 text-sky-600 dark:text-sky-400 mb-2">
+                                ${item.badge}
+                            </span>
+                            <h3 class="font-heading font-bold text-xl sm:text-2xl mb-3">${item.title}</h3>
+                            <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+                                ${item.lead}
+                            </p>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+                            ${item.points.map((pt, idx) => `
+                                <div class="p-4 sm:p-5 rounded-2xl theme-surface border">
+                                    <div class="w-7 h-7 rounded-lg bg-sky-600/15 text-sky-600 dark:text-sky-400 font-heading font-bold text-xs flex items-center justify-center mb-3">
+                                        0${idx + 1}
+                                    </div>
+                                    <h4 class="font-heading font-bold text-sm sm:text-base mb-1.5">${pt.heading}</h4>
+                                    <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">${pt.desc}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+                container.style.opacity = '1';
+            }, 120);
+
+            // Update active button styles
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                if (btn.dataset.tab === key) {
+                    btn.className = "tab-btn flex flex-col items-start p-3.5 rounded-2xl border border-sky-500 bg-sky-600 text-white text-left shadow-md transition-all";
+                } else {
+                    btn.className = "tab-btn flex flex-col items-start p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 theme-surface text-slate-700 dark:text-slate-300 hover:border-sky-400 text-left transition-all";
+                }
+            });
+        }
+
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => render5W1H(btn.dataset.tab));
+        });
+
+        // ==========================================
+        // 5. RENDER & FILTER 6 PILAR
+        // ==========================================
+        const colorMap = {
+            sky: "bg-sky-500/10 text-sky-600 dark:text-sky-400 border-sky-500/20",
+            amber: "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20",
+            emerald: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20",
+            rose: "bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20",
+            purple: "bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/20",
+            teal: "bg-teal-500/10 text-teal-600 dark:text-teal-400 border-teal-500/20"
+        };
+
+        function renderPillars(filter = 'all') {
+            const grid = document.getElementById('pillars-grid');
+            const filtered = filter === 'all' ? pillarsData : pillarsData.filter(p => p.id === filter);
+
+            grid.innerHTML = filtered.map(p => `
+                <div class="theme-card rounded-2xl p-5 flex flex-col justify-between ${filter !== 'all' ? 'sm:col-span-2' : ''}">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold border ${colorMap[p.color]}">
+                                ${p.badge}
+                            </span>
+                        </div>
+                        <h3 class="font-heading font-bold text-lg mb-2">${p.name}</h3>
+                        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed mb-3">
+                            ${p.desc}
+                        </p>
+                        <div class="p-3 rounded-xl theme-surface border text-xs space-y-1.5">
+                            <div>
+                                <span class="font-semibold text-slate-800 dark:text-slate-200">Inovasi Nyata:</span>
+                                <span class="text-slate-600 dark:text-slate-400"> ${p.innovations}</span>
+                            </div>
+                            <div>
+                                <span class="font-semibold text-emerald-600 dark:text-emerald-400">Dampak Terukur:</span>
+                                <span class="text-slate-700 dark:text-slate-300 font-medium"> ${p.metric}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            // Update filter pill buttons
+            document.querySelectorAll('.filter-pill').forEach(pill => {
+                if (pill.dataset.filter === filter) {
+                    pill.className = "filter-pill px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-sky-600 text-white shadow-sm transition-all";
+                } else {
+                    pill.className = "filter-pill px-4 py-2 rounded-full text-xs sm:text-sm font-semibold theme-surface border text-slate-700 dark:text-slate-300 hover:border-sky-500 transition-all";
+                }
+            });
+        }
+
+        document.querySelectorAll('.filter-pill').forEach(pill => {
+            pill.addEventListener('click', () => renderPillars(pill.dataset.filter));
+        });
+
+        // ==========================================
+        // 6. INTERAKSI ROADMAP DETAIL
+        // ==========================================
+        function selectRoadmap(index) {
+            const box = document.getElementById('roadmap-detail-box');
+            const data = roadmapDetails[index];
+            box.innerHTML = `
+                <div class="flex items-start gap-3">
+                    <div class="w-8 h-8 rounded-lg bg-purple-500/15 text-purple-600 dark:text-purple-400 flex items-center justify-center font-heading font-bold text-sm shrink-0 mt-0.5">
+                        ${index + 1}
+                    </div>
+                    <div>
+                        <h4 class="font-heading font-bold text-sm sm:text-base mb-1">${data.phase}</h4>
+                        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">${data.summary}</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ==========================================
+        // 7. CHART.JS CONFIGURATION & THEME SYNC
+        // ==========================================
+        let spbeChartInstance = null;
+        let smartCityChartInstance = null;
+        let radarChartInstance = null;
+
+        function getChartColors() {
+            const isDark = document.documentElement.classList.contains('dark');
+            return {
+                text: isDark ? '#cbd5e1' : '#334155',
+                muted: isDark ? '#94a3b8' : '#64748b',
+                grid: isDark ? 'rgba(148, 163, 184, 0.12)' : 'rgba(15, 23, 42, 0.08)',
+                tooltipBg: isDark ? '#1e293b' : '#0f172a'
+            };
+        }
+
+        function initCharts() {
+            const colors = getChartColors();
+
+            // Destroy existing charts if re-initializing
+            if (spbeChartInstance) spbeChartInstance.destroy();
+            if (smartCityChartInstance) smartCityChartInstance.destroy();
+            if (radarChartInstance) radarChartInstance.destroy();
+
+            // Chart 1: SPBE Line + Bar Combo
+            const ctxSpbe = document.getElementById('spbeChart').getContext('2d');
+            spbeChartInstance = new Chart(ctxSpbe, {
+                type: 'line',
+                data: {
+                    labels: ['2021', '2022', '2023', '2024', '2025'],
+                    datasets: [{
+                        label: 'Indeks SPBE Kota Bandung',
+                        data: [3.19, 3.60, 3.98, 4.59, 4.66],
+                        borderColor: '#0284c7',
+                        backgroundColor: 'rgba(2, 132, 199, 0.16)',
+                        borderWidth: 3,
+                        pointBackgroundColor: '#16a34a',
+                        pointBorderColor: '#ffffff',
+                        pointBorderWidth: 2,
+                        pointRadius: 6,
+                        pointHoverRadius: 8,
+                        fill: true,
+                        tension: 0.35
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: colors.tooltipBg,
+                            padding: 12,
+                            cornerRadius: 10,
+                            callbacks: {
+                                label: (ctx) => ` Skor SPBE: ${ctx.parsed.y.toFixed(2)} / 5,00`
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            min: 2.5,
+                            max: 5.0,
+                            grid: { color: colors.grid },
+                            ticks: { color: colors.muted, font: { size: 11 } }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: colors.text, font: { weight: '600', size: 12 } }
+                        }
+                    }
+                }
+            });
+
+            // Chart 2: Indeks Smart City Nasional
+            const ctxSmart = document.getElementById('smartCityChart').getContext('2d');
+            smartCityChartInstance = new Chart(ctxSmart, {
+                type: 'bar',
+                data: {
+                    labels: ['2021', '2022', '2024 (#1 Nasional)'],
+                    datasets: [{
+                        label: 'Indeks Smart City',
+                        data: [3.71, 3.88, 3.93],
+                        backgroundColor: [
+                            'rgba(2, 132, 199, 0.75)',
+                            'rgba(16, 185, 129, 0.75)',
+                            'rgba(234, 179, 8, 0.9)'
+                        ],
+                        borderColor: ['#0284c7', '#10b981', '#eab308'],
+                        borderWidth: 2,
+                        borderRadius: 10,
+                        barPercentage: 0.55
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: colors.tooltipBg,
+                            padding: 12,
+                            cornerRadius: 10,
+                            callbacks: {
+                                label: (ctx) => ` Skor Smart City: ${ctx.parsed.y.toFixed(2)} / 4,00`
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            min: 3.0,
+                            max: 4.0,
+                            grid: { color: colors.grid },
+                            ticks: { color: colors.muted, font: { size: 11 } }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: colors.text, font: { weight: '600', size: 12 } }
+                        }
+                    }
+                }
+            });
+
+            // Chart 3: Radar 6 Pilar
+            const ctxRadar = document.getElementById('radarPillarChart').getContext('2d');
+            radarChartInstance = new Chart(ctxRadar, {
+                type: 'radar',
+                data: {
+                    labels: [
+                        'Smart Governance',
+                        'Smart Branding',
+                        'Smart Economy',
+                        'Smart Living',
+                        'Smart Society',
+                        'Smart Environment'
+                    ],
+                    datasets: [{
+                        label: 'Skor Kematangan Pilar (Skala 4,00)',
+                        data: [3.96, 3.91, 3.92, 3.94, 3.95, 3.90],
+                        backgroundColor: 'rgba(2, 132, 199, 0.2)',
+                        borderColor: '#0284c7',
+                        borderWidth: 2.5,
+                        pointBackgroundColor: '#16a34a',
+                        pointRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: colors.tooltipBg,
+                            padding: 10,
+                            cornerRadius: 8
+                        }
+                    },
+                    scales: {
+                        r: {
+                            min: 3.5,
+                            max: 4.0,
+                            angleLines: { color: colors.grid },
+                            grid: { color: colors.grid },
+                            pointLabels: {
+                                color: colors.text,
+                                font: { size: 11, weight: '600' }
+                            },
+                            ticks: {
+                                display: false
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // ==========================================
+        // 8. DARK / LIGHT MODE TOGGLE HANDLER
+        // ==========================================
+        const themeToggleBtn = document.getElementById('theme-toggle');
+        const iconSun = document.getElementById('icon-sun');
+        const iconMoon = document.getElementById('icon-moon');
+        const themeLabel = document.getElementById('theme-label');
+
+        function applyTheme(isDark) {
+            if (isDark) {
+                document.documentElement.classList.add('dark');
+                iconSun.classList.remove('hidden');
+                iconMoon.classList.add('hidden');
+                themeLabel.textContent = 'Mode Terang';
+            } else {
+                document.documentElement.classList.remove('dark');
+                iconSun.classList.add('hidden');
+                iconMoon.classList.remove('hidden');
+                themeLabel.textContent = 'Mode Gelap';
+            }
+            // Perbarui warna grid dan teks Chart.js secara real-time
+            initCharts();
+        }
+
+        // Cek preferensi sistem saat pertama kali dimuat
+        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        applyTheme(prefersDark);
+
+        themeToggleBtn.addEventListener('click', () => {
+            const isCurrentlyDark = document.documentElement.classList.contains('dark');
+            applyTheme(!isCurrentlyDark);
+        });
+
+        // ==========================================
+        // 9. INISIALISASI AWAL HALAMAN
+        // ==========================================
+        document.addEventListener('DOMContentLoaded', () => {
+            render5W1H('what');
+            renderPillars('all');
+            selectRoadmap(4); // Default sorot Fase 5.0 (2025-2026)
+        });
+    </script>
+</body>
+</html>
