@@ -1,0 +1,1357 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Keahlian Digital Pemerintah: Jaringan & Perangkat Digital (5W+1H)</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    <!-- Konfigurasi Tailwind untuk Dark Mode Class & Font -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        gov: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            200: '#bfdbfe',
+                            500: '#3b82f6',
+                            600: '#1d4ed8',
+                            700: '#1e40af',
+                            800: '#1e3a8a',
+                            900: '#0f172a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Inisialisasi Tema Awal Sebelum Render untuk Mencegah Kedipan (FOUC) -->
+    <script>
+        if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+        } else {
+            document.documentElement.classList.remove('dark');
+        }
+    </script>
+
+    <style>
+        /* Kustomisasi scrollbar & transisi halus */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #94a3b8;
+            border-radius: 9999px;
+        }
+        .dark ::-webkit-scrollbar-thumb {
+            background: #475569;
+        }
+        .glass-header {
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+        @keyframes fadeInSlide {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .animate-tab {
+            animation: fadeInSlide 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-300 antialiased selection:bg-blue-600 selection:text-white">
+
+    <!-- Notifikasi Toast Non-Blocking (Pengganti alert) -->
+    <div id="toast-notification" class="fixed bottom-5 right-5 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-slate-900 dark:bg-slate-800 text-white px-5 py-3.5 rounded-xl shadow-2xl border border-slate-700 flex items-center gap-3">
+            <svg class="w-5 h-5 text-emerald-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+            </svg>
+            <span id="toast-message" class="text-sm font-medium">Pesan notifikasi</span>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         HEADER STICKY & NAVIGASI RESPONSIF
+    ====================================================================== -->
+    <header class="sticky top-0 z-40 w-full glass-header bg-white/85 dark:bg-slate-900/85 border-b border-slate-200/80 dark:border-slate-800/80 transition-colors duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <!-- Logo & Judul Portal -->
+                <a href="#beranda" class="flex items-center gap-3 group">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 flex items-center justify-center text-white shadow-md shadow-blue-500/20 group-hover:scale-105 transition-transform">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <span class="block text-sm sm:text-base font-bold tracking-tight text-slate-900 dark:text-white leading-tight">Keahlian Digital ASN</span>
+                        <span class="block text-[11px] font-medium text-blue-600 dark:text-blue-400">Jaringan & Perangkat Digital</span>
+                    </div>
+                </a>
+
+                <!-- Navigasi Desktop -->
+                <nav class="hidden lg:flex items-center space-x-1">
+                    <a href="#analisis-5w1h" class="px-3 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-blue-600 hover:bg-blue-50/80 dark:text-slate-300 dark:hover:text-blue-400 dark:hover:bg-slate-800/70 transition-colors">5W+1H</a>
+                    <a href="#peta-kompetensi" class="px-3 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-blue-600 hover:bg-blue-50/80 dark:text-slate-300 dark:hover:text-blue-400 dark:hover:bg-slate-800/70 transition-colors">Peta Kompetensi</a>
+                    <a href="#storytelling" class="px-3 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-blue-600 hover:bg-blue-50/80 dark:text-slate-300 dark:hover:text-blue-400 dark:hover:bg-slate-800/70 transition-colors">Storytelling Instansi</a>
+                    <a href="#simulator" class="px-3 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-blue-600 hover:bg-blue-50/80 dark:text-slate-300 dark:hover:text-blue-400 dark:hover:bg-slate-800/70 transition-colors">Simulator Audit</a>
+                    <a href="#kuis" class="px-3 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-blue-600 hover:bg-blue-50/80 dark:text-slate-300 dark:hover:text-blue-400 dark:hover:bg-slate-800/70 transition-colors">Kuis Evaluasi</a>
+                    <a href="#referensi" class="px-3 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-blue-600 hover:bg-blue-50/80 dark:text-slate-300 dark:hover:text-blue-400 dark:hover:bg-slate-800/70 transition-colors">Referensi</a>
+                </nav>
+
+                <!-- Tombol Aksi Kanan: Toggle Dark/Light & Menu Mobile -->
+                <div class="flex items-center gap-2">
+                    <button id="theme-toggle" type="button" aria-label="Ubah Tema Gelap atau Terang" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition-all focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <!-- Ikon Matahari (Muncul saat Dark Mode) -->
+                        <svg id="theme-icon-sun" class="hidden w-5 h-5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
+                        </svg>
+                        <!-- Ikon Bulan (Muncul saat Light Mode) -->
+                        <svg id="theme-icon-moon" class="w-5 h-5 text-slate-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
+                        </svg>
+                    </button>
+
+                    <!-- Tombol Hamburger Mobile -->
+                    <button id="mobile-menu-btn" type="button" aria-label="Buka Menu Navigasi" class="lg:hidden p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dropdown Navigasi Mobile -->
+        <div id="mobile-menu" class="hidden lg:hidden bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-4 pt-2 pb-4 space-y-1">
+            <a href="#analisis-5w1h" class="mobile-link block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-blue-50 dark:hover:bg-slate-800">1. Kerangka Analisis 5W+1H</a>
+            <a href="#peta-kompetensi" class="mobile-link block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-blue-50 dark:hover:bg-slate-800">2. Matriks Standar Kompetensi</a>
+            <a href="#storytelling" class="mobile-link block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-blue-50 dark:hover:bg-slate-800">3. Storytelling Implementasi</a>
+            <a href="#simulator" class="mobile-link block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-blue-50 dark:hover:bg-slate-800">4. Simulator Audit Infrastruktur</a>
+            <a href="#kuis" class="mobile-link block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-blue-50 dark:hover:bg-slate-800">5. Kuis Uji Pemahaman</a>
+            <a href="#referensi" class="mobile-link block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-blue-50 dark:hover:bg-slate-800">6. Referensi Hukum & Standar</a>
+        </div>
+    </header>
+
+    <!-- =====================================================================
+         HERO SECTION (BERANDA)
+    ====================================================================== -->
+    <section id="beranda" class="relative overflow-hidden pt-12 pb-16 sm:pt-16 sm:pb-24 border-b border-slate-200/80 dark:border-slate-800/80">
+        <!-- Dekorasi Latar Belakang Grid Halus -->
+        <div class="absolute inset-0 -z-10 bg-[radial-gradient(#cbd5e1_1px,transparent_1px)] dark:bg-[radial-gradient(#1e293b_1px,transparent_1px)] [background-size:24px_24px] opacity-60"></div>
+        <div class="absolute top-0 right-0 -z-10 w-96 h-96 bg-blue-500/10 dark:bg-blue-600/10 rounded-full blur-3xl"></div>
+        <div class="absolute bottom-0 left-0 -z-10 w-96 h-96 bg-indigo-500/10 dark:bg-indigo-600/10 rounded-full blur-3xl"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="max-w-4xl mx-auto text-center">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800/80 text-blue-700 dark:text-blue-300 text-xs font-semibold mb-6">
+                    <span class="w-2 h-2 rounded-full bg-blue-600 dark:bg-blue-400 animate-pulse"></span>
+                    Basis Pengetahuan SPBE & Manajemen Talenta Digital Pemerintah
+                </div>
+                
+                <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight mb-6">
+                    Aspek Keahlian Digital: <br class="hidden sm:inline">
+                    <span class="bg-clip-text text-transparent bg-gradient-to-r from-blue-600 via-indigo-600 to-cyan-600 dark:from-blue-400 dark:via-indigo-400 dark:to-cyan-400">
+                        Jaringan dan Perangkat Digital
+                    </span>
+                </h1>
+                
+                <p class="text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed mb-8 max-w-3xl mx-auto">
+                    Panduan komprehensif berbasis regulasi nasional dan standar kompetensi (SKKNI & PermenPANRB) mengenai tata kelola konektivitas Jaringan Intra Pemerintah, Pusat Data Nasional, hingga pengamanan perangkat kerja ASN di instansi pusat maupun daerah.
+                </p>
+
+                <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+                    <a href="#analisis-5w1h" class="px-6 py-3.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm shadow-lg shadow-blue-600/25 transition-all flex items-center gap-2">
+                        <span>Eksplorasi Analisis 5W+1H</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                    </a>
+                    <a href="#storytelling" class="px-6 py-3.5 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 font-semibold text-sm border border-slate-200 dark:border-slate-700 shadow-sm transition-all">
+                        Baca Studi Kasus Instansi
+                    </a>
+                </div>
+            </div>
+
+            <!-- Ringkasan Pilar Utama -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-14">
+                <div class="p-5 rounded-2xl bg-white/90 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+                    <div class="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400 mb-1">Pilar Konektivitas</div>
+                    <div class="text-lg font-bold text-slate-900 dark:text-white mb-1">Jaringan Intra Pemerintah</div>
+                    <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">Interkoneksi tertutup antar instansi pusat dan daerah sesuai amanat Perpres No. 95 Tahun 2018.</p>
+                </div>
+                <div class="p-5 rounded-2xl bg-white/90 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+                    <div class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Pilar Komputasi</div>
+                    <div class="text-lg font-bold text-slate-900 dark:text-white mb-1">Pusat Data Nasional (PDN)</div>
+                    <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">Konsolidasi ruang server instansi menuju ekosistem komputasi awan pemerintah yang efisien & andal.</p>
+                </div>
+                <div class="p-5 rounded-2xl bg-white/90 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+                    <div class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 mb-1">Pilar Perangkat Akhir</div>
+                    <div class="text-lg font-bold text-slate-900 dark:text-white mb-1">Endpoint & MDM/UEM</div>
+                    <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">Pengelolaan workstation ASN, tablet lapangan, hingga perangkat IoT pelayanan publik secara terpusat.</p>
+                </div>
+                <div class="p-5 rounded-2xl bg-white/90 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+                    <div class="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400 mb-1">Pilar SDM & Regulasi</div>
+                    <div class="text-lg font-bold text-slate-900 dark:text-white mb-1">Pranata Komputer & SKKNI</div>
+                    <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">Berlandaskan PermenPANRB No. 32/2020 dan Kepmenaker No. 321/2016 untuk akurasi kompetensi.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         BAGIAN 1: KERANGKA ANALISIS 5W+1H INTERAKTIF
+    ====================================================================== -->
+    <section id="analisis-5w1h" class="py-16 sm:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="mb-10">
+            <span class="text-xs font-bold uppercase tracking-widest text-blue-600 dark:text-blue-400">Bagian 01 • Bedah Konseptual & Operasional</span>
+            <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white mt-1">Kerangka Analisis 5W+1H Interaktif</h2>
+            <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400 mt-2 max-w-3xl">
+                Pilih setiap dimensi pertanyaan di bawah ini untuk membedah secara mendalam cakupan keahlian Jaringan dan Perangkat Digital di lingkungan birokrasi pemerintahan.
+            </p>
+        </div>
+
+        <!-- Tab Selector 5W+1H -->
+        <div role="tablist" aria-label="Tab Analisis 5W+1H" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 mb-8">
+            <button onclick="switchTab5W1H('what')" id="tab-what" class="tab-5w1h-btn active-tab flex flex-col items-start p-4 rounded-2xl border text-left transition-all bg-blue-600 text-white border-blue-600 shadow-md shadow-blue-600/20">
+                <span class="text-xs font-mono uppercase opacity-80">01 • WHAT</span>
+                <span class="text-base font-bold mt-0.5">Apa Cakupannya?</span>
+            </button>
+            <button onclick="switchTab5W1H('why')" id="tab-why" class="tab-5w1h-btn flex flex-col items-start p-4 rounded-2xl border text-left transition-all bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-blue-400">
+                <span class="text-xs font-mono uppercase text-slate-400">02 • WHY</span>
+                <span class="text-base font-bold mt-0.5">Mengapa Krusial?</span>
+            </button>
+            <button onclick="switchTab5W1H('who')" id="tab-who" class="tab-5w1h-btn flex flex-col items-start p-4 rounded-2xl border text-left transition-all bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-blue-400">
+                <span class="text-xs font-mono uppercase text-slate-400">03 • WHO</span>
+                <span class="text-base font-bold mt-0.5">Siapa Pelaksananya?</span>
+            </button>
+            <button onclick="switchTab5W1H('when')" id="tab-when" class="tab-5w1h-btn flex flex-col items-start p-4 rounded-2xl border text-left transition-all bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-blue-400">
+                <span class="text-xs font-mono uppercase text-slate-400">04 • WHEN</span>
+                <span class="text-base font-bold mt-0.5">Kapan Dilakukan?</span>
+            </button>
+            <button onclick="switchTab5W1H('where')" id="tab-where" class="tab-5w1h-btn flex flex-col items-start p-4 rounded-2xl border text-left transition-all bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-blue-400">
+                <span class="text-xs font-mono uppercase text-slate-400">05 • WHERE</span>
+                <span class="text-base font-bold mt-0.5">Di Mana Lokasinya?</span>
+            </button>
+            <button onclick="switchTab5W1H('how')" id="tab-how" class="tab-5w1h-btn flex flex-col items-start p-4 rounded-2xl border text-left transition-all bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-blue-400">
+                <span class="text-xs font-mono uppercase text-slate-400">06 • HOW</span>
+                <span class="text-base font-bold mt-0.5">Bagaimana Caranya?</span>
+            </button>
+        </div>
+
+        <!-- Kontainer Konten Dinamis 5W+1H -->
+        <div id="content-5w1h" class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 sm:p-10 shadow-sm">
+            <!-- Diisi secara dinamis melalui JavaScript saat halaman dimuat -->
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         BAGIAN 2: MATRIKS STANDAR KOMPETENSI (FILTERABLE & SEARCHABLE)
+    ====================================================================== -->
+    <section id="peta-kompetensi" class="py-16 sm:py-20 bg-slate-100/70 dark:bg-slate-900/40 border-y border-slate-200/80 dark:border-slate-800/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-widest text-indigo-600 dark:text-indigo-400">Bagian 02 • Standar Nasional & Jabatan Fungsional</span>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white mt-1">Matriks Standar Kompetensi & Butir Kegiatan</h2>
+                    <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400 mt-2 max-w-2xl">
+                        Pemetaan unit kompetensi resmi berdasarkan <strong>Kepmenaker No. 321 Tahun 2016</strong> (SKKNI Bidang Jaringan Komputer) dan sub-unsur Infrastruktur TI pada <strong>PermenPANRB No. 32 Tahun 2020</strong>.
+                    </p>
+                </div>
+
+                <!-- Filter & Pencarian -->
+                <div class="flex flex-col sm:flex-row gap-3 w-full lg:w-auto">
+                    <div class="relative flex-1 sm:w-64">
+                        <input type="text" id="search-kompetensi" placeholder="Cari kode unit atau kata kunci..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                        </svg>
+                    </div>
+                    <select id="filter-kategori" aria-label="Filter Kategori Kompetensi" class="px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <option value="ALL">Semua Sumber & Kategori</option>
+                        <option value="SKKNI">SKKNI Kepmenaker 321/2016</option>
+                        <option value="PRANATA">PermenPANRB 32/2020 (Prakom)</option>
+                        <option value="PERANGKAT">Manajemen Perangkat & Keamanan</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Grid Kartu Kompetensi -->
+            <div id="grid-kompetensi" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                <!-- Diisi oleh JavaScript -->
+            </div>
+            <div id="empty-kompetensi" class="hidden text-center py-12 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800">
+                <p class="text-slate-500 dark:text-slate-400 text-sm">Tidak ditemukan unit kompetensi yang sesuai dengan kata kunci pencarian Anda.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         BAGIAN 3: STORYTELLING IMPLEMENTASI DI INSTANSI PEMERINTAH
+    ====================================================================== -->
+    <section id="storytelling" class="py-16 sm:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="mb-10">
+            <span class="text-xs font-bold uppercase tracking-widest text-emerald-600 dark:text-emerald-400">Bagian 03 • Studi Kasus & Narasi Praktis</span>
+            <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white mt-1">Storytelling Implementasi di Instansi Pemerintah</h2>
+            <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400 mt-2 max-w-3xl">
+                Bagaimana teori arsitektur jaringan dan tata kelola perangkat menyelamatkan pelayanan publik? Simak 3 kisah nyata transformasi teknis di instansi pemerintah berikut ini.
+            </p>
+        </div>
+
+        <!-- Pemilih Cerita -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+            <button onclick="selectStory(0)" id="story-btn-0" class="story-selector p-5 rounded-2xl border text-left transition-all bg-emerald-600 text-white border-emerald-600 shadow-lg shadow-emerald-600/20">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-mono font-semibold px-2.5 py-0.5 rounded-full bg-white/20">KISAH 01 • MPP</span>
+                    <span class="text-xs opacity-90">High Availability</span>
+                </div>
+                <h3 class="font-bold text-base leading-snug">Menyelamatkan Layanan Mal Pelayanan Publik dari Lumpuhnya Koneksi Tunggal</h3>
+            </button>
+
+            <button onclick="selectStory(1)" id="story-btn-1" class="story-selector p-5 rounded-2xl border text-left transition-all bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 border-slate-200 dark:border-slate-800 hover:border-emerald-500">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-mono font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300">KISAH 02 • PENDATAAN 3T</span>
+                    <span class="text-xs text-slate-500">MDM & Zero Trust</span>
+                </div>
+                <h3 class="font-bold text-base leading-snug">Mengamankan Ribuan Tablet Petugas Pendataan Lapangan dari Kebocoran Data</h3>
+            </button>
+
+            <button onclick="selectStory(2)" id="story-btn-2" class="story-selector p-5 rounded-2xl border text-left transition-all bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 border-slate-200 dark:border-slate-800 hover:border-emerald-500">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-mono font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300">KISAH 03 • KONSOLIDASI PDN</span>
+                    <span class="text-xs text-slate-500">Arsitektur Hybrid</span>
+                </div>
+                <h3 class="font-bold text-base leading-snug">Migrasi Ruang Server Dinas yang Panas ke Ekosistem Pusat Data Nasional & JIP</h3>
+            </button>
+        </div>
+
+        <!-- Area Pembacaan Cerita Lengkap -->
+        <article id="story-reader" class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 sm:p-10 shadow-sm">
+            <!-- Diisi dinamis oleh JS -->
+        </article>
+    </section>
+
+    <!-- =====================================================================
+         BAGIAN 4: SIMULATOR AUDIT KESIAPAN JARINGAN & PERANGKAT INSTANSI
+    ====================================================================== -->
+    <section id="simulator" class="py-16 sm:py-20 bg-slate-100/70 dark:bg-slate-900/40 border-y border-slate-200/80 dark:border-slate-800/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="mb-10">
+                <span class="text-xs font-bold uppercase tracking-widest text-blue-600 dark:text-blue-400">Bagian 04 • Alat Bantu Evaluasi Mandiri</span>
+                <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white mt-1">Simulator Audit Kesiapan Infrastruktur & Perangkat</h2>
+                <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400 mt-2 max-w-3xl">
+                    Sesuaikan 5 parameter teknis di bawah ini dengan kondisi riil di instansi Anda untuk mengestimasi tingkat kematangan (skala 1.0 – 5.0) beserta rekomendasi perbaikan prioritas.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                <!-- Panel Input Parameter (7 Kolom) -->
+                <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 space-y-6 shadow-sm">
+                    <!-- Parameter 1 -->
+                    <div>
+                        <label for="sim-isp" class="block text-sm font-bold text-slate-800 dark:text-slate-200 mb-2">
+                            1. Redundansi Koneksi Internet & Gateway (ISP)
+                        </label>
+                        <select id="sim-isp" onchange="calculateMaturity()" class="w-full p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm focus:ring-2 focus:ring-blue-500">
+                            <option value="1">Level 1: Hanya 1 ISP tanpa cadangan (Single Point of Failure)</option>
+                            <option value="2">Level 2: 2 ISP, namun perpindahan (failover) masih colok-cabut manual</option>
+                            <option value="3" selected>Level 3: Dual-ISP dengan router auto-failover standar</option>
+                            <option value="4">Level 4: Multi-ISP dengan SD-WAN & Load Balancing berbasis aplikasi</option>
+                            <option value="5">Level 5: SD-WAN terintegrasi JIP, BGP multi-homing, & SLA terpantau NOC 24/7</option>
+                        </select>
+                    </div>
+
+                    <!-- Parameter 2 -->
+                    <div>
+                        <label for="sim-vlan" class="block text-sm font-bold text-slate-800 dark:text-slate-200 mb-2">
+                            2. Segmentasi Jaringan Internal (VLAN) & Keamanan Perimeter
+                        </label>
+                        <select id="sim-vlan" onchange="calculateMaturity()" class="w-full p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm focus:ring-2 focus:ring-blue-500">
+                            <option value="1">Level 1: Jaringan datar (flat network), Wi-Fi tamu & server satu segmen</option>
+                            <option value="2">Level 2: Pemisahan fisik sederhana antara Wi-Fi publik dan kabel LAN staf</option>
+                            <option value="3" selected>Level 3: Implementasi VLAN dasar (Admin, Layanan, Tamu) & firewall standar</option>
+                            <option value="4">Level 4: VLAN granular + Next-Gen Firewall (NGFW) & IPS/IDS aktif</option>
+                            <option value="5">Level 5: Arsitektur Zero Trust Network Access (ZTNA) & mikrosegmentasi penuh</option>
+                        </select>
+                    </div>
+
+                    <!-- Parameter 3 -->
+                    <div>
+                        <label for="sim-jip" class="block text-sm font-bold text-slate-800 dark:text-slate-200 mb-2">
+                            3. Interkoneksi Jaringan Intra Pemerintah (JIP) & Pusat Data
+                        </label>
+                        <select id="sim-jip" onchange="calculateMaturity()" class="w-full p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm focus:ring-2 focus:ring-blue-500">
+                            <option value="1">Level 1: Pertukaran data antar-OPD masih memakai email publik / flashdisk</option>
+                            <option value="2">Level 2: Menggunakan VPN komersial terpisah untuk akses aplikasi pusat</option>
+                            <option value="3" selected>Level 3: Terhubung ke JIP provinsi/kementerian untuk sebagian layanan inti</option>
+                            <option value="4">Level 4: Seluruh pertukaran data SPLP melalui JIP terenkripsi & aplikasi di PDN</option>
+                            <option value="5">Level 5: Interoperabilitas penuh JIP-PDN dengan Disaster Recovery Center (DRC) aktif</option>
+                        </select>
+                    </div>
+
+                    <!-- Parameter 4 -->
+                    <div>
+                        <label for="sim-endpoint" class="block text-sm font-bold text-slate-800 dark:text-slate-200 mb-2">
+                            4. Tata Kelola & Pengerasan (Hardening) Perangkat Digital (PC/Mobile)
+                        </label>
+                        <select id="sim-endpoint" onchange="calculateMaturity()" class="w-full p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm focus:ring-2 focus:ring-blue-500">
+                            <option value="1">Level 1: Banyak OS bajakan/kedaluwarsa, hak akses Administrator bebas dipakai staf</option>
+                            <option value="2">Level 2: OS berlisensi, namun pembaruan (patch) & antivirus dikelola manual per PC</option>
+                            <option value="3" selected>Level 3: Active Directory/Domain terpusat & Antivirus Enterprise terpasang</option>
+                            <option value="4">Level 4: Endpoint Detection & Response (EDR) + MDM untuk tablet lapangan</option>
+                            <option value="5">Level 5: Unified Endpoint Management (UEM), enkripsi penuh, & kepatuhan standar BSSN</option>
+                        </select>
+                    </div>
+
+                    <!-- Parameter 5 -->
+                    <div>
+                        <label for="sim-lifecycle" class="block text-sm font-bold text-slate-800 dark:text-slate-200 mb-2">
+                            5. Inventarisasi Aset (CMDB) & Pemeliharaan Siklus Hidup Perangkat
+                        </label>
+                        <select id="sim-lifecycle" onchange="calculateMaturity()" class="w-full p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm focus:ring-2 focus:ring-blue-500">
+                            <option value="1">Level 1: Tidak ada topologi terdokumentasi; perbaikan hanya saat perangkat rusak</option>
+                            <option value="2">Level 2: Pencatatan aset di spreadsheet manual terpisah dari daftar BMN</option>
+                            <option value="3" selected>Level 3: Dokumentasi topologi jaringan diperbarui berkala & jadwal maintenance rutin</option>
+                            <option value="4">Level 4: Sistem monitoring NMS real-time (SNMP/Grafana) & tiket bantuan terintegrasi</option>
+                            <option value="5">Level 5: CMDB terintegrasi otomatis, predictive maintenance, & SOP secure wiping BMN</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Panel Hasil Skor & Rekomendasi (5 Kolom) -->
+                <div class="lg:col-span-5 bg-gradient-to-br from-slate-900 to-blue-950 text-white rounded-3xl p-6 sm:p-8 shadow-xl border border-blue-800/50">
+                    <div class="flex items-center justify-between border-b border-white/15 pb-4 mb-6">
+                        <div>
+                            <span class="text-xs font-mono uppercase tracking-wider text-blue-300">Hasil Estimasi Kematangan</span>
+                            <h3 class="text-lg font-bold mt-0.5">Indeks Infrastruktur & Perangkat</h3>
+                        </div>
+                        <div class="text-right">
+                            <span id="sim-score" class="text-4xl font-extrabold text-cyan-400">3.00</span>
+                            <span class="text-xs text-slate-300 block">dari skala 5.00</span>
+                        </div>
+                    </div>
+
+                    <!-- Badge Predikat -->
+                    <div class="mb-6">
+                        <div class="flex items-center justify-between text-xs mb-2">
+                            <span class="text-slate-300">Predikat Kesiapan SPBE:</span>
+                            <span id="sim-badge" class="px-3 py-1 rounded-full font-bold bg-blue-500/30 text-blue-200 border border-blue-400/30">TERDEFINISI (BAIK)</span>
+                        </div>
+                        <div class="w-full bg-slate-800 rounded-full h-2.5 overflow-hidden">
+                            <div id="sim-progress" class="bg-gradient-to-r from-blue-400 to-cyan-400 h-2.5 rounded-full transition-all duration-500" style="width: 60%"></div>
+                        </div>
+                    </div>
+
+                    <!-- Rekomendasi Teknis Prioritas -->
+                    <div class="bg-white/5 rounded-2xl p-4 border border-white/10 mb-6">
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-amber-300 mb-2 flex items-center gap-1.5">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                            Rekomendasi Tindak Lanjut Prakom
+                        </h4>
+                        <ul id="sim-recommendations" class="text-xs text-slate-200 space-y-2 list-disc list-inside leading-relaxed">
+                            <!-- Diisi dinamis oleh JS -->
+                        </ul>
+                    </div>
+
+                    <button onclick="copyAuditReport()" type="button" class="w-full py-3 px-4 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-semibold text-sm transition-colors flex items-center justify-center gap-2 shadow-lg shadow-blue-950/50">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path></svg>
+                        <span>Salin Ringkasan Laporan Audit</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         BAGIAN 5: KUIS INTERAKTIF UJI PEMAHAMAN
+    ====================================================================== -->
+    <section id="kuis" class="py-16 sm:py-20 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center mb-10">
+            <span class="text-xs font-bold uppercase tracking-widest text-indigo-600 dark:text-indigo-400">Bagian 05 • Evaluasi Mandiri</span>
+            <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white mt-1">Kuis Uji Pemahaman Jaringan & Perangkat Digital</h2>
+            <p class="text-sm text-slate-600 dark:text-slate-400 mt-2">
+                Uji pemahaman Anda mengenai regulasi SPBE, peran Pranata Komputer, dan praktik terbaik tata kelola infrastruktur pemerintah.
+            </p>
+        </div>
+
+        <div id="quiz-container" class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm">
+            <!-- Header Progres Kuis -->
+            <div class="flex items-center justify-between text-xs font-semibold text-slate-500 dark:text-slate-400 pb-4 mb-6 border-b border-slate-200 dark:border-slate-800">
+                <span id="quiz-progress-text">Pertanyaan 1 dari 5</span>
+                <span id="quiz-score-live" class="text-blue-600 dark:text-blue-400">Skor: 0</span>
+            </div>
+
+            <!-- Konten Pertanyaan -->
+            <div id="quiz-body">
+                <h3 id="quiz-question" class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white mb-6 leading-snug">
+                    Memuat pertanyaan...
+                </h3>
+                <div id="quiz-options" class="space-y-3">
+                    <!-- Opsi jawaban -->
+                </div>
+                <div id="quiz-feedback" class="hidden mt-6 p-4 rounded-2xl text-sm leading-relaxed">
+                    <!-- Pembahasan instan -->
+                </div>
+                <div class="mt-6 flex justify-end">
+                    <button id="quiz-next-btn" onclick="nextQuestion()" class="hidden px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm transition-colors">
+                        Pertanyaan Berikutnya &rarr;
+                    </button>
+                </div>
+            </div>
+
+            <!-- Layar Hasil Akhir Kuis -->
+            <div id="quiz-result" class="hidden text-center py-6">
+                <div class="w-16 h-16 rounded-2xl bg-blue-100 dark:bg-blue-950 text-blue-600 dark:text-blue-400 flex items-center justify-center mx-auto mb-4">
+                    <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"></path></svg>
+                </div>
+                <h3 class="text-2xl font-bold text-slate-900 dark:text-white mb-2">Evaluasi Selesai!</h3>
+                <p id="quiz-final-score" class="text-lg font-semibold text-blue-600 dark:text-blue-400 mb-3"></p>
+                <p id="quiz-final-comment" class="text-sm text-slate-600 dark:text-slate-400 max-w-md mx-auto mb-6"></p>
+                <button onclick="restartQuiz()" class="px-6 py-3 rounded-xl bg-slate-900 dark:bg-blue-600 hover:opacity-90 text-white font-semibold text-sm transition-all">
+                    Ulangi Kuis Evaluasi
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         BAGIAN 6: DAFTAR REFERENSI RESMI & TERVERIFIKASI (ANTI-HALUSINASI)
+    ====================================================================== -->
+    <section id="referensi" class="py-16 sm:py-20 bg-slate-100/80 dark:bg-slate-900/60 border-t border-slate-200 dark:border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="mb-10">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 text-xs font-semibold mb-3">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+                    Sumber Hukum & Standar Teknis Terverifikasi
+                </div>
+                <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">Daftar Referensi Resmi</h2>
+                <p class="text-sm text-slate-600 dark:text-slate-400 mt-2 max-w-3xl">
+                    Seluruh definisi, nomenklatur jabatan, dan standar teknis dalam portal ini merujuk langsung pada peraturan perundang-undangan Republik Indonesia serta standar internasional yang diakui.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Ref 1 -->
+                <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex gap-4">
+                    <div class="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-blue-400 font-bold text-xs flex items-center justify-center shrink-0">REG 01</div>
+                    <div>
+                        <h3 class="font-bold text-sm text-slate-900 dark:text-white">Peraturan Presiden No. 95 Tahun 2018</h3>
+                        <p class="text-xs text-blue-600 dark:text-blue-400 font-medium mt-0.5">Tentang Sistem Pemerintahan Berbasis Elektronik (SPBE)</p>
+                        <p class="text-xs text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">
+                            Mengatur tata kelola Infrastruktur SPBE Nasional yang meliputi Pusat Data Nasional (PDN), Jaringan Intra Pemerintah (JIP), dan Sistem Penghubung Layanan Pemerintah (SPLP) pada Pasal 27–31.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Ref 2 -->
+                <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex gap-4">
+                    <div class="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-blue-400 font-bold text-xs flex items-center justify-center shrink-0">REG 02</div>
+                    <div>
+                        <h3 class="font-bold text-sm text-slate-900 dark:text-white">Peraturan Presiden No. 132 Tahun 2022</h3>
+                        <p class="text-xs text-blue-600 dark:text-blue-400 font-medium mt-0.5">Tentang Arsitektur Sistem Pemerintahan Berbasis Elektronik Nasional</p>
+                        <p class="text-xs text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">
+                            Menetapkan domain Arsitektur Infrastruktur SPBE dan Arsitektur Keamanan SPBE sebagai pedoman perencanaan dan penganggaran TIK (Clearance SPBE) di instansi pusat dan pemerintah daerah.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Ref 3 -->
+                <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex gap-4">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 font-bold text-xs flex items-center justify-center shrink-0">REG 03</div>
+                    <div>
+                        <h3 class="font-bold text-sm text-slate-900 dark:text-white">Peraturan Pemerintah No. 71 Tahun 2019</h3>
+                        <p class="text-xs text-indigo-600 dark:text-indigo-400 font-medium mt-0.5">Tentang Penyelenggaraan Sistem dan Transaksi Elektronik (PSTE)</p>
+                        <p class="text-xs text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">
+                            Mengatur kewajiban keandalan perangkat keras, perangkat lunak, ketersediaan layanan (high availability), pusat pemulihan bencana (DRC), serta penempatan pusat data lingkup publik.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Ref 4 -->
+                <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex gap-4">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 font-bold text-xs flex items-center justify-center shrink-0">REG 04</div>
+                    <div>
+                        <h3 class="font-bold text-sm text-slate-900 dark:text-white">PermenPANRB No. 32 Tahun 2020</h3>
+                        <p class="text-xs text-indigo-600 dark:text-indigo-400 font-medium mt-0.5">Tentang Jabatan Fungsional Pranata Komputer</p>
+                        <p class="text-xs text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">
+                            Menetapkan jenjang karier (Kategori Keterampilan: Terampil, Mahir, Penyelia; Kategori Keahlian: Ahli Pertama hingga Ahli Utama) serta butir kegiatan sub-unsur Infrastruktur TI dan Sistem Jaringan Komputer.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Ref 5 -->
+                <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex gap-4">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 font-bold text-xs flex items-center justify-center shrink-0">STD 05</div>
+                    <div>
+                        <h3 class="font-bold text-sm text-slate-900 dark:text-white">Kepmenaker No. 321 Tahun 2016</h3>
+                        <p class="text-xs text-emerald-600 dark:text-emerald-400 font-medium mt-0.5">SKKNI Kategori Informasi dan Komunikasi Bidang Jaringan Komputer</p>
+                        <p class="text-xs text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">
+                            Standar Kompetensi Kerja Nasional Indonesia yang merinci unit kompetensi teknis mulai dari perancangan topologi, pengalamatan IP, konfigurasi switch/routing, hingga keamanan jaringan.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Ref 6 -->
+                <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex gap-4">
+                    <div class="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-950 text-amber-600 dark:text-amber-400 font-bold text-xs flex items-center justify-center shrink-0">STD 06</div>
+                    <div>
+                        <h3 class="font-bold text-sm text-slate-900 dark:text-white">Peraturan BSSN No. 4 Tahun 2021 & NIST SP 800-53 / ISO 27001</h3>
+                        <p class="text-xs text-amber-600 dark:text-amber-400 font-medium mt-0.5">Pedoman Manajemen Keamanan Informasi SPBE & Kontrol Keamanan</p>
+                        <p class="text-xs text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">
+                            Acuan teknis pengerasan perangkat (device hardening), segmentasi jaringan, kontrol akses, manajemen kerentanan, serta pembentukan Tim Tanggap Insiden Siber (CSIRT/TTIS) instansi.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-white dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800 py-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
+            <div>
+                <span class="font-semibold text-slate-700 dark:text-slate-300">Portal Edukasi Keahlian Digital Pemerintah</span> — Aspek Jaringan & Perangkat Digital.
+            </div>
+            <div>
+                Disusun berbasis regulasi SPBE, SKKNI, dan Standar Keamanan Informasi Nasional.
+            </div>
+        </div>
+    </footer>
+
+    <!-- =====================================================================
+         JAVASCRIPT INTERAKTIVITAS & DATA TERSTRUKTUR
+    ====================================================================== -->
+    <script>
+        // -------------------------------------------------------------------
+        // 1. MANAJEMEN TEMA GELAP / TERANG (LOCALSTORAGE)
+        // -------------------------------------------------------------------
+        const themeToggleBtn = document.getElementById('theme-toggle');
+        const sunIcon = document.getElementById('theme-icon-sun');
+        const moonIcon = document.getElementById('theme-icon-moon');
+
+        function updateThemeIcons() {
+            const isDark = document.documentElement.classList.contains('dark');
+            if (isDark) {
+                sunIcon.classList.remove('hidden');
+                moonIcon.classList.add('hidden');
+            } else {
+                sunIcon.classList.add('hidden');
+                moonIcon.classList.remove('hidden');
+            }
+        }
+        updateThemeIcons();
+
+        themeToggleBtn.addEventListener('click', () => {
+            document.documentElement.classList.toggle('dark');
+            const isDark = document.documentElement.classList.contains('dark');
+            localStorage.setItem('theme', isDark ? 'dark' : 'light');
+            updateThemeIcons();
+        });
+
+        // Menu Mobile Toggle
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+        document.querySelectorAll('.mobile-link').forEach(link => {
+            link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+        });
+
+        // Fungsi Notifikasi Toast Pengganti alert()
+        function showToast(message) {
+            const toast = document.getElementById('toast-notification');
+            const toastMsg = document.getElementById('toast-message');
+            toastMsg.textContent = message;
+            toast.classList.remove('translate-y-24', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-24', 'opacity-0');
+            }, 3200);
+        }
+
+        // -------------------------------------------------------------------
+        // 2. DATA & LOGIKA INTERAKTIF 5W+1H
+        // -------------------------------------------------------------------
+        const data5W1H = {
+            what: {
+                badge: "01 • WHAT (APA DEFINISI & RUANG LINGKUPNYA?)",
+                title: "Ekosistem Konektivitas Jaringan & Manajemen Perangkat Digital Pemerintah",
+                summary: "Aspek keahlian yang mencakup perencanaan, pembangunan, pengoperasian, pengamanan, dan pemeliharaan infrastruktur komunikasi data serta seluruh perangkat keras komputasi yang menopang layanan pemerintahan dan pelayanan publik.",
+                columns: [
+                    {
+                        heading: "A. Domain Jaringan Komputer Pemerintah",
+                        color: "blue",
+                        items: [
+                            "<strong>LAN & WLAN Instansi:</strong> Infrastruktur jaringan lokal perkantoran berbasis kabel (Ethernet/Fiber Optik) dan nirkabel (Wi-Fi Enterprise dengan autentikasi 802.1X).",
+                            "<strong>WAN & SD-WAN:</strong> Koneksi antar-kantor cabang/UPT menggunakan Software-Defined Wide Area Network untuk optimasi trafik aplikasi pemerintahan secara otomatis.",
+                            "<strong>VLAN & Routing/Switching:</strong> Segmentasi logis lalu lintas data (memisahkan jaringan layanan publik, staf administrasi, server, dan CCTV/IoT) serta perutean dinamis antar-segmen.",
+                            "<strong>Jaringan Intra Pemerintah (JIP):</strong> Jaringan tertutup berkeamanan tinggi yang menghubungkan antar-instansi pusat dan pemerintah daerah guna pertukaran data SPBE yang aman (Perpres 95/2018)."
+                        ]
+                    },
+                    {
+                        heading: "B. Domain Manajemen Perangkat Digital",
+                        color: "indigo",
+                        items: [
+                            "<strong>Endpoint Workstations:</strong> Pengelolaan PC Desktop, Laptop, dan Thin Client yang digunakan ASN dalam operasional administrasi perkantoran.",
+                            "<strong>Infrastruktur Server (On-Premise & PDN):</strong> Perangkat komputasi server fisik di ruang kendali instansi maupun server virtual/cloud pada Pusat Data Nasional (PDN).",
+                            "<strong>Perangkat Mobile Lapangan:</strong> Tablet dan smartphone petugas survei statistik, penyuluh lapangan, atau petugas penanggulangan bencana yang dikendalikan via MDM/UEM.",
+                            "<strong>IoT & Perangkat Layanan Publik:</strong> Anjungan Dukcapil Mandiri (ADM), mesin antrean digital, sensor pemantau banjir/kualitas udara, dan perangkat biometrik pelayanan."
+                        ]
+                    }
+                ]
+            },
+            why: {
+                badge: "02 • WHY (MENGAPA KEAHLIAN INI SANGAT KRUSIAL?)",
+                title: "Menjaga Kedaulatan Digital, Kontinuitas Layanan 24/7, & Efisiensi Anggaran",
+                summary: "Aplikasi layanan publik secanggih apa pun tidak dapat diakses masyarakat apabila jaringan terputus atau perangkat kerja terinfeksi malware. Keahlian ini merupakan tulang punggung fisik dan logis transformasi digital birokrasi.",
+                columns: [
+                    {
+                        heading: "Urgensi Pelayanan & Keandalan",
+                        color: "emerald",
+                        items: [
+                            "<strong>Kontinuitas Layanan Publik 24/7:</strong> Mencegah kelumpuhan layanan vital (seperti RSUD, perizinan berusaha OSS, kependudukan, dan pajak daerah) akibat gangguan koneksi tunggal.",
+                            "<strong>Mitigasi Single Point of Failure:</strong> Menghilangkan ketergantungan pada satu jalur kabel atau satu perangkat inti melalui desain arsitektur redundan (High Availability).",
+                            "<strong>Kedaulatan & Keamanan Perimeter:</strong> Mencegah penyadapan data sensitif negara dan serangan siber (ransomware/DDoS) yang sering masuk melalui celah jaringan terbuka atau perangkat tidak terawat."
+                        ]
+                    },
+                    {
+                        heading: "Efisiensi Tata Kelola & Anggaran",
+                        color: "amber",
+                        items: [
+                            "<strong>Efisiensi Belanja TIK Nasional:</strong> Menghentikan pemborosan pengadaan server kecil di setiap dinas melalui migrasi terukur ke Pusat Data Nasional (PDN) dan pemanfaatan JIP.",
+                            "<strong>Interoperabilitas Satu Data Indonesia:</strong> Memastikan jalur pipa data antar-kementerian/lembaga/daerah lancar dan terstandar untuk mendukung Sistem Penghubung Layanan Pemerintah (SPLP).",
+                            "<strong>Kepatuhan Audit & Indeks SPBE:</strong> Memenuhi indikator penilaian kematangan domain Infrastruktur dan Keamanan SPBE sesuai Perpres 132/2022."
+                        ]
+                    }
+                ]
+            },
+            who: {
+                badge: "03 • WHO (SIAPA AKTOR & PELAKSANANYA?)",
+                title: "Sinergi Jabatan Fungsional Pranata Komputer, Tim Keamanan Siber, & Pengguna",
+                summary: "Pengelolaan jaringan dan perangkat di instansi pemerintah dijalankan berdasarkan pembagian peran dan jenjang kompetensi yang diatur secara tegas dalam regulasi kepegawaian negara.",
+                columns: [
+                    {
+                        heading: "Jabatan Fungsional Pranata Komputer (PermenPANRB 32/2020)",
+                        color: "blue",
+                        items: [
+                            "<strong>Kategori Keterampilan (Terampil, Mahir, Penyelia):</strong> Melaksanakan instalasi perangkat keras, penarikan/pengujian kabel jaringan, konfigurasi perangkat endpoint, dan pemeliharaan fisik rutin.",
+                            "<strong>Kategori Keahlian (Ahli Pertama & Ahli Muda):</strong> Melakukan perancangan topologi jaringan lokal/WAN, konfigurasi routing & firewall, manajemen server, serta pemecahan masalah tingkat lanjut.",
+                            "<strong>Kategori Keahlian (Ahli Madya & Ahli Utama):</strong> Menyusun arsitektur infrastruktur TIK instansi/nasional, mengkaji teknologi strategis, serta memimpin tata kelola kapasitas dan keamanan jaringan."
+                        ]
+                    },
+                    {
+                        heading: "Ekosistem Pendukung & Pengguna Akhir",
+                        color: "indigo",
+                        items: [
+                            "<strong>Pengelola Infrastruktur Diskominfo / Pusdatin:</strong> Unit kerja pengampu yang mengoperasikan Network Operations Center (NOC) dan mengelola interkoneksi JIP instansi.",
+                            "<strong>CSIRT / TTIS Instansi:</strong> Tim Tanggap Insiden Siber yang berkolaborasi memantau anomali lalu lintas jaringan dan mengisolasi perangkat yang terkompromi.",
+                            "<strong>Seluruh ASN Pengguna Perangkat:</strong> Garda terdepan yang wajib mematuhi kebijakan penggunaan perangkat dinas (Acceptable Use Policy) dan menjaga keamanan kredensial."
+                        ]
+                    }
+                ]
+            },
+            when: {
+                badge: "04 • WHEN (KAPAN SIKLUS PENGELOLAAN DILAKUKAN?)",
+                title: "Pendekatan Siklus Hidup Menyeluruh (End-to-End Lifecycle Management)",
+                summary: "Pengelolaan jaringan dan perangkat bukan pekerjaan insidental saat terjadi kerusakan saja, melainkan siklus berkelanjutan dari perencanaan anggaran hingga penghapusan aset negara.",
+                columns: [
+                    {
+                        heading: "Fase Perencanaan & Pengadaan",
+                        color: "emerald",
+                        items: [
+                            "<strong>Pra-DIPA / Clearance SPBE (T-1 Tahun):</strong> Penyusunan kajian kebutuhan bandwidth, topologi, dan spesifikasi perangkat yang selaras dengan Arsitektur SPBE sebelum penganggaran.",
+                            "<strong>Pra-Distribusi (Staging & Hardening):</strong> Sebelum laptop atau tablet diserahkan ke pegawai, wajib dilakukan instalasi OS resmi, enkripsi disk, pemasangan agen antivirus/MDM, dan pencatatan aset.",
+                            "<strong>Saat Implementasi Proyek/Kegiatan:</strong> Penyiapan jaringan sementara berkeamanan tinggi untuk kegiatan khusus seperti seleksi CASN (CAT BKN), pilkada, atau sensus nasional."
+                        ]
+                    },
+                    {
+                        heading: "Fase Operasional, Pemeliharaan, & Penghapusan",
+                        color: "amber",
+                        items: [
+                            "<strong>Pemantauan Real-Time 24/7:</strong> Monitoring utilisasi bandwidth, suhu ruang server, dan status perangkat aktif melalui Network Monitoring System (NMS).",
+                            "<strong>Pemeliharaan Preventif & Patching Berkala:</strong> Pembaruan firmware switch/router, patching keamanan OS bulanan, serta pembersihan fisik perangkat secara terjadwal.",
+                            "<strong>Decommissioning & Penghapusan BMN:</strong> Saat perangkat habis masa pakainya, wajib dilakukan penghapusan data permanen (secure wiping / penghancuran media simpan) sebelum lelang/penghapusan Barang Milik Negara."
+                        ]
+                    }
+                ]
+            },
+            where: {
+                badge: "05 • WHERE (DI MANA TITIK IMPLEMENTASINYA?)",
+                title: "Dari Ruang Kendali Pusat Hingga Ujung Tombak Pelayanan di Wilayah 3T",
+                summary: "Cakupan infrastruktur digital pemerintah membentang secara berlapis mulai dari pusat komputasi nasional hingga ke tangan petugas lapangan di pelosok daerah.",
+                columns: [
+                    {
+                        heading: "Infrastruktur Inti & Antar-Instansi",
+                        color: "blue",
+                        items: [
+                            "<strong>Pusat Data Nasional (PDN) & DRC:</strong> Lokasi penempatan server aplikasi dan basis data instansi pemerintah dengan standar Tier-III/IV.",
+                            "<strong>Ruang Server / NOC Instansi & Pemda:</strong> Pusat distribusi jaringan lokal, terminasi fiber optik, dan pemantauan trafik internal kementerian/lembaga/daerah.",
+                            "<strong>Backbone Jaringan Intra Pemerintah (JIP):</strong> Jalur komunikasi data terdedikasi yang menghubungkan kantor pusat, pemerintah provinsi, kabupaten/kota, hingga kecamatan."
+                        ]
+                    },
+                    {
+                        heading: "Titik Layanan Publik & Lapangan",
+                        color: "indigo",
+                        items: [
+                            "<strong>Mal Pelayanan Publik (MPP) & Kantor Layanan:</strong> Titik temu puluhan gerai layanan instansi yang membutuhkan konektivitas berkecepatan tinggi dan terisolasi aman.",
+                            "<strong>Fasilitas Kesehatan & Pendidikan (RSUD/Puskesmas/Sekolah):</strong> Mendukung operasional Rekam Medis Elektronik (RME) dan asesmen pendidikan berbasis digital.",
+                            "<strong>Wilayah Terdepan, Terluar, Tertinggal (3T):</strong> Pemanfaatan koneksi satelit VSAT / BTS USO dan perangkat mobile tangguh (rugged devices) untuk layanan publik di daerah terpencil."
+                        ]
+                    }
+                ]
+            },
+            how: {
+                badge: "06 • HOW (BAGAIMANA TATA CARA TEKNIS & TATA KELOLANYA?)",
+                title: "Standar Rekayasa Teknis, Keamanan Berlapis, & Tata Kelola Terukur",
+                summary: "Penerapan keahlian jaringan dan perangkat harus mengombinasikan ketepatan konfigurasi teknis dengan kepatuhan terhadap Standar Operasional Prosedur (SOP).",
+                columns: [
+                    {
+                        heading: "Rekayasa Arsitektur Jaringan",
+                        color: "emerald",
+                        items: [
+                            "<strong>Segmentasi VLAN & Zero Trust:</strong> Membagi jaringan berdasarkan fungsi dan tingkat sensitivitas data, disertai aturan Access Control List (ACL) yang ketat antar-VLAN.",
+                            "<strong>High Availability (HA) & Multi-ISP Failover:</strong> Mengonfigurasi protokol redundansi (seperti VRRP/HSRP, LACP bonding, dan SD-WAN SLA-based routing) agar perpindahan jalur terjadi dalam hitungan detik.",
+                            "<strong>Quality of Service (QoS):</strong> Memprioritaskan alokasi bandwidth untuk trafik kritis (layanan publik, telekonferensi pimpinan, transaksi database) di atas trafik umum."
+                        ]
+                    },
+                    {
+                        heading: "Tata Kelola & Pengamanan Perangkat",
+                        color: "amber",
+                        items: [
+                            "<strong>Device Hardening Sesuai Standar BSSN:</strong> Menonaktifkan port/layanan tidak terpakai, menerapkan prinsip hak akses minimum (least privilege—staf tidak memakai akun Administrator harian), dan enkripsi BitLocker/FileVault.",
+                            "<strong>Unified Endpoint Management (UEM/MDM):</strong> Mengelola kebijakan keamanan, distribusi aplikasi dinas, pelacakan GPS, hingga fitur penghapusan jarak jauh (remote wipe) jika tablet lapangan hilang.",
+                            "<strong>Dokumentasi CMDB & Audit Log:</strong> Memelihara diagram topologi terkini, mencatat setiap perubahan konfigurasi (Change Management), dan mengirim log perangkat ke SIEM/SOC."
+                        ]
+                    }
+                ]
+            }
+        };
+
+        function switchTab5W1H(key) {
+            // Update gaya tombol tab
+            document.querySelectorAll('.tab-5w1h-btn').forEach(btn => {
+                btn.classList.remove('bg-blue-600', 'text-white', 'border-blue-600', 'shadow-md', 'shadow-blue-600/20');
+                btn.classList.add('bg-white', 'dark:bg-slate-900', 'text-slate-700', 'dark:text-slate-300', 'border-slate-200', 'dark:border-slate-800');
+                const subSpan = btn.querySelector('span:first-child');
+                if (subSpan) {
+                    subSpan.classList.remove('opacity-80');
+                    subSpan.classList.add('text-slate-400');
+                }
+            });
+
+            const activeBtn = document.getElementById('tab-' + key);
+            activeBtn.classList.remove('bg-white', 'dark:bg-slate-900', 'text-slate-700', 'dark:text-slate-300', 'border-slate-200', 'dark:border-slate-800');
+            activeBtn.classList.add('bg-blue-600', 'text-white', 'border-blue-600', 'shadow-md', 'shadow-blue-600/20');
+            const activeSub = activeBtn.querySelector('span:first-child');
+            if (activeSub) {
+                activeSub.classList.remove('text-slate-400');
+                activeSub.classList.add('opacity-80');
+            }
+
+            // Render konten
+            const item = data5W1H[key];
+            const container = document.getElementById('content-5w1h');
+            container.innerHTML = `
+                <div class="animate-tab">
+                    <div class="inline-block px-3 py-1 rounded-lg bg-blue-50 dark:bg-blue-950/80 text-blue-700 dark:text-blue-300 font-mono text-xs font-bold mb-3">
+                        ${item.badge}
+                    </div>
+                    <h3 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white mb-3">${item.title}</h3>
+                    <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed pb-6 mb-6 border-b border-slate-200 dark:border-slate-800">
+                        ${item.summary}
+                    </p>
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        ${item.columns.map(col => `
+                            <div class="p-5 sm:p-6 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80">
+                                <h4 class="font-bold text-base text-slate-900 dark:text-white mb-4 flex items-center gap-2">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-${col.color}-500"></span>
+                                    ${col.heading}
+                                </h4>
+                                <ul class="space-y-3 text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+                                    ${col.items.map(li => `
+                                        <li class="flex items-start gap-2.5">
+                                            <svg class="w-4 h-4 text-${col.color}-600 dark:text-${col.color}-400 shrink-0 mt-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                            </svg>
+                                            <span>${li}</span>
+                                        </li>
+                                    `).join('')}
+                                </ul>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        // -------------------------------------------------------------------
+        // 3. DATA & FILTER MATRIKS STANDAR KOMPETENSI
+        // -------------------------------------------------------------------
+        const kompetensiList = [
+            {
+                kode: "J.611000.001.01",
+                judul: "Mengumpulkan Kebutuhan Teknis Pengguna yang Menggunakan Jaringan",
+                sumber: "SKKNI",
+                labelSumber: "SKKNI Kepmenaker 321/2016",
+                deskripsi: "Melakukan survei lapangan, mengidentifikasi jumlah pengguna, jenis aplikasi SPBE yang diakses, serta kebutuhan kapasitas bandwidth unit kerja."
+            },
+            {
+                kode: "J.611000.004.01",
+                judul: "Merancang Pengalamatan Jaringan (IP Addressing & Subnetting)",
+                sumber: "SKKNI",
+                labelSumber: "SKKNI Kepmenaker 321/2016",
+                deskripsi: "Menyusun skema pengalamatan IPv4/IPv6 terstruktur dan alokasi VLAN agar selaras dengan standar pengalamatan Jaringan Intra Pemerintah."
+            },
+            {
+                kode: "J.611000.012.01",
+                judul: "Mengkonfigurasi Switch pada Jaringan",
+                sumber: "SKKNI",
+                labelSumber: "SKKNI Kepmenaker 321/2016",
+                deskripsi: "Menerapkan konfigurasi VLAN trunking, Spanning Tree Protocol (STP), port security, serta link aggregation (LACP) pada switch distribusi dan akses."
+            },
+            {
+                kode: "J.611000.013.01",
+                judul: "Mengkonfigurasi Routing pada Perangkat Jaringan dalam Satu Autonomous System",
+                sumber: "SKKNI",
+                labelSumber: "SKKNI Kepmenaker 321/2016",
+                deskripsi: "Mengatur rute statis maupun dinamis (OSPF/EIGRP) untuk memastikan konektivitas antar-gedung OPD dan gerbang menuju Pusat Data berjalan optimal."
+            },
+            {
+                kode: "PRAKOM-INF-01",
+                judul: "Pengelolaan Sistem Jaringan Komputer & Perancangan Topologi",
+                sumber: "PRANATA",
+                labelSumber: "PermenPANRB 32/2020 (Ahli Pertama/Muda)",
+                deskripsi: "Butir kegiatan JF Pranata Komputer dalam menyusun rancangan logis/fisik jaringan, mengoptimalkan kinerja jaringan, dan menangani gangguan kompleks."
+            },
+            {
+                kode: "PRAKOM-INF-02",
+                judul: "Pemasangan, Pemeliharaan, & Deteksi Gangguan Perangkat TI",
+                sumber: "PRANATA",
+                labelSumber: "PermenPANRB 32/2020 (Terampil/Mahir)",
+                deskripsi: "Melakukan instalasi perangkat keras komputer/jaringan, pengujian konektivitas fisik, serta pemeliharaan preventif perangkat kerja ASN."
+            },
+            {
+                kode: "PERANGKAT-SEC-01",
+                judul: "Pengerasan Perangkat (Endpoint Hardening) & Manajemen Akses",
+                sumber: "PERANGKAT",
+                labelSumber: "Peraturan BSSN No. 4/2021 & NIST",
+                deskripsi: "Penerapan kebijakan Group Policy (GPO), enkripsi penyimpanan, pembatasan hak akses Administrator lokal, dan pembaruan patch keamanan berkala."
+            },
+            {
+                kode: "PERANGKAT-MDM-02",
+                judul: "Manajemen Perangkat Bergerak (MDM/UEM) & Secure Wiping BMN",
+                sumber: "PERANGKAT",
+                labelSumber: "Tata Kelola Perangkat & PP 71/2019",
+                deskripsi: "Pengendalian terpusat tablet/smartphone petugas lapangan, konfigurasi VPN otomatis, pelacakan aset, dan penghapusan data aman saat penghapusan aset."
+            },
+            {
+                kode: "J.611000.023.01",
+                judul: "Mengganti Perangkat Jaringan Sesuai dengan Kebutuhan Baru",
+                sumber: "SKKNI",
+                labelSumber: "SKKNI Kepmenaker 321/2016",
+                deskripsi: "Melaksanakan migrasi perangkat keras (router/firewall/switch) secara terencana dengan meminimalkan waktu henti layanan (downtime window)."
+            }
+        ];
+
+        function renderKompetensi() {
+            const keyword = document.getElementById('search-kompetensi').value.toLowerCase();
+            const kategori = document.getElementById('filter-kategori').value;
+            const grid = document.getElementById('grid-kompetensi');
+            const emptyState = document.getElementById('empty-kompetensi');
+
+            const filtered = kompetensiList.filter(item => {
+                const matchKat = kategori === 'ALL' || item.sumber === kategori;
+                const matchKey = item.kode.toLowerCase().includes(keyword) || 
+                                 item.judul.toLowerCase().includes(keyword) || 
+                                 item.deskripsi.toLowerCase().includes(keyword);
+                return matchKat && matchKey;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            grid.innerHTML = filtered.map(item => {
+                let badgeColor = 'bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300';
+                if (item.sumber === 'PRANATA') badgeColor = 'bg-indigo-100 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-300';
+                if (item.sumber === 'PERANGKAT') badgeColor = 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300';
+
+                return `
+                    <div class="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-blue-400 dark:hover:border-blue-600 transition-all shadow-sm flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-3">
+                                <span class="font-mono text-xs font-bold text-slate-500 dark:text-slate-400">${item.kode}</span>
+                                <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${badgeColor}">${item.labelSumber}</span>
+                            </div>
+                            <h3 class="font-bold text-base text-slate-900 dark:text-white mb-2 leading-snug">${item.judul}</h3>
+                            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">${item.deskripsi}</p>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        document.getElementById('search-kompetensi').addEventListener('input', renderKompetensi);
+        document.getElementById('filter-kategori').addEventListener('change', renderKompetensi);
+
+        // -------------------------------------------------------------------
+        // 4. DATA & LOGIKA STORYTELLING IMPLEMENTASI INSTANSI
+        // -------------------------------------------------------------------
+        const stories = [
+            {
+                tag: "STUDI KASUS 01 • PELAYANAN TERPADU",
+                title: "Menyelamatkan Layanan Mal Pelayanan Publik (MPP) dari Lumpuhnya Koneksi Tunggal",
+                lokasi: "Pemerintah Kabupaten/Kota — Mal Pelayanan Publik (28 Gerai Instansi)",
+                aktor: "Pranata Komputer Ahli Muda & Tim Infrastruktur Diskominfo",
+                tantangan: "Mal Pelayanan Publik (MPP) menggabungkan layanan Dukcapil, Perizinan (OSS), Imigrasi, BPJS, hingga Samsat dalam satu gedung. Awalnya, seluruh gedung hanya bergantung pada satu jalur fiber optik dari satu penyedia layanan (ISP) dengan jaringan datar (flat network). Suatu pagi, proyek galian jalan memutus kabel fiber optik utama. Akibatnya, ratusan warga yang mengantre terpaksa pulang karena seluruh gerai lumpuh total. Selain itu, Wi-Fi gratis pengunjung berada di segmen jaringan yang sama dengan komputer petugas, memicu risiko peretasan internal.",
+                solusi: [
+                    "<strong>Arsitektur Dual-ISP & SD-WAN Auto-Failover:</strong> Memasang dua jalur koneksi fiber optik dari penyedia berbeda dengan jalur fisik masuk gedung yang terpisah, dikendalikan perangkat SD-WAN yang mengalihkan trafik otomatis dalam waktu kurang dari 3 detik jika salah satu jalur terputus.",
+                    "<strong>Segmentasi VLAN Ketat:</strong> Memecah jaringan menjadi 4 VLAN terisolasi: VLAN-10 (Transaksi Inti Dukcapil & Perizinan), VLAN-20 (Backoffice & Administrasi), VLAN-30 (CCTV & Mesin Antrean IoT), serta VLAN-99 (Wi-Fi Publik Pengunjung dengan pembatasan bandwidth/QoS).",
+                    "<strong>Jalur Terenkripsi ke JIP:</strong> Menghubungkan VLAN-10 langsung ke Jaringan Intra Pemerintah (JIP) sehingga akses ke server pusat tidak bercampur dengan trafik internet umum."
+                ],
+                dampak: "Tingkat ketersediaan (uptime) layanan MPP meningkat mencapai 99,95%. Saat terjadi gangguan pada salah satu ISP dua bulan kemudian, antrean layanan masyarakat tetap berjalan normal tanpa jeda yang dirasakan petugas maupun warga."
+            },
+            {
+                tag: "STUDI KASUS 02 • PERANGKAT MOBILE LAPANGAN",
+                title: "Mengamankan Ribuan Tablet Petugas Pendataan Lapangan dari Kebocoran Data",
+                lokasi: "Instansi Statistik / Dinas Sosial — Pendataan Terpadu Kesejahteraan Sosial",
+                aktor: "Pranata Komputer Ahli Pertama, Tim CSIRT, & Koordinator Lapangan",
+                tantangan: "Sebanyak 1.200 unit tablet Android dibagikan kepada petugas pendataan lapangan untuk mencatat data kependudukan dan sosial-ekonomi warga (NIK, kondisi rumah, koordinat GPS) hingga ke pelosok desa. Pada uji coba awal, ditemukan beberapa petugas memasang aplikasi media sosial dan gim pribadi di tablet dinas, bahkan satu unit tablet tertinggal di angkutan umum. Tanpa sistem kendali terpusat, data pribadi warga di dalam memori tablet sangat rentan bocor.",
+                solusi: [
+                    "<strong>Implementasi Mobile Device Management (MDM / UEM):</strong> Seluruh tablet didaftarkan ke sistem MDM sebelum distribusi. Layar dikunci ke dalam mode Kiosk/Managed Profile sehingga hanya aplikasi pendataan resmi yang dapat diinstal.",
+                    "<strong>Enkripsi Penuh & VPN JIP Otomatis:</strong> Mengaktifkan enkripsi penyimpanan perangkat keras dan mengonfigurasi Always-On VPN terenkripsi menuju server pusat saat petugas mengunggah hasil survei.",
+                    "<strong>Protokol Remote Wipe (Penghapusan Jarak Jauh):</strong> Ketika laporan kehilangan tablet diterima, tim TIK segera mengirimkan perintah Remote Lock dan Remote Wipe via konsol MDM sehingga seluruh data sensitif terhapus bersih begitu perangkat terhubung ke sinyal seluler."
+                ],
+                dampak: "Nol kasus kebocoran data selama periode pendataan nasional berlangsung, efisiensi kuota data meningkat 40% karena blokir aplikasi non-dinas, dan seluruh aset tablet terpantau lokasinya secara akurat."
+            },
+            {
+                tag: "STUDI KASUS 03 • KONSOLIDASI INFRASTRUKTUR SPBE",
+                title: "Migrasi Ruang Server Dinas yang Panas ke Ekosistem Pusat Data Nasional & JIP",
+                lokasi: "Pemerintah Provinsi — Konsolidasi Infrastruktur 18 Perangkat Daerah",
+                aktor: "Pranata Komputer Ahli Madya, Bidang Infrastruktur TIK, & Pengelola BMN",
+                tantangan: "Setiap Organisasi Perangkat Daerah (OPD) sebelumnya memiliki ruang server masing-masing yang sebenarnya hanya berupa ruangan kecil dengan pendingin ruangan (AC) rumahan. Saat akhir pekan, AC ruang server sering mati, baterai UPS kedaluwarsa, dan tidak ada staf yang berjaga. Akibatnya, server kerap mengalami overheat dan kerusakan harddisk yang menghilangkan data aplikasi daerah.",
+                solusi: [
+                    "<strong>Audit & Klasifikasi Beban Kerja (Workload):</strong> Tim Pranata Komputer menginventarisasi 42 server fisik di 18 OPD, memisahkan aplikasi yang layak dikonsolidasikan ke Pusat Data Nasional (PDN) dengan sistem lokal yang membutuhkan latensi rendah.",
+                    "<strong>Konektivitas Hybrid Berbasis JIP:</strong> Meningkatkan kapasitas tautan Jaringan Intra Pemerintah (JIP) pada setiap OPD agar akses pegawai ke server yang telah dipindahkan ke PDN terasa secepat mengakses jaringan lokal.",
+                    "<strong>Penghapusan Aset Lama Secara Aman (Secure Wiping):</strong> Server fisik lama yang sudah usang dibersihkan datanya sesuai standar sanitasi media sebelum dihapuskan dari daftar Barang Milik Negara (BMN)."
+                ],
+                dampak: "Penghematan belanja listrik dan pemeliharaan AC/UPS tahunan hingga 55%, keamanan siber aplikasi meningkat drastis karena berada di bawah perlindungan SOC Pusat Data Nasional, serta kepatuhan penuh terhadap Perpres No. 95 Tahun 2018."
+            }
+        ];
+
+        function selectStory(index) {
+            // Update tombol pemilih cerita
+            document.querySelectorAll('.story-selector').forEach((btn, idx) => {
+                if (idx === index) {
+                    btn.classList.remove('bg-white', 'dark:bg-slate-900', 'text-slate-800', 'dark:text-slate-200', 'border-slate-200', 'dark:border-slate-800');
+                    btn.classList.add('bg-emerald-600', 'text-white', 'border-emerald-600', 'shadow-lg', 'shadow-emerald-600/20');
+                } else {
+                    btn.classList.remove('bg-emerald-600', 'text-white', 'border-emerald-600', 'shadow-lg', 'shadow-emerald-600/20');
+                    btn.classList.add('bg-white', 'dark:bg-slate-900', 'text-slate-800', 'dark:text-slate-200', 'border-slate-200', 'dark:border-slate-800');
+                }
+            });
+
+            const s = stories[index];
+            const reader = document.getElementById('story-reader');
+            reader.innerHTML = `
+                <div class="animate-tab">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                        <span class="px-3 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 font-mono text-xs font-bold">${s.tag}</span>
+                        <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Aktor: ${s.aktor}</span>
+                    </div>
+                    <h3 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white mb-2">${s.title}</h3>
+                    <p class="text-xs font-semibold text-blue-600 dark:text-blue-400 mb-6">Konteks Lokasi: ${s.lokasi}</p>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                        <div class="lg:col-span-5 p-5 rounded-2xl bg-rose-50/70 dark:bg-rose-950/20 border border-rose-200/80 dark:border-rose-900/50">
+                            <h4 class="text-sm font-bold text-rose-800 dark:text-rose-300 uppercase tracking-wider mb-2">1. Situasi & Tantangan Awal</h4>
+                            <p class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">${s.tantangan}</p>
+                        </div>
+
+                        <div class="lg:col-span-7 p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+                            <h4 class="text-sm font-bold text-blue-700 dark:text-blue-300 uppercase tracking-wider mb-3">2. Langkah Rekayasa & Tata Kelola</h4>
+                            <ul class="space-y-3 text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+                                ${s.solusi.map(step => `
+                                    <li class="flex items-start gap-2.5">
+                                        <span class="w-2 h-2 rounded-full bg-emerald-500 mt-2 shrink-0"></span>
+                                        <span>${step}</span>
+                                    </li>
+                                `).join('')}
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="mt-6 p-5 rounded-2xl bg-emerald-50/80 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/60 flex items-start gap-3">
+                        <svg class="w-6 h-6 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        <div>
+                            <h4 class="text-sm font-bold text-emerald-900 dark:text-emerald-200">3. Hasil & Dampak Pelayanan Publik</h4>
+                            <p class="text-sm text-emerald-800 dark:text-emerald-300 mt-1 leading-relaxed">${s.dampak}</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // -------------------------------------------------------------------
+        // 5. SIMULATOR AUDIT KESIAPAN INFRASTRUKTUR & PERANGKAT
+        // -------------------------------------------------------------------
+        let latestReportText = "";
+
+        function calculateMaturity() {
+            const vIsp = parseInt(document.getElementById('sim-isp').value);
+            const vVlan = parseInt(document.getElementById('sim-vlan').value);
+            const vJip = parseInt(document.getElementById('sim-jip').value);
+            const vEndpoint = parseInt(document.getElementById('sim-endpoint').value);
+            const vLifecycle = parseInt(document.getElementById('sim-lifecycle').value);
+
+            const avg = (vIsp + vVlan + vJip + vEndpoint + vLifecycle) / 5;
+            document.getElementById('sim-score').textContent = avg.toFixed(2);
+            document.getElementById('sim-progress').style.width = `${(avg / 5) * 100}%`;
+
+            const badge = document.getElementById('sim-badge');
+            let predikat = "";
+            if (avg < 1.8) {
+                predikat = "RINTISAN (PERLU PERHATIAN)";
+                badge.className = "px-3 py-1 rounded-full font-bold bg-rose-500/30 text-rose-200 border border-rose-400/30";
+            } else if (avg < 2.6) {
+                predikat = "TERKELOLA (CUKUP)";
+                badge.className = "px-3 py-1 rounded-full font-bold bg-amber-500/30 text-amber-200 border border-amber-400/30";
+            } else if (avg < 3.6) {
+                predikat = "TERDEFINISI (BAIK)";
+                badge.className = "px-3 py-1 rounded-full font-bold bg-blue-500/30 text-blue-200 border border-blue-400/30";
+            } else if (avg < 4.5) {
+                predikat = "TERPADU (SANGAT BAIK)";
+                badge.className = "px-3 py-1 rounded-full font-bold bg-emerald-500/30 text-emerald-200 border border-emerald-400/30";
+            } else {
+                predikat = "OPTIMUM (MEMUASKAN)";
+                badge.className = "px-3 py-1 rounded-full font-bold bg-cyan-500/30 text-cyan-200 border border-cyan-400/30";
+            }
+            badge.textContent = predikat;
+
+            // Susun rekomendasi spesifik berdasarkan skor terendah
+            const recs = [];
+            if (vIsp <= 3) recs.push("Tingkatkan redundansi gateway dengan mengadopsi SD-WAN multi-ISP agar failover aplikasi layanan publik terjadi otomatis tanpa intervensi manual.");
+            if (vVlan <= 3) recs.push("Terapkan segmentasi VLAN granular antara jaringan layanan publik, staf administrasi, dan server, disertai aturan Next-Gen Firewall (NGFW).");
+            if (vJip <= 3) recs.push("Integrasikan seluruh pertukaran data antar-instansi melalui Jaringan Intra Pemerintah (JIP) dan rencanakan migrasi beban kerja server ke Pusat Data Nasional (PDN).");
+            if (vEndpoint <= 3) recs.push("Terapkan pengerasan perangkat (hardening) standar BSSN: cabut hak Administrator lokal pada PC staf dan gunakan MDM/UEM untuk tablet lapangan.");
+            if (vLifecycle <= 3) recs.push("Bangun basis data konfigurasi aset (CMDB), aktifkan pemantauan NMS real-time (SNMP), dan tetapkan SOP secure wiping sebelum penghapusan aset BMN.");
+            if (recs.length === 0) recs.push("Pertahankan tata kelola tingkat optimum melalui simulasi pemulihan bencana (DRC drill) berkala dan audit penetrasi keamanan jaringan tahunan.");
+
+            const recList = document.getElementById('sim-recommendations');
+            recList.innerHTML = recs.map(r => `<li>${r}</li>`).join('');
+
+            latestReportText = `LAPORAN RINGKAS AUDIT KESIAPAN JARINGAN & PERANGKAT DIGITAL\n` +
+                `Skor Kematangan: ${avg.toFixed(2)} / 5.00 (${predikat})\n` +
+                `- Redundansi ISP & Gateway: Level ${vIsp}\n` +
+                `- Segmentasi VLAN & Keamanan: Level ${vVlan}\n` +
+                `- Interkoneksi JIP & PDN: Level ${vJip}\n` +
+                `- Hardening & MDM Perangkat: Level ${vEndpoint}\n` +
+                `- Manajemen Siklus Hidup & CMDB: Level ${vLifecycle}\n\n` +
+                `Rekomendasi Prioritas:\n` + recs.map((r, i) => `${i+1}. ${r}`).join('\n');
+        }
+
+        function copyAuditReport() {
+            const tempTextarea = document.createElement('textarea');
+            tempTextarea.value = latestReportText;
+            document.body.appendChild(tempTextarea);
+            tempTextarea.select();
+            try {
+                document.execCommand('copy');
+                showToast("Ringkasan laporan audit berhasil disalin ke papan klip!");
+            } catch (err) {
+                showToast("Gagal menyalin laporan.");
+            }
+            document.body.removeChild(tempTextarea);
+        }
+
+        // -------------------------------------------------------------------
+        // 6. KUIS INTERAKTIF UJI PEMAHAMAN (5 SOAL)
+        // -------------------------------------------------------------------
+        const quizData = [
+            {
+                q: "Menurut Peraturan Presiden No. 95 Tahun 2018 tentang SPBE, apa fungsi utama dari Jaringan Intra Pemerintah (JIP)?",
+                options: [
+                    "Menyediakan Wi-Fi gratis berkecepatan tinggi di seluruh taman kota dan alun-alun daerah",
+                    "Menyelenggarakan jaringan tertutup yang menghubungkan antar-instansi pusat dan daerah untuk keamanan pertukaran data SPBE",
+                    "Menggantikan seluruh menara telekomunikasi seluler komersial di Indonesia",
+                    "Menghubungkan perangkat pribadi masyarakat langsung ke ruang server kementerian tanpa firewall"
+                ],
+                correct: 1,
+                explanation: "Tepat! Berdasarkan Pasal 28 Perpres No. 95 Tahun 2018, Jaringan Intra Pemerintah (JIP) adalah jaringan tertutup yang menghubungkan antar-simpul jaringan dalam instansi pemerintah dan antar-instansi pemerintah guna menjaga keamanan interkoneksi data SPBE."
+            },
+            {
+                q: "Dalam Jabatan Fungsional Pranata Komputer (PermenPANRB No. 32 Tahun 2020), jenjang manakah yang termasuk dalam Kategori Keterampilan?",
+                options: [
+                    "Ahli Pertama, Ahli Muda, dan Ahli Madya",
+                    "Terampil, Mahir, dan Penyelia",
+                    "Operator Junior, Teknisi Senior, dan Arsitek Utama",
+                    "Pelaksana Pemula, Analis Jaringan, dan Kepala NOC"
+                ],
+                correct: 1,
+                explanation: "Benar! PermenPANRB No. 32 Tahun 2020 membagi JF Pranata Komputer menjadi dua kategori: Kategori Keterampilan (Terampil, Mahir, Penyelia) dan Kategori Keahlian (Ahli Pertama, Ahli Muda, Ahli Madya, Ahli Utama)."
+            },
+            {
+                q: "Mengapa ruang server Mal Pelayanan Publik (MPP) wajib memisahkan jaringan Wi-Fi pengunjung dan jaringan komputer petugas loket menggunakan VLAN terpisah?",
+                options: [
+                    "Agar pengunjung tidak bisa mencetak dokumen di printer loket dan mencegah serangan lateral dari perangkat publik ke sistem layanan inti",
+                    "Karena kabel fiber optik tidak dapat membawa sinyal internet dan sinyal lokal secara bersamaan",
+                    "Supaya kecepatan internet pengunjung selalu lebih tinggi dibandingkan petugas loket",
+                    "Agar komputer petugas loket tidak memerlukan antivirus maupun pembaruan sistem operasi"
+                ],
+                correct: 0,
+                explanation: "Tepat sekali! Segmentasi VLAN mengisolasi lalu lintas data secara logis sehingga perangkat pengunjung di Wi-Fi publik tidak dapat mengakses atau menyerang komputer transaksi Dukcapil/Perizinan."
+            },
+            {
+                q: "Teknologi dan prosedur apakah yang paling tepat diterapkan ketika ratusan tablet petugas pendataan lapangan pemerintah digunakan di daerah terpencil?",
+                options: [
+                    "Membebaskan petugas menginstal aplikasi apa saja dan menyimpan data warga di kartu memori eksternal tanpa enkripsi",
+                    "Menggunakan akun Gmail pribadi untuk mengirim file rekap data kependudukan setiap sore",
+                    "Menerapkan Mobile Device Management (MDM), enkripsi perangkat, VPN JIP, dan fitur Remote Wipe jika perangkat hilang",
+                    "Menonaktifkan seluruh kata sandi layar agar petugas cepat membuka aplikasi saat wawancara"
+                ],
+                correct: 2,
+                explanation: "Benar! MDM/UEM membatasi aplikasi yang boleh dipasang, mengamankan jalur pengiriman data melalui VPN terenkripsi, dan memungkinkan penghapusan data jarak jauh (remote wipe) bila tablet hilang."
+            },
+            {
+                q: "Tindakan wajib apakah yang harus dilakukan terhadap perangkat penyimpanan (harddisk/SSD) server atau PC instansi sebelum dilakukan penghapusan aset Barang Milik Negara (BMN)?",
+                options: [
+                    "Langsung melelang perangkat dalam kondisi menyala agar pembeli dapat melihat riwayat kerjanya",
+                    "Cukup menghapus file dengan menekan tombol Delete dan mengosongkan Recycle Bin",
+                    "Melakukan penghapusan data permanen (secure wiping / sanitasi media) agar data dinas tidak dapat dipulihkan kembali",
+                    "Memformat ulang drive C menggunakan pengaturan cepat (Quick Format) standar"
+                ],
+                correct: 2,
+                explanation: "Sangat tepat! Quick format atau Recycle Bin masih memungkinkan data dipulihkan dengan perangkat lunak forensik. Standar keamanan informasi mewajibkan secure wiping (penimpaan bit berlapis) atau penghancuran fisik media simpan sebelum penghapusan BMN."
+            }
+        ];
+
+        let currentQuizIdx = 0;
+        let quizScore = 0;
+        let answeredCurrent = false;
+
+        function renderQuizQuestion() {
+            answeredCurrent = false;
+            const item = quizData[currentQuizIdx];
+            document.getElementById('quiz-progress-text').textContent = `Pertanyaan ${currentQuizIdx + 1} dari ${quizData.length}`;
+            document.getElementById('quiz-score-live').textContent = `Skor: ${quizScore}`;
+            document.getElementById('quiz-question').textContent = item.q;
+            document.getElementById('quiz-feedback').classList.add('hidden');
+            document.getElementById('quiz-next-btn').classList.add('hidden');
+
+            const optionsContainer = document.getElementById('quiz-options');
+            optionsContainer.innerHTML = item.options.map((opt, idx) => `
+                <button onclick="selectQuizOption(${idx})" id="quiz-opt-${idx}" class="quiz-opt-btn w-full text-left p-4 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/50 hover:border-blue-500 dark:hover:border-blue-400 transition-all text-sm font-medium flex items-start gap-3">
+                    <span class="w-6 h-6 rounded-lg bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
+                        ${String.fromCharCode(65 + idx)}
+                    </span>
+                    <span>${opt}</span>
+                </button>
+            `).join('');
+        }
+
+        function selectQuizOption(selectedIdx) {
+            if (answeredCurrent) return;
+            answeredCurrent = true;
+
+            const item = quizData[currentQuizIdx];
+            const isCorrect = selectedIdx === item.correct;
+            if (isCorrect) {
+                quizScore += 20;
+                document.getElementById('quiz-score-live').textContent = `Skor: ${quizScore}`;
+            }
+
+            // Warnai opsi benar dan salah
+            document.querySelectorAll('.quiz-opt-btn').forEach((btn, idx) => {
+                btn.disabled = true;
+                if (idx === item.correct) {
+                    btn.classList.remove('border-slate-200', 'dark:border-slate-700', 'bg-slate-50/70', 'dark:bg-slate-800/50');
+                    btn.classList.add('border-emerald-500', 'bg-emerald-50', 'dark:bg-emerald-950/50', 'text-emerald-900', 'dark:text-emerald-200');
+                } else if (idx === selectedIdx && !isCorrect) {
+                    btn.classList.remove('border-slate-200', 'dark:border-slate-700', 'bg-slate-50/70', 'dark:bg-slate-800/50');
+                    btn.classList.add('border-rose-500', 'bg-rose-50', 'dark:bg-rose-950/50', 'text-rose-900', 'dark:text-rose-200');
+                } else {
+                    btn.classList.add('opacity-60');
+                }
+            });
+
+            const feedback = document.getElementById('quiz-feedback');
+            feedback.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-900', 'border-emerald-200', 'bg-rose-50', 'text-rose-900', 'border-rose-200', 'dark:bg-emerald-950/40', 'dark:text-emerald-200', 'dark:bg-rose-950/40', 'dark:text-rose-200');
+            
+            if (isCorrect) {
+                feedback.classList.add('bg-emerald-50', 'dark:bg-emerald-950/40', 'text-emerald-900', 'dark:text-emerald-200', 'border', 'border-emerald-200', 'dark:border-emerald-800');
+                feedback.innerHTML = `<strong>Jawaban Benar!</strong> ${item.explanation}`;
+            } else {
+                feedback.classList.add('bg-rose-50', 'dark:bg-rose-950/40', 'text-rose-900', 'dark:text-rose-200', 'border', 'border-rose-200', 'dark:border-rose-800');
+                feedback.innerHTML = `<strong>Kurang Tepat.</strong> ${item.explanation}`;
+            }
+
+            const nextBtn = document.getElementById('quiz-next-btn');
+            nextBtn.textContent = currentQuizIdx < quizData.length - 1 ? "Pertanyaan Berikutnya →" : "Lihat Hasil Akhir";
+            nextBtn.classList.remove('hidden');
+        }
+
+        function nextQuestion() {
+            currentQuizIdx++;
+            if (currentQuizIdx < quizData.length) {
+                renderQuizQuestion();
+            } else {
+                document.getElementById('quiz-body').classList.add('hidden');
+                document.getElementById('quiz-result').classList.remove('hidden');
+                document.getElementById('quiz-final-score').textContent = `Nilai Akhir Anda: ${quizScore} / 100`;
+                
+                let comment = "";
+                if (quizScore === 100) comment = "Luar biasa! Anda menguasai secara menyeluruh konsep regulasi SPBE, peran Pranata Komputer, serta praktik pengamanan jaringan dan perangkat digital pemerintah.";
+                else if (quizScore >= 60) comment = "Bagus! Pemahaman Anda sudah kuat. Anda dapat meninjau kembali bagian 5W+1H dan Referensi untuk menyempurnakan penguasaan materi.";
+                else comment = "Terus semangat belajar! Silakan pelajari kembali bagian 5W+1H dan studi kasus instansi di atas lalu coba ulangi kuis ini.";
+                document.getElementById('quiz-final-comment').textContent = comment;
+            }
+        }
+
+        function restartQuiz() {
+            currentQuizIdx = 0;
+            quizScore = 0;
+            document.getElementById('quiz-result').classList.add('hidden');
+            document.getElementById('quiz-body').classList.remove('hidden');
+            renderQuizQuestion();
+        }
+
+        // -------------------------------------------------------------------
+        // INISIALISASI HALAMAN SAAT DOM SIAP
+        // -------------------------------------------------------------------
+        window.addEventListener('DOMContentLoaded', () => {
+            switchTab5W1H('what');
+            renderKompetensi();
+            selectStory(0);
+            calculateMaturity();
+            renderQuizQuestion();
+        });
+    </script>
+</body>
+</html>

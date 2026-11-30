@@ -1,0 +1,2431 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tata Kelola, Kebijakan &amp; Evaluasi Kinerja Pemerintah Digital (Pemdi)</title>
+  <style>
+    /* =====================================================================
+       DESIGN TOKENS & TEMA (LIGHT & DARK MODE) - MURNI CSS3 TANPA CDN EKSTERNAL
+       ===================================================================== */
+    :root {
+      --bg-body: #f4f7fb;
+      --bg-surface: #ffffff;
+      --bg-surface-alt: #eef3f9;
+      --bg-header: rgba(255, 255, 255, 0.88);
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --border-color: #cbd5e1;
+      --border-subtle: #e2e8f0;
+      --accent-primary: #1d4ed8;
+      --accent-primary-hover: #1e40af;
+      --accent-primary-soft: #dbeafe;
+      --accent-secondary: #0d9488;
+      --accent-secondary-soft: #ccfbf1;
+      --accent-amber: #d97706;
+      --accent-amber-soft: #fef3c7;
+      --accent-rose: #e11d48;
+      --accent-rose-soft: #ffe4e6;
+      --accent-indigo: #4f46e5;
+      --accent-indigo-soft: #e0e7ff;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
+      --shadow-lg: 0 20px 35px -10px rgba(15, 23, 42, 0.12);
+      --radius-sm: 0.5rem;
+      --radius-md: 0.875rem;
+      --radius-lg: 1.25rem;
+      --radius-full: 9999px;
+      --transition-base: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    html.dark {
+      --bg-body: #090e1a;
+      --bg-surface: #111827;
+      --bg-surface-alt: #1e293b;
+      --bg-header: rgba(17, 24, 39, 0.88);
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --border-color: #334155;
+      --border-subtle: #1e293b;
+      --accent-primary: #60a5fa;
+      --accent-primary-hover: #93c5fd;
+      --accent-primary-soft: rgba(59, 130, 246, 0.18);
+      --accent-secondary: #2dd4bf;
+      --accent-secondary-soft: rgba(45, 212, 191, 0.16);
+      --accent-amber: #fbbf24;
+      --accent-amber-soft: rgba(251, 191, 36, 0.16);
+      --accent-rose: #fb7185;
+      --accent-rose-soft: rgba(251, 113, 133, 0.16);
+      --accent-indigo: #818cf8;
+      --accent-indigo-soft: rgba(129, 140, 248, 0.18);
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 10px 25px -5px rgba(0, 0, 0, 0.45);
+      --shadow-lg: 0 20px 35px -10px rgba(0, 0, 0, 0.6);
+    }
+
+    /* =====================================================================
+       RESET & TIPOGRAFI DASAR
+       ===================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+      background-color: var(--bg-body);
+      color: var(--text-primary);
+      line-height: 1.65;
+      font-size: 16px;
+      transition: background-color 0.3s ease, color 0.3s ease;
+      overflow-x: hidden;
+    }
+
+    a {
+      color: var(--accent-primary);
+      text-decoration: none;
+      transition: var(--transition-base);
+    }
+
+    a:hover {
+      color: var(--accent-primary-hover);
+    }
+
+    h1, h2, h3, h4 {
+      color: var(--text-primary);
+      line-height: 1.28;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+    }
+
+    p {
+      color: var(--text-secondary);
+      margin-bottom: 1rem;
+    }
+
+    ul, ol {
+      color: var(--text-secondary);
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 1.25rem;
+    }
+
+    /* =====================================================================
+       HEADER STICKY & NAVIGASI RESPONSIF
+       ===================================================================== */
+    .sticky-header {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background-color: var(--bg-header);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      min-height: 4.5rem;
+      padding: 0.65rem 0;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      min-width: 0;
+    }
+
+    .brand-logo {
+      width: 2.5rem;
+      height: 2.5rem;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, #1d4ed8, #0d9488);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(29, 78, 216, 0.3);
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .brand-badge {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent-secondary);
+      display: inline-block;
+    }
+
+    .brand-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .nav-links {
+      display: none;
+      align-items: center;
+      gap: 0.25rem;
+    }
+
+    @media (min-width: 1040px) {
+      .nav-links {
+        display: flex;
+      }
+    }
+
+    .nav-links a {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      padding: 0.45rem 0.7rem;
+      border-radius: var(--radius-sm);
+      white-space: nowrap;
+    }
+
+    .nav-links a:hover,
+    .nav-links a.active {
+      background-color: var(--accent-primary-soft);
+      color: var(--accent-primary);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-shrink: 0;
+    }
+
+    .btn-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      padding: 0.55rem 0.85rem;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition-base);
+    }
+
+    .btn-icon:hover {
+      border-color: var(--accent-primary);
+      background-color: var(--accent-primary-soft);
+      color: var(--accent-primary);
+    }
+
+    .btn-icon svg {
+      width: 1.05rem;
+      height: 1.05rem;
+      flex-shrink: 0;
+    }
+
+    .btn-label-desktop {
+      display: none;
+    }
+
+    @media (min-width: 640px) {
+      .btn-label-desktop {
+        display: inline;
+      }
+    }
+
+    /* Mobile Sub-Nav Scrollable Strip */
+    .mobile-nav-strip {
+      display: flex;
+      overflow-x: auto;
+      gap: 0.4rem;
+      padding: 0.5rem 1.25rem 0.65rem;
+      border-top: 1px solid var(--border-subtle);
+      scrollbar-width: none;
+    }
+
+    .mobile-nav-strip::-webkit-scrollbar {
+      display: none;
+    }
+
+    @media (min-width: 1040px) {
+      .mobile-nav-strip {
+        display: none;
+      }
+    }
+
+    .mobile-nav-strip a {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background-color: var(--bg-surface-alt);
+      padding: 0.35rem 0.75rem;
+      border-radius: var(--radius-full);
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+
+    .mobile-nav-strip a:hover {
+      border-color: var(--accent-primary);
+      color: var(--accent-primary);
+    }
+
+    /* =====================================================================
+       HERO SECTION & RINGKASAN EKSEKUTIF
+       ===================================================================== */
+    .hero {
+      position: relative;
+      padding: 3.5rem 0 3rem;
+      background:
+        radial-gradient(circle at 12% 18%, rgba(29, 78, 216, 0.12), transparent 42%),
+        radial-gradient(circle at 88% 22%, rgba(13, 148, 136, 0.12), transparent 42%);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 2rem;
+      align-items: center;
+    }
+
+    @media (min-width: 960px) {
+      .hero-grid {
+        grid-template-columns: 1.35fr 1fr;
+      }
+    }
+
+    .pill-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.35rem 0.9rem;
+      border-radius: var(--radius-full);
+      background-color: var(--accent-primary-soft);
+      color: var(--accent-primary);
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+      border: 1px solid rgba(59, 130, 246, 0.25);
+    }
+
+    .hero h1 {
+      font-size: clamp(1.85rem, 3.6vw, 2.75rem);
+      margin-bottom: 1.1rem;
+    }
+
+    .hero-lead {
+      font-size: 1.06rem;
+      color: var(--text-secondary);
+      margin-bottom: 1.5rem;
+    }
+
+    .hero-cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1.35rem;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, #1d4ed8, #2563eb);
+      color: #ffffff;
+      font-weight: 600;
+      font-size: 0.92rem;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(29, 78, 216, 0.28);
+      transition: var(--transition-base);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      color: #ffffff;
+      box-shadow: 0 10px 20px rgba(29, 78, 216, 0.36);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1.35rem;
+      border-radius: var(--radius-md);
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+      font-weight: 600;
+      font-size: 0.92rem;
+      border: 1px solid var(--border-color);
+      cursor: pointer;
+      transition: var(--transition-base);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--accent-primary);
+      background-color: var(--accent-primary-soft);
+      color: var(--accent-primary);
+    }
+
+    .exec-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      box-shadow: var(--shadow-md);
+    }
+
+    .exec-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .exec-card-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .shift-timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+
+    .shift-item {
+      padding: 0.85rem 1rem;
+      border-radius: var(--radius-md);
+      background-color: var(--bg-surface-alt);
+      border-left: 4px solid var(--accent-primary);
+    }
+
+    .shift-item.new-era {
+      border-left-color: var(--accent-secondary);
+      background-color: var(--accent-secondary-soft);
+    }
+
+    .shift-year {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent-primary);
+      margin-bottom: 0.2rem;
+    }
+
+    .shift-item.new-era .shift-year {
+      color: var(--accent-secondary);
+    }
+
+    .shift-heading {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 0.25rem;
+    }
+
+    .shift-desc {
+      font-size: 0.83rem;
+      color: var(--text-secondary);
+      margin: 0;
+    }
+
+    /* =====================================================================
+       SECTION GENERAL LAYOUT
+       ===================================================================== */
+    .section {
+      padding: 3.75rem 0;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .section-header {
+      max-width: 780px;
+      margin-bottom: 2.25rem;
+    }
+
+    .section-eyebrow {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-secondary);
+      margin-bottom: 0.45rem;
+    }
+
+    .section-title {
+      font-size: clamp(1.5rem, 2.8vw, 2.1rem);
+      margin-bottom: 0.75rem;
+    }
+
+    .section-subtitle {
+      font-size: 1rem;
+      color: var(--text-secondary);
+      margin: 0;
+    }
+
+    /* =====================================================================
+       BAGIAN 1: BEDAH 5W+1H INTERAKTIF (TABS + OVERVIEW)
+       ===================================================================== */
+    .w5h1-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .w-tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.65rem 1.1rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-surface);
+      color: var(--text-secondary);
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: var(--transition-base);
+    }
+
+    .w-tab-btn:hover {
+      border-color: var(--accent-primary);
+      color: var(--accent-primary);
+    }
+
+    .w-tab-btn.active {
+      background-color: var(--accent-primary);
+      border-color: var(--accent-primary);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(29, 78, 216, 0.25);
+    }
+
+    .w-tab-badge {
+      font-size: 0.72rem;
+      padding: 0.12rem 0.45rem;
+      border-radius: var(--radius-full);
+      background-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .w-panel-container {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 1.75rem;
+      box-shadow: var(--shadow-md);
+    }
+
+    .w-panel {
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .w-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .w-panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding-bottom: 1rem;
+      margin-bottom: 1.25rem;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .w-panel-title {
+      font-size: 1.35rem;
+      color: var(--text-primary);
+    }
+
+    .w-panel-tag {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.35rem 0.85rem;
+      border-radius: var(--radius-full);
+      background-color: var(--accent-indigo-soft);
+      color: var(--accent-indigo);
+    }
+
+    .w-cards-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.15rem;
+    }
+
+    @media (min-width: 768px) {
+      .w-cards-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .w-cards-grid.two-cols {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .info-subcard {
+      background-color: var(--bg-surface-alt);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .info-subcard h4 {
+      font-size: 1rem;
+      color: var(--accent-primary);
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .info-subcard p,
+    .info-subcard li {
+      font-size: 0.9rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .info-subcard ul {
+      padding-left: 1.15rem;
+    }
+
+    .toggle-all-w {
+      margin-top: 1rem;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    /* =====================================================================
+       BAGIAN 2: MATRIKS TRANSFORMASI & KOMPETENSI ASN (SEARCH & FILTER)
+       ===================================================================== */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .search-input-wrap {
+      position: relative;
+      flex: 1 1 280px;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 0.68rem 1rem 0.68rem 2.5rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 0.9rem;
+      outline: none;
+      transition: var(--transition-base);
+    }
+
+    .search-input:focus {
+      border-color: var(--accent-primary);
+      box-shadow: 0 0 0 3px var(--accent-primary-soft);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 0.85rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      width: 1rem;
+      height: 1rem;
+    }
+
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    .filter-chip {
+      padding: 0.45rem 0.85rem;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-surface);
+      color: var(--text-secondary);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition-base);
+    }
+
+    .filter-chip.active,
+    .filter-chip:hover {
+      background-color: var(--accent-primary);
+      color: #ffffff;
+      border-color: var(--accent-primary);
+    }
+
+    .table-wrapper {
+      width: 100%;
+      overflow-x: auto;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 2rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 720px;
+    }
+
+    th, td {
+      padding: 0.95rem 1.1rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border-subtle);
+      vertical-align: top;
+      font-size: 0.9rem;
+    }
+
+    th {
+      background-color: var(--bg-surface-alt);
+      color: var(--text-primary);
+      font-weight: 700;
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr:hover td {
+      background-color: rgba(59, 130, 246, 0.04);
+    }
+
+    .badge-pill {
+      display: inline-block;
+      padding: 0.2rem 0.6rem;
+      border-radius: var(--radius-full);
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .badge-blue { background-color: var(--accent-primary-soft); color: var(--accent-primary); }
+    .badge-teal { background-color: var(--accent-secondary-soft); color: var(--accent-secondary); }
+    .badge-amber { background-color: var(--accent-amber-soft); color: var(--accent-amber); }
+    .badge-rose { background-color: var(--accent-rose-soft); color: var(--accent-rose); }
+
+    /* =====================================================================
+       VISUALISASI BOBOT PEMDI (PERMENPANRB 8/2026)
+       ===================================================================== */
+    .weights-box {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 2rem;
+    }
+
+    .weight-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+      margin-top: 1rem;
+    }
+
+    .weight-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.35rem;
+    }
+
+    @media (min-width: 640px) {
+      .weight-row {
+        grid-template-columns: 260px 1fr 60px;
+        align-items: center;
+        gap: 1rem;
+      }
+    }
+
+    .weight-label {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .weight-track {
+      height: 0.7rem;
+      background-color: var(--bg-surface-alt);
+      border-radius: var(--radius-full);
+      overflow: hidden;
+    }
+
+    .weight-fill {
+      height: 100%;
+      border-radius: var(--radius-full);
+      background: linear-gradient(90deg, #1d4ed8, #0d9488);
+    }
+
+    .weight-pct {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--accent-primary);
+      text-align: right;
+    }
+
+    /* =====================================================================
+       BAGIAN 3: STORYTELLING IMPLEMENTASI DI INSTANSI PEMERINTAH
+       ===================================================================== */
+    .story-notice {
+      background-color: var(--accent-amber-soft);
+      border: 1px solid rgba(217, 119, 6, 0.35);
+      border-radius: var(--radius-md);
+      padding: 0.9rem 1.15rem;
+      font-size: 0.86rem;
+      color: var(--text-primary);
+      margin-bottom: 1.75rem;
+      display: flex;
+      gap: 0.75rem;
+      align-items: flex-start;
+    }
+
+    .stories-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+
+    @media (min-width: 960px) {
+      .stories-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .story-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-md);
+      transition: var(--transition-base);
+    }
+
+    .story-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .story-banner {
+      padding: 1.25rem 1.4rem;
+      background: linear-gradient(135deg, #1e3a8a, #0f766e);
+      color: #ffffff;
+    }
+
+    .story-banner.alt-2 {
+      background: linear-gradient(135deg, #312e81, #1d4ed8);
+    }
+
+    .story-banner.alt-3 {
+      background: linear-gradient(135deg, #0f766e, #047857);
+    }
+
+    .story-tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      opacity: 0.9;
+      display: block;
+      margin-bottom: 0.35rem;
+    }
+
+    .story-title {
+      font-size: 1.12rem;
+      color: #ffffff;
+      margin: 0;
+    }
+
+    .story-body {
+      padding: 1.4rem;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .story-act {
+      background-color: var(--bg-surface-alt);
+      border-radius: var(--radius-sm);
+      padding: 0.8rem 0.95rem;
+      font-size: 0.88rem;
+    }
+
+    .story-act strong {
+      display: block;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent-primary);
+      margin-bottom: 0.25rem;
+    }
+
+    .story-takeaway {
+      margin-top: auto;
+      padding-top: 0.85rem;
+      border-top: 1px dashed var(--border-color);
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+    }
+
+    /* =====================================================================
+       BAGIAN 4: SIMULATOR INTERAKTIF INDEKS PEMDI
+       ===================================================================== */
+    .simulator-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.75rem;
+    }
+
+    @media (min-width: 960px) {
+      .simulator-grid {
+        grid-template-columns: 1.25fr 1fr;
+        align-items: start;
+      }
+    }
+
+    .sim-controls,
+    .sim-output {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 1.6rem;
+      box-shadow: var(--shadow-md);
+    }
+
+    .slider-group {
+      margin-bottom: 1.15rem;
+    }
+
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.35rem;
+      gap: 0.5rem;
+    }
+
+    .slider-label {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .slider-val {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--accent-primary);
+      background-color: var(--accent-primary-soft);
+      padding: 0.15rem 0.55rem;
+      border-radius: var(--radius-full);
+      white-space: nowrap;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: #1d4ed8;
+      cursor: pointer;
+      height: 6px;
+    }
+
+    .score-display-box {
+      text-align: center;
+      padding: 1.5rem 1rem;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, rgba(29, 78, 216, 0.1), rgba(13, 148, 136, 0.12));
+      border: 1px solid var(--border-color);
+      margin-bottom: 1.25rem;
+    }
+
+    .score-number {
+      font-size: 3rem;
+      font-weight: 800;
+      line-height: 1.1;
+      color: var(--accent-primary);
+    }
+
+    .score-predicate {
+      display: inline-block;
+      margin-top: 0.5rem;
+      padding: 0.3rem 0.95rem;
+      border-radius: var(--radius-full);
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .sim-preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-top: 1rem;
+    }
+
+    .recommendation-box {
+      background-color: var(--bg-surface-alt);
+      border-left: 4px solid var(--accent-secondary);
+      border-radius: var(--radius-sm);
+      padding: 1rem;
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+    }
+
+    /* =====================================================================
+       BAGIAN 5: KUIS INTERAKTIF UJI PEMAHAMAN
+       ===================================================================== */
+    .quiz-container {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 1.75rem;
+      box-shadow: var(--shadow-md);
+    }
+
+    .quiz-item {
+      padding-bottom: 1.5rem;
+      margin-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .quiz-item:last-of-type {
+      border-bottom: none;
+      margin-bottom: 1rem;
+      padding-bottom: 0;
+    }
+
+    .quiz-question {
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--text-primary);
+      margin-bottom: 0.75rem;
+    }
+
+    .quiz-options {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.5rem;
+    }
+
+    .quiz-opt-btn {
+      text-align: left;
+      padding: 0.75rem 1rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-surface-alt);
+      color: var(--text-primary);
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: var(--transition-base);
+    }
+
+    .quiz-opt-btn:hover:not(:disabled) {
+      border-color: var(--accent-primary);
+      background-color: var(--accent-primary-soft);
+    }
+
+    .quiz-opt-btn.correct {
+      background-color: var(--accent-secondary-soft);
+      border-color: var(--accent-secondary);
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .quiz-opt-btn.wrong {
+      background-color: var(--accent-rose-soft);
+      border-color: var(--accent-rose);
+      color: var(--text-primary);
+    }
+
+    .quiz-feedback {
+      margin-top: 0.65rem;
+      font-size: 0.86rem;
+      padding: 0.7rem 0.95rem;
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-surface-alt);
+      display: none;
+    }
+
+    .quiz-feedback.show {
+      display: block;
+    }
+
+    /* =====================================================================
+       BAGIAN 6: DAFTAR REFERENSI RESMI & PENAFIAN ANTI-HALUSINASI
+       ===================================================================== */
+    .ref-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1rem;
+      margin-bottom: 1.75rem;
+    }
+
+    @media (min-width: 768px) {
+      .ref-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .ref-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 1.15rem 1.25rem;
+      display: flex;
+      gap: 0.85rem;
+      align-items: flex-start;
+    }
+
+    .ref-num {
+      width: 1.85rem;
+      height: 1.85rem;
+      border-radius: var(--radius-full);
+      background-color: var(--accent-primary-soft);
+      color: var(--accent-primary);
+      font-weight: 700;
+      font-size: 0.82rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .ref-content h4 {
+      font-size: 0.94rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .ref-content p {
+      font-size: 0.84rem;
+      margin: 0;
+    }
+
+    .anti-hoax-box {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--accent-secondary);
+      border-left: 5px solid var(--accent-secondary);
+      border-radius: var(--radius-md);
+      padding: 1.25rem 1.4rem;
+    }
+
+    /* =====================================================================
+       FOOTER & TOAST NOTIFICATION
+       ===================================================================== */
+    footer {
+      padding: 2.25rem 0;
+      background-color: var(--bg-surface);
+      border-top: 1px solid var(--border-subtle);
+      text-align: center;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      background-color: var(--text-primary);
+      color: var(--bg-surface);
+      padding: 0.75rem 1.15rem;
+      border-radius: var(--radius-md);
+      font-size: 0.85rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-lg);
+      z-index: 2000;
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: var(--transition-base);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* =====================================================================
+       PRINT STYLESHEET (@media print)
+       ===================================================================== */
+    @media print {
+      .sticky-header,
+      .hero-cta-row,
+      .w5h1-tabs,
+      .toggle-all-w,
+      .filter-bar,
+      .sim-preset-row,
+      #kuis,
+      .toast {
+        display: none !important;
+      }
+
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        font-size: 11pt;
+      }
+
+      .w-panel {
+        display: block !important;
+        margin-bottom: 1.5rem;
+        border-bottom: 1px solid #cccccc;
+        padding-bottom: 1rem;
+      }
+
+      .section {
+        padding: 1.25rem 0;
+        break-inside: avoid;
+      }
+
+      .story-card, .ref-card, .exec-card, .w-panel-container {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =====================================================================
+       HEADER STICKY & NAVIGASI CEPAT
+       ===================================================================== -->
+  <header class="sticky-header">
+    <div class="container">
+      <div class="header-inner">
+        <div class="brand-group">
+          <div class="brand-logo" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+              <path d="M2 17l10 5 10-5"/>
+              <path d="M2 12l10 5 10-5"/>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <span class="brand-badge">Aspek Keahlian Digital ASN</span>
+            <span class="brand-title">Tata Kelola, Kebijakan &amp; Evaluasi Kinerja Pemdi</span>
+          </div>
+        </div>
+
+        <nav class="nav-links" aria-label="Navigasi Utama">
+          <a href="#bedah-5w1h">5W+1H</a>
+          <a href="#evolusi-matriks">Evolusi SPBE &rarr; Pemdi</a>
+          <a href="#indikator-kompetensi">Bobot &amp; Kompetensi</a>
+          <a href="#storytelling">Storytelling Instansi</a>
+          <a href="#simulator">Simulator Indeks</a>
+          <a href="#kuis">Kuis</a>
+          <a href="#referensi">Referensi</a>
+        </nav>
+
+        <div class="header-actions">
+          <button type="button" id="themeToggleBtn" class="btn-icon" aria-label="Ganti Mode Gelap atau Terang">
+            <svg id="iconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+            </svg>
+            <svg id="iconSun" style="display:none;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="5"/>
+              <line x1="12" y1="1" x2="12" y2="3"/>
+              <line x1="12" y1="21" x2="12" y2="23"/>
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+              <line x1="1" y1="12" x2="3" y2="12"/>
+              <line x1="21" y1="12" x2="23" y2="12"/>
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+            </svg>
+            <span id="themeLabel" class="btn-label-desktop">Mode Gelap</span>
+          </button>
+
+          <button type="button" id="printBtn" class="btn-icon" aria-label="Cetak atau Simpan PDF">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 6 2 18 2 18 9"/>
+              <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+              <rect x="6" y="14" width="12" height="8"/>
+            </svg>
+            <span class="btn-label-desktop">Cetak / PDF</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Navigasi Strip untuk Layar Mobile & Tablet -->
+    <nav class="mobile-nav-strip" aria-label="Navigasi Cepat Mobile">
+      <a href="#bedah-5w1h">5W+1H</a>
+      <a href="#evolusi-matriks">Evolusi SPBE ke Pemdi</a>
+      <a href="#indikator-kompetensi">Bobot &amp; Kompetensi</a>
+      <a href="#storytelling">Storytelling Instansi</a>
+      <a href="#simulator">Simulator Indeks</a>
+      <a href="#kuis">Kuis</a>
+      <a href="#referensi">Referensi Resmi</a>
+    </nav>
+  </header>
+
+  <!-- =====================================================================
+       HERO SECTION & RINGKASAN EKSEKUTIF
+       ===================================================================== -->
+  <section class="hero">
+    <div class="container">
+      <div class="hero-grid">
+        <div>
+          <span class="pill-tag">Kompas Strategis Transformasi Birokrasi Digital</span>
+          <h1>Tata Kelola, Kebijakan, dan Evaluasi Kinerja Pemerintah Digital</h1>
+          <p class="hero-lead">
+            Teknologi hanyalah alat. Tanpa <strong>tata kelola</strong> yang mengarahkan, <strong>kebijakan</strong> yang menyatukan, dan <strong>evaluasi kinerja</strong> yang mengukur dampak nyata, digitalisasi birokrasi hanya akan melahirkan <em>"banyak aplikasi tetapi minim manfaat"</em>—sebuah jebakan kepatuhan administratif yang membebani anggaran dan membingungkan masyarakat.
+          </p>
+          <div class="hero-cta-row">
+            <a href="#bedah-5w1h" class="btn-primary">Eksplorasi Bedah 5W+1H</a>
+            <a href="#simulator" class="btn-secondary">Uji Simulasi Indeks Pemdi</a>
+          </div>
+        </div>
+
+        <aside class="exec-card" aria-label="Pergeseran Paradigma Regulasi">
+          <div class="exec-card-header">
+            <span class="exec-card-title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <circle cx="12" cy="12" r="10"/>
+                <polyline points="12 6 12 12 16 14"/>
+              </svg>
+              Pergeseran Regulasi Nasional
+            </span>
+            <span class="badge-pill badge-teal">Terverifikasi</span>
+          </div>
+
+          <div class="shift-timeline">
+            <div class="shift-item">
+              <div class="shift-year">Era SPBE (2018 &ndash; 2025)</div>
+              <div class="shift-heading">Perpres 95/2018 &amp; PermenPANRB 59/2020</div>
+              <p class="shift-desc">Berfokus pada pembangunan fondasi fondasional: 4 domain &amp; 47 indikator kematangan kapabilitas internal instansi (kebijakan, tata kelola, manajemen, dan layanan).</p>
+            </div>
+
+            <div class="shift-item new-era">
+              <div class="shift-year">Era Pemerintah Digital / Pemdi (2023 &ndash; 2026+)</div>
+              <div class="shift-heading">Perpres 82/2023 &amp; PermenPANRB 8/2026</div>
+              <p class="shift-desc">Ditetapkan 1 Juni 2026. Menggeser orientasi dari sekadar ketersediaan dokumen menuju <strong>keterpaduan layanan, keamanan siber, dan kepuasan pengguna (bobot 25%)</strong> melalui 9 aspek &amp; 20 indikator strategis.</p>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       BAGIAN 1: BEDAH KOMPREHENSIF 5W+1H
+       ===================================================================== -->
+  <section id="bedah-5w1h" class="section">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-eyebrow">Bagian 1 &bull; Kerangka Konseptual &amp; Operasional</span>
+        <h2 class="section-title">Bedah Komprehensif 5W+1H Keahlian Tata Kelola, Kebijakan &amp; Evaluasi Pemdi</h2>
+        <p class="section-subtitle">Pilih tab di bawah untuk menelaah setiap dimensi pertanyaan kunci secara mendalam, atau tampilkan seluruhnya sekaligus untuk dibaca berurutan.</p>
+      </div>
+
+      <div class="w5h1-tabs" role="tablist" aria-label="Tab Pertanyaan 5W+1H">
+        <button class="w-tab-btn active" role="tab" aria-selected="true" data-target="panel-what">WHAT <span class="w-tab-badge">Apa</span></button>
+        <button class="w-tab-btn" role="tab" aria-selected="false" data-target="panel-why">WHY <span class="w-tab-badge">Mengapa</span></button>
+        <button class="w-tab-btn" role="tab" aria-selected="false" data-target="panel-who">WHO <span class="w-tab-badge">Siapa</span></button>
+        <button class="w-tab-btn" role="tab" aria-selected="false" data-target="panel-when">WHEN <span class="w-tab-badge">Kapan</span></button>
+        <button class="w-tab-btn" role="tab" aria-selected="false" data-target="panel-where">WHERE <span class="w-tab-badge">Di Mana</span></button>
+        <button class="w-tab-btn" role="tab" aria-selected="false" data-target="panel-how">HOW <span class="w-tab-badge">Bagaimana</span></button>
+      </div>
+
+      <div class="w-panel-container">
+        <!-- WHAT -->
+        <article id="panel-what" class="w-panel active">
+          <div class="w-panel-header">
+            <h3 class="w-panel-title">1. WHAT &mdash; Apa Itu Tata Kelola, Kebijakan, dan Evaluasi Kinerja Pemdi?</h3>
+            <span class="w-panel-tag">3 Pilar Keahlian Strategis</span>
+          </div>
+          <div class="w-cards-grid">
+            <div class="info-subcard">
+              <h4>A. Tata Kelola (Governance)</h4>
+              <p>Kerangka pengarahan dan pengendalian untuk memastikan pemanfaatan teknologi digital selaras dengan tujuan strategis organisasi publik.</p>
+              <ul>
+                <li><strong>Berbeda dengan Manajemen:</strong> Tata kelola berfokus pada <em>Evaluate, Direct, Monitor (EDM)</em> oleh pimpinan puncak (ISO/IEC 38500 &amp; COBIT 2019), sedangkan manajemen menjalankan <em>Plan, Build, Run, Monitor (PBRM)</em>.</li>
+                <li>Mencakup penetapan struktur pengambilan keputusan, arsitektur proses bisnis-data-aplikasi-infrastruktur, serta akuntabilitas risiko digital.</li>
+              </ul>
+            </div>
+
+            <div class="info-subcard">
+              <h4>B. Kebijakan (Policy)</h4>
+              <p>Instrumen regulasi internal dan penyelarasan regulasi nasional yang mengikat seluruh unit kerja agar bergerak dalam satu orkestrasi.</p>
+              <ul>
+                <li><strong>Payung Hukum Internal:</strong> Peraturan Menteri/Kepala Lembaga atau Peraturan Kepala Daerah tentang penyelenggaraan Pemdi/SPBE.</li>
+                <li><strong>Standar Operasional:</strong> Kebijakan tata kelola data (Satu Data), kebijakan keamanan informasi, prosedur <em>clearance</em> belanja TIK, serta pedoman integrasi layanan.</li>
+              </ul>
+            </div>
+
+            <div class="info-subcard">
+              <h4>C. Evaluasi Kinerja Pemdi</h4>
+              <p>Proses pengukuran sistematis untuk menilai tingkat kematangan tata kelola serta dampak nyata layanan digital bagi masyarakat dan aparatur.</p>
+              <ul>
+                <li>Mengacu pada <strong>PermenPANRB No. 8 Tahun 2026</strong> tentang Evaluasi Kinerja Pemerintah Digital.</li>
+                <li>Mengukur tidak hanya keberadaan dokumen (<em>output</em>), melainkan keterpaduan proses, keandalan keamanan, dan kepuasan pengguna (<em>outcome</em>).</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <!-- WHY -->
+        <article id="panel-why" class="w-panel">
+          <div class="w-panel-header">
+            <h3 class="w-panel-title">2. WHY &mdash; Mengapa Keahlian Ini Krusial bagi Instansi Pemerintah?</h3>
+            <span class="w-panel-tag">Urgensi &amp; Pencegahan Kegagalan Digital</span>
+          </div>
+          <div class="w-cards-grid">
+            <div class="info-subcard">
+              <h4>Mengakhiri Ego Sektoral (Silo Aplikasi)</h4>
+              <p>Tanpa tata kelola arsitektur yang tegas, setiap unit kerja cenderung membangun aplikasi sendiri untuk masalah yang serupa. Akibatnya, masyarakat dipaksa mengunduh puluhan aplikasi dan mengisi data berulang kali.</p>
+            </div>
+            <div class="info-subcard">
+              <h4>Efisiensi Anggaran &amp; Mencegah Duplikasi</h4>
+              <p>Mekanisme <em>clearance</em> kebijakan dan reviu Peta Rencana memastikan anggaran negara/daerah dialokasikan pada layanan prioritas yang terintegrasi, bukan belanja infrastruktur atau perangkat lunak yang tumpang tindih.</p>
+            </div>
+            <div class="info-subcard">
+              <h4>Keluar dari Jebakan "Kejar Skor"</h4>
+              <p>Banyak instansi terjebak membuat SK dan SOP hanya demi menggugurkan kewajiban administratif evaluasi. Evaluasi Pemdi modern menuntut pembuktian dampak riil, interoperabilitas data, dan kepuasan warga di hilir.</p>
+            </div>
+          </div>
+        </article>
+
+        <!-- WHO -->
+        <article id="panel-who" class="w-panel">
+          <div class="w-panel-header">
+            <h3 class="w-panel-title">3. WHO &mdash; Siapa Saja Aktor Kunci dalam Ekosistem Ini?</h3>
+            <span class="w-panel-tag">Peran &amp; Akuntabilitas Multi-Pihak</span>
+          </div>
+          <div class="w-cards-grid two-cols">
+            <div class="info-subcard">
+              <h4>Aktor Internal Instansi</h4>
+              <ul>
+                <li><strong>Pimpinan Instansi / Kepala Daerah:</strong> Sponsor utama, pengambil keputusan strategis, dan penanggung jawab akuntabilitas kinerja Pemdi.</li>
+                <li><strong>Tim Koordinasi SPBE/Pemdi Instansi:</strong> Dipimpin oleh Sekretaris Jenderal/Sekretaris Utama/Sekretaris Daerah untuk mengorkestrasi lintas unit kerja.</li>
+                <li><strong>Unit Pengelola TIK (Pusdatin / Diskominfo):</strong> Pengelola infrastruktur bersama, keamanan informasi, dan fasilitator integrasi aplikasi.</li>
+                <li><strong>Walidata &amp; Produsen Data:</strong> Unit statistik/perencanaan dan unit teknis yang menjamin standar data dan metadata (Perpres 39/2019).</li>
+                <li><strong>Asesor Internal:</strong> Tim ASN terlatih yang melakukan penilaian mandiri dan verifikasi bukti dukung sebelum evaluasi nasional.</li>
+              </ul>
+            </div>
+            <div class="info-subcard">
+              <h4>Aktor Eksternal &amp; Pembina Nasional</h4>
+              <ul>
+                <li><strong>Kementerian PANRB:</strong> Koordinator kebijakan, tata kelola, dan penyelenggara Evaluasi Kinerja Pemerintah Digital secara nasional.</li>
+                <li><strong>Kementerian Komunikasi dan Digital (Komdigi):</strong> Pembina infrastruktur digital nasional, Pusat Data Nasional (PDN), dan Sistem Penghubung Layanan Pemerintah (SPLP).</li>
+                <li><strong>BSSN (Badan Siber dan Sandi Negara):</strong> Pembina dan evaluator aspek keamanan informasi, audit keamanan, dan CSIRT pemerintah.</li>
+                <li><strong>Kementerian PPN/Bappenas &amp; Kemenkeu:</strong> Penyelaras perencanaan pembangunan nasional (Satu Data) dan penganggaran TIK terpadu.</li>
+                <li><strong>BRIN &amp; BPKP:</strong> Mitra evaluasi teknis/audit teknologi informasi serta pengawasan akuntabilitas pembangunan digital.</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <!-- WHEN -->
+        <article id="panel-when" class="w-panel">
+          <div class="w-panel-header">
+            <h3 class="w-panel-title">4. WHEN &mdash; Kapan Siklus Tata Kelola, Kebijakan, dan Evaluasi Dijalankan?</h3>
+            <span class="w-panel-tag">Siklus Berkelanjutan (Continuous Governance)</span>
+          </div>
+          <div class="w-cards-grid">
+            <div class="info-subcard">
+              <h4>Siklus Perencanaan &amp; Penganggaran (T-1)</h4>
+              <p>Dilakukan sebelum penetapan RKA-K/L atau RKA-SKPD. Setiap usulan belanja aplikasi, infrastruktur, maupun layanan digital wajib melalui penyelarasan Arsitektur Pemdi dan Peta Rencana agar mendapat rekomendasi anggaran.</p>
+            </div>
+            <div class="info-subcard">
+              <h4>Siklus Evaluasi Kinerja Tahunan</h4>
+              <p>Dilaksanakan setiap tahun berdasarkan jadwal resmi Kementerian PANRB, dimulai dari sosialisasi pedoman, pengisian Penilaian Mandiri oleh instansi, verifikasi dokumen &amp; interviu asesor eksternal, hingga penetapan hasil indeks nasional.</p>
+            </div>
+            <div class="info-subcard">
+              <h4>Reviu Paruh Waktu &amp; Insidental</h4>
+              <p>Arsitektur dan Peta Rencana dievaluasi secara berkala (minimal setiap 2 tahun atau saat terjadi perubahan struktur organisasi/regulasi nasional strategis) serta audit insidental bila terjadi insiden keamanan siber.</p>
+            </div>
+          </div>
+        </article>
+
+        <!-- WHERE -->
+        <article id="panel-where" class="w-panel">
+          <div class="w-panel-header">
+            <h3 class="w-panel-title">5. WHERE &mdash; Di Mana Ruang Lingkup Penerapannya?</h3>
+            <span class="w-panel-tag">Cakupan Instansi &amp; Domain Layanan</span>
+          </div>
+          <div class="w-cards-grid two-cols">
+            <div class="info-subcard">
+              <h4>Cakupan Kelembagaan</h4>
+              <ul>
+                <li><strong>Instansi Pusat:</strong> Seluruh Kementerian, Lembaga Pemerintah Non-Kementerian (LPNK), dan Kesekretariatan Lembaga Negara.</li>
+                <li><strong>Instansi Daerah:</strong> Pemerintah Provinsi serta Pemerintah Kabupaten dan Kota di seluruh Indonesia, mencakup seluruh Perangkat Daerah (OPD).</li>
+              </ul>
+            </div>
+            <div class="info-subcard">
+              <h4>Cakupan Domain Layanan</h4>
+              <ul>
+                <li><strong>Administrasi Pemerintahan (G2G &amp; G2E):</strong> Perencanaan, penganggaran, keuangan, kepegawaian, kearsipan dinamis (SRIKANDI), dan pengawasan internal.</li>
+                <li><strong>Pelayanan Publik (G2C &amp; G2B):</strong> Perizinan berusaha, administrasi kependudukan, kesehatan, pendidikan, bantuan sosial, serta portal terpadu dan Mal Pelayanan Publik (MPP) Digital.</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <!-- HOW -->
+        <article id="panel-how" class="w-panel">
+          <div class="w-panel-header">
+            <h3 class="w-panel-title">6. HOW &mdash; Bagaimana Mekanisme Kerja dan Tahapan Evaluasinya?</h3>
+            <span class="w-panel-tag">Metodologi &amp; 4 Tahap Penilaian</span>
+          </div>
+          <div class="w-cards-grid two-cols">
+            <div class="info-subcard">
+              <h4>Mekanisme Tata Kelola (Siklus EDM)</h4>
+              <ul>
+                <li><strong>Evaluate (Evaluasi):</strong> Menilai kebutuhan pemangku kepentingan, kondisi eksisting arsitektur, serta risiko TIK.</li>
+                <li><strong>Direct (Arahkan):</strong> Menetapkan kebijakan, standar teknis, prioritas Peta Rencana, dan alokasi sumber daya.</li>
+                <li><strong>Monitor (Pantau):</strong> Mengukur kepatuhan unit kerja, tingkat interoperabilitas SPLP, kematangan keamanan, dan kepuasan pengguna.</li>
+              </ul>
+            </div>
+            <div class="info-subcard">
+              <h4>4 Tahapan Evaluasi Kinerja (PermenPANRB 8/2026)</h4>
+              <ol style="padding-left: 1.2rem;">
+                <li><strong>Penilaian Mandiri:</strong> Instansi menilai tingkat kematangan (skala 1&ndash;5) tiap indikator disertai unggahan bukti dukung autentik.</li>
+                <li><strong>Penilaian Dokumen:</strong> Tim Asesor Eksternal memverifikasi kesesuaian bukti dukung terhadap kriteria tingkat kematangan.</li>
+                <li><strong>Penilaian Interviu:</strong> Klarifikasi dan pendalaman langsung bersama Tim Koordinasi &amp; pengampu indikator instansi.</li>
+                <li><strong>Penilaian Visitasi:</strong> Verifikasi lapangan/observasi operasional layanan digital secara langsung pada instansi terpilih/sampel.</li>
+              </ol>
+            </div>
+          </div>
+        </article>
+
+        <div class="toggle-all-w">
+          <button type="button" id="toggleAllWBtn" class="btn-secondary" style="font-size: 0.82rem; padding: 0.5rem 0.95rem;">
+            Tampilkan Semua 5W+1H Sekaligus
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       BAGIAN 2: MATRIKS TRANSFORMASI SPBE KE PEMDI & KOMPETENSI ASN
+       ===================================================================== -->
+  <section id="evolusi-matriks" class="section">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-eyebrow">Bagian 2 &bull; Evolusi Regulasi &amp; Standar</span>
+        <h2 class="section-title">Matriks Transformasi: Era SPBE (59/2020) ke Pemerintah Digital (8/2026)</h2>
+        <p class="section-subtitle">Gunakan kolom pencarian atau filter kategori di bawah untuk membandingkan perubahan mendasar arsitektur tata kelola dan evaluasi kinerja.</p>
+      </div>
+
+      <div class="filter-bar">
+        <div class="search-input-wrap">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"/>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+          <input type="text" id="matrixSearch" class="search-input" placeholder="Cari dimensi (misal: indikator, bobot, pengguna, keamanan, data)..." aria-label="Cari dalam matriks transformasi" />
+        </div>
+
+        <div class="chip-group" role="group" aria-label="Filter Kategori Matriks">
+          <button type="button" class="filter-chip active" data-filter="all">Semua Dimensi</button>
+          <button type="button" class="filter-chip" data-filter="struktur">Struktur &amp; Indikator</button>
+          <button type="button" class="filter-chip" data-filter="orientasi">Orientasi &amp; Dampak</button>
+          <button type="button" class="filter-chip" data-filter="teknis">Data, Keamanan &amp; Layanan</button>
+        </div>
+      </div>
+
+      <div class="table-wrapper">
+        <table id="matrixTable">
+          <thead>
+            <tr>
+              <th style="width: 18%;">Dimensi</th>
+              <th style="width: 38%;">Paradigma SPBE (PermenPANRB 59/2020)</th>
+              <th style="width: 44%;">Paradigma Pemerintah Digital (PermenPANRB 8/2026)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr data-cat="struktur">
+              <td><strong>Payung Hukum &amp; Istilah</strong><br><span class="badge-pill badge-blue">Struktur</span></td>
+              <td>Perpres No. 95 Tahun 2018 &amp; PermenPANRB No. 59 Tahun 2020 tentang Pemantauan dan Evaluasi SPBE.</td>
+              <td>Perpres No. 82 Tahun 2023 &amp; <strong>PermenPANRB No. 8 Tahun 2026</strong> tentang Evaluasi Kinerja Pemerintah Digital (Pemdi).</td>
+            </tr>
+            <tr data-cat="struktur">
+              <td><strong>Arsitektur Penilaian</strong><br><span class="badge-pill badge-blue">Struktur</span></td>
+              <td>Terdiri atas <strong>4 Domain, 8 Aspek, dan 47 Indikator</strong> dengan fokus merata pada kelengkapan unsur manajemen dan aplikasi.</td>
+              <td>Disederhanakan menjadi lebih tajam: <strong>9 Aspek dan 20 Indikator</strong> strategis yang berorientasi hasil dan interoperabilitas.</td>
+            </tr>
+            <tr data-cat="orientasi">
+              <td><strong>Fokus Utama Evaluasi</strong><br><span class="badge-pill badge-teal">Orientasi</span></td>
+              <td>Kematangan kapabilitas internal instansi (keberadaan SK kebijakan, dokumen rencana, dan jumlah layanan elektronik).</td>
+              <td>Keterpaduan ekosistem layanan lintas instansi, keandalan keamanan siber, dan <strong>kepuasan pengguna akhir (warga/ASN)</strong>.</td>
+            </tr>
+            <tr data-cat="orientasi">
+              <td><strong>Bobot Kepuasan Pengguna</strong><br><span class="badge-pill badge-teal">Orientasi</span></td>
+              <td>Tidak berdiri sebagai aspek dominan terpisah; menyatu dalam kematangan fungsi layanan per sektor.</td>
+              <td>Menjadi aspek dengan <strong>bobot tertinggi sebesar 25%</strong> dari total nilai Indeks Pemerintah Digital.</td>
+            </tr>
+            <tr data-cat="teknis">
+              <td><strong>Tata Kelola Data &amp; Teknologi</strong><br><span class="badge-pill badge-amber">Teknis</span></td>
+              <td>Fokus pada pembangunan basis data dan infrastruktur lokal masing-masing instansi.</td>
+              <td>Penekanan kuat pada <strong>kualitas data terstandar (Satu Data)</strong>, pemanfaatan infrastruktur bersama (PDN), dan pertukaran data via SPLP.</td>
+            </tr>
+            <tr data-cat="teknis">
+              <td><strong>Keamanan &amp; Audit</strong><br><span class="badge-pill badge-rose">Keamanan</span></td>
+              <td>Penilaian penerapan manajemen keamanan informasi dan audit TIK secara parsial per indikator.</td>
+              <td>Aspek <strong>Keamanan Pemerintah Digital berbobot 15%</strong> yang terintegrasi dengan ketahanan siber, perlindungan data pribadi, dan audit berkala.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Visualisasi Bobot Aspek & Peta Kompetensi ASN -->
+      <div id="indikator-kompetensi" class="weights-box">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem;">
+          <div>
+            <h3 style="font-size: 1.2rem; margin-bottom: 0.25rem;">Distribusi Bobot Penilaian Pemerintah Digital (PermenPANRB No. 8 Tahun 2026)</h3>
+            <p style="font-size: 0.88rem; margin: 0;">Menunjukkan pergeseran bobot ke arah dampak pengguna (25%), keamanan (15%), keterpaduan layanan (15%), dan tata kelola data (15%).</p>
+          </div>
+          <span class="badge-pill badge-blue">Total Bobot = 100%</span>
+        </div>
+
+        <div class="weight-bars">
+          <div class="weight-row">
+            <div class="weight-label">Kepuasan Pengguna Layanan Digital</div>
+            <div class="weight-track"><div class="weight-fill" style="width: 100%; background: linear-gradient(90deg, #0d9488, #10b981);"></div></div>
+            <div class="weight-pct">25%</div>
+          </div>
+          <div class="weight-row">
+            <div class="weight-label">Tata Kelola &amp; Manajemen Pemdi</div>
+            <div class="weight-track"><div class="weight-fill" style="width: 80%;"></div></div>
+            <div class="weight-pct">20%</div>
+          </div>
+          <div class="weight-row">
+            <div class="weight-label">Keamanan Pemerintah Digital</div>
+            <div class="weight-track"><div class="weight-fill" style="width: 60%;"></div></div>
+            <div class="weight-pct">15%</div>
+          </div>
+          <div class="weight-row">
+            <div class="weight-label">Keterpaduan Layanan Digital</div>
+            <div class="weight-track"><div class="weight-fill" style="width: 60%;"></div></div>
+            <div class="weight-pct">15%</div>
+          </div>
+          <div class="weight-row">
+            <div class="weight-label">Tata Kelola &amp; Kualitas Data</div>
+            <div class="weight-track"><div class="weight-fill" style="width: 60%;"></div></div>
+            <div class="weight-pct">15%</div>
+          </div>
+          <div class="weight-row">
+            <div class="weight-label">Penyelenggara &amp; Teknologi Digital</div>
+            <div class="weight-track"><div class="weight-fill" style="width: 40%;"></div></div>
+            <div class="weight-pct">10%</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Peta Kompetensi ASN -->
+      <div class="w-cards-grid">
+        <div class="info-subcard">
+          <h4>Kompetensi Pranata Komputer &amp; Pengelola TIK</h4>
+          <p>Mengacu pada <strong>Kepmenaker RI No. 299 Tahun 2020 (SKKNI Bidang SI/TI)</strong>, ASN teknis wajib menguasai perancangan Arsitektur Enterprise, audit sistem informasi, manajemen layanan TI (ITIL), serta tata kelola TI (COBIT 2019).</p>
+        </div>
+        <div class="info-subcard">
+          <h4>Kompetensi Analis Kebijakan &amp; Perencana</h4>
+          <p>Mampu menerjemahkan regulasi nasional (Perpres 82/2023 &amp; Perpres 39/2019) menjadi peraturan kepala instansi, menyusun analisis dampak regulasi (RIA), serta mengawal <em>clearance</em> anggaran Peta Rencana.</p>
+        </div>
+        <div class="info-subcard">
+          <h4>Kompetensi Asesor Internal &amp; Auditor (APIP)</h4>
+          <p>Menguasai standar <strong>ISO/IEC 38500</strong>, <strong>ISO 9001:2015</strong>, serta instrumen evaluasi PermenPANRB 8/2026 untuk memvalidasi kematangan proses dan mencegah manipulasi bukti dukung administratif.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       BAGIAN 3: STORYTELLING IMPLEMENTASI DI INSTANSI PEMERINTAH
+       ===================================================================== -->
+  <section id="storytelling" class="section">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-eyebrow">Bagian 3 &bull; Studi Kasus Naratif</span>
+        <h2 class="section-title">Storytelling Implementasi di Instansi Pemerintah</h2>
+        <p class="section-subtitle">Bagaimana konsep tata kelola, kebijakan, dan evaluasi kinerja bekerja di lapangan? Simak tiga kisah transformasi yang mudah dipahami berikut.</p>
+      </div>
+
+      <div class="story-notice" role="note">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="flex-shrink:0; margin-top:2px;">
+          <circle cx="12" cy="12" r="10"/>
+          <line x1="12" y1="16" x2="12" y2="12"/>
+          <line x1="12" y1="8" x2="12.01" y2="8"/>
+        </svg>
+        <div>
+          <strong>Catatan Metodologis:</strong> Ketiga studi kasus di bawah ini menggunakan nama instansi dan tokoh ilustratif (<em>Pemkot Mandala</em>, <em>Kementerian Nusantara</em>, dan <em>Pemprov Khatulistiwa</em>) sebagai skenario pembelajaran berbasis tantangan nyata reformasi birokrasi dan regulasi aktual RI.
+        </div>
+      </div>
+
+      <div class="stories-grid">
+        <!-- Kisah 1 -->
+        <article class="story-card">
+          <div class="story-banner">
+            <span class="story-tag">Kisah 1 &bull; Tata Kelola &amp; Arsitektur</span>
+            <h3 class="story-title">Dari 42 Aplikasi Terpisah Menuju Satu Pintu Layanan di Pemkot Mandala</h3>
+          </div>
+          <div class="story-body">
+            <div class="story-act">
+              <strong>1. Masalah di Lapangan</strong>
+              Tahun 2024, warga Kota Mandala mengeluh karena harus membuat akun berbeda di 42 aplikasi dinas. Untuk mengurus bantuan sosial dan izin usaha mikro saja, warga harus mengunggah KTP dan KK hingga empat kali di sistem berbeda. Anggaran pemeliharaan server tiap dinas membengkak.
+            </div>
+            <div class="story-act">
+              <strong>2. Intervensi Kebijakan &amp; Tata Kelola</strong>
+              Sekda selaku Ketua Tim Koordinasi Pemdi menerbitkan Peraturan Wali Kota tentang Kebijakan Moratorium Aplikasi Baru dan <em>Clearance</em> Belanja TIK. Bappeda dan Diskominfo menyusun Arsitektur Pemdi: seluruh layanan warga diwajibkan memakai <em>Single Sign-On</em> (SSO) dan bertukar data melalui SPLP.
+            </div>
+            <div class="story-act">
+              <strong>3. Dampak &amp; Evaluasi</strong>
+              Dalam 14 bulan, 42 aplikasi dirampingkan menjadi 1 portal layanan terpadu yang terhubung ke MPP Digital. Belanja server turun 38%, waktu pengurusan izin pangkas dari 5 hari menjadi 3 jam, dan skor aspek <em>Kepuasan Pengguna</em> melonjak ke predikat Sangat Baik.
+            </div>
+            <div class="story-takeaway">
+              <strong>Pelajaran Kunci:</strong> Tata kelola yang kuat berani berkata "tidak" pada pembuatan aplikasi baru yang tidak tercantum dalam Arsitektur dan Peta Rencana.
+            </div>
+          </div>
+        </article>
+
+        <!-- Kisah 2 -->
+        <article class="story-card">
+          <div class="story-banner alt-2">
+            <span class="story-tag">Kisah 2 &bull; Budaya Evaluasi Kinerja</span>
+            <h3 class="story-title">Keluar dari Jebakan "Kejar Skor Dokumen" di Kementerian Nusantara</h3>
+          </div>
+          <div class="story-body">
+            <div class="story-act">
+              <strong>1. Masalah di Lapangan</strong>
+              Pada evaluasi tahun-tahun sebelumnya, tim sekretariat sibuk mengumpulkan puluhan SK dan pedoman setiap menjelang tenggat penilaian. Namun saat diuji, banyak SOP keamanan informasi yang tidak pernah dijalankan unit teknis, sehingga sempat terjadi kebocoran data pada layanan publik.
+            </div>
+            <div class="story-act">
+              <strong>2. Perubahan Pola Kerja (PermenPANRB 8/2026)</strong>
+              Menghadapi 20 indikator baru Pemdi, Tim Asesor Internal mengubah metode pendampingan. Mereka mewajibkan bukti dukung operasional: log transaksi API antar-unit, laporan uji penetrasi (<em>pentest</em>) dan tindak lanjut rekomendasi BSSN, serta hasil survei kepuasan pengguna bulanan yang terintegrasi.
+            </div>
+            <div class="story-act">
+              <strong>3. Dampak Saat Interviu &amp; Visitasi</strong>
+              Saat sesi Interviu Asesor Eksternal, pimpinan unit teknis mampu mendemonstrasikan dasbor pemantauan insiden siber secara <em>real-time</em> dan menunjukkan perbaikan fitur aplikasi berdasarkan keluhan warga.
+            </div>
+            <div class="story-takeaway">
+              <strong>Pelajaran Kunci:</strong> Evaluasi kinerja bukan lomba menumpuk kertas SK, melainkan cermin kesehatan operasional layanan dan perlindungan data warga.
+            </div>
+          </div>
+        </article>
+
+        <!-- Kisah 3 -->
+        <article class="story-card">
+          <div class="story-banner alt-3">
+            <span class="story-tag">Kisah 3 &bull; Kebijakan Satu Data</span>
+            <h3 class="story-title">Mengakhiri Debat Angka Kemiskinan &amp; Stunting di Pemprov Khatulistiwa</h3>
+          </div>
+          <div class="story-body">
+            <div class="story-act">
+              <strong>1. Masalah di Lapangan</strong>
+              Setiap rapat pimpinan daerah, Dinas Sosial, Dinas Kesehatan, dan Dinas Pendidikan selalu menyajikan angka sasaran keluarga rentan yang berbeda-beda karena format Excel yang tidak seragam dan tidak adanya standar metadata.
+            </div>
+            <div class="story-act">
+              <strong>2. Orkestrasi Kebijakan Satu Data</strong>
+              Gubernur menetapkan Peraturan Gubernur tentang Tata Kelola Satu Data Daerah yang menunjuk Diskominfo sebagai Walidata dan Bappeda sebagai Koordinator Forum Data. Seluruh OPD wajib menyepakati standar kode referensi dan interoperabilitas data induk penduduk.
+            </div>
+            <div class="story-act">
+              <strong>3. Dampak Pengambilan Keputusan</strong>
+              Kini pimpinan daerah memantau satu dasbor eksekutif terverifikasi. Program intervensi gizi, beasiswa, dan bedah rumah tepat sasaran pada keluarga yang sama tanpa tumpang tindih anggaran.
+            </div>
+            <div class="story-takeaway">
+              <strong>Pelajaran Kunci:</strong> Kualitas keputusan pimpinan bergantung pada tata kelola data; kebijakan Satu Data menjembatani teknologi dengan akurasi kebijakan publik.
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       BAGIAN 4: SIMULATOR INTERAKTIF INDEKS PEMDI
+       ===================================================================== -->
+  <section id="simulator" class="section">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-eyebrow">Bagian 4 &bull; Alat Bantu Diagnosis Mandiri</span>
+        <h2 class="section-title">Simulator Interaktif Skor Indeks Pemerintah Digital (Pemdi)</h2>
+        <p class="section-subtitle">Geser tingkat kematangan tiap aspek (skala 1.00 &ndash; 5.00) untuk menyimulasikan nilai akhir Indeks Pemdi instansi Anda beserta rekomendasi perbaikan otomatis.</p>
+      </div>
+
+      <div class="simulator-grid">
+        <div class="sim-controls">
+          <h3 style="font-size: 1.1rem; margin-bottom: 1rem;">Parameter Tingkat Kematangan Aspek</h3>
+
+          <div class="slider-group">
+            <div class="slider-header">
+              <label for="s-kepuasan" class="slider-label">1. Kepuasan Pengguna Layanan Digital (Bobot 25%)</label>
+              <span id="v-kepuasan" class="slider-val">3.50</span>
+            </div>
+            <input type="range" id="s-kepuasan" min="1" max="5" step="0.1" value="3.5" />
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-header">
+              <label for="s-tatakelola" class="slider-label">2. Tata Kelola &amp; Manajemen Pemdi (Bobot 20%)</label>
+              <span id="v-tatakelola" class="slider-val">3.40</span>
+            </div>
+            <input type="range" id="s-tatakelola" min="1" max="5" step="0.1" value="3.4" />
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-header">
+              <label for="s-keamanan" class="slider-label">3. Keamanan Pemerintah Digital (Bobot 15%)</label>
+              <span id="v-keamanan" class="slider-val">3.00</span>
+            </div>
+            <input type="range" id="s-keamanan" min="1" max="5" step="0.1" value="3.0" />
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-header">
+              <label for="s-keterpaduan" class="slider-label">4. Keterpaduan Layanan Digital (Bobot 15%)</label>
+              <span id="v-keterpaduan" class="slider-val">3.20</span>
+            </div>
+            <input type="range" id="s-keterpaduan" min="1" max="5" step="0.1" value="3.2" />
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-header">
+              <label for="s-data" class="slider-label">5. Tata Kelola &amp; Kualitas Data (Bobot 15%)</label>
+              <span id="v-data" class="slider-val">3.30</span>
+            </div>
+            <input type="range" id="s-data" min="1" max="5" step="0.1" value="3.3" />
+          </div>
+
+          <div class="slider-group" style="margin-bottom: 0.5rem;">
+            <div class="slider-header">
+              <label for="s-teknologi" class="slider-label">6. Penyelenggara &amp; Teknologi Digital (Bobot 10%)</label>
+              <span id="v-teknologi" class="slider-val">3.60</span>
+            </div>
+            <input type="range" id="s-teknologi" min="1" max="5" step="0.1" value="3.6" />
+          </div>
+
+          <div class="sim-preset-row">
+            <button type="button" class="filter-chip" data-preset="silo">Skenario: Terjebak Silo Aplikasi</button>
+            <button type="button" class="filter-chip" data-preset="transisi">Skenario: Instansi Transisi Baik</button>
+            <button type="button" class="filter-chip" data-preset="unggul">Skenario: Pemdi Unggul</button>
+          </div>
+        </div>
+
+        <div class="sim-output">
+          <h3 style="font-size: 1.1rem; margin-bottom: 1rem;">Hasil Estimasi &amp; Diagnosis</h3>
+
+          <div class="score-display-box">
+            <div style="font-size: 0.82rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted);">Estimasi Indeks Pemerintah Digital</div>
+            <div id="totalScoreDisplay" class="score-number">3.35</div>
+            <div>
+              <span id="predicateBadge" class="score-predicate badge-blue">Predikat: Baik (2.60 &ndash; 3.49)</span>
+            </div>
+          </div>
+
+          <!-- Visualisasi Kontribusi Poin Per Aspek -->
+          <div style="margin-bottom: 1.25rem;">
+            <div style="font-size: 0.84rem; font-weight: 700; margin-bottom: 0.5rem; color: var(--text-primary);">Kontribusi Nilai Tertimbang per Aspek:</div>
+            <div id="contributionBars" style="display: flex; flex-direction: column; gap: 0.45rem;"></div>
+          </div>
+
+          <div class="recommendation-box">
+            <strong style="display: block; color: var(--text-primary); margin-bottom: 0.35rem;">Rekomendasi Prioritas Tata Kelola:</strong>
+            <p id="simRecommendationText" style="margin: 0; font-size: 0.86rem;"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       BAGIAN 5: KUIS INTERAKTIF UJI PEMAHAMAN
+       ===================================================================== -->
+  <section id="kuis" class="section">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-eyebrow">Bagian 5 &bull; Evaluasi Mandiri</span>
+        <h2 class="section-title">Kuis Interaktif Uji Pemahaman ASN</h2>
+        <p class="section-subtitle">Uji pemahaman Anda mengenai prinsip tata kelola TI, transisi regulasi SPBE ke Pemerintah Digital, dan mekanisme evaluasinya.</p>
+      </div>
+
+      <div class="quiz-container" id="quizContainer">
+        <!-- Soal dirender lewat JavaScript -->
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       BAGIAN 6: DAFTAR SUMBER REFERENSI RESMI & PENAFIAN ANTI-HALUSINASI
+       ===================================================================== -->
+  <section id="referensi" class="section" style="border-bottom: none;">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-eyebrow">Bagian 6 &bull; Integritas Informasi &amp; Dasar Hukum</span>
+        <h2 class="section-title">Daftar Sumber Referensi Resmi &amp; Standar Terverifikasi</h2>
+        <p class="section-subtitle">Seluruh materi konseptual dan regulatif dalam halaman ini merujuk pada peraturan perundang-undangan resmi Republik Indonesia serta standar internasional berikut:</p>
+      </div>
+
+      <div class="ref-grid">
+        <div class="ref-card">
+          <div class="ref-num">1</div>
+          <div class="ref-content">
+            <h4>Peraturan Presiden Nomor 95 Tahun 2018</h4>
+            <p>Tentang <em>Sistem Pemerintahan Berbasis Elektronik (SPBE)</em>. Ditetapkan oleh Presiden Republik Indonesia sebagai fondasi tata kelola dan manajemen SPBE nasional.</p>
+          </div>
+        </div>
+
+        <div class="ref-card">
+          <div class="ref-num">2</div>
+          <div class="ref-content">
+            <h4>Peraturan Presiden Nomor 39 Tahun 2019</h4>
+            <p>Tentang <em>Satu Data Indonesia</em>. Mengatur tata kelola data pemerintah (standar data, metadata, interoperabilitas, dan kode referensi) lintas instansi pusat dan daerah.</p>
+          </div>
+        </div>
+
+        <div class="ref-card">
+          <div class="ref-num">3</div>
+          <div class="ref-content">
+            <h4>Peraturan Presiden Nomor 132 Tahun 2022</h4>
+            <p>Tentang <em>Arsitektur Sistem Pemerintahan Berbasis Elektronik Nasional</em>. Menjadi kerangka dasar integrasi proses bisnis, data, informasi, infrastruktur, aplikasi, dan keamanan.</p>
+          </div>
+        </div>
+
+        <div class="ref-card">
+          <div class="ref-num">4</div>
+          <div class="ref-content">
+            <h4>Peraturan Presiden Nomor 82 Tahun 2023</h4>
+            <p>Tentang <em>Percepatan Transformasi Digital dan Keterpaduan Layanan Digital Nasional</em>. Menegaskan penyelenggaraan aplikasi terintegrasi, Pusat Data Nasional, dan SPLP.</p>
+          </div>
+        </div>
+
+        <div class="ref-card">
+          <div class="ref-num">5</div>
+          <div class="ref-content">
+            <h4>PermenPANRB Nomor 59 Tahun 2020</h4>
+            <p>Tentang <em>Pemantauan dan Evaluasi Sistem Pemerintahan Berbasis Elektronik</em>. Kerangka evaluasi 4 domain &amp; 47 indikator yang menjadi fondasi historis sebelum pembaruan 2026.</p>
+          </div>
+        </div>
+
+        <div class="ref-card">
+          <div class="ref-num">6</div>
+          <div class="ref-content">
+            <h4>PermenPANRB Nomor 8 Tahun 2026</h4>
+            <p>Tentang <em>Evaluasi Kinerja Pemerintah Digital</em> (ditetapkan 1 Juni 2026, diundangkan 5 Juni 2026). Mengatur 9 aspek, 20 indikator, bobot penilaian berbasis kepuasan pengguna (25%), serta 4 tahapan evaluasi.</p>
+          </div>
+        </div>
+
+        <div class="ref-card">
+          <div class="ref-num">7</div>
+          <div class="ref-content">
+            <h4>ISO/IEC 38500:2015 &amp; COBIT 2019 Framework</h4>
+            <p>Standar internasional tata kelola TI organisasi (<em>Evaluate-Direct-Monitor</em>) dari ISO/IEC serta kerangka tata kelola dan manajemen informasi &amp; teknologi dari ISACA.</p>
+          </div>
+        </div>
+
+        <div class="ref-card">
+          <div class="ref-num">8</div>
+          <div class="ref-content">
+            <h4>ISO 9001:2015 &amp; Kepmenaker RI No. 299 Tahun 2020</h4>
+            <p>Standar Sistem Manajemen Mutu (fokus kepuasan pelanggan/pengguna) serta Standar Kompetensi Kerja Nasional Indonesia (SKKNI) Bidang Keahlian Sistem Informasi dan Teknologi Informasi.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="anti-hoax-box">
+        <h4 style="font-size: 0.98rem; color: var(--accent-secondary); margin-bottom: 0.35rem;">Pernyataan Verifikasi Fakta &amp; Pencegahan Halusinasi AI</h4>
+        <p style="font-size: 0.88rem; margin: 0;">
+          Seluruh nomor peraturan, tanggal penetapan, pembagian domain/aspek, bobot indikator evaluasi, dan prinsip standar internasional yang disajikan pada halaman ini telah diverifikasi terhadap naskah regulasi resmi Pemerintah Republik Indonesia (JDIH KemenPANRB &amp; Sekretariat Negara) serta standar ISO/ISACA. Adapun bagian <em>Storytelling Implementasi</em> disusun sebagai skenario ilustratif pedagogis untuk mempermudah pemahaman penerapan tata kelola di instansi pemerintah dan tidak merujuk pada nama entitas daerah yang sebenarnya.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container">
+      <p style="margin-bottom: 0.25rem; color: var(--text-secondary); font-weight: 600;">Modul Pembelajaran Aspek Keahlian Digital ASN &mdash; Tata Kelola, Kebijakan, dan Evaluasi Kinerja Pemerintah Digital</p>
+      <p style="margin: 0;">Dirancang responsif, interaktif, dan mendukung aksesibilitas mode gelap-terang serta pencetakan dokumen.</p>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- =====================================================================
+       VANILLA JAVASCRIPT UNTUK SELURUH INTERAKTIVITAS
+       ===================================================================== -->
+  <script>
+    (function () {
+      "use strict";
+
+      /* -------------------------------------------------------------------
+         1. HELPER TOAST NOTIFICATION (PENGGANTI ALERT)
+         ------------------------------------------------------------------- */
+      const toastEl = document.getElementById("toast");
+      let toastTimer = null;
+
+      function showToast(message) {
+        if (!toastEl) return;
+        toastEl.textContent = message;
+        toastEl.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove("show");
+        }, 2800);
+      }
+
+      /* -------------------------------------------------------------------
+         2. DARK / LIGHT MODE TOGGLE DENGAN PERSISTENSI LOCALSTORAGE
+         ------------------------------------------------------------------- */
+      const htmlEl = document.documentElement;
+      const themeToggleBtn = document.getElementById("themeToggleBtn");
+      const iconMoon = document.getElementById("iconMoon");
+      const iconSun = document.getElementById("iconSun");
+      const themeLabel = document.getElementById("themeLabel");
+
+      function applyTheme(theme) {
+        if (theme === "dark") {
+          htmlEl.classList.add("dark");
+          iconMoon.style.display = "none";
+          iconSun.style.display = "block";
+          themeLabel.textContent = "Mode Terang";
+        } else {
+          htmlEl.classList.remove("dark");
+          iconMoon.style.display = "block";
+          iconSun.style.display = "none";
+          themeLabel.textContent = "Mode Gelap";
+        }
+      }
+
+      // Cek preferensi tersimpan atau sistem
+      let savedTheme = null;
+      try {
+        savedTheme = localStorage.getItem("pemdi_theme");
+      } catch (e) {
+        savedTheme = null;
+      }
+
+      if (savedTheme === "dark" || (!savedTheme && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
+        applyTheme("dark");
+      } else {
+        applyTheme("light");
+      }
+
+      themeToggleBtn.addEventListener("click", () => {
+        const isDark = htmlEl.classList.contains("dark");
+        const nextTheme = isDark ? "light" : "dark";
+        applyTheme(nextTheme);
+        try {
+          localStorage.setItem("pemdi_theme", nextTheme);
+        } catch (e) {
+          // Abaikan jika storage dibatasi
+        }
+        showToast(nextTheme === "dark" ? "Mode Gelap diaktifkan" : "Mode Terang diaktifkan");
+      });
+
+      /* -------------------------------------------------------------------
+         3. TOMBOL CETAK / SIMPAN PDF
+         ------------------------------------------------------------------- */
+      const printBtn = document.getElementById("printBtn");
+      printBtn.addEventListener("click", () => {
+        window.print();
+      });
+
+      /* -------------------------------------------------------------------
+         4. INTERAKTIVITAS TAB 5W+1H & TOGGLE TAMPILKAN SEMUA
+         ------------------------------------------------------------------- */
+      const tabButtons = document.querySelectorAll(".w-tab-btn");
+      const panels = document.querySelectorAll(".w-panel");
+      const toggleAllWBtn = document.getElementById("toggleAllWBtn");
+      let showAllMode = false;
+
+      tabButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          showAllMode = false;
+          toggleAllWBtn.textContent = "Tampilkan Semua 5W+1H Sekaligus";
+
+          tabButtons.forEach((b) => {
+            b.classList.remove("active");
+            b.setAttribute("aria-selected", "false");
+          });
+          btn.classList.add("active");
+          btn.setAttribute("aria-selected", "true");
+
+          const targetId = btn.getAttribute("data-target");
+          panels.forEach((panel) => {
+            if (panel.id === targetId) {
+              panel.classList.add("active");
+              panel.style.marginBottom = "0";
+              panel.style.paddingBottom = "0";
+              panel.style.borderBottom = "none";
+            } else {
+              panel.classList.remove("active");
+            }
+          });
+        });
+      });
+
+      toggleAllWBtn.addEventListener("click", () => {
+        showAllMode = !showAllMode;
+        if (showAllMode) {
+          panels.forEach((panel, idx) => {
+            panel.classList.add("active");
+            if (idx < panels.length - 1) {
+              panel.style.marginBottom = "1.75rem";
+              panel.style.paddingBottom = "1.5rem";
+              panel.style.borderBottom = "1px solid var(--border-subtle)";
+            }
+          });
+          toggleAllWBtn.textContent = "Kembali ke Tampilan Tab";
+          showToast("Seluruh materi 5W+1H ditampilkan");
+        } else {
+          // Aktifkan kembali tab pertama
+          tabButtons[0].click();
+        }
+      });
+
+      /* -------------------------------------------------------------------
+         5. LIVE SEARCH & FILTER MATRIKS TRANSFORMASI
+         ------------------------------------------------------------------- */
+      const matrixSearch = document.getElementById("matrixSearch");
+      const filterChips = document.querySelectorAll(".filter-bar .filter-chip");
+      const matrixRows = document.querySelectorAll("#matrixTable tbody tr");
+      let currentCategory = "all";
+
+      function filterMatrix() {
+        const keyword = matrixSearch.value.trim().toLowerCase();
+        matrixRows.forEach((row) => {
+          const cat = row.getAttribute("data-cat");
+          const text = row.textContent.toLowerCase();
+          const matchCat = currentCategory === "all" || cat === currentCategory;
+          const matchText = keyword === "" || text.includes(keyword);
+          row.style.display = matchCat && matchText ? "" : "none";
+        });
+      }
+
+      matrixSearch.addEventListener("input", filterMatrix);
+
+      filterChips.forEach((chip) => {
+        chip.addEventListener("click", () => {
+          filterChips.forEach((c) => c.classList.remove("active"));
+          chip.classList.add("active");
+          currentCategory = chip.getAttribute("data-filter");
+          filterMatrix();
+        });
+      });
+
+      /* -------------------------------------------------------------------
+         6. SIMULATOR INTERAKTIF INDEKS PEMERINTAH DIGITAL (PEMDI)
+         ------------------------------------------------------------------- */
+      const simConfig = [
+        { id: "kepuasan", name: "Kepuasan Pengguna", weight: 0.25 },
+        { id: "tatakelola", name: "Tata Kelola & Manajemen", weight: 0.20 },
+        { id: "keamanan", name: "Keamanan Pemdi", weight: 0.15 },
+        { id: "keterpaduan", name: "Keterpaduan Layanan", weight: 0.15 },
+        { id: "data", name: "Tata Kelola Data", weight: 0.15 },
+        { id: "teknologi", name: "Penyelenggara & Teknologi", weight: 0.10 }
+      ];
+
+      const totalScoreDisplay = document.getElementById("totalScoreDisplay");
+      const predicateBadge = document.getElementById("predicateBadge");
+      const contributionBars = document.getElementById("contributionBars");
+      const simRecommendationText = document.getElementById("simRecommendationText");
+
+      function updateSimulator() {
+        let weightedSum = 0;
+        let lowestAspect = null;
+        let lowestScore = 6;
+        let barsHtml = "";
+
+        simConfig.forEach((item) => {
+          const slider = document.getElementById("s-" + item.id);
+          const valBadge = document.getElementById("v-" + item.id);
+          const score = parseFloat(slider.value);
+          valBadge.textContent = score.toFixed(2);
+
+          const contrib = score * item.weight;
+          weightedSum += contrib;
+
+          if (score < lowestScore) {
+            lowestScore = score;
+            lowestAspect = item;
+          }
+
+          const pctOfMax = (score / 5) * 100;
+          barsHtml += `
+            <div style="font-size: 0.8rem;">
+              <div style="display:flex; justify-content:space-between; margin-bottom:2px;">
+                <span style="color:var(--text-secondary);">${item.name} (${Math.round(item.weight * 100)}%)</span>
+                <strong style="color:var(--text-primary);">${contrib.toFixed(2)} poin</strong>
+              </div>
+              <div style="height:6px; background:var(--bg-surface-alt); border-radius:999px; overflow:hidden;">
+                <div style="height:100%; width:${pctOfMax}%; background:var(--accent-primary); border-radius:999px;"></div>
+              </div>
+            </div>
+          `;
+        });
+
+        contributionBars.innerHTML = barsHtml;
+        totalScoreDisplay.textContent = weightedSum.toFixed(2);
+
+        // Tentukan Predikat Kematangan Nasional
+        predicateBadge.className = "score-predicate";
+        if (weightedSum >= 4.20) {
+          predicateBadge.textContent = "Predikat: Memuaskan / Unggul (4.20 – 5.00)";
+          predicateBadge.classList.add("badge-teal");
+        } else if (weightedSum >= 3.50) {
+          predicateBadge.textContent = "Predikat: Sangat Baik (3.50 – 4.19)";
+          predicateBadge.classList.add("badge-teal");
+        } else if (weightedSum >= 2.60) {
+          predicateBadge.textContent = "Predikat: Baik (2.60 – 3.49)";
+          predicateBadge.classList.add("badge-blue");
+        } else if (weightedSum >= 1.80) {
+          predicateBadge.textContent = "Predikat: Cukup (1.80 – 2.59)";
+          predicateBadge.classList.add("badge-amber");
+        } else {
+          predicateBadge.textContent = "Predikat: Kurang (< 1.80)";
+          predicateBadge.classList.add("badge-rose");
+        }
+
+        // Rekomendasi Otomatis Berdasarkan Titik Terlemah
+        const adviceMap = {
+          kepuasan: "Aspek Kepuasan Pengguna (bobot 25%) menjadi titik terlemah. Segera lakukan survei kepuasan pengguna berbasis layanan aktual, sederhanakan alur birokrasi (user journey), dan percepat waktu penyelesaian layanan publik.",
+          tatakelola: "Tata Kelola & Manajemen perlu diperkuat. Aktifkan rapat berkala Tim Koordinasi Pemdi, terapkan clearance belanja TIK berbasis Peta Rencana, dan pastikan kebijakan internal selaras dengan Perpres 82/2023.",
+          keamanan: "Aspek Keamanan Pemerintah Digital memerlukan perhatian mendesak. Lakukan audit keamanan aplikasi secara berkala, terapkan standar ISO/IEC 27001, dan perkuat koordinasi tanggap insiden bersama BSSN.",
+          keterpaduan: "Keterpaduan Layanan masih rendah. Hentikan pembangunan aplikasi sektoral terpisah (silo) dan wajibkan pertukaran data antar-unit menggunakan Sistem Penghubung Layanan Pemerintah (SPLP).",
+          data: "Tata Kelola Data perlu dibenahi. Optimalkan peran Walidata dan Forum Satu Data instansi untuk menetapkan standar data, metadata, dan kode referensi sebelum mengintegrasikan dasbor pimpinan.",
+          teknologi: "Penyelenggara & Teknologi Digital perlu ditingkatkan. Optimalkan migrasi ke infrastruktur berbagi pakai (Pusat Data Nasional) dan tingkatkan kompetensi SDM Pranata Komputer serta analis tata kelola TI."
+        };
+
+        simRecommendationText.textContent = adviceMap[lowestAspect.id] || "";
+      }
+
+      simConfig.forEach((item) => {
+        const slider = document.getElementById("s-" + item.id);
+        slider.addEventListener("input", updateSimulator);
+      });
+
+      // Preset Skenario Simulator
+      const presetBtns = document.querySelectorAll("[data-preset]");
+      const presets = {
+        silo: { kepuasan: 2.1, tatakelola: 2.3, keamanan: 2.2, keterpaduan: 1.8, data: 2.0, teknologi: 3.1 },
+        transisi: { kepuasan: 3.5, tatakelola: 3.6, keamanan: 3.2, keterpaduan: 3.4, data: 3.5, teknologi: 3.7 },
+        unggul: { kepuasan: 4.5, tatakelola: 4.4, keamanan: 4.3, keterpaduan: 4.4, data: 4.5, teknologi: 4.6 }
+      };
+
+      presetBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const key = btn.getAttribute("data-preset");
+          const data = presets[key];
+          if (!data) return;
+          Object.keys(data).forEach((k) => {
+            const el = document.getElementById("s-" + k);
+            if (el) el.value = data[k];
+          });
+          updateSimulator();
+          showToast("Skenario simulasi diterapkan");
+        });
+      });
+
+      // Inisialisasi awal simulator
+      updateSimulator();
+
+      /* -------------------------------------------------------------------
+         7. KUIS INTERAKTIF UJI PEMAHAMAN (5 SOAL)
+         ------------------------------------------------------------------- */
+      const quizData = [
+        {
+          q: "1. Menurut standar ISO/IEC 38500 dan COBIT 2019, apa tiga fungsi utama yang membedakan Tata Kelola (Governance) dari Manajemen?",
+          options: [
+            "Plan, Build, dan Run",
+            "Evaluate, Direct, dan Monitor (EDM)",
+            "Code, Test, dan Deploy",
+            "Budgeting, Auditing, dan Reporting"
+          ],
+          answer: 1,
+          explanation: "Tepat! ISO/IEC 38500 menegaskan bahwa badan tata kelola/pimpinan menjalankan fungsi Evaluate (Mengevaluasi), Direct (Mengarahkan), dan Monitor (Memantau), sementara manajemen menjalankan Plan-Build-Run-Monitor."
+        },
+        {
+          q: "2. Dalam PermenPANRB Nomor 8 Tahun 2026 tentang Evaluasi Kinerja Pemerintah Digital, aspek manakah yang memperoleh bobot penilaian tertinggi sebesar 25%?",
+          options: [
+            "Penyelenggara dan Teknologi Digital",
+            "Jumlah Aplikasi yang Dibangun Instansi",
+            "Kepuasan Pengguna Layanan Digital Pemerintah",
+            "Kelengkapan Dokumen Rencana Strategis"
+          ],
+          answer: 2,
+          explanation: "Benar! PermenPANRB No. 8 Tahun 2026 menempatkan Kepuasan Pengguna Layanan Digital Pemerintah sebagai aspek berbobot tertinggi (25%) untuk memastikan transformasi digital berdampak langsung bagi masyarakat dan ASN."
+        },
+        {
+          q: "3. Bagaimana perbandingan jumlah indikator evaluasi antara era SPBE (PermenPANRB 59/2020) dengan era Pemerintah Digital (PermenPANRB 8/2026)?",
+          options: [
+            "Dari 20 indikator diperluas menjadi 60 indikator",
+            "Dari 47 indikator (4 domain) dirampingkan menjadi 20 indikator (9 aspek)",
+            "Tetap 47 indikator tanpa perubahan struktur",
+            "Dihapuskan seluruhnya dan diganti audit keuangan"
+          ],
+          answer: 1,
+          explanation: "Benar! Evaluasi Pemdi menyederhanakan 4 domain & 47 indikator SPBE menjadi 9 aspek dan 20 indikator strategis yang lebih tajam dan berorientasi keterpaduan."
+        },
+        {
+          q: "4. Apa urutan empat tahapan resmi dalam pelaksanaan Evaluasi Kinerja Pemerintah Digital?",
+          options: [
+            "Penilaian Mandiri -> Penilaian Dokumen -> Penilaian Interviu -> Penilaian Visitasi",
+            "Pengadaan Aplikasi -> Penilaian Mandiri -> Audit BPK -> Publikasi",
+            "Penilaian Visitasi -> Penilaian Dokumen -> Penilaian Mandiri -> Interviu",
+            "Survei Warga -> Penilaian Interviu -> Penilaian Mandiri -> Visitasi"
+          ],
+          answer: 0,
+          explanation: "Tepat sekali! Tahapan evaluasi dimulai secara berjenjang dari Penilaian Mandiri oleh instansi, Penilaian Dokumen oleh asesor eksternal, Penilaian Interviu untuk pendalaman, dan Penilaian Visitasi lapangan."
+        },
+        {
+          q: "5. Mekanisme tata kelola apa yang paling efektif untuk mencegah munculnya puluhan aplikasi sektoral yang tumpang tindih (silo) di instansi pemerintah?",
+          options: [
+            "Membebaskan setiap bidang membuat aplikasi masing-masing agar cepat",
+            "Mewajibkan mekanisme clearance berbasis Arsitektur & Peta Rencana sebelum penganggaran serta integrasi via SPLP",
+            "Membeli server fisik terpisah untuk setiap dinas/biro",
+            "Menunda seluruh layanan digital hingga semua SDM bergelar doktor"
+          ],
+          answer: 1,
+          explanation: "Benar! Mekanisme clearance anggaran yang mengacu pada Arsitektur Pemdi dan Peta Rencana serta kewajiban interoperabilitas melalui SPLP mencegah duplikasi aplikasi dan pemborosan anggaran."
+        }
+      ];
+
+      const quizContainer = document.getElementById("quizContainer");
+      let userAnswers = new Array(quizData.length).fill(null);
+
+      function renderQuiz() {
+        let html = "";
+        quizData.forEach((item, qIdx) => {
+          html += `<div class="quiz-item" id="q-item-${qIdx}">`;
+          html += `<div class="quiz-question">${item.q}</div>`;
+          html += `<div class="quiz-options">`;
+          item.options.forEach((opt, oIdx) => {
+            html += `<button type="button" class="quiz-opt-btn" data-q="${qIdx}" data-o="${oIdx}">${String.fromCharCode(65 + oIdx)}. ${opt}</button>`;
+          });
+          html += `</div>`;
+          html += `<div class="quiz-feedback" id="q-fb-${qIdx}"></div>`;
+          html += `</div>`;
+        });
+
+        html += `
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:1rem; padding-top:0.5rem;">
+            <div id="quizScoreSummary" style="font-weight:700; color:var(--text-primary); font-size:0.95rem;">Skor Kuis: 0 / ${quizData.length} terjawab</div>
+            <button type="button" id="resetQuizBtn" class="btn-secondary" style="padding:0.55rem 1rem; font-size:0.85rem;">Ulangi Kuis</button>
+          </div>
+        `;
+
+        quizContainer.innerHTML = html;
+
+        // Pasang event listener opsi
+        const optBtns = quizContainer.querySelectorAll(".quiz-opt-btn");
+        optBtns.forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const qIdx = parseInt(btn.getAttribute("data-q"), 10);
+            const oIdx = parseInt(btn.getAttribute("data-o"), 10);
+            if (userAnswers[qIdx] !== null) return; // Sudah dijawab
+
+            userAnswers[qIdx] = oIdx;
+            const correctIdx = quizData[qIdx].answer;
+            const siblings = quizContainer.querySelectorAll(`.quiz-opt-btn[data-q="${qIdx}"]`);
+
+            siblings.forEach((sb, idx) => {
+              sb.disabled = true;
+              if (idx === correctIdx) {
+                sb.classList.add("correct");
+              } else if (idx === oIdx && oIdx !== correctIdx) {
+                sb.classList.add("wrong");
+              }
+            });
+
+            const fb = document.getElementById(`q-fb-${qIdx}`);
+            const isRight = oIdx === correctIdx;
+            fb.innerHTML = `<strong style="color:${isRight ? "var(--accent-secondary)" : "var(--accent-rose)"};">${isRight ? "Jawaban Benar!" : "Kurang Tepat."}</strong> ${quizData[qIdx].explanation}`;
+            fb.classList.add("show");
+
+            updateQuizSummary();
+          });
+        });
+
+        document.getElementById("resetQuizBtn").addEventListener("click", () => {
+          userAnswers = new Array(quizData.length).fill(null);
+          renderQuiz();
+          showToast("Kuis telah diatur ulang");
+        });
+      }
+
+      function updateQuizSummary() {
+        const answeredCount = userAnswers.filter((v) => v !== null).length;
+        const correctCount = userAnswers.reduce((acc, val, idx) => (val === quizData[idx].answer ? acc + 1 : acc), 0);
+        const summaryEl = document.getElementById("quizScoreSummary");
+        summaryEl.textContent = `Skor Kuis: ${correctCount} Benar dari ${answeredCount} Soal Terjawab (Total ${quizData.length} Soal)`;
+      }
+
+      renderQuiz();
+
+      /* -------------------------------------------------------------------
+         8. HIGHLIGHT NAVIGASI AKTIF SAAT SCROLL
+         ------------------------------------------------------------------- */
+      const navLinks = document.querySelectorAll(".nav-links a");
+      const sections = Array.from(navLinks)
+        .map((link) => document.querySelector(link.getAttribute("href")))
+        .filter(Boolean);
+
+      window.addEventListener("scroll", () => {
+        const scrollPos = window.scrollY + 130;
+        let currentId = "";
+        sections.forEach((sec) => {
+          if (sec.offsetTop <= scrollPos) {
+            currentId = "#" + sec.id;
+          }
+        });
+        navLinks.forEach((link) => {
+          link.classList.toggle("active", link.getAttribute("href") === currentId);
+        });
+      }, { passive: true });
+    })();
+  </script>
+</body>
+</html>

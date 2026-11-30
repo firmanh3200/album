@@ -1,0 +1,1666 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aspek Keahlian Digital Pemerintahan: Pengembangan, Pengujian & Operasi Aplikasi</title>
+  <meta name="description" content="Panduan interaktif 5W+1H, peta kompetensi SPBE, studi kasus instansi pemerintah, simulator kesiapan rilis DevSecOps, dan referensi resmi terverifikasi." />
+
+  <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            gov: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              500: '#2563eb',
+              600: '#1d4ed8',
+              700: '#1e40af',
+              800: '#1e3a8a',
+              900: '#0f172a',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Inline Theme Initialization to prevent FOUC -->
+  <script>
+    (function () {
+      try {
+        const savedTheme = localStorage.getItem('spbe_digital_theme');
+        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
+          document.documentElement.classList.add('dark');
+        } else {
+          document.documentElement.classList.remove('dark');
+        }
+      } catch (e) {
+        console.warn('Storage access error:', e);
+      }
+    })();
+  </script>
+
+  <style>
+    /* Print stylesheet for clean PDF export */
+    @media print {
+      header, .no-print, #quiz-section, #simulator-controls {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        font-size: 11pt;
+      }
+      section {
+        break-inside: avoid;
+        padding-top: 1rem !important;
+        padding-bottom: 1rem !important;
+      }
+      .shadow-sm, .shadow-md, .shadow-lg, .shadow-xl {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+      }
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.4);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(100, 116, 139, 0.7);
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 antialiased transition-colors duration-200 selection:bg-blue-600 selection:text-white">
+
+  <!-- ==================== STICKY HEADER ==================== -->
+  <header class="sticky top-0 z-50 w-full border-b border-slate-200/80 dark:border-slate-800/80 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md transition-colors">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 gap-3">
+        <!-- Brand / Title -->
+        <a href="#top" class="flex items-center gap-3 group min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-700 to-emerald-600 flex items-center justify-center text-white font-bold shadow-md shrink-0 group-hover:scale-105 transition-transform">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+            </svg>
+          </div>
+          <div class="truncate">
+            <span class="block text-sm sm:text-base font-extrabold tracking-tight text-slate-900 dark:text-white truncate">
+              Keahlian Digital SPBE
+            </span>
+            <span class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 truncate">
+              Pengembangan • Pengujian • Operasi Aplikasi
+            </span>
+          </div>
+        </a>
+
+        <!-- Desktop Navigation (Ordered A-Z) -->
+        <nav aria-label="Navigasi Utama" class="hidden lg:flex items-center gap-1 text-sm font-semibold">
+          <a href="#kuis" class="px-3 py-2 rounded-lg text-slate-600 hover:text-blue-700 hover:bg-blue-50 dark:text-slate-300 dark:hover:text-blue-400 dark:hover:bg-slate-800 transition">Kuis Interaktif</a>
+          <a href="#peta-kompetensi" class="px-3 py-2 rounded-lg text-slate-600 hover:text-blue-700 hover:bg-blue-50 dark:text-slate-300 dark:hover:text-blue-400 dark:hover:bg-slate-800 transition">Peta Kompetensi</a>
+          <a href="#referensi" class="px-3 py-2 rounded-lg text-slate-600 hover:text-blue-700 hover:bg-blue-50 dark:text-slate-300 dark:hover:text-blue-400 dark:hover:bg-slate-800 transition">Referensi Resmi</a>
+          <a href="#simulator" class="px-3 py-2 rounded-lg text-slate-600 hover:text-blue-700 hover:bg-blue-50 dark:text-slate-300 dark:hover:text-blue-400 dark:hover:bg-slate-800 transition">Simulator DevSecOps</a>
+          <a href="#storytelling" class="px-3 py-2 rounded-lg text-slate-600 hover:text-blue-700 hover:bg-blue-50 dark:text-slate-300 dark:hover:text-blue-400 dark:hover:bg-slate-800 transition">Storytelling Instansi</a>
+          <a href="#kerangka-5w1h" class="px-3 py-2 rounded-lg text-slate-600 hover:text-blue-700 hover:bg-blue-50 dark:text-slate-300 dark:hover:text-blue-400 dark:hover:bg-slate-800 transition">5W + 1H</a>
+        </nav>
+
+        <!-- Action Controls -->
+        <div class="flex items-center gap-2 shrink-0">
+          <!-- Print / PDF Button -->
+          <button type="button" onclick="window.print()" title="Cetak atau Simpan sebagai PDF"
+            class="no-print hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition cursor-pointer">
+            <svg class="w-4 h-4 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+            </svg>
+            <span>Cetak / PDF</span>
+          </button>
+
+          <!-- Dark / Light Mode Toggle -->
+          <button id="theme-toggle" type="button" aria-label="Ganti Mode Gelap atau Terang"
+            class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-amber-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition cursor-pointer">
+            <!-- Sun Icon (shown in dark mode) -->
+            <svg id="icon-sun" class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+            </svg>
+            <!-- Moon Icon (shown in light mode) -->
+            <svg id="icon-moon" class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+            </svg>
+          </button>
+
+          <!-- Mobile Menu Button -->
+          <button id="mobile-menu-btn" type="button" aria-label="Buka Menu Navigasi"
+            class="lg:hidden p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition cursor-pointer">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Dropdown Menu (Alphabetical A-Z) -->
+      <div id="mobile-menu" class="hidden lg:hidden pb-4 pt-2 border-t border-slate-200 dark:border-slate-800">
+        <div class="grid grid-cols-2 gap-2 text-sm font-semibold">
+          <a href="#kuis" class="mobile-nav-link px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200">Kuis Interaktif</a>
+          <a href="#peta-kompetensi" class="mobile-nav-link px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200">Peta Kompetensi</a>
+          <a href="#referensi" class="mobile-nav-link px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200">Referensi Resmi</a>
+          <a href="#simulator" class="mobile-nav-link px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200">Simulator DevSecOps</a>
+          <a href="#storytelling" class="mobile-nav-link px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200">Storytelling Instansi</a>
+          <a href="#kerangka-5w1h" class="mobile-nav-link px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200">5W + 1H</a>
+        </div>
+        <button type="button" onclick="window.print()"
+          class="mt-2 w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs font-semibold bg-blue-600 text-white">
+          Cetak / Simpan Dokumen PDF
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== HERO SECTION ==================== -->
+  <section id="top" class="relative overflow-hidden border-b border-slate-200 dark:border-slate-800 bg-gradient-to-b from-blue-50/80 via-white to-slate-50 dark:from-slate-900 dark:via-slate-950 dark:to-slate-950 pt-10 pb-14 sm:pt-14 sm:pb-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+        <!-- Left Copy -->
+        <div class="lg:col-span-7 space-y-6">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            Berlandaskan Perpres 95/2018, Perpres 132/2022 & SKKNI 282/2016
+          </div>
+
+          <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight">
+            Aspek Keahlian Digital:
+            <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-700 via-blue-600 to-emerald-600 dark:from-blue-400 dark:via-cyan-400 dark:to-emerald-400">
+              Pengembangan, Pengujian & Operasi Aplikasi
+            </span>
+          </h1>
+
+          <p class="text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed max-w-2xl">
+            Panduan komprehensif bagi Aparatur Sipil Negara (ASN), Pranata Komputer, dan tim digital instansi pemerintah dalam membangun layanan publik digital yang andal, aman, terintegrasi, dan berkelanjutan dari kode hingga produksi.
+          </p>
+
+          <!-- CTA Buttons -->
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            <a href="#kerangka-5w1h"
+              class="inline-flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-bold bg-blue-700 hover:bg-blue-800 text-white shadow-md hover:shadow-lg transition">
+              <span>Eksplorasi 5W + 1H</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </a>
+            <a href="#simulator"
+              class="inline-flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-md hover:shadow-lg transition">
+              <span>Uji Kesiapan Rilis Aplikasi</span>
+            </a>
+            <a href="#referensi"
+              class="inline-flex items-center gap-2 px-4 py-3 rounded-xl text-sm font-semibold border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+              <span>Verifikasi Sumber Resmi</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Right Visual Card: 3 Pillars Overview -->
+        <div class="lg:col-span-5">
+          <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-xl space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Tiga Pilar Siklus Aplikasi SPBE</span>
+              <span class="px-2.5 py-0.5 rounded-md text-[11px] font-mono font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">DevSecOps</span>
+            </div>
+
+            <!-- Pillar 1 -->
+            <div class="p-4 rounded-xl bg-blue-50/70 dark:bg-blue-950/30 border border-blue-100 dark:border-blue-900/50">
+              <div class="flex items-start gap-3">
+                <div class="w-9 h-9 rounded-lg bg-blue-600 text-white flex items-center justify-center font-bold shrink-0 text-sm">01</div>
+                <div>
+                  <h2 class="font-bold text-slate-900 dark:text-white text-sm sm:text-base">Pengembangan Aplikasi (Software Engineering)</h2>
+                  <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1">
+                    Perancangan arsitektur modular, pengkodean aman (OWASP), API standar SPLP, Frontend/Backend, dan kontrol versi terpusat.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Pillar 2 -->
+            <div class="p-4 rounded-xl bg-amber-50/70 dark:bg-amber-950/20 border border-amber-100 dark:border-amber-900/40">
+              <div class="flex items-start gap-3">
+                <div class="w-9 h-9 rounded-lg bg-amber-600 text-white flex items-center justify-center font-bold shrink-0 text-sm">02</div>
+                <div>
+                  <h2 class="font-bold text-slate-900 dark:text-white text-sm sm:text-base">Pengujian Perangkat Lunak (QA & Security Testing)</h2>
+                  <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1">
+                    Unit test otomatis, Integration test, UAT pengguna layanan, Load/Stress test, serta VAPT bersama BSSN / CSIRT.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Pillar 3 -->
+            <div class="p-4 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-100 dark:border-emerald-900/50">
+              <div class="flex items-start gap-3">
+                <div class="w-9 h-9 rounded-lg bg-emerald-600 text-white flex items-center justify-center font-bold shrink-0 text-sm">03</div>
+                <div>
+                  <h2 class="font-bold text-slate-900 dark:text-white text-sm sm:text-base">Operasi Aplikasi (DevSecOps & IT Operations)</h2>
+                  <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1">
+                    Pipeline CI/CD, containerization, hosting pada PDN/PDNS, observabilitas 24/7, manajemen insiden ITIL v4, dan SRE.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SECTION 1: KERANGKA 5W + 1H ==================== -->
+  <section id="kerangka-5w1h" class="py-14 sm:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="max-w-3xl mb-8">
+      <span class="text-xs font-bold uppercase tracking-wider text-blue-700 dark:text-blue-400">Analisis Komprehensif</span>
+      <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-1">
+        Kerangka 5W + 1H Keahlian Digital Aplikasi Pemerintahan
+      </h2>
+      <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 mt-2">
+        Pilih setiap dimensi di bawah ini untuk membedah aspek teknis, tata kelola, aktor pelaksana, waktu penerapan, lokasi ekosistem, dan langkah operasionalnya.
+      </p>
+    </div>
+
+    <!-- Interactive 5W+1H Tabs -->
+    <div class="flex flex-wrap gap-2 mb-6" role="tablist" aria-label="Tab Pertanyaan 5W+1H">
+      <button type="button" data-tab="what" class="tab-5w1h px-4 py-2.5 rounded-xl text-sm font-bold transition cursor-pointer bg-blue-700 text-white shadow-sm">
+        WHAT (Apa)
+      </button>
+      <button type="button" data-tab="why" class="tab-5w1h px-4 py-2.5 rounded-xl text-sm font-bold transition cursor-pointer bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800">
+        WHY (Mengapa)
+      </button>
+      <button type="button" data-tab="who" class="tab-5w1h px-4 py-2.5 rounded-xl text-sm font-bold transition cursor-pointer bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800">
+        WHO (Siapa)
+      </button>
+      <button type="button" data-tab="when" class="tab-5w1h px-4 py-2.5 rounded-xl text-sm font-bold transition cursor-pointer bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800">
+        WHEN (Kapan)
+      </button>
+      <button type="button" data-tab="where" class="tab-5w1h px-4 py-2.5 rounded-xl text-sm font-bold transition cursor-pointer bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800">
+        WHERE (Di Mana)
+      </button>
+      <button type="button" data-tab="how" class="tab-5w1h px-4 py-2.5 rounded-xl text-sm font-bold transition cursor-pointer bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800">
+        HOW (Bagaimana)
+      </button>
+    </div>
+
+    <!-- Tab Panels Container -->
+    <div id="panel-5w1h" class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-8 shadow-md">
+      <!-- Dynamic content injected via JS, with initial SEO/Print fallback below -->
+    </div>
+  </section>
+
+  <!-- ==================== SECTION 2: PETA KOMPETENSI & LIFECYCLE ==================== -->
+  <section id="peta-kompetensi" class="py-14 sm:py-20 bg-slate-100/70 dark:bg-slate-900/50 border-y border-slate-200 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">Standar Kompetensi & Jabatan Fungsional</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-1">
+            Matriks Kompetensi & Siklus Hidup Aplikasi SPBE
+          </h2>
+          <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 mt-2 max-w-2xl">
+            Diselaraskan dengan <strong>Kepmenaker No. 282 Tahun 2016 (SKKNI Pemrograman)</strong> dan <strong>PermenPANRB No. 32 Tahun 2020 (JF Pranata Komputer)</strong>.
+          </p>
+        </div>
+      </div>
+
+      <!-- Search & Filter Controls (Sorted A-Z) -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
+        <div class="sm:col-span-2">
+          <label for="search-kompetensi" class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1">Cari Kompetensi / Teknologi / Standar</label>
+          <input id="search-kompetensi" type="text" placeholder="Ketik kata kunci, misal: OWASP, CI/CD, API, UAT, Docker..."
+            class="w-full px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-600 focus:outline-none" />
+        </div>
+        <div>
+          <label for="filter-fase" class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1">Filter Fase Siklus (A-Z)</label>
+          <select id="filter-fase"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-600 focus:outline-none">
+            <option value="ALL">Semua Fase</option>
+            <option value="Operasi Aplikasi">Operasi Aplikasi</option>
+            <option value="Pengembangan">Pengembangan</option>
+            <option value="Pengujian">Pengujian</option>
+            <option value="Tata Kelola & Keamanan">Tata Kelola & Keamanan</option>
+          </select>
+        </div>
+        <div>
+          <label for="filter-jenjang" class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1">Filter Jenjang Kompetensi (A-Z)</label>
+          <select id="filter-jenjang"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-600 focus:outline-none">
+            <option value="ALL">Semua Jenjang</option>
+            <option value="Dasar / Pelaksana">Dasar / Pelaksana</option>
+            <option value="Lanjutan / Ahli">Lanjutan / Ahli</option>
+            <option value="Menengah / Penyelia">Menengah / Penyelia</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Results Count -->
+      <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-4">
+        <span id="kompetensi-count">Menampilkan 12 unit kompetensi</span>
+        <button type="button" id="reset-filter-btn" class="text-blue-700 dark:text-blue-400 font-semibold hover:underline cursor-pointer">
+          Reset Filter
+        </button>
+      </div>
+
+      <!-- Cards Grid -->
+      <div id="kompetensi-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- Populated dynamically by JavaScript -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SECTION 3: STORYTELLING INSTANSI PEMERINTAH ==================== -->
+  <section id="storytelling" class="py-14 sm:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="max-w-3xl mb-10">
+      <span class="text-xs font-bold uppercase tracking-wider text-blue-700 dark:text-blue-400">Studi Kasus Naratif</span>
+      <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-1">
+        Storytelling Implementasi di Instansi Pemerintah
+      </h2>
+      <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 mt-2">
+        Bagaimana keahlian pengembangan, pengujian, dan operasi aplikasi secara nyata menyelesaikan persoalan klasik birokrasi digital di Indonesia.
+      </p>
+    </div>
+
+    <div class="space-y-8">
+      <!-- Story 1 -->
+      <article class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden shadow-md">
+        <div class="bg-gradient-to-r from-blue-800 to-blue-600 px-6 py-4 text-white flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <span class="px-2.5 py-1 rounded-lg bg-white/20 text-xs font-bold">Kisah 01</span>
+            <h3 class="font-bold text-base sm:text-lg">Transformasi Aplikasi Pelayanan Data Terpadu dari Monolitik Rawan Down ke Arsitektur Modular & CI/CD</h3>
+          </div>
+          <span class="text-xs font-mono bg-blue-950/60 px-2.5 py-1 rounded-md">Skala: Portal Data Publik</span>
+        </div>
+
+        <div class="p-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="p-4 rounded-xl bg-rose-50/70 dark:bg-rose-950/20 border border-rose-200/70 dark:border-rose-900/50">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-rose-700 dark:text-rose-400 mb-2">1. Tantangan Awal</div>
+            <p class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+              Setiap kali jadwal rilis indikator strategis nasional tiba pukul 11.00 WIB, portal publik mengalami lonjakan 40.000 pengguna bersamaan. Aplikasi lama berbentuk monolitik tunggal di satu server fisik sehingga CPU mencapai 100%, database terkunci, dan masyarakat maupun jurnalis gagal mengunduh tabel data selama berjam-jam. Pembaruan kode pun harus dilakukan manual via FTP pada tengah malam.
+            </p>
+          </div>
+
+          <div class="p-4 rounded-xl bg-blue-50/70 dark:bg-blue-950/20 border border-blue-200/70 dark:border-blue-900/50">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-blue-700 dark:text-blue-400 mb-2">2. Intervensi Keahlian Digital</div>
+            <p class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+              Tim Pranata Komputer memecah modul unduhan publik dan modul input petugas menjadi layanan terpisah (<em>microservices</em>) berbasis API. Seluruh aplikasi dikemas dalam kontainer <strong>Docker</strong>, diuji bebannya menggunakan <strong>k6 Load Testing</strong> dengan simulasi 50.000 pengguna virtual sebelum rilis, serta dideploy melalui pipeline <strong>GitLab CI/CD</strong> dengan fitur <em>auto-scaling</em> dan caching Redis.
+            </p>
+          </div>
+
+          <div class="p-4 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/20 border border-emerald-200/70 dark:border-emerald-900/50">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 mb-2">3. Dampak Terukur</div>
+            <ul class="text-sm text-slate-700 dark:text-slate-300 space-y-2">
+              <li class="flex items-start gap-2"><span class="text-emerald-600 font-bold">✓</span> <span>Waktu muat halaman turun dari 14 detik menjadi <strong>&lt; 1,2 detik</strong> saat puncak rilis.</span></li>
+              <li class="flex items-start gap-2"><span class="text-emerald-600 font-bold">✓</span> <span>Zero-downtime deployment: pembaruan fitur berjalan otomatis tanpa mematikan layanan publik.</span></li>
+              <li class="flex items-start gap-2"><span class="text-emerald-600 font-bold">✓</span> <span>Ketersediaan layanan (SLA) meningkat menjadi <strong>99,95%</strong> sepanjang tahun.</span></li>
+            </ul>
+          </div>
+        </div>
+      </article>
+
+      <!-- Story 2 -->
+      <article class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden shadow-md">
+        <div class="bg-gradient-to-r from-emerald-800 to-teal-600 px-6 py-4 text-white flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <span class="px-2.5 py-1 rounded-lg bg-white/20 text-xs font-bold">Kisah 02</span>
+            <h3 class="font-bold text-base sm:text-lg">Menyelamatkan Portal Layanan Publik dari Celah Keamanan Sebelum Peluncuran Melalui DevSecOps & VAPT</h3>
+          </div>
+          <span class="text-xs font-mono bg-emerald-950/60 px-2.5 py-1 rounded-md">Fokus: Keamanan SPBE</span>
+        </div>
+
+        <div class="p-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="p-4 rounded-xl bg-rose-50/70 dark:bg-rose-950/20 border border-rose-200/70 dark:border-rose-900/50">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-rose-700 dark:text-rose-400 mb-2">1. Tantangan Awal</div>
+            <p class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+              Dua minggu menjelang peluncuran portal bantuan sosial dan layanan pengaduan warga yang menyimpan data NIK serta dokumen kependudukan, proyek dikejar tenggat waktu ketat. Pengujian keamanan sebelumnya hanya dilakukan secara formalitas menjelang akhir proyek sehingga berisiko tinggi terkena peretasan <em>Broken Object Level Authorization (BOLA)</em> dan kebocoran data pribadi.
+            </p>
+          </div>
+
+          <div class="p-4 rounded-xl bg-blue-50/70 dark:bg-blue-950/20 border border-blue-200/70 dark:border-blue-900/50">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-blue-700 dark:text-blue-400 mb-2">2. Intervensi Keahlian Digital</div>
+            <p class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+              Tim Pengembang, QA Engineer, dan <strong>CSIRT Instansi</strong> menerapkan pendekatan <em>Shift-Left Security</em>. Pemindaian kode statis (<strong>SAST</strong>) dipasang langsung di Git sehingga setiap <em>pull request</em> diperiksa otomatis terhadap standar <strong>OWASP Top 10</strong> dan Perban BSSN No. 4/2021. Tim QA dan CSIRT kemudian menjalankan <strong>VAPT</strong> pada lingkungan <em>Staging</em> dan menemukan 2 celah kritis IDOR pada endpoint API profil warga.
+            </p>
+          </div>
+
+          <div class="p-4 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/20 border border-emerald-200/70 dark:border-emerald-900/50">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 mb-2">3. Dampak Terukur</div>
+            <ul class="text-sm text-slate-700 dark:text-slate-300 space-y-2">
+              <li class="flex items-start gap-2"><span class="text-emerald-600 font-bold">✓</span> <span>Seluruh temuan kritis dan tinggi ditutup 100% sebelum aplikasi dibuka ke publik.</span></li>
+              <li class="flex items-start gap-2"><span class="text-emerald-600 font-bold">✓</span> <span>Penerapan validasi token JWT berlapis dan <em>rate limiting</em> pada API Gateway.</span></li>
+              <li class="flex items-start gap-2"><span class="text-emerald-600 font-bold">✓</span> <span>Lulus uji kelaikan keamanan siber SPBE tanpa insiden kebocoran data pasca-rilis.</span></li>
+            </ul>
+          </div>
+        </div>
+      </article>
+
+      <!-- Story 3 -->
+      <article class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden shadow-md">
+        <div class="bg-gradient-to-r from-slate-800 to-indigo-700 px-6 py-4 text-white flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <span class="px-2.5 py-1 rounded-lg bg-white/20 text-xs font-bold">Kisah 03</span>
+            <h3 class="font-bold text-base sm:text-lg">Integrasi Layanan Antar-Unit Kerja Tanpa Duplikasi Input Menggunakan API & SPLP</h3>
+          </div>
+          <span class="text-xs font-mono bg-indigo-950/60 px-2.5 py-1 rounded-md">Fokus: Interoperabilitas</span>
+        </div>
+
+        <div class="p-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="p-4 rounded-xl bg-rose-50/70 dark:bg-rose-950/20 border border-rose-200/70 dark:border-rose-900/50">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-rose-700 dark:text-rose-400 mb-2">1. Tantangan Awal</div>
+            <p class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+              Sebuah instansi memiliki 11 aplikasi berbeda milik masing-masing unit eselon II. Pelaku usaha dan operator daerah harus menginput profil kelembagaan yang sama berulang kali di 5 aplikasi terpisah. Ketika satu aplikasi bermasalah di malam hari, tim TI baru mengetahuinya keesokan pagi setelah menerima laporan keluhan via pesan instan.
+            </p>
+          </div>
+
+          <div class="p-4 rounded-xl bg-blue-50/70 dark:bg-blue-950/20 border border-blue-200/70 dark:border-blue-900/50">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-blue-700 dark:text-blue-400 mb-2">2. Intervensi Keahlian Digital</div>
+            <p class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+              Mengacu pada Arsitektur SPBE Nasional (Perpres 132/2022), tim pengembang merancang standar kontrak API (<strong>OpenAPI / Swagger</strong>) untuk pertukaran data induk melalui <strong>Sistem Penghubung Layanan Pemerintah (SPLP)</strong>. Pada sisi operasi, dipasang stack observabilitas (<strong>Prometheus, Grafana & OpenTelemetry</strong>) dengan peringatan otomatis ke kanal tim siaga 24/7.
+            </p>
+          </div>
+
+          <div class="p-4 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/20 border border-emerald-200/70 dark:border-emerald-900/50">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 mb-2">3. Dampak Terukur</div>
+            <ul class="text-sm text-slate-700 dark:text-slate-300 space-y-2">
+              <li class="flex items-start gap-2"><span class="text-emerald-600 font-bold">✓</span> <span>Prinsip <em>Single Source of Truth</em>: entri berulang berkurang hingga <strong>75%</strong>.</span></li>
+              <li class="flex items-start gap-2"><span class="text-emerald-600 font-bold">✓</span> <span><em>Mean Time to Detect (MTTD)</em> gangguan layanan menyusut dari 8 jam menjadi <strong>&lt; 2 menit</strong>.</span></li>
+              <li class="flex items-start gap-2"><span class="text-emerald-600 font-bold">✓</span> <span>Efisiensi anggaran pemeliharaan karena komponen autentikasi (SSO) dan API dipakai bersama.</span></li>
+            </ul>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ==================== SECTION 4: SIMULATOR DEVSECOPS & KESIAPAN RILIS ==================== -->
+  <section id="simulator" class="py-14 sm:py-20 bg-slate-100/80 dark:bg-slate-900/60 border-y border-slate-200 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="max-w-3xl mb-8">
+        <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">Alat Evaluasi Mandiri</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-1">
+          Simulator Kesiapan Rilis & Maturitas DevSecOps Instansi
+        </h2>
+        <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 mt-2">
+          Pilih skala layanan aplikasi pemerintah Anda dan centang praktik rekayasa, pengujian, serta operasional yang telah diterapkan untuk mendapatkan evaluasi kelayakan <em>Go-Live</em>.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <!-- Left Controls -->
+        <div id="simulator-controls" class="lg:col-span-7 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-md space-y-6">
+          <!-- Scale Selector -->
+          <div>
+            <label for="app-scale" class="block text-sm font-bold text-slate-900 dark:text-white mb-2">
+              1. Pilih Skala & Kritikalitas Aplikasi Pemerintahan
+            </label>
+            <select id="app-scale"
+              class="w-full px-4 py-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-semibold text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-600 focus:outline-none">
+              <option value="internal">Internal Unit Kerja / Perkantoran (Ambang Siap Rilis: 65%)</option>
+              <option value="daerah" selected>Layanan Publik Daerah / Sektoral (Ambang Siap Rilis: 75%)</option>
+              <option value="nasional">Layanan Nasional Kritis / Infrastruktur Vital (Ambang Siap Rilis: 85%)</option>
+            </select>
+          </div>
+
+          <!-- Checklist Practices -->
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-sm font-bold text-slate-900 dark:text-white">2. Centang Praktik yang Sudah Diterapkan Tim Anda</span>
+              <div class="flex gap-2 text-xs">
+                <button type="button" id="sim-check-all" class="text-blue-700 dark:text-blue-400 font-semibold hover:underline cursor-pointer">Pilih Semua</button>
+                <span class="text-slate-400">|</span>
+                <button type="button" id="sim-uncheck-all" class="text-slate-500 dark:text-slate-400 font-semibold hover:underline cursor-pointer">Kosongkan</button>
+              </div>
+            </div>
+
+            <div id="simulator-checklist" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Output / Assessment Card -->
+        <div class="lg:col-span-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-lg sticky top-24 space-y-5">
+          <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-4">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Hasil Penilaian Kesiapan</span>
+              <h3 id="sim-status-title" class="text-xl font-extrabold text-amber-600 dark:text-amber-400 mt-0.5">Perlu Perbaikan</h3>
+            </div>
+            <div class="text-right">
+              <span id="sim-score-text" class="text-3xl font-extrabold text-slate-900 dark:text-white">50%</span>
+              <span id="sim-threshold-text" class="block text-[11px] text-slate-500 dark:text-slate-400">Target: 75%</span>
+            </div>
+          </div>
+
+          <!-- Progress Bar -->
+          <div class="w-full h-3.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+            <div id="sim-progress-bar" class="h-full rounded-full bg-amber-500 transition-all duration-300" style="width: 50%"></div>
+          </div>
+
+          <!-- Pillar Sub-scores -->
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700">
+              <span class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400">Pengembangan</span>
+              <span id="subscore-dev" class="text-sm font-extrabold text-blue-700 dark:text-blue-400">0%</span>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700">
+              <span class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400">Pengujian & Sec</span>
+              <span id="subscore-qa" class="text-sm font-extrabold text-amber-600 dark:text-amber-400">0%</span>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700">
+              <span class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400">Operasi & SRE</span>
+              <span id="subscore-ops" class="text-sm font-extrabold text-emerald-600 dark:text-emerald-400">0%</span>
+            </div>
+          </div>
+
+          <!-- Priority Gaps & Recommendations -->
+          <div>
+            <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-2">
+              Rekomendasi Tindak Lanjut Prioritas:
+            </h4>
+            <ul id="sim-recommendations" class="space-y-2 text-xs sm:text-sm text-slate-700 dark:text-slate-300">
+              <!-- Populated dynamically -->
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SECTION 5: KUIS INTERAKTIF ==================== -->
+  <section id="kuis" class="py-14 sm:py-20 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center mb-8">
+      <span class="text-xs font-bold uppercase tracking-wider text-blue-700 dark:text-blue-400">Uji Pemahaman</span>
+      <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-1">
+        Kuis Interaktif Tata Kelola & Teknis Aplikasi SPBE
+      </h2>
+      <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 mt-2">
+        Jawab 5 pertanyaan berikut untuk menguji pemahaman Anda mengenai standar pengembangan, pengujian keamanan, dan operasi aplikasi pemerintah.
+      </p>
+    </div>
+
+    <div id="quiz-container" class="space-y-5">
+      <!-- Questions rendered by JS -->
+    </div>
+
+    <!-- Quiz Summary Banner -->
+    <div id="quiz-summary" class="mt-8 rounded-2xl border border-blue-200 dark:border-blue-900 bg-blue-50/80 dark:bg-blue-950/40 p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-wider text-blue-700 dark:text-blue-400">Skor Evaluasi Anda</span>
+        <p id="quiz-score-display" class="text-2xl font-extrabold text-slate-900 dark:text-white mt-0.5">
+          Terjawab: 0 / 5 soal (Skor: 0)
+        </p>
+        <p id="quiz-feedback-msg" class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1">
+          Klik salah satu pilihan jawaban pada setiap soal untuk melihat pembahasan berbasis regulasi.
+        </p>
+      </div>
+      <button type="button" id="reset-quiz-btn"
+        class="px-5 py-2.5 rounded-xl text-sm font-bold bg-blue-700 hover:bg-blue-800 text-white shadow-sm transition cursor-pointer shrink-0">
+        Ulangi Kuis
+      </button>
+    </div>
+  </section>
+
+  <!-- ==================== SECTION 6: REFERENSI RESMI & ANTI-HOAX ==================== -->
+  <section id="referensi" class="py-14 sm:py-20 bg-slate-900 text-slate-100 border-t border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-8">
+        <div>
+          <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-400">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+            </svg>
+            Sumber Terverifikasi • Anti-Halusinasi AI
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">
+            Daftar Regulasi & Standar Resmi Rujukan
+          </h2>
+          <p class="text-sm text-slate-300 mt-2 max-w-3xl">
+            Seluruh kerangka konseptual, istilah jabatan fungsional, dan praktik teknis pada halaman ini merujuk pada peraturan perundang-undangan Republik Indonesia serta standar rekayasa perangkat lunak internasional yang sah dan dapat diverifikasi.
+          </p>
+        </div>
+      </div>
+
+      <!-- References Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Ref 1 -->
+        <div class="p-5 rounded-2xl bg-slate-800/80 border border-slate-700/80 hover:border-blue-500/60 transition">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-blue-950 text-blue-300 border border-blue-800">Regulasi Nasional</span>
+            <span class="text-xs font-mono text-slate-400">JDIH Setneg / PANRB</span>
+          </div>
+          <h3 class="font-bold text-white text-base">1. Peraturan Presiden Nomor 95 Tahun 2018</h3>
+          <p class="text-xs font-semibold text-blue-300 mt-0.5">Tentang Sistem Pemerintahan Berbasis Elektronik (SPBE)</p>
+          <p class="text-xs sm:text-sm text-slate-300 mt-2 leading-relaxed">
+            Landasan hukum utama tata kelola SPBE, manajemen layanan SPBE, pembangunan aplikasi umum dan aplikasi khusus, Pusat Data Nasional (PDN), serta Sistem Penghubung Layanan Pemerintah (SPLP).
+          </p>
+        </div>
+
+        <!-- Ref 2 -->
+        <div class="p-5 rounded-2xl bg-slate-800/80 border border-slate-700/80 hover:border-blue-500/60 transition">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-blue-950 text-blue-300 border border-blue-800">Regulasi Nasional</span>
+            <span class="text-xs font-mono text-slate-400">JDIH Setneg / PANRB</span>
+          </div>
+          <h3 class="font-bold text-white text-base">2. Peraturan Presiden Nomor 132 Tahun 2022</h3>
+          <p class="text-xs font-semibold text-blue-300 mt-0.5">Tentang Arsitektur Sistem Pemerintahan Berbasis Elektronik Nasional</p>
+          <p class="text-xs sm:text-sm text-slate-300 mt-2 leading-relaxed">
+            Mengatur keterpaduan domain proses bisnis, data dan informasi, infrastruktur SPBE, aplikasi SPBE, keamanan SPBE, dan layanan SPBE untuk mencegah pembangunan aplikasi yang tumpang tindih (silo).
+          </p>
+        </div>
+
+        <!-- Ref 3 -->
+        <div class="p-5 rounded-2xl bg-slate-800/80 border border-slate-700/80 hover:border-blue-500/60 transition">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-emerald-950 text-emerald-300 border border-emerald-800">Jabatan Fungsional ASN</span>
+            <span class="text-xs font-mono text-slate-400">JDIH KemenPANRB</span>
+          </div>
+          <h3 class="font-bold text-white text-base">3. Peraturan Menteri PANRB Nomor 32 Tahun 2020</h3>
+          <p class="text-xs font-semibold text-emerald-300 mt-0.5">Tentang Jabatan Fungsional Pranata Komputer</p>
+          <p class="text-xs sm:text-sm text-slate-300 mt-2 leading-relaxed">
+            Menetapkan jenjang jabatan (Terampil hingga Penyelia; Ahli Pertama hingga Ahli Utama) serta butir kegiatan rekayasa sistem informasi, pengujian perangkat lunak, manajemen infrastruktur, dan operasional TI.
+          </p>
+        </div>
+
+        <!-- Ref 4 -->
+        <div class="p-5 rounded-2xl bg-slate-800/80 border border-slate-700/80 hover:border-blue-500/60 transition">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-emerald-950 text-emerald-300 border border-emerald-800">Standar Kompetensi Kerja</span>
+            <span class="text-xs font-mono text-slate-400">SKKNI Kemnaker</span>
+          </div>
+          <h3 class="font-bold text-white text-base">4. Keputusan Menteri Ketenagakerjaan Nomor 282 Tahun 2016</h3>
+          <p class="text-xs font-semibold text-emerald-300 mt-0.5">SKKNI Bidang Pemrograman Perangkat Lunak</p>
+          <p class="text-xs sm:text-sm text-slate-300 mt-2 leading-relaxed">
+            Rujukan unit kompetensi teknis pengembang perangkat lunak di Indonesia, mencakup penulisan kode sesuai kaidah, <em>debugging</em>, <em>unit testing</em>, <em>integration testing</em>, dokumentasi kode, hingga konfigurasi aplikasi.
+          </p>
+        </div>
+
+        <!-- Ref 5 -->
+        <div class="p-5 rounded-2xl bg-slate-800/80 border border-slate-700/80 hover:border-blue-500/60 transition">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-amber-950 text-amber-300 border border-amber-800">Keamanan Siber SPBE</span>
+            <span class="text-xs font-mono text-slate-400">JDIH BSSN</span>
+          </div>
+          <h3 class="font-bold text-white text-base">5. Peraturan BSSN Nomor 4 Tahun 2021</h3>
+          <p class="text-xs font-semibold text-amber-300 mt-0.5">Pedoman Manajemen Keamanan Informasi SPBE & Standar Teknis Keamanan SPBE</p>
+          <p class="text-xs sm:text-sm text-slate-300 mt-2 leading-relaxed">
+            Mewajibkan penerapan keamanan sejak tahap perancangan aplikasi (<em>secure SDLC</em>), pengujian kerentanan (<em>Vulnerability Assessment & Penetration Testing</em>), kriptografi, dan respons insiden siber.
+          </p>
+        </div>
+
+        <!-- Ref 6 -->
+        <div class="p-5 rounded-2xl bg-slate-800/80 border border-slate-700/80 hover:border-blue-500/60 transition">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-indigo-950 text-indigo-300 border border-indigo-800">Standar Internasional ISO</span>
+            <span class="text-xs font-mono text-slate-400">ISO / IEC</span>
+          </div>
+          <h3 class="font-bold text-white text-base">6. ISO/IEC 25010 (SQuaRE)</h3>
+          <p class="text-xs font-semibold text-indigo-300 mt-0.5">Systems and Software Quality Requirements and Evaluation</p>
+          <p class="text-xs sm:text-sm text-slate-300 mt-2 leading-relaxed">
+            Standar evaluasi kualitas produk perangkat lunak berdasarkan 8 karakteristik utama: kesesuaian fungsional, efisiensi kinerja, kompatibilitas, kebergunaan (<em>usability</em>), keandalan, keamanan, pemeliharaan, dan portabilitas.
+          </p>
+        </div>
+
+        <!-- Ref 7 -->
+        <div class="p-5 rounded-2xl bg-slate-800/80 border border-slate-700/80 hover:border-blue-500/60 transition">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-indigo-950 text-indigo-300 border border-indigo-800">Standar Internasional ISO</span>
+            <span class="text-xs font-mono text-slate-400">ISO / IEC</span>
+          </div>
+          <h3 class="font-bold text-white text-base">7. ISO/IEC 20000-1</h3>
+          <p class="text-xs font-semibold text-indigo-300 mt-0.5">Information Technology — Service Management</p>
+          <p class="text-xs sm:text-sm text-slate-300 mt-2 leading-relaxed">
+            Standar sistem manajemen layanan TI yang menjadi acuan operasional aplikasi pasca-rilis, pengelolaan tingkat layanan (SLA), manajemen perubahan (<em>change management</em>), serta penanganan insiden dan masalah.
+          </p>
+        </div>
+
+        <!-- Ref 8 -->
+        <div class="p-5 rounded-2xl bg-slate-800/80 border border-slate-700/80 hover:border-blue-500/60 transition">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-rose-950 text-rose-300 border border-rose-800">Standar Keamanan Aplikasi</span>
+            <span class="text-xs font-mono text-slate-400">OWASP Foundation</span>
+          </div>
+          <h3 class="font-bold text-white text-base">8. OWASP ASVS & OWASP Top 10</h3>
+          <p class="text-xs font-semibold text-rose-300 mt-0.5">Application Security Verification Standard & Top 10 Web/API Risks</p>
+          <p class="text-xs sm:text-sm text-slate-300 mt-2 leading-relaxed">
+            Kerangka verifikasi kontrol keamanan teknis bagi pengembang dan penguji aplikasi web maupun API untuk mencegah injeksi, kelemahan autentikasi, kontrol akses rusak, dan kesalahan konfigurasi keamanan.
+          </p>
+        </div>
+      </div>
+
+      <!-- Verification Disclaimer Box -->
+      <div class="mt-8 p-5 rounded-2xl bg-emerald-950/40 border border-emerald-700/60 flex items-start gap-3.5">
+        <svg class="w-6 h-6 text-emerald-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <div class="text-xs sm:text-sm text-emerald-100 leading-relaxed">
+          <strong class="text-emerald-300 block mb-1">Catatan Verifikasi Akurasi (Anti-Hoax & Anti-Halusinasi AI):</strong>
+          Seluruh nomor peraturan, tahun penetapan, judul regulasi, serta standar internasional yang tercantum di atas merupakan dokumen resmi yang berlaku dan dapat diverifikasi secara langsung melalui portal Jaringan Dokumentasi dan Informasi Hukum (JDIH) Kementerian Sekretariat Negara (<code>jdih.setneg.go.id</code>), JDIH Kementerian PANRB (<code>jdih.menpan.go.id</code>), JDIH BSSN (<code>jdih.bssn.go.id</code>), Kemnaker (<code>skkni.kemnaker.go.id</code>), serta laman resmi ISO (<code>iso.org</code>) dan OWASP (<code>owasp.org</code>).
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <footer class="mt-10 pt-6 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+        <p>Portal Edukasi Aspek Keahlian Digital SPBE • Pengembangan, Pengujian, dan Operasi Aplikasi</p>
+        <a href="#top" class="text-blue-400 hover:text-blue-300 font-semibold">Kembali ke Atas ↑</a>
+      </footer>
+    </div>
+  </section>
+
+  <!-- ==================== JAVASCRIPT APPLICATION LOGIC ==================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* ---------------------------------------------------------
+         1. THEME TOGGLE (DARK / LIGHT MODE WITH LOCALSTORAGE)
+      --------------------------------------------------------- */
+      const themeToggleBtn = document.getElementById('theme-toggle');
+      themeToggleBtn.addEventListener('click', () => {
+        const htmlEl = document.documentElement;
+        const isDark = htmlEl.classList.toggle('dark');
+        try {
+          localStorage.setItem('spbe_digital_theme', isDark ? 'dark' : 'light');
+        } catch (e) {
+          console.warn('Unable to save theme preference:', e);
+        }
+      });
+
+      /* ---------------------------------------------------------
+         2. MOBILE MENU TOGGLE
+      --------------------------------------------------------- */
+      const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+      const mobileMenu = document.getElementById('mobile-menu');
+      mobileMenuBtn.addEventListener('click', () => {
+        mobileMenu.classList.toggle('hidden');
+      });
+      document.querySelectorAll('.mobile-nav-link').forEach((link) => {
+        link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+      });
+
+      /* ---------------------------------------------------------
+         3. DATA & RENDERER FOR 5W + 1H INTERACTIVE TABS
+      --------------------------------------------------------- */
+      const data5W1H = {
+        what: {
+          badge: 'WHAT • DEFINISI & RUANG LINGKUP',
+          title: 'Apa Itu Keahlian Pengembangan, Pengujian, dan Operasi Aplikasi?',
+          summary:
+            'Keahlian digital inti dalam Siklus Hidup Pengembangan Perangkat Lunak (SDLC) pemerintahan yang memastikan aplikasi tidak sekadar selesai dikodekan, tetapi teruji kualitas dan keamanannya serta andal saat dioperasikan bagi publik.',
+          pillars: [
+            {
+              title: '1. Pengembangan Aplikasi (Software Engineering)',
+              color: 'blue',
+              items: [
+                'Perancangan arsitektur sistem modular, Clean Architecture, dan pemisahan layanan (Microservices / Modular Monolith).',
+                'Pengembangan Frontend responsif aksesibel (WCAG), Backend tangguh, serta aplikasi Mobile resmi pemerintah.',
+                'Perancangan antarmuka pemrograman aplikasi (REST/GraphQL API) berstandar OpenAPI untuk interoperabilitas lintas instansi.',
+                'Penerapan kontrol versi kode sumber terpusat (Git) dan standar pengkodean aman (OWASP Secure Coding).'
+              ]
+            },
+            {
+              title: '2. Pengujian Perangkat Lunak (QA & Security Testing)',
+              color: 'amber',
+              items: [
+                'Pengujian Fungsional: Unit Testing, Integration Testing, System Testing, dan User Acceptance Testing (UAT) bersama pemilik proses bisnis.',
+                'Pengujian Non-Fungsional: Performance Testing, Load & Stress Testing untuk memastikan ketahanan saat lonjakan trafik publik.',
+                'Pengujian Keamanan: Static Application Security Testing (SAST), Dynamic Testing (DAST), serta Vulnerability Assessment & Penetration Testing (VAPT).'
+              ]
+            },
+            {
+              title: '3. Operasi Aplikasi (DevSecOps & IT Operations)',
+              color: 'emerald',
+              items: [
+                'Otomasi integrasi dan pengiriman berkelanjutan (CI/CD Pipeline) serta pengemasan aplikasi berbasis kontainer (Docker/Kubernetes).',
+                'Pengelolaan infrastruktur komputasi awan pemerintah (PDN/PDNS) maupun on-premise secara terukur (Infrastructure as Code).',
+                'Observabilitas 24/7 (Logging, Metrics, Tracing), manajemen insiden berbasis ITIL v4 / ISO/IEC 20000-1, serta Site Reliability Engineering (SRE).'
+              ]
+            }
+          ]
+        },
+        why: {
+          badge: 'WHY • URGENSI STRATEGIS & TATA KELOLA',
+          title: 'Mengapa Tiga Keahlian Ini Krusial bagi Instansi Pemerintah?',
+          summary:
+            'Tanpa penguasaan utuh ketiga aspek ini, belanja TIK pemerintah berisiko menghasilkan ribuan aplikasi terpisah (silo) yang mudah diretas, sering down saat dibutuhkan warga, dan terbengkalai setelah serah terima proyek.',
+          pillars: [
+            {
+              title: 'Mencegah Pemborosan Anggaran & Aplikasi Silo',
+              color: 'blue',
+              items: [
+                'Mendukung amanat Perpres 95/2018 dan Perpres 132/2022 tentang Arsitektur SPBE Nasional agar instansi mengutamakan bagi pakai aplikasi dan data.',
+                'Menghindari ketergantungan mutlak pada pihak ketiga (vendor lock-in) karena tim internal memahami arsitektur, kode sumber, dan operasionalnya.'
+              ]
+            },
+            {
+              title: 'Menjamin Kepercayaan Publik & Perlindungan Data',
+              color: 'amber',
+              items: [
+                'Aplikasi layanan publik mengelola data kependudukan, perizinan, kesehatan, hingga keuangan negara yang menjadi target utama serangan siber.',
+                'Pengujian keamanan dan VAPT sebelum rilis mencegah kebocoran data pribadi dan perusakan tampilan situs (web defacement).'
+              ]
+            },
+            {
+              title: 'Keberlanjutan Layanan (Zero-Downtime & SLA Tinggi)',
+              color: 'emerald',
+              items: [
+                'Masyarakat membutuhkan akses layanan publik kapan saja tanpa terganggu pemeliharaan manual yang mematikan sistem.',
+                'Operasi berbasis observabilitas memungkinkan deteksi dini anomali sebelum gangguan dirasakan pengguna.'
+              ]
+            }
+          ]
+        },
+        who: {
+          badge: 'WHO • AKTOR, PERAN & KOLABORASI',
+          title: 'Siapa Saja Aktor Kunci dalam Ekosistem Aplikasi Pemerintahan?',
+          summary:
+            'Keberhasilan transformasi digital pemerintah menuntut kolaborasi lintas peran fungsional, unit bisnis, hingga pembina kebijakan nasional.',
+          pillars: [
+            {
+              title: 'Jabatan Fungsional Pranata Komputer (PermenPANRB 32/2020)',
+              color: 'blue',
+              items: [
+                'Pranata Komputer Terampil – Penyelia: Melaksanakan implementasi pemrograman, pengujian teknis unit/integrasi, serta pemantauan operasional rutin.',
+                'Pranata Komputer Ahli Pertama – Ahli Muda: Merancang modul aplikasi, menyusun skenario uji, mengelola pipeline CI/CD, dan menangani insiden tingkat lanjut.',
+                'Pranata Komputer Ahli Madya – Ahli Utama: Menetapkan arsitektur sistem enterprise, tata kelola kualitas/keamanan SPBE, dan strategi integrasi nasional.'
+              ]
+            },
+            {
+              title: 'Peran Spesialis Tim Digital & Keamanan',
+              color: 'amber',
+              items: [
+                'Software Engineer (Frontend, Backend, Mobile) & Database Administrator.',
+                'QA / Test Engineer & Security Tester untuk validasi kualitas ISO/IEC 25010 dan VAPT.',
+                'DevSecOps Engineer, Cloud/System Administrator, dan Tim CSIRT Instansi untuk respons insiden siber.'
+              ]
+            },
+            {
+              title: 'Pemilik Proses Bisnis & Instansi Pembina',
+              color: 'emerald',
+              items: [
+                'Unit Kerja Teknis / Product Owner: Menentukan kebutuhan layanan publik dan menandatangani Berita Acara UAT.',
+                'Kementerian PANRB (Koordinator Kebijakan & Arsitektur SPBE), Kementerian Komdigi (Infrastruktur PDN & SPLP), serta BSSN (Keamanan Siber SPBE).'
+              ]
+            }
+          ]
+        },
+        when: {
+          badge: 'WHEN • SIKLUS WAKTU PENERAPAN',
+          title: 'Kapan Setiap Keahlian Diterapkan Sepanjang Siklus Hidup Aplikasi?',
+          summary:
+            'Kualitas dan keamanan tidak ditambahkan di akhir proyek, melainkan melekat sejak hari pertama perencanaan hingga layanan dipensiunkan.',
+          pillars: [
+            {
+              title: 'Fase 1: Perencanaan, Analisis & Desain (Pra-Pengkodean)',
+              color: 'blue',
+              items: [
+                'Penyusunan dokumen arsitektur SPBE, pemodelan ancaman (Threat Modeling), serta perancangan spesifikasi API.',
+                'Penetapan kriteria penerimaan (Acceptance Criteria) dan target kapasitas pengguna sejak awal sprint.'
+              ]
+            },
+            {
+              title: 'Fase 2: Iterasi Pengembangan & Pengujian Berkelanjutan (CI)',
+              color: 'amber',
+              items: [
+                'Setiap hari/sprint (Agile/Scrum): Pengembang menulis kode beserta Unit Test otomatis.',
+                'Setiap kali kode digabungkan (Pull Request / Merge): Pipeline otomatis menjalankan SAST security scan dan Integration Test.',
+                'Menjelang Go-Live: Pelaksanaan UAT bersama unit teknis, Load Testing, dan VAPT oleh CSIRT/BSSN.'
+              ]
+            },
+            {
+              title: 'Fase 3: Peluncuran, Operasi 24/7 & Evaluasi Berkala',
+              color: 'emerald',
+              items: [
+                'Saat Rilis: Deployment bertahap (Blue-Green / Canary) tanpa mengganggu transaksi aktif.',
+                'Pasca-Rilis: Pemantauan real-time 24/7, penambalan kerentanan (patch management) rutin, dan audit keamanan berkala.'
+              ]
+            }
+          ]
+        },
+        where: {
+          badge: 'WHERE • EKOSISTEM & LINGKUNGAN IMPLEMENTASI',
+          title: 'Di Mana Pengembangan, Pengujian, dan Operasi Aplikasi Berlangsung?',
+          summary:
+            'Pemisahan lingkungan kerja dan pemanfaatan infrastruktur pemerintah bersama mencegah gangguan pada layanan produksi.',
+          pillars: [
+            {
+              title: 'Lingkungan Pengembangan Terpisah (Multi-Environment)',
+              color: 'blue',
+              items: [
+                'Development (Dev): Ruang kerja pengembang dan repositori kode terpusat (Git instansi/nasional) untuk eksperimen dan integrasi awal.',
+                'Staging / Pre-Production: Replika identik lingkungan produksi khusus untuk UAT, Load Testing, dan VAPT tanpa menyentuh data asli warga.',
+                'Production (Prod): Lingkungan aktif tempat masyarakat dan ASN mengakses layanan resmi secara langsung.'
+              ]
+            },
+            {
+              title: 'Infrastruktur Pusat Data & Jaringan Pemerintah',
+              color: 'amber',
+              items: [
+                'Pusat Data Nasional (PDN) / Pusat Data Nasional Sementara (PDNS) dan infrastruktur komputasi awan pemerintah yang tersertifikasi keamanan.',
+                'Jaringan Intra Pemerintah yang terenkripsi untuk komunikasi antar-instansi.'
+              ]
+            },
+            {
+              title: 'Ekosistem Layanan & Pertukaran Data Terpadu',
+              color: 'emerald',
+              items: [
+                'Sistem Penghubung Layanan Pemerintah (SPLP) sebagai gerbang integrasi API antar-kementerian/lembaga/pemda.',
+                'Portal Pelayanan Publik Terpadu dan SuperApp layanan pemerintah.'
+              ]
+            }
+          ]
+        },
+        how: {
+          badge: 'HOW • METODOLOGI & LANGKAH PRAKTIS',
+          title: 'Bagaimana Tata Cara Implementasi Standar di Instansi Pemerintah?',
+          summary:
+            'Penerapan standar industri yang diselaraskan dengan regulasi SPBE memastikan proses kerja terukur, terdokumentasi, dan dapat diaudit.',
+          pillars: [
+            {
+              title: '1. Standar Rekayasa & Pengkodean Aman',
+              color: 'blue',
+              items: [
+                'Gunakan Git branching strategy (misal: Trunk-Based Development atau GitFlow) dengan kewajiban Peer Code Review minimal 1 rekan.',
+                'Terapkan kontrol keamanan OWASP ASVS (validasi input, parameterisasi query SQL, manajemen sesi aman, dan enkripsi data sensitif).'
+              ]
+            },
+            {
+              title: '2. Otomasi Pipeline DevSecOps & Gerbang Kualitas',
+              color: 'amber',
+              items: [
+                'Bangun pipeline CI/CD yang memblokir rilis secara otomatis jika cakupan unit test turun atau ditemukan kerentanan kritis dari pemindai SAST/Dependency Check.',
+                'Dokumentasikan hasil UAT dan berita acara perbaikan temuan VAPT sebagai syarat administratif & teknis kelayakan Go-Live.'
+              ]
+            },
+            {
+              title: '3. Operasional Andal & Manajemen Insiden (ISO/IEC 20000-1)',
+              color: 'emerald',
+              items: [
+                'Terapkan Infrastructure as Code (Terraform/Ansible) dan orkestrasi kontainer agar pemulihan bencana (Disaster Recovery) dapat dilakukan dalam hitungan menit.',
+                'Sediakan dashboard observabilitas terpadu, SOP eskalasi insiden ke CSIRT/Service Desk, serta pencadangan data terenkripsi berkala (3-2-1 Backup Rule).'
+              ]
+            }
+          ]
+        }
+      };
+
+      const panel5W1H = document.getElementById('panel-5w1h');
+      const tabButtons = document.querySelectorAll('.tab-5w1h');
+
+      function render5W1H(key) {
+        const item = data5W1H[key];
+        if (!item) return;
+
+        const colorMap = {
+          blue: {
+            bg: 'bg-blue-50/70 dark:bg-blue-950/30',
+            border: 'border-blue-200 dark:border-blue-900/60',
+            title: 'text-blue-800 dark:text-blue-300',
+            dot: 'bg-blue-600'
+          },
+          amber: {
+            bg: 'bg-amber-50/70 dark:bg-amber-950/20',
+            border: 'border-amber-200 dark:border-amber-900/50',
+            title: 'text-amber-800 dark:text-amber-300',
+            dot: 'bg-amber-600'
+          },
+          emerald: {
+            bg: 'bg-emerald-50/70 dark:bg-emerald-950/30',
+            border: 'border-emerald-200 dark:border-emerald-900/60',
+            title: 'text-emerald-800 dark:text-emerald-300',
+            dot: 'bg-emerald-600'
+          }
+        };
+
+        const cardsHtml = item.pillars
+          .map((pillar) => {
+            const c = colorMap[pillar.color];
+            const listHtml = pillar.items
+              .map(
+                (li) => `
+                <li class="flex items-start gap-2.5 text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+                  <span class="w-1.5 h-1.5 rounded-full ${c.dot} mt-2 shrink-0"></span>
+                  <span>${li}</span>
+                </li>`
+              )
+              .join('');
+
+            return `
+              <div class="p-5 rounded-xl ${c.bg} border ${c.border}">
+                <h4 class="font-bold text-sm sm:text-base ${c.title} mb-3">${pillar.title}</h4>
+                <ul class="space-y-2.5">${listHtml}</ul>
+              </div>`;
+          })
+          .join('');
+
+        panel5W1H.innerHTML = `
+          <div class="space-y-6">
+            <div>
+              <span class="inline-block px-3 py-1 rounded-lg text-xs font-extrabold tracking-wider bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300">
+                ${item.badge}
+              </span>
+              <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white mt-2">
+                ${item.title}
+              </h3>
+              <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 mt-2 leading-relaxed">
+                ${item.summary}
+              </p>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+              ${cardsHtml}
+            </div>
+          </div>
+        `;
+      }
+
+      tabButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          tabButtons.forEach((b) => {
+            b.className =
+              'tab-5w1h px-4 py-2.5 rounded-xl text-sm font-bold transition cursor-pointer bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800';
+          });
+          btn.className =
+            'tab-5w1h px-4 py-2.5 rounded-xl text-sm font-bold transition cursor-pointer bg-blue-700 text-white shadow-sm';
+          render5W1H(btn.dataset.tab);
+        });
+      });
+
+      // Initial render
+      render5W1H('what');
+
+      /* ---------------------------------------------------------
+         4. COMPETENCY MATRIX & SEARCH / FILTER
+      --------------------------------------------------------- */
+      const competenciesData = [
+        {
+          code: 'SKKNI J.620100.017.02',
+          title: 'Mengimplementasikan Pemrograman Terstruktur & Berorientasi Objek',
+          fase: 'Pengembangan',
+          jenjang: 'Dasar / Pelaksana',
+          role: 'Pranata Komputer Terampil / Ahli Pertama',
+          desc: 'Menulis kode bersih, terstruktur, modular, dan mudah dipelihara sesuai spesifikasi desain serta standar penamaan instansi.'
+        },
+        {
+          code: 'SKKNI J.620100.023.02',
+          title: 'Membuat Dokumen Kode Program & Kontrak API (OpenAPI)',
+          fase: 'Pengembangan',
+          jenjang: 'Dasar / Pelaksana',
+          role: 'Software Engineer / Pranata Komputer Ahli Pertama',
+          desc: 'Menyusun dokumentasi teknis kode, skema basis data, serta spesifikasi endpoint REST API untuk integrasi via SPLP.'
+        },
+        {
+          code: 'SPBE-DEV-03',
+          title: 'Perancangan Arsitektur Microservices & Modular Sistem',
+          fase: 'Pengembangan',
+          jenjang: 'Lanjutan / Ahli',
+          role: 'Pranata Komputer Ahli Madya / System Architect',
+          desc: 'Merancang dekomposisi layanan skala besar agar terhindar dari ketergantungan monolitik dan mendukung skalabilitas horizontal.'
+        },
+        {
+          code: 'OWASP-ASVS-01',
+          title: 'Implementasi Pengkodean Aman (Secure Coding)',
+          fase: 'Tata Kelola & Keamanan',
+          jenjang: 'Menengah / Penyelia',
+          role: 'Software Engineer / Pranata Komputer Ahli Muda',
+          desc: 'Mencegah kerentanan injeksi SQL/XSS, kontrol akses rusak (IDOR), dan kebocoran kredensial sesuai OWASP Top 10 & Perban BSSN 4/2021.'
+        },
+        {
+          code: 'SKKNI J.620100.033.02',
+          title: 'Melaksanakan Pengujian Unit (Automated Unit Testing)',
+          fase: 'Pengujian',
+          jenjang: 'Dasar / Pelaksana',
+          role: 'Software Engineer / Pranata Komputer Terampil',
+          desc: 'Membangun skrip pengujian otomatis pada tingkat fungsi/komponen untuk memverifikasi logika bisnis sebelum integrasi kode.'
+        },
+        {
+          code: 'SKKNI J.620100.034.02',
+          title: 'Melaksanakan Pengujian Integrasi & User Acceptance Test (UAT)',
+          fase: 'Pengujian',
+          jenjang: 'Menengah / Penyelia',
+          role: 'QA Engineer / Pranata Komputer Ahli Muda',
+          desc: 'Memvalidasi alur transaksi antar-modul serta mendampingi unit kerja teknis dalam pengujian penerimaan pengguna.'
+        },
+        {
+          code: 'ISO-25010-PERF',
+          title: 'Pengujian Kinerja, Beban & Ketahanan (Load & Stress Testing)',
+          fase: 'Pengujian',
+          jenjang: 'Menengah / Penyelia',
+          role: 'Performance Tester / Pranata Komputer Ahli Muda',
+          desc: 'Mensimulasikan ribuan akses konkuren menggunakan JMeter/k6 untuk mengukur waktu respons dan kapasitas server sebelum rilis.'
+        },
+        {
+          code: 'BSSN-VAPT-02',
+          title: 'Pengujian Kerentanan & Penetrasi (SAST, DAST & VAPT)',
+          fase: 'Tata Kelola & Keamanan',
+          jenjang: 'Lanjutan / Ahli',
+          role: 'Security Engineer / Tim CSIRT Instansi',
+          desc: 'Mengidentifikasi celah keamanan aplikasi dan API secara otomatis maupun eksploratif sebelum aplikasi dibuka untuk publik.'
+        },
+        {
+          code: 'DEVOPS-CICD-01',
+          title: 'Otomasi Build, Test & Deployment (CI/CD Pipeline)',
+          fase: 'Operasi Aplikasi',
+          jenjang: 'Menengah / Penyelia',
+          role: 'DevSecOps Engineer / Pranata Komputer Ahli Muda',
+          desc: 'Mengonfigurasi pipeline otomatis dari repositori Git hingga lingkungan Staging/Production dengan mekanisme rollback cepat.'
+        },
+        {
+          code: 'OPS-CONT-02',
+          title: 'Containerization & Orkestrasi Layanan Cloud (PDN/PDNS)',
+          fase: 'Operasi Aplikasi',
+          jenjang: 'Lanjutan / Ahli',
+          role: 'Cloud Engineer / Pranata Komputer Ahli Madya',
+          desc: 'Mengelola paket aplikasi berbasis Docker/Kubernetes serta konfigurasi jaringan dan penyimpanan pada Pusat Data Nasional.'
+        },
+        {
+          code: 'ISO-20000-OBS',
+          title: 'Observabilitas 24/7, Logging & Manajemen Insiden (SRE)',
+          fase: 'Operasi Aplikasi',
+          jenjang: 'Menengah / Penyelia',
+          role: 'Site Reliability Engineer / System Administrator',
+          desc: 'Memantau metrik kesehatan sistem secara real-time, mengelola peringatan dini, dan menindaklanjuti insiden sesuai SLA.'
+        },
+        {
+          code: 'SPBE-GOV-04',
+          title: 'Audit Kualitas Perangkat Lunak & Tata Kelola Rilis SPBE',
+          fase: 'Tata Kelola & Keamanan',
+          jenjang: 'Lanjutan / Ahli',
+          role: 'Pranata Komputer Ahli Madya / Ahli Utama',
+          desc: 'Menetapkan standar mutu ISO/IEC 25010, evaluasi arsitektur SPBE, serta persetujuan kelayakan operasional layanan digital.'
+        }
+      ];
+
+      const searchInput = document.getElementById('search-kompetensi');
+      const filterFase = document.getElementById('filter-fase');
+      const filterJenjang = document.getElementById('filter-jenjang');
+      const gridContainer = document.getElementById('kompetensi-grid');
+      const countLabel = document.getElementById('kompetensi-count');
+      const resetFilterBtn = document.getElementById('reset-filter-btn');
+
+      function renderCompetencies() {
+        const query = searchInput.value.trim().toLowerCase();
+        const selectedFase = filterFase.value;
+        const selectedJenjang = filterJenjang.value;
+
+        const filtered = competenciesData.filter((item) => {
+          const matchesQuery =
+            !query ||
+            item.title.toLowerCase().includes(query) ||
+            item.desc.toLowerCase().includes(query) ||
+            item.code.toLowerCase().includes(query) ||
+            item.role.toLowerCase().includes(query);
+          const matchesFase = selectedFase === 'ALL' || item.fase === selectedFase;
+          const matchesJenjang = selectedJenjang === 'ALL' || item.jenjang === selectedJenjang;
+          return matchesQuery && matchesFase && matchesJenjang;
+        });
+
+        countLabel.textContent = `Menampilkan ${filtered.length} dari ${competenciesData.length} unit kompetensi`;
+
+        if (filtered.length === 0) {
+          gridContainer.innerHTML = `
+            <div class="col-span-full rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-8 text-center">
+              <p class="text-sm font-bold text-slate-700 dark:text-slate-300">Tidak ditemukan unit kompetensi yang sesuai filter.</p>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Coba gunakan kata kunci lain atau tekan tombol Reset Filter.</p>
+            </div>`;
+          return;
+        }
+
+        const badgeColor = {
+          Pengembangan: 'bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300',
+          Pengujian: 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300',
+          'Operasi Aplikasi': 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300',
+          'Tata Kelola & Keamanan': 'bg-purple-100 text-purple-800 dark:bg-purple-950 dark:text-purple-300'
+        };
+
+        gridContainer.innerHTML = filtered
+          .map(
+            (item) => `
+            <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-2.5">
+                  <span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold ${badgeColor[item.fase] || 'bg-slate-100 text-slate-700'}">
+                    ${item.fase}
+                  </span>
+                  <span class="text-[11px] font-mono text-slate-500 dark:text-slate-400">${item.code}</span>
+                </div>
+                <h3 class="font-bold text-slate-900 dark:text-white text-sm sm:text-base leading-snug">
+                  ${item.title}
+                </h3>
+                <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-2 leading-relaxed">
+                  ${item.desc}
+                </p>
+              </div>
+              <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 text-xs space-y-1">
+                <div class="flex justify-between">
+                  <span class="text-slate-500 dark:text-slate-400">Jenjang:</span>
+                  <span class="font-semibold text-slate-800 dark:text-slate-200">${item.jenjang}</span>
+                </div>
+                <div class="flex justify-between gap-2">
+                  <span class="text-slate-500 dark:text-slate-400 shrink-0">Peran:</span>
+                  <span class="font-semibold text-blue-700 dark:text-blue-400 text-right">${item.role}</span>
+                </div>
+              </div>
+            </div>`
+          )
+          .join('');
+      }
+
+      searchInput.addEventListener('input', renderCompetencies);
+      filterFase.addEventListener('change', renderCompetencies);
+      filterJenjang.addEventListener('change', renderCompetencies);
+      resetFilterBtn.addEventListener('click', () => {
+        searchInput.value = '';
+        filterFase.value = 'ALL';
+        filterJenjang.value = 'ALL';
+        renderCompetencies();
+      });
+
+      renderCompetencies();
+
+      /* ---------------------------------------------------------
+         5. DEVSECOPS & RELEASE READINESS SIMULATOR
+      --------------------------------------------------------- */
+      const simulatorPractices = [
+        {
+          id: 'git_vcs',
+          pillar: 'dev',
+          weight: 10,
+          label: 'Version Control Terpusat (Git) & Peer Code Review',
+          checked: true,
+          advice: 'Wajibkan penggunaan repositori Git terpusat dan tinjauan kode sebelum merge untuk mencegah kehilangan kode sumber.'
+        },
+        {
+          id: 'api_doc',
+          pillar: 'dev',
+          weight: 10,
+          label: 'Standar Kontrak API (OpenAPI) & Kesiapan SPLP',
+          checked: true,
+          advice: 'Dokumentasikan seluruh endpoint API dengan standar OpenAPI agar siap diintegrasikan melalui SPLP.'
+        },
+        {
+          id: 'secure_coding',
+          pillar: 'dev',
+          weight: 10,
+          label: 'Penerapan Standar Pengkodean Aman (OWASP ASVS)',
+          checked: false,
+          advice: 'Terapkan validasi input ketat, parameterisasi query, dan manajemen sesi aman sesuai OWASP ASVS.'
+        },
+        {
+          id: 'unit_test',
+          pillar: 'qa',
+          weight: 10,
+          label: 'Automated Unit & Integration Testing',
+          checked: true,
+          advice: 'Bangun skrip pengujian otomatis untuk fungsi inti guna mencegah regresi fitur saat pembaruan kode.'
+        },
+        {
+          id: 'uat_signoff',
+          pillar: 'qa',
+          weight: 10,
+          label: 'User Acceptance Testing (UAT) dengan Pemilik Proses Bisnis',
+          checked: true,
+          advice: 'Laksanakan UAT terstruktur bersama unit kerja teknis dan dokumentasikan Berita Acara persetujuan fitur.'
+        },
+        {
+          id: 'load_test',
+          pillar: 'qa',
+          weight: 10,
+          label: 'Performance & Load Testing (Simulasi Beban Puncak)',
+          checked: false,
+          advice: 'Jalankan uji beban (JMeter/k6) untuk memastikan aplikasi tidak lumpuh saat lonjakan akses masyarakat.'
+        },
+        {
+          id: 'sast_vapt',
+          pillar: 'qa',
+          weight: 15,
+          label: 'Pemindaian Keamanan (SAST/DAST) & VAPT Pra-Rilis',
+          checked: false,
+          advice: 'PRIORITAS KEAMANAN: Lakukan SAST di pipeline dan koordinasikan VAPT dengan CSIRT/BSSN sebelum Go-Live.'
+        },
+        {
+          id: 'cicd_pipe',
+          pillar: 'ops',
+          weight: 10,
+          label: 'Pipeline CI/CD Otomatis & Pemisahan Dev/Staging/Prod',
+          checked: true,
+          advice: 'Pisahkan lingkungan Staging dan Production serta otomatisasi deployment untuk mengurangi kesalahan manusia.'
+        },
+        {
+          id: 'obs_alert',
+          pillar: 'ops',
+          weight: 10,
+          label: 'Monitoring Real-Time, Centralized Logging & Alerting 24/7',
+          checked: false,
+          advice: 'Pasang stack observabilitas (metrics, logs, alerts) agar tim operasional segera mendeteksi gangguan.'
+        },
+        {
+          id: 'drp_backup',
+          pillar: 'ops',
+          weight: 5,
+          label: 'Rencana Pemulihan Bencana (DRP) & Backup Terenkripsi',
+          checked: false,
+          advice: 'Siapkan pencadangan otomatis terenkripsi dan uji simulasi pemulihan data secara berkala.'
+        }
+      ];
+
+      const checklistContainer = document.getElementById('simulator-checklist');
+      const appScaleSelect = document.getElementById('app-scale');
+      const simStatusTitle = document.getElementById('sim-status-title');
+      const simScoreText = document.getElementById('sim-score-text');
+      const simThresholdText = document.getElementById('sim-threshold-text');
+      const simProgressBar = document.getElementById('sim-progress-bar');
+      const subscoreDev = document.getElementById('subscore-dev');
+      const subscoreQa = document.getElementById('subscore-qa');
+      const subscoreOps = document.getElementById('subscore-ops');
+      const simRecommendations = document.getElementById('sim-recommendations');
+
+      function renderSimulatorChecklist() {
+        checklistContainer.innerHTML = simulatorPractices
+          .map(
+            (p) => `
+            <label for="chk-${p.id}" class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 hover:border-blue-500 dark:hover:border-blue-500 cursor-pointer transition">
+              <input id="chk-${p.id}" type="checkbox" data-id="${p.id}" ${p.checked ? 'checked' : ''}
+                class="sim-checkbox mt-0.5 w-4 h-4 rounded text-blue-600 focus:ring-blue-500 cursor-pointer" />
+              <div class="text-xs sm:text-sm">
+                <span class="font-semibold text-slate-800 dark:text-slate-100 block leading-snug">${p.label}</span>
+                <span class="text-[11px] text-slate-500 dark:text-slate-400">Bobot: ${p.weight}%</span>
+              </div>
+            </label>`
+          )
+          .join('');
+
+        document.querySelectorAll('.sim-checkbox').forEach((chk) => {
+          chk.addEventListener('change', (e) => {
+            const target = simulatorPractices.find((item) => item.id === e.target.dataset.id);
+            if (target) {
+              target.checked = e.target.checked;
+              updateSimulatorResult();
+            }
+          });
+        });
+      }
+
+      function updateSimulatorResult() {
+        const thresholds = { internal: 65, daerah: 75, nasional: 85 };
+        const scale = appScaleSelect.value;
+        const targetThreshold = thresholds[scale] || 75;
+
+        let totalScore = 0;
+        let devEarned = 0, devMax = 0;
+        let qaEarned = 0, qaMax = 0;
+        let opsEarned = 0, opsMax = 0;
+        const missing = [];
+
+        simulatorPractices.forEach((p) => {
+          if (p.pillar === 'dev') devMax += p.weight;
+          if (p.pillar === 'qa') qaMax += p.weight;
+          if (p.pillar === 'ops') opsMax += p.weight;
+
+          if (p.checked) {
+            totalScore += p.weight;
+            if (p.pillar === 'dev') devEarned += p.weight;
+            if (p.pillar === 'qa') qaEarned += p.weight;
+            if (p.pillar === 'ops') opsEarned += p.weight;
+          } else {
+            missing.push(p);
+          }
+        });
+
+        simScoreText.textContent = `${totalScore}%`;
+        simThresholdText.textContent = `Target: ${targetThreshold}%`;
+        simProgressBar.style.width = `${totalScore}%`;
+
+        subscoreDev.textContent = `${Math.round((devEarned / devMax) * 100)}%`;
+        subscoreQa.textContent = `${Math.round((qaEarned / qaMax) * 100)}%`;
+        subscoreOps.textContent = `${Math.round((opsEarned / opsMax) * 100)}%`;
+
+        const vaptChecked = simulatorPractices.find((p) => p.id === 'sast_vapt')?.checked;
+
+        if (totalScore >= targetThreshold && (scale === 'internal' || vaptChecked)) {
+          simStatusTitle.textContent = 'Siap Rilis (Go-Live)';
+          simStatusTitle.className = 'text-xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-0.5';
+          simProgressBar.className = 'h-full rounded-full bg-emerald-500 transition-all duration-300';
+        } else if (totalScore >= 50) {
+          simStatusTitle.textContent = 'Perlu Perbaikan';
+          simStatusTitle.className = 'text-xl font-extrabold text-amber-600 dark:text-amber-400 mt-0.5';
+          simProgressBar.className = 'h-full rounded-full bg-amber-500 transition-all duration-300';
+        } else {
+          simStatusTitle.textContent = 'Risiko Tinggi (Tunda Rilis)';
+          simStatusTitle.className = 'text-xl font-extrabold text-rose-600 dark:text-rose-400 mt-0.5';
+          simProgressBar.className = 'h-full rounded-full bg-rose-500 transition-all duration-300';
+        }
+
+        if (missing.length === 0) {
+          simRecommendations.innerHTML = `
+            <li class="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200 font-medium">
+              ✓ Luar biasa! Seluruh praktik rekayasa, pengujian keamanan, dan operasi telah terpenuhi. Pertahankan evaluasi berkala pasca-rilis.
+            </li>`;
+        } else {
+          // Sort missing by highest weight first
+          missing.sort((a, b) => b.weight - a.weight);
+          const topGaps = missing.slice(0, 4);
+          simRecommendations.innerHTML = topGaps
+            .map(
+              (m) => `
+              <li class="flex items-start gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700">
+                <span class="text-amber-600 dark:text-amber-400 font-bold shrink-0">!</span>
+                <span>${m.advice}</span>
+              </li>`
+            )
+            .join('');
+        }
+      }
+
+      appScaleSelect.addEventListener('change', updateSimulatorResult);
+      document.getElementById('sim-check-all').addEventListener('click', () => {
+        simulatorPractices.forEach((p) => (p.checked = true));
+        renderSimulatorChecklist();
+        updateSimulatorResult();
+      });
+      document.getElementById('sim-uncheck-all').addEventListener('click', () => {
+        simulatorPractices.forEach((p) => (p.checked = false));
+        renderSimulatorChecklist();
+        updateSimulatorResult();
+      });
+
+      renderSimulatorChecklist();
+      updateSimulatorResult();
+
+      /* ---------------------------------------------------------
+         6. INTERACTIVE QUIZ (5 MULTIPLE CHOICE QUESTIONS)
+      --------------------------------------------------------- */
+      const quizQuestions = [
+        {
+          q: '1. Regulasi manakah yang mengatur Arsitektur Sistem Pemerintahan Berbasis Elektronik (SPBE) Nasional untuk mencegah pembangunan aplikasi yang tumpang tindih (silo) antar-instansi?',
+          options: [
+            'Peraturan Presiden Nomor 132 Tahun 2022',
+            'Keputusan Menteri Ketenagakerjaan Nomor 282 Tahun 2016',
+            'Peraturan Menteri PANRB Nomor 32 Tahun 2020',
+            'ISO/IEC 25010'
+          ],
+          answer: 0,
+          explanation:
+            'Tepat! Peraturan Presiden Nomor 132 Tahun 2022 menetapkan Arsitektur SPBE Nasional sebagai pedoman keterpaduan proses bisnis, data, infrastruktur, aplikasi, keamanan, dan layanan SPBE.'
+        },
+        {
+          q: '2. Dalam siklus DevSecOps pemerintahan, pengujian keamanan kode statis secara otomatis (SAST) paling tepat dijalankan pada tahap apa?',
+          options: [
+            'Hanya setelah aplikasi diretas di lingkungan produksi',
+            'Setiap kali terjadi penggabungan kode (Pull Request / CI Pipeline) sebelum masuk ke produksi',
+            'Lima tahun sekali saat audit aset barang milik negara',
+            'Secara manual oleh pengguna masyarakat saat mengisi formulir publik'
+          ],
+          answer: 1,
+          explanation:
+            'Benar! Prinsip Shift-Left Security dalam DevSecOps menjalankan SAST secara otomatis di pipeline CI agar celah keamanan ditemukan sedini mungkin saat biaya perbaikannya masih sangat rendah.'
+        },
+        {
+          q: '3. Apa fungsi utama Sistem Penghubung Layanan Pemerintah (SPLP) dalam pengembangan aplikasi instansi pemerintah?',
+          options: [
+            'Menggantikan seluruh laptop pegawai dengan komputer mainframe',
+            'Menyediakan platform pertukaran data dan integrasi layanan antar-aplikasi SPBE secara terstandar dan aman',
+            'Menghapus kebutuhan pengujian UAT sebelum peluncuran aplikasi',
+            'Menyimpan kata sandi admin dalam bentuk teks biasa (plaintext)'
+          ],
+          answer: 1,
+          explanation:
+            'Tepat! Sesuai Perpres 95/2018, SPLP adalah perangkat integrasi/penghubung untuk melakukan pertukaran Layanan SPBE sehingga mencegah duplikasi input data.'
+        },
+        {
+          q: '4. Pengujian yang bertujuan mensimulasikan lonjakan ribuan pengguna secara bersamaan menjelang rilis data strategis nasional disebut...',
+          options: [
+            'Unit Testing',
+            'Performance & Load Testing',
+            'Peer Code Review',
+            'Backup Verification'
+          ],
+          answer: 1,
+          explanation:
+            'Benar! Performance & Load Testing mengukur waktu respons, throughput, serta batas ketahanan infrastruktur aplikasi di bawah beban trafik tinggi.'
+        },
+        {
+          q: '5. Standar internasional manakah yang menjadi acuan evaluasi kualitas produk perangkat lunak (seperti kesesuaian fungsional, keandalan, keamanan, dan pemeliharaan)?',
+          options: [
+            'ISO/IEC 25010 (SQuaRE)',
+            'Perpres Nomor 95 Tahun 2018',
+            'SKKNI Nomor 282 Tahun 2016',
+            'PermenPANRB Nomor 32 Tahun 2020'
+          ],
+          answer: 0,
+          explanation:
+            'Tepat! ISO/IEC 25010 (Systems and Software Quality Requirements and Evaluation) mendefinisikan model kualitas produk perangkat lunak yang digunakan luas sebagai rujukan evaluasi mutu aplikasi.'
+        }
+      ];
+
+      const quizContainer = document.getElementById('quiz-container');
+      const quizScoreDisplay = document.getElementById('quiz-score-display');
+      const quizFeedbackMsg = document.getElementById('quiz-feedback-msg');
+      const resetQuizBtn = document.getElementById('reset-quiz-btn');
+
+      let userAnswers = new Array(quizQuestions.length).fill(null);
+
+      function renderQuiz() {
+        quizContainer.innerHTML = quizQuestions
+          .map((item, qIdx) => {
+            const answeredIdx = userAnswers[qIdx];
+            const isAnswered = answeredIdx !== null;
+
+            const optionsHtml = item.options
+              .map((opt, optIdx) => {
+                let btnStyle =
+                  'border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/60 hover:border-blue-500 text-slate-800 dark:text-slate-200';
+
+                if (isAnswered) {
+                  if (optIdx === item.answer) {
+                    btnStyle =
+                      'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-900 dark:text-emerald-200 font-bold';
+                  } else if (optIdx === answeredIdx && optIdx !== item.answer) {
+                    btnStyle =
+                      'border-rose-500 bg-rose-50 dark:bg-rose-950/50 text-rose-900 dark:text-rose-200';
+                  } else {
+                    btnStyle =
+                      'border-slate-200 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-900/40 text-slate-400 dark:text-slate-500';
+                  }
+                }
+
+                return `
+                  <button type="button" data-q="${qIdx}" data-opt="${optIdx}" ${isAnswered ? 'disabled' : ''}
+                    class="quiz-opt-btn w-full text-left px-4 py-3 rounded-xl border text-xs sm:text-sm transition flex items-center gap-3 ${btnStyle} ${
+                  isAnswered ? 'cursor-default' : 'cursor-pointer'
+                }">
+                    <span class="w-6 h-6 rounded-lg border border-current flex items-center justify-center text-xs font-bold shrink-0">
+                      ${String.fromCharCode(65 + optIdx)}
+                    </span>
+                    <span>${opt}</span>
+                  </button>`;
+              })
+              .join('');
+
+            const explanationHtml = isAnswered
+              ? `<div class="mt-3 p-3.5 rounded-xl text-xs sm:text-sm leading-relaxed ${
+                  answeredIdx === item.answer
+                    ? 'bg-emerald-100/70 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800'
+                    : 'bg-amber-100/70 dark:bg-amber-950/40 text-amber-900 dark:text-amber-200 border border-amber-200 dark:border-amber-800'
+                }">
+                  <strong>${answeredIdx === item.answer ? '✓ Jawaban Tepat:' : 'ℹ Pembahasan:'}</strong> ${item.explanation}
+                </div>`
+              : '';
+
+            return `
+              <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-sm">
+                <h3 class="font-bold text-slate-900 dark:text-white text-sm sm:text-base mb-4 leading-snug">${item.q}</h3>
+                <div class="space-y-2.5">${optionsHtml}</div>
+                ${explanationHtml}
+              </div>`;
+          })
+          .join('');
+
+        document.querySelectorAll('.quiz-opt-btn').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            const qIndex = Number(e.currentTarget.dataset.q);
+            const optIndex = Number(e.currentTarget.dataset.opt);
+            if (userAnswers[qIndex] === null) {
+              userAnswers[qIndex] = optIndex;
+              renderQuiz();
+              updateQuizScore();
+            }
+          });
+        });
+      }
+
+      function updateQuizScore() {
+        const answeredCount = userAnswers.filter((a) => a !== null).length;
+        const correctCount = userAnswers.reduce((acc, ans, idx) => {
+          return ans === quizQuestions[idx].answer ? acc + 1 : acc;
+        }, 0);
+        const score = correctCount * 20;
+
+        quizScoreDisplay.textContent = `Terjawab: ${answeredCount} / ${quizQuestions.length} soal (Skor: ${score}/100)`;
+
+        if (answeredCount === quizQuestions.length) {
+          if (score >= 80) {
+            quizFeedbackMsg.textContent =
+              'Sangat Baik! Anda menguasai aspek tata kelola SPBE, rekayasa aman, pengujian, dan operasi aplikasi pemerintah.';
+          } else {
+            quizFeedbackMsg.textContent =
+              'Terima kasih telah menyelesaikan kuis. Tinjau kembali pembahasan di atas atau bagian 5W+1H untuk memperdalam pemahaman.';
+          }
+        }
+      }
+
+      resetQuizBtn.addEventListener('click', () => {
+        userAnswers = new Array(quizQuestions.length).fill(null);
+        quizFeedbackMsg.textContent =
+          'Klik salah satu pilihan jawaban pada setiap soal untuk melihat pembahasan berbasis regulasi.';
+        renderQuiz();
+        updateQuizScore();
+      });
+
+      renderQuiz();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1666 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Manajemen Risiko &amp; Kepatuhan Keamanan | Keahlian Digital ASN</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind Configuration for Dark Mode & Custom Theme -->
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            gov: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              500: '#2563eb',
+              600: '#1d4ed8',
+              700: '#1e40af',
+              800: '#1e3a8a',
+              900: '#0f172a',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Initialize Theme Immediately to Prevent Flash -->
+  <script>
+    (function() {
+      const savedTheme = localStorage.getItem('govsec-theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+    })();
+  </script>
+
+  <style>
+    /* Custom scrollbar & subtle animations */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.4);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(100, 116, 139, 0.65);
+    }
+    .glass-header {
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .fade-in {
+      animation: fadeIn 0.35s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 antialiased selection:bg-blue-600 selection:text-white">
+
+  <!-- ==================== STICKY HEADER & READING PROGRESS ==================== -->
+  <header class="sticky top-0 z-50 w-full bg-white/90 dark:bg-slate-900/90 glass-header border-b border-slate-200 dark:border-slate-800 shadow-sm transition-colors duration-200">
+    <!-- Reading Progress Bar -->
+    <div class="w-full h-1 bg-slate-200 dark:bg-slate-800 overflow-hidden">
+      <div id="reading-progress" class="h-full bg-gradient-to-r from-blue-600 via-indigo-500 to-emerald-500 w-0 transition-all duration-150"></div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        <!-- Brand / Title -->
+        <a href="#top" class="flex items-center gap-3 group focus:outline-none">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-700 to-indigo-700 text-white flex items-center justify-center shadow-md group-hover:scale-105 transition-transform">
+            <!-- Shield Check SVG -->
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
+            </svg>
+          </div>
+          <div class="flex flex-col">
+            <span class="text-xs font-semibold uppercase tracking-wider text-blue-600 dark:text-blue-400">Kompetensi Digital ASN</span>
+            <span class="font-bold text-sm sm:text-base text-slate-900 dark:text-white leading-tight">Manajemen Risiko &amp; Kepatuhan</span>
+          </div>
+        </a>
+
+        <!-- Desktop Navigation -->
+        <nav aria-label="Navigasi Utama" class="hidden lg:flex items-center gap-1">
+          <a href="#section-5w1h" class="nav-link px-3 py-2 rounded-lg text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-blue-600 dark:hover:text-blue-400 transition">5W+1H</a>
+          <a href="#section-regulasi" class="nav-link px-3 py-2 rounded-lg text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-blue-600 dark:hover:text-blue-400 transition">Peta Regulasi</a>
+          <a href="#section-storytelling" class="nav-link px-3 py-2 rounded-lg text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-blue-600 dark:hover:text-blue-400 transition">Storytelling Instansi</a>
+          <a href="#section-simulator" class="nav-link px-3 py-2 rounded-lg text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-blue-600 dark:hover:text-blue-400 transition">Simulator Audit</a>
+          <a href="#section-kuis" class="nav-link px-3 py-2 rounded-lg text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-blue-600 dark:hover:text-blue-400 transition">Kuis</a>
+          <a href="#section-referensi" class="nav-link px-3 py-2 rounded-lg text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-blue-600 dark:hover:text-blue-400 transition">Referensi</a>
+        </nav>
+
+        <!-- Actions: Theme Toggle & Mobile Menu Button -->
+        <div class="flex items-center gap-2">
+          <button id="theme-toggle" type="button" aria-label="Ubah Mode Gelap atau Terang" class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100/80 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition flex items-center gap-2 text-xs font-semibold">
+            <!-- Sun Icon (shown in dark mode) -->
+            <svg id="icon-sun" class="w-5 h-5 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" />
+            </svg>
+            <!-- Moon Icon (shown in light mode) -->
+            <svg id="icon-moon" class="w-5 h-5 block dark:hidden text-slate-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z" />
+            </svg>
+            <span class="hidden sm:inline" id="theme-label">Mode</span>
+          </button>
+
+          <!-- Mobile Hamburger -->
+          <button id="mobile-menu-btn" type="button" aria-label="Buka Menu Navigasi" class="lg:hidden p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Navigation Drawer -->
+      <div id="mobile-menu" class="hidden lg:hidden pb-4 pt-2 border-t border-slate-200 dark:border-slate-800 space-y-1">
+        <a href="#section-5w1h" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-blue-50 dark:hover:bg-slate-800">1. Bedah 5W+1H</a>
+        <a href="#section-regulasi" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-blue-50 dark:hover:bg-slate-800">2. Peta Regulasi &amp; Kerangka</a>
+        <a href="#section-storytelling" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-blue-50 dark:hover:bg-slate-800">3. Storytelling Implementasi</a>
+        <a href="#section-simulator" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-blue-50 dark:hover:bg-slate-800">4. Simulator Risiko &amp; Kepatuhan</a>
+        <a href="#section-kuis" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-blue-50 dark:hover:bg-slate-800">5. Kuis Uji Pemahaman</a>
+        <a href="#section-referensi" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-blue-50 dark:hover:bg-slate-800">6. Referensi Resmi (Anti-Hoax)</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== HERO SECTION & EXECUTIVE SUMMARY ==================== -->
+  <main id="top">
+    <section class="relative overflow-hidden bg-gradient-to-b from-blue-50/90 via-white to-slate-50 dark:from-slate-900 dark:via-slate-950 dark:to-slate-950 pt-10 pb-16 sm:pt-16 sm:pb-20 border-b border-slate-200 dark:border-slate-800">
+      <!-- Decorative Background Blobs -->
+      <div aria-hidden="true" class="pointer-events-none absolute -top-24 right-0 w-96 h-96 rounded-full bg-blue-500/10 dark:bg-blue-500/15 blur-3xl"></div>
+      <div aria-hidden="true" class="pointer-events-none absolute top-40 -left-24 w-80 h-80 rounded-full bg-emerald-500/10 dark:bg-indigo-500/15 blur-3xl"></div>
+
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
+        <!-- Badge -->
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-100/80 dark:bg-blue-950/80 border border-blue-200 dark:border-blue-800 text-blue-800 dark:text-blue-300 text-xs font-semibold mb-6">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span>SPBE &bull; Satu Data Indonesia &bull; Pelindungan Data Pribadi (UU PDP)</span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+          <div class="lg:col-span-7 space-y-6">
+            <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-[1.15]">
+              Aspek Keahlian Digital: <br class="hidden sm:inline" />
+              <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-indigo-600 dark:from-blue-400 dark:to-emerald-400">
+                Manajemen Risiko &amp; Kepatuhan Keamanan
+              </span>
+            </h1>
+            <p class="text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed max-w-2xl">
+              Panduan komprehensif bagi Aparatur Sipil Negara (ASN), Tim Koordinasi SPBE, dan pengelola layanan digital pemerintah untuk mengidentifikasi ancaman siber, memitigasi kerentanan sistem, serta memastikan kepatuhan hukum terhadap regulasi keamanan informasi dan pelindungan data warga negara.
+            </p>
+
+            <!-- Action CTAs -->
+            <div class="flex flex-wrap items-center gap-3 pt-2">
+              <a href="#section-5w1h" class="px-5 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm shadow-lg shadow-blue-600/20 transition flex items-center gap-2">
+                <span>Mulai Eksplorasi 5W+1H</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" /></svg>
+              </a>
+              <a href="#section-simulator" class="px-5 py-3 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 font-semibold text-sm border border-slate-200 dark:border-slate-700 shadow-sm transition">
+                Coba Simulator Risiko
+              </a>
+            </div>
+          </div>
+
+          <!-- Executive Summary Card -->
+          <div class="lg:col-span-5">
+            <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-xl shadow-slate-200/50 dark:shadow-none space-y-5">
+              <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-4">
+                <div>
+                  <h2 class="text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Ringkasan Eksekutif</h2>
+                  <p class="text-base font-bold text-slate-900 dark:text-white mt-0.5">Pilar Strategis Pemerintahan Digital</p>
+                </div>
+                <span class="px-2.5 py-1 rounded-lg bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 text-xs font-mono font-semibold">GRC Gov</span>
+              </div>
+
+              <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                Dalam ekosistem <strong>Sistem Pemerintahan Berbasis Elektronik (SPBE)</strong> dan <strong>Satu Data Indonesia (SDI)</strong>, interoperabilitas layanan meningkatkan efisiensi birokrasi sekaligus memperluas permukaan serangan siber (<em>attack surface</em>). Keamanan tidak lagi sekadar urusan teknis firewall, melainkan tata kelola <strong>GRC (Governance, Risk, and Compliance)</strong> yang melekat sejak perencanaan sistem.
+              </p>
+
+              <!-- 3 Key Metrics / Pillars -->
+              <div class="grid grid-cols-3 gap-3 pt-1">
+                <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-100 dark:border-slate-700/70 text-center">
+                  <div class="text-lg sm:text-xl font-extrabold text-blue-600 dark:text-blue-400">72 Jam</div>
+                  <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 leading-tight">Batas Wajib Notifikasi Insiden UU PDP</div>
+                </div>
+                <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-100 dark:border-slate-700/70 text-center">
+                  <div class="text-lg sm:text-xl font-extrabold text-indigo-600 dark:text-indigo-400">1x / Thn</div>
+                  <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 leading-tight">Minimal Siklus Manajemen Risiko SPBE</div>
+                </div>
+                <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-100 dark:border-slate-700/70 text-center">
+                  <div class="text-lg sm:text-xl font-extrabold text-emerald-600 dark:text-emerald-400">5 Area</div>
+                  <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 leading-tight">Evaluasi Kepatuhan Indeks KAMI BSSN</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 1: INTERACTIVE 5W+1H ==================== -->
+    <section id="section-5w1h" class="py-16 sm:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="max-w-3xl mb-10">
+        <span class="text-xs font-bold uppercase tracking-widest text-blue-600 dark:text-blue-400">01 &bull; Fondasi Konseptual &amp; Operasional</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-2">
+          Bedah Lengkap 5W + 1H Manajemen Risiko &amp; Kepatuhan Keamanan
+        </h2>
+        <p class="text-slate-600 dark:text-slate-300 mt-3 text-sm sm:text-base">
+          Pilih setiap dimensi di bawah ini untuk memahami definisi teknis, urgensi hukum, pembagian peran RACI di instansi pemerintah, siklus waktu, titik kritis infrastruktur, hingga metodologi penerapannya.
+        </p>
+      </div>
+
+      <!-- 5W+1H Interactive Tab Buttons -->
+      <div role="tablist" aria-label="Navigasi 5W+1H" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 mb-6">
+        <button type="button" role="tab" aria-selected="true" data-tab="what" class="tab-5w1h-btn active-tab p-3.5 rounded-xl border text-left transition-all focus:outline-none">
+          <div class="text-xs font-mono font-bold uppercase opacity-75">WHAT</div>
+          <div class="font-bold text-sm mt-0.5">Apa Itu?</div>
+        </button>
+        <button type="button" role="tab" aria-selected="false" data-tab="why" class="tab-5w1h-btn p-3.5 rounded-xl border text-left transition-all focus:outline-none">
+          <div class="text-xs font-mono font-bold uppercase opacity-75">WHY</div>
+          <div class="font-bold text-sm mt-0.5">Mengapa Krusial?</div>
+        </button>
+        <button type="button" role="tab" aria-selected="false" data-tab="who" class="tab-5w1h-btn p-3.5 rounded-xl border text-left transition-all focus:outline-none">
+          <div class="text-xs font-mono font-bold uppercase opacity-75">WHO</div>
+          <div class="font-bold text-sm mt-0.5">Siapa Berperan?</div>
+        </button>
+        <button type="button" role="tab" aria-selected="false" data-tab="when" class="tab-5w1h-btn p-3.5 rounded-xl border text-left transition-all focus:outline-none">
+          <div class="text-xs font-mono font-bold uppercase opacity-75">WHEN</div>
+          <div class="font-bold text-sm mt-0.5">Kapan Dilakukan?</div>
+        </button>
+        <button type="button" role="tab" aria-selected="false" data-tab="where" class="tab-5w1h-btn p-3.5 rounded-xl border text-left transition-all focus:outline-none">
+          <div class="text-xs font-mono font-bold uppercase opacity-75">WHERE</div>
+          <div class="font-bold text-sm mt-0.5">Di Mana Diterapkan?</div>
+        </button>
+        <button type="button" role="tab" aria-selected="false" data-tab="how" class="tab-5w1h-btn p-3.5 rounded-xl border text-left transition-all focus:outline-none">
+          <div class="text-xs font-mono font-bold uppercase opacity-75">HOW</div>
+          <div class="font-bold text-sm mt-0.5">Bagaimana Caranya?</div>
+        </button>
+      </div>
+
+      <!-- 5W+1H Dynamic Content Container -->
+      <div id="tab-5w1h-panel" class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm transition-all">
+        <!-- Content rendered dynamically via JavaScript -->
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 2: FILTERABLE REGULATION & FRAMEWORK MATRIX ==================== -->
+    <section id="section-regulasi" class="py-16 sm:py-20 bg-slate-100/70 dark:bg-slate-900/50 border-y border-slate-200 dark:border-slate-800">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
+          <div class="max-w-2xl">
+            <span class="text-xs font-bold uppercase tracking-widest text-indigo-600 dark:text-indigo-400">02 &bull; Landasan Yuridis &amp; Standar Teknis</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-2">
+              Matriks Regulasi Nasional &amp; Kerangka Kerja Internasional
+            </h2>
+            <p class="text-slate-600 dark:text-slate-300 mt-2 text-sm sm:text-base">
+              Gunakan pencarian atau filter kategori untuk membandingkan mandat regulasi resmi Pemerintah Indonesia dan standar praktik terbaik global.
+            </p>
+          </div>
+
+          <!-- Search & Filter Controls -->
+          <div class="flex flex-col sm:flex-row gap-3 w-full lg:w-auto">
+            <div class="relative flex-1 sm:w-64">
+              <input type="text" id="reg-search" placeholder="Cari regulasi, pasal, topik..." aria-label="Cari Regulasi" class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" /></svg>
+            </div>
+            <select id="reg-category" aria-label="Filter Kategori Regulasi" class="px-4 py-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <option value="all">Semua Kategori</option>
+              <option value="Tata Kelola & Risiko SPBE">Tata Kelola &amp; Risiko SPBE</option>
+              <option value="Keamanan Siber & Teknis">Keamanan Siber &amp; Teknis</option>
+              <option value="Pelindungan Data & Siber">Pelindungan Data &amp; Hukum Siber</option>
+              <option value="Standar Internasional">Standar Internasional</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Responsive Table Card -->
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-700 text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                  <th class="py-4 px-5">Regulasi / Standar</th>
+                  <th class="py-4 px-5">Kategori</th>
+                  <th class="py-4 px-5">Mandat Utama &amp; Ruang Lingkup</th>
+                  <th class="py-4 px-5">Kewajiban Kunci Instansi</th>
+                </tr>
+              </thead>
+              <tbody id="reg-table-body" class="divide-y divide-slate-200 dark:divide-slate-800 text-sm">
+                <!-- Populated dynamically via JavaScript -->
+              </tbody>
+            </table>
+          </div>
+          <div id="reg-empty-state" class="hidden p-8 text-center text-slate-500 dark:text-slate-400 text-sm">
+            Tidak ditemukan regulasi atau kerangka kerja yang cocok dengan kata kunci pencarian Anda.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 3: INTERACTIVE GOVERNMENT STORYTELLING ==================== -->
+    <section id="section-storytelling" class="py-16 sm:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="max-w-3xl mb-10">
+        <span class="text-xs font-bold uppercase tracking-widest text-emerald-600 dark:text-emerald-400">03 &bull; Studi Kasus Lapangan Birokrasi</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-2">
+          Storytelling Implementasi di Instansi Pemerintah
+        </h2>
+        <p class="text-slate-600 dark:text-slate-300 mt-3 text-sm sm:text-base">
+          Bagaimana teori manajemen risiko dan kepatuhan regulasi bekerja di dunia nyata pemerintahan? Telusuri dua skenario cerita interaktif di bawah ini langkah demi langkah.
+        </p>
+      </div>
+
+      <!-- Scenario Selector Buttons -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
+        <button type="button" id="btn-story-1" class="story-selector active-story p-5 rounded-2xl border-2 text-left transition-all flex items-start gap-4">
+          <div class="w-12 h-12 rounded-xl bg-blue-100 dark:bg-blue-900/60 text-blue-700 dark:text-blue-300 flex items-center justify-center shrink-0 font-bold text-lg">
+            01
+          </div>
+          <div>
+            <span class="inline-block px-2.5 py-0.5 rounded-md bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300 text-xs font-semibold mb-1">Preventif &amp; Kepatuhan UU PDP</span>
+            <h3 class="font-bold text-base sm:text-lg text-slate-900 dark:text-white">Operasi Perisai Bansos &amp; Data Warga</h3>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1">
+              Dinas Sosial &amp; Bappeda Kabupaten mengamankan integrasi API data kemiskinan sebelum peluncuran portal terpadu.
+            </p>
+          </div>
+        </button>
+
+        <button type="button" id="btn-story-2" class="story-selector p-5 rounded-2xl border-2 text-left transition-all flex items-start gap-4">
+          <div class="w-12 h-12 rounded-xl bg-rose-100 dark:bg-rose-900/60 text-rose-700 dark:text-rose-300 flex items-center justify-center shrink-0 font-bold text-lg">
+            02
+          </div>
+          <div>
+            <span class="inline-block px-2.5 py-0.5 rounded-md bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300 text-xs font-semibold mb-1">Respons Insiden &amp; Pemulihan Krisis</span>
+            <h3 class="font-bold text-base sm:text-lg text-slate-900 dark:text-white">Simulasi Krisis Ransomware &amp; Pemulihan Layanan</h3>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1">
+              Aksi cepat CSIRT Instansi mengisolasi serangan, memulihkan cadangan terisolasi, dan memenuhi batas notifikasi 72 jam.
+            </p>
+          </div>
+        </button>
+      </div>
+
+      <!-- Interactive Story Reader Card -->
+      <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-lg overflow-hidden">
+        <!-- Story Top Bar & Step Stepper -->
+        <div class="bg-slate-50 dark:bg-slate-800/70 px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <span id="story-badge" class="text-xs font-mono font-semibold text-blue-600 dark:text-blue-400">SKENARIO 1</span>
+            <h3 id="story-title" class="text-lg font-bold text-slate-900 dark:text-white">Operasi Perisai Bansos &amp; Data Warga</h3>
+          </div>
+          <!-- Step Dots / Pills -->
+          <div id="story-stepper" class="flex items-center gap-2 flex-wrap">
+            <!-- Step buttons generated by JS -->
+          </div>
+        </div>
+
+        <!-- Story Body -->
+        <div id="story-content" class="p-6 sm:p-8 fade-in">
+          <!-- Populated dynamically via JS -->
+        </div>
+
+        <!-- Story Navigation Footer -->
+        <div class="px-6 py-4 bg-slate-50 dark:bg-slate-800/40 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between">
+          <button type="button" id="story-prev" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed transition">
+            &larr; Babak Sebelumnya
+          </button>
+          <span id="story-progress-text" class="text-xs font-mono font-semibold text-slate-500 dark:text-slate-400">Babak 1 dari 5</span>
+          <button type="button" id="story-next" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm disabled:opacity-40 disabled:cursor-not-allowed transition">
+            Babak Selanjutnya &rarr;
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 4: INTERACTIVE RISK & COMPLIANCE SIMULATOR ==================== -->
+    <section id="section-simulator" class="py-16 sm:py-20 bg-slate-100/70 dark:bg-slate-900/50 border-y border-slate-200 dark:border-slate-800">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-3xl mb-10">
+          <span class="text-xs font-bold uppercase tracking-widest text-amber-600 dark:text-amber-400">04 &bull; Laboratorium Praktik ASN</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-2">
+            Simulator Matriks Risiko SPBE &amp; Audit Kesiapan Kepatuhan
+          </h2>
+          <p class="text-slate-600 dark:text-slate-300 mt-3 text-sm sm:text-base">
+            Simulasikan penilaian besaran risiko mengacu pada <strong>PermenPANRB No. 5 Tahun 2020</strong> (Matriks 5&times;5) sekaligus ukur tingkat kesiapan kepatuhan instansi Anda terhadap <strong>Indeks KAMI BSSN</strong> &amp; <strong>UU PDP</strong>.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+          <!-- LEFT: Risk Calculator & 5x5 Heatmap -->
+          <div class="lg:col-span-7 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-6">
+            <div class="border-b border-slate-100 dark:border-slate-800 pb-4">
+              <h3 class="text-lg font-bold text-slate-900 dark:text-white">A. Kalkulator Besaran Risiko SPBE (5&times;5)</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Pilih skenario aset layanan publik dan sesuaikan tingkat kemungkinan serta dampaknya.</p>
+            </div>
+
+            <!-- Scenario Preset Dropdown -->
+            <div>
+              <label for="sim-asset" class="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-2">Pilih Skenario Aset / Risiko Layanan Digital</label>
+              <select id="sim-asset" class="w-full p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <option value="0">1. Kebocoran Database NIK &amp; Rekening Penerima Bantuan Sosial via API</option>
+                <option value="1">2. Serangan Ransomware pada Server Sistem Informasi Kepegawaian (SIMPEG)</option>
+                <option value="2">3. Web Defacement &amp; DDoS pada Portal Berita Resmi Pemerintah Daerah</option>
+                <option value="3">4. Penyalahgunaan Hak Akses Admin (Insider Threat) pada Sistem Perizinan</option>
+              </select>
+            </div>
+
+            <!-- Sliders: Likelihood & Impact -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+                <div class="flex justify-between items-center mb-2">
+                  <label for="slider-likelihood" class="text-xs font-bold text-slate-700 dark:text-slate-200">Kemungkinan (Likelihood)</label>
+                  <span id="val-likelihood" class="px-2 py-0.5 rounded bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300 font-mono text-xs font-bold">4 - Sering Terjadi</span>
+                </div>
+                <input type="range" id="slider-likelihood" min="1" max="5" value="4" class="w-full accent-blue-600 cursor-pointer" />
+                <div class="flex justify-between text-[10px] text-slate-400 mt-1 font-mono">
+                  <span>1: Jarang</span><span>2: Kecil</span><span>3: Sedang</span><span>4: Sering</span><span>5: Hampir Pasti</span>
+                </div>
+              </div>
+
+              <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+                <div class="flex justify-between items-center mb-2">
+                  <label for="slider-impact" class="text-xs font-bold text-slate-700 dark:text-slate-200">Dampak (Impact)</label>
+                  <span id="val-impact" class="px-2 py-0.5 rounded bg-indigo-100 dark:bg-indigo-900 text-indigo-700 dark:text-indigo-300 font-mono text-xs font-bold">5 - Sangat Signifikan</span>
+                </div>
+                <input type="range" id="slider-impact" min="1" max="5" value="5" class="w-full accent-indigo-600 cursor-pointer" />
+                <div class="flex justify-between text-[10px] text-slate-400 mt-1 font-mono">
+                  <span>1: Tidak Sig.</span><span>2: Kurang</span><span>3: Cukup</span><span>4: Signifikan</span><span>5: Sangat Sig.</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Interactive 5x5 Matrix Grid + Result Box -->
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
+              <!-- 5x5 Matrix Visualization -->
+              <div class="md:col-span-6">
+                <div class="text-[11px] font-bold text-center text-slate-500 dark:text-slate-400 mb-1.5">Peta Analisis Risiko SPBE (5&times;5)</div>
+                <div id="risk-matrix-grid" class="grid grid-cols-5 gap-1 p-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                  <!-- 25 cells rendered via JS -->
+                </div>
+                <div class="flex justify-between text-[10px] text-slate-400 mt-1 px-1">
+                  <span>&uarr; Kemungkinan (1-5)</span>
+                  <span>Dampak (1-5) &rarr;</span>
+                </div>
+              </div>
+
+              <!-- Calculated Output & Standard Mitigation -->
+              <div class="md:col-span-6 space-y-3">
+                <div id="risk-result-box" class="p-4 rounded-xl border transition-all">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold uppercase tracking-wider opacity-80">Besaran Risiko SPBE</span>
+                    <span id="risk-score-badge" class="text-xl font-extrabold font-mono">20 / 25</span>
+                  </div>
+                  <div id="risk-level-text" class="text-lg font-extrabold mt-1">SANGAT TINGGI (Kritis)</div>
+                  <p id="risk-action-policy" class="text-xs mt-1.5 leading-relaxed opacity-90"></p>
+                </div>
+
+                <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700">
+                  <div class="text-xs font-bold text-slate-800 dark:text-slate-200 mb-1">Rekomendasi Kontrol (ISO 27001 &amp; PerBSSN 4/2021):</div>
+                  <p id="risk-mitigation-detail" class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed"></p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- RIGHT: Compliance Readiness Checklist -->
+          <div class="lg:col-span-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-sm flex flex-col justify-between space-y-6">
+            <div class="space-y-4">
+              <div class="border-b border-slate-100 dark:border-slate-800 pb-4">
+                <h3 class="text-lg font-bold text-slate-900 dark:text-white">B. Cek Kesiapan Kepatuhan Instansi</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Centang indikator yang telah diterapkan di unit kerja/instansi Anda.</p>
+              </div>
+
+              <div id="compliance-checklist" class="space-y-2.5">
+                <!-- Checkboxes generated via JS -->
+              </div>
+            </div>
+
+            <!-- Compliance Score Meter -->
+            <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">Skor Kesiapan Kepatuhan</span>
+                <span id="compliance-percent" class="text-lg font-extrabold font-mono text-blue-600 dark:text-blue-400">0%</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+                <div id="compliance-bar" class="h-full bg-blue-600 transition-all duration-300 w-0"></div>
+              </div>
+              <p id="compliance-status-msg" class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                Pilih indikator di atas untuk menilai status kesiapan tata kelola keamanan instansi Anda.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 5: INTERACTIVE QUIZ ==================== -->
+    <section id="section-kuis" class="py-16 sm:py-20 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-2xl mx-auto mb-10">
+        <span class="text-xs font-bold uppercase tracking-widest text-purple-600 dark:text-purple-400">05 &bull; Evaluasi Kompetensi Mandiri</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-2">
+          Kuis Uji Pemahaman Manajemen Risiko &amp; Kepatuhan
+        </h2>
+        <p class="text-slate-600 dark:text-slate-300 mt-2 text-sm sm:text-base">
+          Uji pemahaman Anda melalui 5 soal studi kasus regulasi dan praktik keamanan SPBE. Setiap jawaban disertai dasar hukum resmi.
+        </p>
+      </div>
+
+      <div id="quiz-container" class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-md space-y-6">
+        <!-- Rendered dynamically by JS -->
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 6: VERIFIED OFFICIAL REFERENCES ==================== -->
+    <section id="section-referensi" class="py-16 sm:py-20 bg-slate-900 text-slate-200 border-t border-slate-800">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10 border-b border-slate-800 pb-6">
+          <div>
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-950 border border-emerald-800 text-emerald-300 text-xs font-semibold mb-3">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+              <span>Verifikasi Faktual &bull; Bebas Halusinasi AI</span>
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-white">
+              Sumber Referensi Resmi &amp; Regulasi Negara
+            </h2>
+            <p class="text-slate-400 mt-2 text-sm max-w-2xl">
+              Seluruh materi, matriks risiko, batas waktu notifikasi, dan prosedur audit pada halaman ini merujuk langsung pada peraturan perundang-undangan Republik Indonesia serta standar internasional yang terverifikasi berikut ini.
+            </p>
+          </div>
+          <button type="button" id="copy-citations-btn" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-white transition flex items-center gap-2 self-start md:self-auto">
+            <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.666 3.888A2.25 2.25 0 0013.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 01-.75.75H9a.75.75 0 01-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 01-2.25 2.25H6.75A2.25 2.25 0 014.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 011.927-.184" /></svg>
+            <span id="copy-citations-label">Salin Daftar Pustaka</span>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="references-grid">
+          <!-- Populated by JavaScript -->
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="bg-slate-950 text-slate-400 py-8 border-t border-slate-900 text-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div>
+        <span class="font-semibold text-slate-200">Modul Literasi &amp; Keahlian Digital Pemerintahan</span> &mdash; Manajemen Risiko &amp; Kepatuhan Keamanan SPBE.
+      </div>
+      <div class="text-slate-500">
+        Disusun mengacu pada regulasi BSSN, KemenPANRB, Kemenkomdigi, dan Standar ISO/NIST.
+      </div>
+    </div>
+  </footer>
+
+  <!-- Custom Notification Toast (Replaces alert()) -->
+  <div id="toast-notification" role="status" aria-live="polite" class="fixed bottom-5 right-5 z-50 hidden items-center gap-3 px-4 py-3 rounded-xl bg-slate-900 dark:bg-slate-800 text-white border border-slate-700 shadow-2xl text-xs font-medium transition-all">
+    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+    <span id="toast-message">Daftar pustaka berhasil disalin ke papan klip!</span>
+  </div>
+
+  <!-- ==================== APPLICATION LOGIC (JAVASCRIPT) ==================== -->
+  <script>
+    // =========================================================================
+    // 1. DATA REPOSITORY (5W+1H, REGULATIONS, STORYTELLING, SIMULATOR, QUIZ, REFS)
+    // =========================================================================
+
+    const data5W1H = {
+      what: {
+        tag: "WHAT &bull; DEFINISI & RUANG LINGKUP",
+        title: "Apa Itu Manajemen Risiko & Kepatuhan Keamanan Digital?",
+        summary: "Dua pilar saling melengkapi yang memastikan sistem elektronik pemerintah tangguh menghadapi serangan siber sekaligus sah secara hukum dan tata kelola.",
+        cards: [
+          {
+            subtitle: "1. Manajemen Risiko Keamanan Informasi",
+            badge: "ISO/IEC 27005 & PermenPANRB 5/2020",
+            points: [
+              "<strong>Identifikasi Aset & Ancaman (Threat):</strong> Memetakan aplikasi layanan publik, basis data warga, API, serta potensi ancaman seperti ransomware, phishing, DDoS, atau penyalahgunaan wewenang.",
+              "<strong>Analisis Kerentanan (Vulnerability):</strong> Menemukan celah teknis (misalnya SQL Injection, IDOR, konfigurasi server lemah) maupun celah prosedural sebelum dieksploitasi.",
+              "<strong>Penilaian Dampak & Mitigasi:</strong> Menghitung kemungkinan dikali dampak terhadap layanan publik, lalu menerapkan kontrol teknis (enkripsi, MFA, WAF) dan administratif untuk menekan risiko ke batas toleransi (<em>risk appetite</em>)."
+            ]
+          },
+          {
+            subtitle: "2. Kepatuhan Keamanan (Security Compliance)",
+            badge: "UU PDP, Perpres SPBE & PerBSSN",
+            points: [
+              "<strong>Kepatuhan Hukum (Legal Compliance):</strong> Memenuhi mandat undang-undang seperti UU No. 27 Tahun 2022 (UU PDP) terkait persetujuan pemrosesan data, hak subjek data, dan notifikasi kebocoran.",
+              "<strong>Kepatuhan Standar Teknis:</strong> Mengikuti standar kriptografi, manajemen akses, pencatatan log audit (logging), dan keamanan aplikasi sesuai Peraturan BSSN No. 4 Tahun 2021.",
+              "<strong>Evaluasi & Audit Kematangan:</strong> Pengukuran berkala menggunakan instrumen <strong>Indeks KAMI (Keamanan Informasi)</strong> BSSN dan audit keamanan SPBE."
+            ]
+          }
+        ],
+        keyTakeaway: "Intinya: Manajemen Risiko menjawab 'Ancaman apa yang paling berbahaya bagi layanan kita dan bagaimana menguranginya?', sedangkan Kepatuhan menjawab 'Apakah langkah perlindungan kita sudah memenuhi aturan hukum dan standar negara?'"
+      },
+      why: {
+        tag: "WHY &bull; URGENSI & DAMPAK STRATEGIS",
+        title: "Mengapa Manajemen Risiko & Kepatuhan Mutlak bagi Instansi Pemerintah?",
+        summary: "Kegagalan mengelola risiko siber di sektor publik berdampak langsung pada lumpuhnya pelayanan masyarakat, kerugian keuangan negara, hingga konsekuensi hukum.",
+        cards: [
+          {
+            subtitle: "1. Mencegah Kebocoran Data Pribadi Warga",
+            badge: "Mandat UU No. 27 Tahun 2022",
+            points: [
+              "Instansi pemerintah mengelola data sensitif (NIK, biometrik, riwayat kesehatan, kondisi ekonomi penerima bansos). Kebocoran data berisiko memicu penipuan identitas dan kejahatan finansial terhadap warga.",
+              "<strong>Sanksi Hukum Tegas (Pasal 57–67 UU PDP):</strong> Pengendali data dapat dikenai sanksi administratif berupa peringatan tertulis, penghentian sementara pemrosesan, hingga denda administratif paling tinggi 2% dari pendapatan/penerimaan tahunan (untuk korporasi/entitas terkait), serta sanksi pidana bagi penyalahgunaan data pribadi."
+            ]
+          },
+          {
+            subtitle: "2. Menjaga Keberlangsungan Layanan Publik (Business Continuity)",
+            badge: "Ketahanan Operasional",
+            points: [
+              "Serangan <em>ransomware</em> atau kelumpuhan pusat data dapat menghentikan layanan vital seperti pendaftaran rumah sakit, administrasi kependudukan, perizinan berusaha, dan pencairan bantuan sosial.",
+              "Manajemen risiko mewajibkan adanya <em>Business Continuity Plan (BCP)</em> dan <em>Disaster Recovery Plan (DRP)</em> agar waktu pemulihan (RTO/RPO) tetap terukur saat krisis."
+            ]
+          },
+          {
+            subtitle: "3. Menjaga Kepercayaan Publik & Integritas SPBE",
+            badge: "Reputasi & Indeks SPBE Nasional",
+            points: [
+              "Transformasi digital gagal jika masyarakat takut menggunakan aplikasi pemerintah karena rawan diretas.",
+              "Kepatuhan keamanan informasi menjadi indikator penilaian utama dalam evaluasi SPBE nasional dan reformasi birokrasi."
+            ]
+          }
+        ],
+        keyTakeaway: "Biaya pencegahan melalui manajemen risiko sejak awal jauh lebih murah dibandingkan biaya pemulihan insiden, investigasi forensik, dan pemulihan reputasi instansi."
+      },
+      who: {
+        tag: "WHO &bull; AKTOR & TATA KELOLA RACI",
+        title: "Siapa Saja yang Bertanggung Jawab? (Matriks Peran Instansi)",
+        summary: "Keamanan informasi adalah tanggung jawab kolektif lintas unit kerja, bukan semata-mata beban tim IT atau Pranata Komputer.",
+        cards: [
+          {
+            subtitle: "1. Tingkat Pimpinan & Pengarah Kebijakan",
+            badge: "Accountable (A)",
+            points: [
+              "<strong>Pimpinan Instansi (Menteri/Kepala Lembaga/Kepala Daerah):</strong> Pemilik risiko tertinggi (<em>Risk Owner</em>) yang menetapkan kebijakan keamanan SPBE dan menyetujui anggaran mitigasi.",
+              "<strong>Tim Koordinasi SPBE Instansi (Sekretaris Daerah / Sekretaris Jenderal):</strong> Mengoordinasikan penerapan manajemen risiko SPBE lintas unit kerja."
+            ]
+          },
+          {
+            subtitle: "2. Tingkat Pelaksana Teknis & Pelindungan Data",
+            badge: "Responsible (R)",
+            points: [
+              "<strong>Unit Pengelola TIK / Koordinator Keamanan Informasi (CISO Instansi):</strong> Melaksanakan penilaian risiko teknis, pengamanan infrastruktur, dan mengoperasikan CSIRT (Tim Tanggap Insiden Siber).",
+              "<strong>Pejabat Pelindung Data Pribadi (DPO - Pasal 53 UU PDP):</strong> Mengawasi kepatuhan UU PDP, memberikan saran DPIA (<em>Data Protection Impact Assessment</em>), dan menjadi penghubung dengan otoritas PDP.",
+              "<strong>Walidata & Produsen Data (Satu Data Indonesia):</strong> Menjamin klasifikasi tingkat kerahasiaan data dan hak akses pertukaran data."
+            ]
+          },
+          {
+            subtitle: "3. Tingkat Pengawasan & Pembina Eksternal",
+            badge: "Consulted & Informed (C/I)",
+            points: [
+              "<strong>APIP (Inspektorat Jenderal / Inspektorat Daerah):</strong> Melakukan audit internal kepatuhan manajemen risiko dan meninjau efektivitas kontrol.",
+              "<strong>BSSN & Kemenkomdigi:</strong> Pembina keamanan siber nasional (Indeks KAMI, CSIRT nasional, standar teknis) dan penyelenggara infrastruktur SPBE (PDN)."
+            ]
+          }
+        ],
+        keyTakeaway: "Tanpa penetapan Pejabat DPO dan pemilik risiko (Risk Owner) yang jelas di setiap unit layanan, celah keamanan sering terabaikan karena saling lempar tanggung jawab."
+      },
+      when: {
+        tag: "WHEN &bull; SIKLUS WAKTU & BATAS KRITIS",
+        title: "Kapan Manajemen Risiko & Kepatuhan Dilaksanakan?",
+        summary: "Dilaksanakan secara siklikal dan berkelanjutan di sepanjang siklus hidup sistem maupun saat terjadi insiden darurat.",
+        cards: [
+          {
+            subtitle: "1. Sebelum & Selama Pengembangan Sistem (Security by Design)",
+            badge: "Fase SDLC",
+            points: [
+              "<strong>Perencanaan & Desain:</strong> Melakukan penilaian risiko awal dan <em>Data Protection Impact Assessment (DPIA)</em> (UU PDP Pasal 34) sebelum aplikasi dibangun atau diintegrasikan.",
+              "<strong>Sebelum Peluncuran (Pre-Production):</strong> Wajib lulus uji kerentanan (<em>Vulnerability Assessment & Penetration Testing / VAPT</em>) dan verifikasi konfigurasi aman sebelum rilis ke publik."
+            ]
+          },
+          {
+            subtitle: "2. Siklus Periodik Tahunan & Semesteran",
+            badge: "PermenPANRB No. 5/2020 & PerBSSN No. 4/2021",
+            points: [
+              "<strong>Minimal 1 Kali dalam Setahun:</strong> Penyusunan profil risiko SPBE, rencana penanganan risiko, dan evaluasi mandiri Indeks KAMI.",
+              "<strong>Pemantauan Triwulanan / Semesteran:</strong> Reviu berkala atas efektivitas mitigasi risiko dan pembaruan <em>patch</em> keamanan sistem."
+            ]
+          },
+          {
+            subtitle: "3. Saat Terjadi Insiden Siber (Batas Waktu Hukum)",
+            badge: "UU PDP Pasal 46 (3x24 Jam)",
+            points: [
+              "<strong>Maksimal 3 &times; 24 Jam (72 Jam):</strong> Apabila terjadi kegagalan pelindungan data pribadi (kebocoran data), Pengendali Data Pribadi wajib menyampaikan pemberitahuan tertulis kepada Subjek Data Pribadi dan Lembaga Penyelenggara PDP sejak diketahui.",
+              "<strong>Segera (Real-time):</strong> Pelaporan insiden siber ke Gov-CSIRT / BSSN untuk bantuan penanganan teknis dan mitigasi eskalasi."
+            ]
+          }
+        ],
+        keyTakeaway: "Ingat angka emas 3x24 jam (72 jam): menunda atau menyembunyikan kebocoran data justru memperberat pelanggaran hukum berdasarkan Pasal 46 UU PDP."
+      },
+      where: {
+        tag: "WHERE &bull; LOKUS & TITIK KRITIS INFRASTRUKTUR",
+        title: "Di Mana Titik Kritis Penerapan Kontrol Keamanan?",
+        summary: "Pendekatan pertahanan berlapis (Defense in Depth) diterapkan pada seluruh ekosistem SPBE dari pusat data hingga meja kerja pegawai.",
+        cards: [
+          {
+            subtitle: "1. Pusat Data & Komputasi Awan (PDN / Server Instansi)",
+            badge: "Infrastruktur Inti",
+            points: [
+              "Pengamanan fisik ruang server, segmentasi jaringan (VLAN/DMZ), enkripsi penyimpanan (<em>encryption at-rest</em>), serta pencadangan terisolasi (<em>offline/immutable backup</em>)."
+            ]
+          },
+          {
+            subtitle: "2. Aplikasi Layanan Publik & API Penghubung (SPLP)",
+            badge: "Lapisan Aplikasi & Integrasi",
+            points: [
+              "Penerapan protokol TLS 1.3 (<em>encryption in-transit</em>), autentikasi API yang ketat (OAuth 2.0 / mTLS), validasi input untuk mencegah SQLi/XSS, serta penerapan Web Application Firewall (WAF)."
+            ]
+          },
+          {
+            subtitle: "3. Jaringan Intra Pemerintah & Perangkat Pengguna (Endpoint)",
+            badge: "Akses & Perangkat Kerja",
+            points: [
+              "Enkripsi jalur komunikasi antarinstansi, kewajiban <em>Multi-Factor Authentication (MFA)</em> untuk seluruh akun admin, Endpoint Detection & Response (EDR), serta larangan menggunakan perangkat pribadi yang tidak terproteksi untuk mengakses database sensitif."
+            ]
+          },
+          {
+            subtitle: "4. Proses Kerja, Dokumen & Sumber Daya Manusia",
+            badge: "Lapisan Non-Teknis",
+            points: [
+              "Perjanjian kerahasiaan (NDA) dengan vendor pengembang aplikasi, SOP penghapusan data yang sudah habis masa retensinya, serta pelatihan kesadaran keamanan siber (<em>security awareness</em>) bagi seluruh ASN."
+            ]
+          }
+        ],
+        keyTakeaway: "Keamanan rantai sistem ditentukan oleh mata rantai terlemahnya—sering kali bukan server utama, melainkan kredensial admin tanpa MFA atau API pihak ketiga yang tidak diaudit."
+      },
+      how: {
+        tag: "HOW &bull; METODOLOGI & LANGKAH SISTEMATIS",
+        title: "Bagaimana Langkah Implementasinya? (Alur 5 Tahap Standar)",
+        summary: "Mengintegrasikan alur Manajemen Risiko SPBE (PermenPANRB No. 5/2020) dengan siklus PDCA ISO/IEC 27001:2022.",
+        cards: [
+          {
+            subtitle: "Tahap 1 & 2: Penetapan Konteks & Identifikasi Risiko",
+            badge: "Plan (Perencanaan)",
+            points: [
+              "<strong>Penetapan Konteks:</strong> Menentukan ruang lingkup sistem/layanan, pemangku kepentingan, dan kriteria kemungkinan serta dampak (skala 1–5).",
+              "<strong>Identifikasi Risiko:</strong> Menyusun Daftar Risiko (<em>Risk Register</em>) yang mencakup Kejadian Risiko, Penyebab (ancaman & kerentanan), serta Dampak potensial."
+            ]
+          },
+          {
+            subtitle: "Tahap 3: Analisis & Evaluasi Risiko",
+            badge: "Assessment (Penilaian)",
+            points: [
+              "Menghitung <strong>Besaran Risiko = Level Kemungkinan &times; Level Dampak</strong> (skor 1 hingga 25).",
+              "Memetakan hasil ke dalam 5 kategori level risiko (Sangat Rendah, Rendah, Sedang, Tinggi, Sangat Tinggi) untuk menentukan prioritas penanganan."
+            ]
+          },
+          {
+            subtitle: "Tahap 4: Penanganan / Mitigasi Risiko",
+            badge: "Do (Implementasi Kontrol)",
+            points: [
+              "Memilih opsi penanganan: <strong>Mengurangi Risiko</strong> (memasang kontrol keamanan teknis/administratif), <strong>Menghindari Risiko</strong> (menghentikan fitur berisiko ekstrem), <strong>Membagi Risiko</strong> (klausul SLA/asuransi dengan penyedia layanan), atau <strong>Menerima Risiko</strong> (jika berada di bawah selera risiko dan disetujui Pimpinan)."
+            ]
+          },
+          {
+            subtitle: "Tahap 5: Pemantauan, Reviu & Audit Kepatuhan",
+            badge: "Check & Act (Evaluasi Berkelanjutan)",
+            points: [
+              "Memantau efektivitas kontrol melalui log SIEM, melakukan <em>Penetration Testing</em> berkala, mengisi evaluasi <strong>Indeks KAMI BSSN</strong>, serta menindaklanjuti temuan audit APIP dan BSSN."
+            ]
+          }
+        ],
+        keyTakeaway: "Dokumen Risk Register bukan sekadar syarat administratif untuk digugurkan setahun sekali, melainkan kompas prioritas anggaran dan teknis keamanan instansi."
+      }
+    };
+
+    const regulationsData = [
+      {
+        name: "Perpres No. 95 Tahun 2018",
+        category: "Tata Kelola & Risiko SPBE",
+        scope: "Sistem Pemerintahan Berbasis Elektronik (SPBE) — Mengatur tata kelola, manajemen risiko SPBE, keamanan SPBE, dan audit TIK.",
+        obligation: "Setiap instansi pusat dan pemerintah daerah wajib menerapkan manajemen risiko dan keamanan SPBE yang menjamin kerahasiaan, keutuhan, ketersediaan, keaslian, dan kenirsangkalan sumber daya terkait data dan informasi."
+      },
+      {
+        name: "PermenPANRB No. 5 Tahun 2020",
+        category: "Tata Kelola & Risiko SPBE",
+        scope: "Pedoman Manajemen Risiko Sistem Pemerintahan Berbasis Elektronik (SPBE).",
+        obligation: "Wajib menyusun struktur manajemen risiko SPBE, menetapkan kategori risiko (termasuk risiko keamanan informasi), menggunakan matriks analisis risiko 5x5, serta melakukan pemantauan dan reviu minimal 1 kali setahun."
+      },
+      {
+        name: "Peraturan BSSN No. 4 Tahun 2021",
+        category: "Keamanan Siber & Teknis",
+        scope: "Pedoman Manajemen Keamanan Informasi SPBE dan Standar Teknis dan Prosedur Keamanan SPBE.",
+        obligation: "Wajib menerapkan Sistem Manajemen Keamanan Informasi (SMKI), standar keamanan aplikasi, keamanan jaringan, enkripsi data, manajemen akses, serta pengujian keamanan aplikasi sebelum operasional."
+      },
+      {
+        name: "Peraturan BSSN No. 8 Tahun 2020",
+        category: "Keamanan Siber & Teknis",
+        scope: "Sistem Pengamanan dalam Penyelenggaraan Sistem Elektronik (Instrumen Indeks KAMI).",
+        obligation: "Penyelenggara Sistem Elektronik (PSE) lingkup publik wajib melakukan evaluasi tingkat kematangan keamanan informasi melalui Indeks KAMI (Tata Kelola, Pengelolaan Risiko, Kerangka Kerja, Pengelolaan Aset, dan Teknologi)."
+      },
+      {
+        name: "UU No. 27 Tahun 2022 (UU PDP)",
+        category: "Pelindungan Data & Siber",
+        scope: "Pelindungan Data Pribadi — Mengatur prinsip pemrosesan data pribadi, hak subjek data, kewajiban pengendali/prosesor data, hingga sanksi.",
+        obligation: "Wajib memiliki dasar pemrosesan yang sah, melakukan DPIA untuk pemrosesan berisiko tinggi (Pasal 34), menunjuk Pejabat DPO (Pasal 53), serta wajib notifikasi tertulis maksimal 3x24 jam jika terjadi kegagalan pelindungan data (Pasal 46)."
+      },
+      {
+        name: "UU No. 1 Tahun 2024 (Perubahan Kedua UU ITE)",
+        category: "Pelindungan Data & Siber",
+        scope: "Informasi dan Transaksi Elektronik — Menegaskan keandalan dan keamanan sistem elektronik serta tanggung jawab hukum penyelenggara.",
+        obligation: "Penyelenggara sistem elektronik wajib menyelenggarakan sistem secara andal dan aman serta bertanggung jawab terhadap beroperasinya sistem elektronik sebagaimana mestinya."
+      },
+      {
+        name: "Perpres No. 82 Tahun 2022",
+        category: "Keamanan Siber & Teknis",
+        scope: "Pelindungan Infrastruktur Informasi Vital (IIV) — Sektor administrasi pemerintahan, kesehatan, energi, keuangan, transportasi, dll.",
+        obligation: "Instansi pengelola IIV wajib mengidentifikasi aset vital, membentuk Tim Tanggap Insiden Siber (CSIRT), melaksanakan manajemen risiko khusus IIV, dan melaporkan insiden kepada BSSN."
+      },
+      {
+        name: "SNI ISO/IEC 27001:2022 & NIST CSF 2.0",
+        category: "Standar Internasional",
+        scope: "Standar Internasional Sistem Manajemen Keamanan Informasi (SMKI) & Kerangka Kerja Keamanan Siber (Govern, Identify, Protect, Detect, Respond, Recover).",
+        obligation: "Menjadi acuan praktik terbaik (best practices) penyusunan kontrol keamanan organisasi, SDM, fisik, dan teknologi (93 kontrol pada ISO 27001:2022) serta tata kelola risiko siber modern."
+      }
+    ];
+
+    const storiesData = [
+      {
+        id: 1,
+        badge: "SKENARIO 1 &bull; DINSOS & BAPPEDA KABUPATEN",
+        title: "Operasi Perisai Bansos & Data Warga",
+        steps: [
+          {
+            stepTitle: "Babak 1: Pemicu & Identifikasi Konteks Risiko",
+            role: "Tokoh: Ibu Ratna (Pranata Komputer Ahli Muda) & Pak Hendra (Pejabat DPO / Koordinator Keamanan Informasi)",
+            narrative: "Pemerintah Kabupaten bersiap meluncurkan portal 'SatuPintu Bansos' yang mengintegrasikan data kependudukan (NIK, KK), data kemiskinan daerah, dan nomor rekening bank warga melalui API ke 15 kecamatan. Dua minggu sebelum peluncuran, Ibu Ratna menyadari bahwa skema API lama mengirimkan seluruh data mentah warga tanpa penyaringan dan tanpa pembatasan akses per wilayah.",
+            technicalBox: {
+              title: "Analisis Risiko Awal (PermenPANRB No. 5/2020 & UU PDP Pasal 34)",
+              items: [
+                "<strong>Identifikasi Ancaman:</strong> Kebocoran massal data pribadi spesifik (data keuangan & sosial) melalui eksploitasi API.",
+                "<strong>Skor Risiko Awal:</strong> Kemungkinan = 4 (Sering), Dampak = 5 (Sangat Signifikan) &rarr; <strong>Besaran Risiko 20 (Sangat Tinggi)</strong>.",
+                "<strong>Kewajiban Hukum:</strong> Karena memproses data pribadi berskala besar dan sensitif, Pak Hendra mewajibkan penyusunan <em>Data Protection Impact Assessment (DPIA)</em> sebelum sistem diizinkan tayang."
+              ]
+            }
+          },
+          {
+            stepTitle: "Babak 2: Penemuan Celah Kritis Saat Pengujian",
+            role: "Tim Penguji Keamanan Aplikasi (VAPT Internal)",
+            narrative: "Sesuai mandat Peraturan BSSN No. 4 Tahun 2021 tentang pengujian keamanan sebelum operasional, tim melakukan Vulnerability Assessment & Penetration Testing (VAPT). Ditemukan celah kritis berupa <em>Broken Object Level Authorization (IDOR)</em>: petugas operator di Kecamatan A dapat mengubah parameter ID di URL API untuk melihat data warga Kecamatan B!",
+            technicalBox: {
+              title: "Temuan Teknis & Kepatuhan",
+              items: [
+                "<strong>Celah Teknis:</strong> Tidak ada validasi kepemilikan wilayah (<em>Role-Based & Attribute-Based Access Control</em>) pada endpoint API.",
+                "<strong>Pelanggaran Prinsip UU PDP:</strong> Melanggar prinsip pembatasan tujuan dan minimalisasi data (Pasal 16 UU PDP).",
+                "<strong>Keputusan Tegas:</strong> Peluncuran aplikasi ditunda 10 hari kerja untuk remediasi wajib (<em>Zero Critical Vulnerability Policy</em>)."
+              ]
+            }
+          },
+          {
+            stepTitle: "Babak 3: Penerapan Kontrol Mitigasi Berlapis",
+            role: "Kolaborasi Tim Pengembang, Walidata, dan Keamanan Informasi",
+            narrative: "Ibu Ratna dan tim pengembang menerapkan paket kontrol teknis dan administratif secara terukur. Setiap permintaan API kini diverifikasi token OAuth 2.0 yang terikat pada kode wilayah operator, data sensitif seperti NIK dan nomor rekening disamarkan (<em>data masking</em>) pada tampilan antarmuka, dan seluruh lalu lintas dienkripsi dengan TLS 1.3.",
+            technicalBox: {
+              title: "Kontrol Keamanan yang Diterapkan (ISO/IEC 27001:2022)",
+              items: [
+                "<strong>Kontrol Akses (A.5.15 & A.8.3):</strong> Implementasi RBAC ketat + kewajiban <em>Multi-Factor Authentication (MFA)</em> bagi seluruh operator kecamatan.",
+                "<strong>Kriptografi (A.8.24):</strong> Enkripsi <em>in-transit</em> (TLS 1.3) dan <em>at-rest</em> (AES-256) pada basis data.",
+                "<strong>Pencatatan Log (A.8.15):</strong> Audit trail tak terhapus mencatat siapa mengakses data NIK siapa, kapan, dan dari alamat IP mana."
+              ]
+            }
+          },
+          {
+            stepTitle: "Babak 4: Verifikasi Ulang & Evaluasi Indeks KAMI",
+            role: "APIP (Inspektorat) & Penilaian Mandiri Indeks KAMI BSSN",
+            narrative: "Setelah perbaikan selesai, tim melakukan pengujian ulang (<em>re-testing</em>) dan memastikan celah IDOR tertutup sepenuhnya. Pak Hendra mendokumentasikan seluruh proses dalam Register Risiko SPBE dan memperbarui bukti dukung evaluasi Indeks KAMI (Peraturan BSSN No. 8 Tahun 2020) pada area Pengelolaan Risiko dan Pengamanan Teknologi.",
+            technicalBox: {
+              title: "Hasil Penurunan Risiko (Residual Risk)",
+              items: [
+                "<strong>Skor Risiko Residual:</strong> Kemungkinan turun dari 4 menjadi 1 (Jarang), Dampak = 4 &rarr; <strong>Besaran Risiko 4 (Rendah / Dapat Diterima)</strong>.",
+                "<strong>Kesiapan Audit:</strong> Seluruh SOP persetujuan pemrosesan data dan kebijakan privasi telah dipublikasikan di halaman depan portal."
+              ]
+            }
+          },
+          {
+            stepTitle: "Babak 5: Peluncuran Aman & Pemantauan Berkelanjutan",
+            role: "Operasional Layanan Publik Terpercaya",
+            narrative: "Portal 'SatuPintu Bansos' resmi diluncurkan dengan aman. Layanan penyaluran bantuan berjalan cepat tanpa kebocoran data, sementara tim keamanan memantau dasbor anomali API secara waktu nyata. Kisah ini membuktikan bahwa kepatuhan regulasi bukan penghambat inovasi, melainkan pelindung bagi ASN dan warga.",
+            technicalBox: {
+              title: "Pelajaran Kunci bagi Instansi Pemerintah",
+              items: [
+                "Jangan pernah mengorbankan keamanan demi mengejar tenggat seremonial peluncuran aplikasi.",
+                "Integrasi DPIA (UU PDP) dan VAPT (PerBSSN 4/2021) sebelum rilis mencegah krisis hukum di kemudian hari."
+              ]
+            }
+          }
+        ]
+      },
+      {
+        id: 2,
+        badge: "SKENARIO 2 &bull; CSIRT INSTANSI PEMERINTAH",
+        title: "Simulasi Krisis Ransomware & Pemulihan Layanan",
+        steps: [
+          {
+            stepTitle: "Babak 1: Deteksi Anomali Dini (02.15 WIB)",
+            role: "Tokoh: Tim CSIRT Instansi & Analis SOC",
+            narrative: "Sistem pemantauan SIEM dan Endpoint Detection & Response (EDR) memicu peringatan tingkat tinggi pada pukul 02.15 WIB. Terdeteksi lonjakan aktivitas enkripsi file secara masif pada salah satu server aplikasi persuratan internal akibat kredensial VPN lama yang bocor dan belum menggunakan MFA.",
+            technicalBox: {
+              title: "Fase Detect (NIST CSF 2.0)",
+              items: [
+                "<strong>Indikator Serangan:</strong> Ekstensi file berubah otomatis dan muncul catatan tebusan (<em>ransom note</em>) pada direktori berbagi.",
+                "<strong>Aktivasi Prosedur:</strong> Tim CSIRT segera mengaktifkan Rencana Tanggap Insiden Siber (<em>Incident Response Plan</em>)."
+              ]
+            }
+          },
+          {
+            stepTitle: "Babak 2: Isolasi & Pembendungan (Containment)",
+            role: "Tim Infrastruktur Jaringan & CSIRT",
+            narrative: "Alih-alih mematikan server secara paksa (yang dapat menghapus bukti forensik di memori RAM), tim CSIRT langsung memutus segmen jaringan (VLAN) server terdampak dari Jaringan Intra Pemerintah dan internet, mencabut seluruh sesi token aktif, serta memblokir akun VPN yang disusupi.",
+            technicalBox: {
+              title: "Fase Respond - Containment (PerBSSN No. 4/2021)",
+              items: [
+                "<strong>Pencegahan Lateral Movement:</strong> Segmentasi jaringan berhasil mencegah ransomware menyebar ke server database utama dan Pusat Data Nasional.",
+                "<strong>Preservasi Bukti:</strong> Memori dan log sistem diamankan untuk kebutuhan investigasi forensik digital bersama BSSN."
+              ]
+            }
+          },
+          {
+            stepTitle: "Babak 3: Penilaian Dampak Data & Notifikasi Wajib 72 Jam",
+            role: "Pejabat DPO, Pimpinan Instansi, dan Tim Hukum",
+            narrative: "Tim forensik memeriksa apakah terdapat data pribadi pegawai atau masyarakat yang sempat dieksfiltrasi (dicuri keluar) sebelum enkripsi terjadi. Ditemukan log transfer keluar pada folder arsip lampiran surat yang memuat data pribadi pemohon layanan. Pejabat DPO langsung menyiapkan notifikasi resmi sesuai Pasal 46 UU PDP.",
+            technicalBox: {
+              title: "Kepatuhan Hukum Krisis (UU PDP Pasal 46)",
+              items: [
+                "<strong>Batas Waktu Kritis:</strong> Dalam waktu <strong>48 jam</strong> (di bawah batas maksimal 3&times;24 jam / 72 jam), instansi mengirimkan pemberitahuan resmi kepada Lembaga Penyelenggara PDP, BSSN, dan subjek data terdampak.",
+                "<strong>Isi Notifikasi:</strong> Menjelaskan jenis data yang terungkap, kronologi kejadian, serta langkah mitigasi dan imbauan kewaspadaan bagi pemilik data."
+              ]
+            }
+          },
+          {
+            stepTitle: "Babak 4: Pemulihan dari Cadangan Terisolasi (Immutable Backup)",
+            role: "Tim Pemulihan Bencana (DRP)",
+            narrative: "Instansi menolak membayar tebusan kepada pelaku kejahatan siber. Setelah celah VPN ditutup dan MFA diwajibkan secara menyeluruh, tim membangun ulang server bersih dan memulihkan data dari cadangan terisolasi (<em>immutable offline backup</em>) yang diperbarui setiap malam dan tidak dapat diubah oleh ransomware.",
+            technicalBox: {
+              title: "Fase Recover (NIST CSF 2.0 & BCP/DRP)",
+              items: [
+                "<strong>Pemulihan Layanan:</strong> Layanan persuratan kembali normal dalam waktu 18 jam tanpa kehilangan data transaksi penting.",
+                "<strong>Verifikasi Integritas:</strong> Pemindaian menyeluruh memastikan tidak ada <em>backdoor</em> yang tertinggal pada sistem yang dipulihkan."
+              ]
+            }
+          },
+          {
+            stepTitle: "Babak 5: Evaluasi Pasca-Insiden (Lessons Learned)",
+            role: "Seluruh Tim Koordinasi SPBE & APIP",
+            narrative: "Dua minggu pasca-insiden, instansi menggelar rapat evaluasi dan memperbarui Daftar Risiko SPBE. Kebijakan Zero Trust dan MFA wajib diterapkan di seluruh pintu akses tanpa pengecualian.",
+            technicalBox: {
+              title: "Pelajaran Kunci Ketahanan Siber",
+              items: [
+                "Cadangan data yang terhubung langsung tanpa proteksi <em>immutable</em> akan ikut terenkripsi saat serangan ransomware.",
+                "Transparansi dan kecepatan pelaporan 3x24 jam membangun kredibilitas institusi di mata publik dan regulator."
+              ]
+            }
+          }
+        ]
+      }
+    ];
+
+    const simulatorScenarios = [
+      {
+        title: "Kebocoran Database NIK & Rekening Bansos via API",
+        defaultL: 4,
+        defaultI: 5,
+        mitigation: "Terapkan enkripsi TLS 1.3 & AES-256, otorisasi API berbasis peran/wilayah (RBAC/ABAC), pembatasan laju akses (Rate Limiting), penyamaran data (Data Masking), serta susun DPIA sesuai Pasal 34 UU PDP."
+      },
+      {
+        title: "Serangan Ransomware pada Server SIMPEG",
+        defaultL: 3,
+        defaultI: 5,
+        mitigation: "Wajibkan Multi-Factor Authentication (MFA) pada semua akses remote/admin, segmentasi jaringan (VLAN), terapkan cadangan data terisolasi (Immutable Offline Backup 3-2-1), dan aktifkan EDR pada seluruh server."
+      },
+      {
+        title: "Web Defacement & DDoS pada Portal Berita Pemda",
+        defaultL: 4,
+        defaultI: 3,
+        mitigation: "Pasang Web Application Firewall (WAF) dan mitigasi Anti-DDoS, lakukan pembaruan rutin (patching) CMS dan plugin, nonaktifkan fitur unggah file yang tidak perlu, serta terapkan pemantauan integritas file."
+      },
+      {
+        title: "Penyalahgunaan Hak Akses Admin (Insider Threat)",
+        defaultL: 2,
+        defaultI: 5,
+        mitigation: "Terapkan prinsip hak akses paling minimal (Principle of Least Privilege), pemisahan tugas (Segregation of Duties), pencabutan otomatis akun pegawai mutasi/pensiun, dan pemantauan log audit melalui SIEM."
+      }
+    ];
+
+    const complianceItems = [
+      { id: "c1", text: "Instansi telah menetapkan Tim Koordinasi SPBE & Daftar Risiko Keamanan Informasi tahunan (PermenPANRB No. 5/2020)." },
+      { id: "c2", text: "Seluruh akun administrator & akses jarak jauh telah mewajibkan Multi-Factor Authentication (MFA) (PerBSSN No. 4/2021)." },
+      { id: "c3", text: "Aplikasi layanan publik wajib lulus pengujian kerentanan (VAPT) sebelum rilis ke lingkungan produksi." },
+      { id: "c4", text: "Instansi telah menunjuk Pejabat Pelindung Data Pribadi (DPO) dan memiliki SOP notifikasi insiden maksimal 3x24 jam (UU No. 27/2022)." },
+      { id: "c5", text: "Tersedia cadangan data terisolasi (Immutable/Offline Backup) yang diuji pemulihannya secara berkala." },
+      { id: "c6", text: "Instansi rutin melaksanakan evaluasi mandiri Indeks KAMI BSSN dan menindaklanjuti rekomendasi perbaikan." }
+    ];
+
+    const quizQuestions = [
+      {
+        question: "Berdasarkan Pasal 46 UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi (UU PDP), berapa batas waktu maksimal bagi Pengendali Data Pribadi untuk menyampaikan pemberitahuan tertulis sejak diketahuinya kegagalan pelindungan data pribadi (kebocoran data)?",
+        options: [
+          "Maksimal 1 x 24 jam (24 jam)",
+          "Maksimal 3 x 24 jam (72 jam)",
+          "Maksimal 7 x 24 jam (7 hari kerja)",
+          "Maksimal 14 hari kalender setelah investigasi selesai"
+        ],
+        correct: 1,
+        explanation: "Sesuai Pasal 46 ayat (1) UU No. 27 Tahun 2022, dalam hal terjadi kegagalan Pelindungan Data Pribadi, Pengendali Data Pribadi wajib menyampaikan pemberitahuan secara tertulis paling lambat 3 x 24 (tiga kali dua puluh empat) jam kepada Subjek Data Pribadi dan lembaga penyelenggara PDP."
+      },
+      {
+        question: "Dalam PermenPANRB No. 5 Tahun 2020 tentang Pedoman Manajemen Risiko SPBE, bagaimana rumus dasar untuk menentukan Besaran Risiko?",
+        options: [
+          "Nilai Aset + Biaya Mitigasi",
+          "Level Kemungkinan × Level Dampak",
+          "Jumlah Ancaman ÷ Jumlah Kontrol Keamanan",
+          "Level Kerentanan + Skor Indeks KAMI"
+        ],
+        correct: 1,
+        explanation: "PermenPANRB No. 5 Tahun 2020 menetapkan matriks analisis risiko 5×5 di mana Besaran Risiko diperoleh dari kombinasi (perkalian) antara Level Kemungkinan terjadinya risiko dan Level Dampak yang ditimbulkan."
+      },
+      {
+        question: "Instrumen evaluasi yang diatur dalam Peraturan BSSN No. 8 Tahun 2020 untuk mengukur tingkat kematangan dan kelengkapan penerapan keamanan informasi pada instansi penyelenggara sistem elektronik publik adalah...",
+        options: [
+          "Indeks KAMI (Keamanan Informasi)",
+          "Indeks Reformasi Birokrasi (IRB)",
+          "Standar Pelayanan Minimal (SPM)",
+          "Matriks Analisis Jabatan (Anjab)"
+        ],
+        correct: 0,
+        explanation: "Peraturan BSSN No. 8 Tahun 2020 menggunakan instrumen Indeks KAMI (Keamanan Informasi) yang mengevaluasi 5 area utama: Tata Kelola, Pengelolaan Risiko, Kerangka Kerja Keamanan Informasi, Pengelolaan Aset, dan Teknologi Keamanan Informasi."
+      },
+      {
+        question: "Sebuah Dinas Kesehatan daerah merencanakan pembangunan aplikasi rekam medis elektronik terintegrasi yang memproses data kesehatan warga dalam skala besar. Berdasarkan Pasal 34 UU PDP, kewajiban spesifik apa yang harus dilakukan sebelum pemrosesan berisiko tinggi tersebut berjalan?",
+        options: [
+          "Mengunggah seluruh sampel data pasien ke media sosial untuk uji publik",
+          "Melaksanakan Penilaian Dampak Pelindungan Data Pribadi (Data Protection Impact Assessment / DPIA)",
+          "Menonaktifkan seluruh pencatatan log agar server lebih ringan",
+          "Menyerahkan pengelolaan penuh tanpa kontrak kerahasiaan kepada pihak ketiga"
+        ],
+        correct: 1,
+        explanation: "Pasal 34 UU No. 27 Tahun 2022 mewajibkan Pengendali Data Pribadi untuk melaksanakan Penilaian Dampak Pelindungan Data Pribadi (DPIA) apabila pemrosesan data pribadi memiliki potensi risiko tinggi terhadap Subjek Data Pribadi (seperti pemrosesan data spesifik/kesehatan dalam skala besar)."
+      },
+      {
+        question: "Manakah urutan tahapan proses Manajemen Risiko yang tepat sesuai standar ISO/IEC 27005 dan PermenPANRB No. 5 Tahun 2020?",
+        options: [
+          "Penanganan Risiko → Penetapan Konteks → Audit → Identifikasi Risiko",
+          "Penetapan Konteks → Identifikasi Risiko → Analisis & Evaluasi Risiko → Penanganan Risiko → Pemantauan & Reviu",
+          "Identifikasi Risiko → Pemantauan → Penetapan Konteks → Evaluasi Risiko",
+          "Audit Kepatuhan → Penghapusan Aset → Analisis Dampak → Penetapan Konteks"
+        ],
+        correct: 1,
+        explanation: "Siklus manajemen risiko standar dimulai dari Penetapan Konteks (ruang lingkup & kriteria), dilanjutkan Identifikasi Risiko, Analisis & Evaluasi Risiko (menentukan besaran & prioritas), Penanganan/Mitigasi Risiko, serta Pemantauan dan Reviu secara berkelanjutan."
+      }
+    ];
+
+    const officialReferences = [
+      {
+        code: "UU No. 27 Tahun 2022",
+        title: "Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi (UU PDP)",
+        issuer: "Pemerintah Republik Indonesia (Lembaran Negara RI Tahun 2022 No. 196)",
+        detail: "Mengatur asas dan dasar pemrosesan data pribadi, DPIA (Pasal 34), kewajiban notifikasi kegagalan pelindungan data 3x24 jam (Pasal 46), Pejabat DPO (Pasal 53), serta sanksi administratif & pidana (Pasal 57–67)."
+      },
+      {
+        code: "UU No. 1 Tahun 2024",
+        title: "Undang-Undang Nomor 1 Tahun 2024 tentang Perubahan Kedua atas UU No. 11 Tahun 2008 tentang ITE",
+        issuer: "Pemerintah Republik Indonesia (Lembaran Negara RI Tahun 2024 No. 1)",
+        detail: "Menegaskan kewajiban penyelenggara sistem elektronik dalam menyelenggarakan sistem secara andal, aman, dan bertanggung jawab."
+      },
+      {
+        code: "Perpres No. 95 Tahun 2018",
+        title: "Peraturan Presiden Nomor 95 Tahun 2018 tentang Sistem Pemerintahan Berbasis Elektronik (SPBE)",
+        issuer: "Presiden Republik Indonesia (Lembaran Negara RI Tahun 2018 No. 182)",
+        detail: "Landasan tata kelola dan manajemen SPBE nasional, mencakup manajemen risiko SPBE (Pasal 47) dan keamanan SPBE (Pasal 48–49)."
+      },
+      {
+        code: "Perpres No. 39 Tahun 2019",
+        title: "Peraturan Presiden Nomor 39 Tahun 2019 tentang Satu Data Indonesia",
+        issuer: "Presiden Republik Indonesia (Lembaran Negara RI Tahun 2019 No. 112)",
+        detail: "Mengatur tata kelola data pemerintah, peran Pembina Data, Walidata, Produsen Data, serta standar keamanan dan interoperabilitas data."
+      },
+      {
+        code: "Perpres No. 82 Tahun 2022",
+        title: "Peraturan Presiden Nomor 82 Tahun 2022 tentang Pelindungan Infrastruktur Informasi Vital (IIV)",
+        issuer: "Presiden Republik Indonesia (Lembaran Negara RI Tahun 2022 No. 128)",
+        detail: "Mengatur identifikasi aset vital nasional, pembentukan CSIRT sektoral/organisasi, manajemen risiko siber IIV, dan koordinasi insiden dengan BSSN."
+      },
+      {
+        code: "PermenPANRB No. 5 Tahun 2020",
+        title: "Peraturan Menteri PANRB Nomor 5 Tahun 2020 tentang Pedoman Manajemen Risiko SPBE",
+        issuer: "Kementerian Pendayagunaan Aparatur Negara dan Reformasi Birokrasi",
+        detail: "Menetapkan kerangka kerja, struktur tata kelola, kategori risiko SPBE, matriks analisis risiko 5×5, serta mekanisme pemantauan dan reviu."
+      },
+      {
+        code: "Peraturan BSSN No. 4 Tahun 2021",
+        title: "Peraturan BSSN Nomor 4 Tahun 2021 tentang Pedoman Manajemen Keamanan Informasi SPBE dan Standar Teknis dan Prosedur Keamanan SPBE",
+        issuer: "Badan Siber dan Sandi Negara (BSSN)",
+        detail: "Standar teknis keamanan aplikasi, jaringan, kriptografi, manajemen kerentanan, serta kewajiban pengujian keamanan sebelum operasional."
+      },
+      {
+        code: "Peraturan BSSN No. 8 Tahun 2020",
+        title: "Peraturan BSSN Nomor 8 Tahun 2020 tentang Sistem Pengamanan dalam Penyelenggaraan Sistem Elektronik",
+        issuer: "Badan Siber dan Sandi Negara (BSSN)",
+        detail: "Mengatur penerapan Standar Nasional Indonesia (SNI) ISO/IEC 27001 dan pengukuran tingkat kematangan keamanan informasi menggunakan Indeks KAMI."
+      },
+      {
+        code: "ISO/IEC 27001:2022 & ISO/IEC 27005",
+        title: "Information Security Management Systems (ISMS) & Information Security Risk Management",
+        issuer: "International Organization for Standardization (ISO) / IEC",
+        detail: "Standar internasional sistem manajemen keamanan informasi dan metodologi penilaian serta penanganan risiko keamanan informasi."
+      },
+      {
+        code: "NIST CSF 2.0 (2024)",
+        title: "NIST Cybersecurity Framework (CSF) 2.0",
+        issuer: "National Institute of Standards and Technology (U.S. Department of Commerce)",
+        detail: "Kerangka kerja manajemen risiko siber global berbasis enam fungsi inti: Govern, Identify, Protect, Detect, Respond, dan Recover."
+      }
+    ];
+
+    // =========================================================================
+    // 2. THEME TOGGLE & READING PROGRESS BAR
+    // =========================================================================
+    const themeToggleBtn = document.getElementById('theme-toggle');
+    const themeLabel = document.getElementById('theme-label');
+
+    function updateThemeUI() {
+      const isDark = document.documentElement.classList.contains('dark');
+      themeLabel.textContent = isDark ? 'Terang' : 'Gelap';
+    }
+    updateThemeUI();
+
+    themeToggleBtn.addEventListener('click', () => {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem('govsec-theme', isDark ? 'dark' : 'light');
+      updateThemeUI();
+    });
+
+    // Mobile Menu Toggle
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    mobileMenuBtn.addEventListener('click', () => {
+      mobileMenu.classList.toggle('hidden');
+    });
+    document.querySelectorAll('.mobile-nav-link').forEach(link => {
+      link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+    });
+
+    // Reading Progress Bar on Scroll
+    const progressBar = document.getElementById('reading-progress');
+    window.addEventListener('scroll', () => {
+      const scrollTop = window.scrollY;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
+      progressBar.style.width = pct + '%';
+    }, { passive: true });
+
+    // =========================================================================
+    // 3. INTERACTIVE 5W+1H TABS
+    // =========================================================================
+    const tabButtons = document.querySelectorAll('.tab-5w1h-btn');
+    const tabPanel = document.getElementById('tab-5w1h-panel');
+
+    function render5W1HTab(key) {
+      const item = data5W1H[key];
+      if (!item) return;
+
+      // Update button active styles
+      tabButtons.forEach(btn => {
+        const isSelected = btn.dataset.tab === key;
+        btn.setAttribute('aria-selected', isSelected ? 'true' : 'false');
+        if (isSelected) {
+          btn.className = "tab-5w1h-btn p-3.5 rounded-xl border-2 border-blue-600 bg-blue-600 text-white shadow-md shadow-blue-600/20 text-left transition-all focus:outline-none";
+        } else {
+          btn.className = "tab-5w1h-btn p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:border-blue-400 dark:hover:border-blue-600 text-left transition-all focus:outline-none";
+        }
+      });
+
+      // Build cards HTML
+      const cardsHTML = item.cards.map(card => `
+        <div class="p-5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h4 class="font-bold text-base text-slate-900 dark:text-white">${card.subtitle}</h4>
+            <span class="px-2.5 py-0.5 rounded-md bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300 text-xs font-mono font-semibold">${card.badge}</span>
+          </div>
+          <ul class="space-y-2 text-sm text-slate-600 dark:text-slate-300 leading-relaxed list-disc pl-5">
+            ${card.points.map(pt => `<li>${pt}</li>`).join('')}
+          </ul>
+        </div>
+      `).join('');
+
+      tabPanel.innerHTML = `
+        <div class="fade-in space-y-6">
+          <div class="border-b border-slate-100 dark:border-slate-800 pb-4">
+            <span class="text-xs font-mono font-bold text-blue-600 dark:text-blue-400">${item.tag}</span>
+            <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white mt-1">${item.title}</h3>
+            <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 mt-2">${item.summary}</p>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${cardsHTML}
+          </div>
+          <div class="p-4 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/70 flex items-start gap-3">
+            <svg class="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 18v-5.25m0 0a6.01 6.01 0 001.5-.189m-1.5.189a6.01 6.01 0 01-1.5-.189m3.75 7.478a12.06 12.06 0 01-4.5 0m3.75 2.383a14.406 14.406 0 01-3 0M14.25 18v-.192c0-.983.658-1.823 1.508-2.316a7.5 7.5 0 10-7.517 0c.85.493 1.509 1.333 1.509 2.316V18" />
+            </svg>
+            <p class="text-xs sm:text-sm text-amber-900 dark:text-amber-200 font-medium leading-relaxed">${item.keyTakeaway}</p>
+          </div>
+        </div>
+      `;
+    }
+
+    tabButtons.forEach(btn => {
+      btn.addEventListener('click', () => render5W1HTab(btn.dataset.tab));
+    });
+    render5W1HTab('what');
+
+    // =========================================================================
+    // 4. REGULATION MATRIX SEARCH & FILTER
+    // =========================================================================
+    const regTableBody = document.getElementById('reg-table-body');
+    const regEmptyState = document.getElementById('reg-empty-state');
+    const regSearchInput = document.getElementById('reg-search');
+    const regCategorySelect = document.getElementById('reg-category');
+
+    function renderRegulations() {
+      const query = regSearchInput.value.toLowerCase().trim();
+      const cat = regCategorySelect.value;
+
+      const filtered = regulationsData.filter(item => {
+        const matchesCat = cat === 'all' || item.category === cat;
+        const matchesText =
+          item.name.toLowerCase().includes(query) ||
+          item.scope.toLowerCase().includes(query) ||
+          item.obligation.toLowerCase().includes(query) ||
+          item.category.toLowerCase().includes(query);
+        return matchesCat && matchesText;
+      });
+
+      if (filtered.length === 0) {
+        regTableBody.innerHTML = '';
+        regEmptyState.classList.remove('hidden');
+        return;
+      }
+
+      regEmptyState.classList.add('hidden');
+      regTableBody.innerHTML = filtered.map(item => `
+        <tr class="hover:bg-slate-50/90 dark:hover:bg-slate-800/40 transition-colors">
+          <td class="py-4 px-5 font-bold text-slate-900 dark:text-white align-top whitespace-nowrap">${item.name}</td>
+          <td class="py-4 px-5 align-top">
+            <span class="inline-block px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950/80 text-indigo-700 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-800/70 text-xs font-semibold whitespace-nowrap">
+              ${item.category}
+            </span>
+          </td>
+          <td class="py-4 px-5 text-slate-600 dark:text-slate-300 align-top min-w-[240px]">${item.scope}</td>
+          <td class="py-4 px-5 text-slate-700 dark:text-slate-200 align-top min-w-[260px]">${item.obligation}</td>
+        </tr>
+      `).join('');
+    }
+
+    regSearchInput.addEventListener('input', renderRegulations);
+    regCategorySelect.addEventListener('change', renderRegulations);
+    renderRegulations();
+
+    // =========================================================================
+    // 5. INTERACTIVE GOVERNMENT STORYTELLING
+    // =========================================================================
+    let currentStoryIdx = 0;
+    let currentStepIdx = 0;
+
+    const btnStory1 = document.getElementById('btn-story-1');
+    const btnStory2 = document.getElementById('btn-story-2');
+    const storyBadge = document.getElementById('story-badge');
+    const storyTitle = document.getElementById('story-title');
+    const storyStepper = document.getElementById('story-stepper');
+    const storyContent = document.getElementById('story-content');
+    const storyPrevBtn = document.getElementById('story-prev');
+    const storyNextBtn = document.getElementById('story-next');
+    const storyProgressText = document.getElementById('story-progress-text');
+
+    function updateStorySelectorStyles() {
+      if (currentStoryIdx === 0) {
+        btnStory1.className = "story-selector p-5 rounded-2xl border-2 border-blue-600 bg-blue-50/50 dark:bg-blue-950/30 text-left transition-all flex items-start gap-4 shadow-sm";
+        btnStory2.className = "story-selector p-5 rounded-2xl border-2 border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-700 text-left transition-all flex items-start gap-4";
+      } else {
+        btnStory2.className = "story-selector p-5 rounded-2xl border-2 border-rose-600 bg-rose-50/50 dark:bg-rose-950/30 text-left transition-all flex items-start gap-4 shadow-sm";
+        btnStory1.className = "story-selector p-5 rounded-2xl border-2 border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-700 text-left transition-all flex items-start gap-4";
+      }
+    }
+
+    function renderStory() {
+      const story = storiesData[currentStoryIdx];
+      const step = story.steps[currentStepIdx];
+
+      updateStorySelectorStyles();
+      storyBadge.innerHTML = story.badge;
+      storyTitle.textContent = story.title;
+
+      // Render Stepper Pills
+      storyStepper.innerHTML = story.steps.map((s, idx) => {
+        const isActive = idx === currentStepIdx;
+        const isDone = idx < currentStepIdx;
+        let cls = "px-2.5 py-1 rounded-lg text-xs font-mono font-bold transition ";
+        if (isActive) {
+          cls += currentStoryIdx === 0 ? "bg-blue-600 text-white" : "bg-rose-600 text-white";
+        } else if (isDone) {
+          cls += "bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300";
+        } else {
+          cls += "bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300";
+        }
+        return `<button type="button" onclick="goToStoryStep(${idx})" class="${cls}">Babak ${idx + 1}</button>`;
+      }).join('');
+
+      // Render Narrative Content
+      storyContent.innerHTML = `
+        <div class="fade-in space-y-5">
+          <div>
+            <span class="inline-block px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-semibold mb-2">
+              ${step.role}
+            </span>
+            <h4 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">${step.stepTitle}</h4>
+          </div>
+          <p class="text-base text-slate-700 dark:text-slate-300 leading-relaxed">
+            ${step.narrative}
+          </p>
+          <div class="p-5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border-l-4 ${currentStoryIdx === 0 ? 'border-blue-600' : 'border-rose-600'} space-y-2.5">
+            <div class="font-bold text-sm text-slate-900 dark:text-white">${step.technicalBox.title}</div>
+            <ul class="space-y-1.5 text-xs sm:text-sm text-slate-600 dark:text-slate-300 list-disc pl-5 leading-relaxed">
+              ${step.technicalBox.items.map(i => `<li>${i}</li>`).join('')}
+            </ul>
+          </div>
+        </div>
+      `;
+
+      storyProgressText.textContent = `Babak ${currentStepIdx + 1} dari ${story.steps.length}`;
+      storyPrevBtn.disabled = currentStepIdx === 0;
+      storyNextBtn.disabled = currentStepIdx === story.steps.length - 1;
+    }
+
+    window.goToStoryStep = function(idx) {
+      currentStepIdx = idx;
+      renderStory();
+    };
+
+    btnStory1.addEventListener('click', () => {
+      currentStoryIdx = 0;
+      currentStepIdx = 0;
+      renderStory();
+    });
+
+    btnStory2.addEventListener('click', () => {
+      currentStoryIdx = 1;
+      currentStepIdx = 0;
+      renderStory();
+    });
+
+    storyPrevBtn.addEventListener('click', () => {
+      if (currentStepIdx > 0) {
+        currentStepIdx--;
+        renderStory();
+      }
+    });
+
+    storyNextBtn.addEventListener('click', () => {
+      const total = storiesData[currentStoryIdx].steps.length;
+      if (currentStepIdx < total - 1) {
+        currentStepIdx++;
+        renderStory();
+      }
+    });
+
+    renderStory();
+
+    // =========================================================================
+    // 6. SIMULATOR: RISK CALCULATOR (5x5) & COMPLIANCE CHECKLIST
+    // =========================================================================
+    const simAssetSelect = document.getElementById('sim-asset');
+    const sliderLikelihood = document.getElementById('slider-likelihood');
+    const sliderImpact = document.getElementById('slider-impact');
+    const valLikelihood = document.getElementById('val-likelihood');
+    const valImpact = document.getElementById('val-impact');
+    const riskMatrixGrid = document.getElementById('risk-matrix-grid');
+    const riskResultBox = document.getElementById('risk-result-box');
+    const riskScoreBadge = document.getElementById('risk-score-badge');
+    const riskLevelText = document.getElementById('risk-level-text');
+    const riskActionPolicy = document.getElementById('risk-action-policy');
+    const riskMitigationDetail = document.getElementById('risk-mitigation-detail');
+
+    const likelihoodLabels = ["", "1 - Jarang", "2 - Kecil", "3 - Sedang", "4 - Sering", "5 - Hampir Pasti"];
+    const impactLabels = ["", "1 - Tidak Sig.", "2 - Kurang Sig.", "3 - Cukup Sig.", "4 - Signifikan", "5 - Sangat Sig."];
+
+    function getRiskClassification(score) {
+      if (score >= 20) {
+        return {
+          level: "SANGAT TINGGI (Kritis)",
+          policy: "Wajib ditangani segera dengan eskalasi ke Pimpinan Instansi. Sistem dilarang beroperasi sebelum kontrol mitigasi utama diterapkan.",
+          boxClass: "p-4 rounded-xl border border-rose-300 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/60 text-rose-900 dark:text-rose-200",
+          cellColor: "bg-rose-600 text-white"
+        };
+      } else if (score >= 12) {
+        return {
+          level: "TINGGI (Prioritas Utama)",
+          policy: "Memerlukan rencana penanganan risiko terstruktur dalam Rencana Kerja SPBE dan pengawasan ketat Koordinator Keamanan Informasi.",
+          boxClass: "p-4 rounded-xl border border-orange-300 dark:border-orange-800 bg-orange-50 dark:bg-orange-950/60 text-orange-900 dark:text-orange-200",
+          cellColor: "bg-orange-500 text-white"
+        };
+      } else if (score >= 6) {
+        return {
+          level: "SEDANG (Moderat)",
+          policy: "Dikelola melalui kontrol standar operasional (SOP), pembaruan berkala, dan pemantauan rutin tim teknis.",
+          boxClass: "p-4 rounded-xl border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/60 text-amber-900 dark:text-amber-200",
+          cellColor: "bg-amber-400 text-slate-900"
+        };
+      } else {
+        return {
+          level: "RENDAH (Dapat Diterima)",
+          policy: "Berada dalam batas selera risiko (Risk Appetite) instansi. Tetap dipantau dalam reviu tahunan.",
+          boxClass: "p-4 rounded-xl border border-emerald-300 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-900 dark:text-emerald-200",
+          cellColor: "bg-emerald-500 text-white"
+        };
+      }
+    }
+
+    function updateSimulator() {
+      const L = parseInt(sliderLikelihood.value, 10);
+      const I = parseInt(sliderImpact.value, 10);
+      const score = L * I;
+      const scenarioIdx = parseInt(simAssetSelect.value, 10);
+      const scenario = simulatorScenarios[scenarioIdx];
+
+      valLikelihood.textContent = likelihoodLabels[L];
+      valImpact.textContent = impactLabels[I];
+
+      const info = getRiskClassification(score);
+      riskResultBox.className = info.boxClass;
+      riskScoreBadge.textContent = `${score} / 25`;
+      riskLevelText.textContent = info.level;
+      riskActionPolicy.textContent = info.policy;
+      riskMitigationDetail.textContent = scenario.mitigation;
+
+      // Render 5x5 Matrix Grid (Row 5 at top down to Row 1 at bottom, Col 1 to 5)
+      let cellsHTML = '';
+      for (let r = 5; r >= 1; r--) {
+        for (let c = 1; c <= 5; c++) {
+          const cellScore = r * c;
+          const cellMeta = getRiskClassification(cellScore);
+          const isSelected = (r === L && c === I);
+          const ringClass = isSelected
+            ? "ring-4 ring-slate-900 dark:ring-white scale-105 z-10 font-extrabold shadow-lg"
+            : "opacity-80 hover:opacity-100";
+          cellsHTML += `
+            <button type="button" onclick="setMatrixPoint(${r}, ${c})" title="Kemungkinan ${r} × Dampak ${c} = ${cellScore}" class="h-9 rounded-lg flex items-center justify-center text-xs font-mono transition-all ${cellMeta.cellColor} ${ringClass}">
+              ${cellScore}
+            </button>
+          `;
+        }
+      }
+      riskMatrixGrid.innerHTML = cellsHTML;
+    }
+
+    window.setMatrixPoint = function(r, c) {
+      sliderLikelihood.value = r;
+      sliderImpact.value = c;
+      updateSimulator();
+    };
+
+    simAssetSelect.addEventListener('change', () => {
+      const s = simulatorScenarios[parseInt(simAssetSelect.value, 10)];
+      sliderLikelihood.value = s.defaultL;
+      sliderImpact.value = s.defaultI;
+      updateSimulator();
+    });
+    sliderLikelihood.addEventListener('input', updateSimulator);
+    sliderImpact.addEventListener('input', updateSimulator);
+    updateSimulator();
+
+    // Compliance Checklist Logic
+    const checklistContainer = document.getElementById('compliance-checklist');
+    const compliancePercent = document.getElementById('compliance-percent');
+    const complianceBar = document.getElementById('compliance-bar');
+    const complianceStatusMsg = document.getElementById('compliance-status-msg');
+
+    function renderComplianceChecklist() {
+      checklistContainer.innerHTML = complianceItems.map(item => `
+        <label for="${item.id}" class="flex items-start gap-3 p-3 rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-50/70 dark:bg-slate-800/40 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer transition">
+          <input type="checkbox" id="${item.id}" class="compliance-cb mt-0.5 w-4 h-4 rounded accent-blue-600 cursor-pointer shrink-0" />
+          <span class="text-xs text-slate-700 dark:text-slate-200 leading-relaxed">${item.text}</span>
+        </label>
+      `).join('');
+
+      document.querySelectorAll('.compliance-cb').forEach(cb => {
+        cb.addEventListener('change', updateComplianceScore);
+      });
+    }
+
+    function updateComplianceScore() {
+      const checkboxes = document.querySelectorAll('.compliance-cb');
+      const checkedCount = Array.from(checkboxes).filter(c => c.checked).length;
+      const pct = Math.round((checkedCount / checkboxes.length) * 100);
+
+      compliancePercent.textContent = pct + '%';
+      complianceBar.style.width = pct + '%';
+
+      if (pct === 100) {
+        complianceBar.className = "h-full bg-emerald-500 transition-all duration-300";
+        complianceStatusMsg.textContent = "Sangat Baik! Instansi telah memenuhi seluruh indikator fundamental tata kelola risiko SPBE, Indeks KAMI, dan UU PDP.";
+      } else if (pct >= 50) {
+        complianceBar.className = "h-full bg-amber-500 transition-all duration-300";
+        complianceStatusMsg.textContent = "Cukup Baik, namun masih terdapat celah kepatuhan yang berpotensi menjadi temuan audit APIP/BSSN. Segera lengkapi indikator yang belum terpenuhi.";
+      } else {
+        complianceBar.className = "h-full bg-rose-500 transition-all duration-300";
+        complianceStatusMsg.textContent = "Risiko Kepatuhan Tinggi! Instansi rentan terhadap insiden siber dan pelanggaran regulasi UU PDP maupun Perpres SPBE.";
+      }
+    }
+
+    renderComplianceChecklist();
+
+    // =========================================================================
+    // 7. INTERACTIVE QUIZ
+    // =========================================================================
+    const quizContainer = document.getElementById('quiz-container');
+    let userAnswers = new Array(quizQuestions.length).fill(null);
+
+    function renderQuiz() {
+      const answeredCount = userAnswers.filter(a => a !== null).length;
+      const correctCount = userAnswers.reduce((acc, ans, idx) => acc + (ans === quizQuestions[idx].correct ? 1 : 0), 0);
+
+      let html = `
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100 dark:border-slate-800">
+          <span class="text-xs font-mono font-bold text-slate-500 dark:text-slate-400">Terjawab: ${answeredCount} / ${quizQuestions.length} Soal</span>
+          ${answeredCount === quizQuestions.length ? `
+            <div class="flex items-center gap-3">
+              <span class="px-3 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 text-xs font-bold">
+                Skor Akhir: ${correctCount * 20} / 100
+              </span>
+              <button type="button" onclick="resetQuiz()" class="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline">Ulangi Kuis</button>
+            </div>
+          ` : ''}
+        </div>
+        <div class="space-y-8">
+      `;
+
+      quizQuestions.forEach((q, qIdx) => {
+        const selected = userAnswers[qIdx];
+        const isAnswered = selected !== null;
+
+        html += `
+          <div class="space-y-3">
+            <div class="font-bold text-sm sm:text-base text-slate-900 dark:text-white leading-snug">
+              <span class="text-blue-600 dark:text-blue-400 font-mono mr-1.5">${qIdx + 1}.</span> ${q.question}
+            </div>
+            <div class="grid grid-cols-1 gap-2">
+              ${q.options.map((opt, optIdx) => {
+                let btnStyle = "border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/50 hover:border-blue-400 dark:hover:border-blue-500 text-slate-700 dark:text-slate-200";
+                if (isAnswered) {
+                  if (optIdx === q.correct) {
+                    btnStyle = "border-emerald-500 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-900 dark:text-emerald-200 font-semibold";
+                  } else if (optIdx === selected && selected !== q.correct) {
+                    btnStyle = "border-rose-500 bg-rose-50 dark:bg-rose-950/60 text-rose-900 dark:text-rose-200";
+                  } else {
+                    btnStyle = "border-slate-200 dark:border-slate-800 opacity-60 text-slate-500 dark:text-slate-400";
+                  }
+                }
+                return `
+                  <button type="button" ${isAnswered ? 'disabled' : ''} onclick="selectQuizAnswer(${qIdx}, ${optIdx})" class="w-full text-left p-3.5 rounded-xl border text-xs sm:text-sm transition flex items-center justify-between gap-3 ${btnStyle}">
+                    <span>${opt}</span>
+                    ${isAnswered && optIdx === q.correct ? '<span class="text-xs font-bold text-emerald-600 dark:text-emerald-400 shrink-0">&check; Benar</span>' : ''}
+                    ${isAnswered && optIdx === selected && selected !== q.correct ? '<span class="text-xs font-bold text-rose-600 dark:text-rose-400 shrink-0">&times; Kurang Tepat</span>' : ''}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+            ${isAnswered ? `
+              <div class="p-3.5 rounded-xl bg-blue-50/80 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800/70 text-xs text-slate-700 dark:text-slate-300 leading-relaxed fade-in">
+                <strong class="text-blue-700 dark:text-blue-300">Pembahasan &amp; Dasar Hukum:</strong> ${q.explanation}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      });
+
+      html += `</div>`;
+      quizContainer.innerHTML = html;
+    }
+
+    window.selectQuizAnswer = function(qIdx, optIdx) {
+      userAnswers[qIdx] = optIdx;
+      renderQuiz();
+    };
+
+    window.resetQuiz = function() {
+      userAnswers = new Array(quizQuestions.length).fill(null);
+      renderQuiz();
+    };
+
+    renderQuiz();
+
+    // =========================================================================
+    // 8. VERIFIED REFERENCES & CLIPBOARD COPY (USING document.execCommand)
+    // =========================================================================
+    const referencesGrid = document.getElementById('references-grid');
+    const copyCitationsBtn = document.getElementById('copy-citations-btn');
+    const toastNotification = document.getElementById('toast-notification');
+    const toastMessage = document.getElementById('toast-message');
+
+    referencesGrid.innerHTML = officialReferences.map(ref => `
+      <article class="p-5 rounded-2xl bg-slate-800/70 border border-slate-700/80 hover:border-slate-600 transition space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <span class="px-2.5 py-0.5 rounded-md bg-blue-950 border border-blue-800 text-blue-300 font-mono text-xs font-bold">${ref.code}</span>
+          <span class="text-[11px] text-slate-400 truncate">${ref.issuer}</span>
+        </div>
+        <h3 class="font-bold text-sm sm:text-base text-white leading-snug">${ref.title}</h3>
+        <p class="text-xs text-slate-300 leading-relaxed">${ref.detail}</p>
+      </article>
+    `).join('');
+
+    function showToast(msg) {
+      toastMessage.textContent = msg;
+      toastNotification.classList.remove('hidden');
+      toastNotification.classList.add('flex');
+      setTimeout(() => {
+        toastNotification.classList.add('hidden');
+        toastNotification.classList.remove('flex');
+      }, 3000);
+    }
+
+    copyCitationsBtn.addEventListener('click', () => {
+      const citationText = officialReferences
+        .map((r, i) => `${i + 1}. ${r.title} (${r.issuer}) — ${r.detail}`)
+        .join('\n');
+
+      const tempTextarea = document.createElement('textarea');
+      tempTextarea.value = citationText;
+      tempTextarea.style.position = 'fixed';
+      tempTextarea.style.left = '-9999px';
+      document.body.appendChild(tempTextarea);
+      tempTextarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('Daftar referensi resmi berhasil disalin ke papan klip!');
+      } catch (err) {
+        showToast('Gagal menyalin otomatis. Silakan salin manual dari daftar referensi.');
+      }
+      document.body.removeChild(tempTextarea);
+    });
+  </script>
+</body>
+</html>

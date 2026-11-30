@@ -1,0 +1,1683 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aspek Keahlian Digital: Analisis Sistem & Desain Produk Digital Pemerintahan</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <!-- Font Awesome 6 for Crisp Government & Technical Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          colors: {
+            gov: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              600: '#4f46e5',
+              700: '#4338ca',
+              800: '#3730a3',
+              900: '#1e1b4b',
+            },
+            emeraldGov: {
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Custom scrollbar & print optimization */
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+        color: #111827 !important;
+      }
+      .print-break {
+        page-break-inside: avoid;
+      }
+    }
+
+    /* Subtle glassmorphism for sticky header */
+    .glass-header {
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    /* Smooth fade animation for dynamic tabs */
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-panel {
+      animation: fadeSlideUp 0.28s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-300 antialiased selection:bg-indigo-600 selection:text-white">
+
+  <!-- Toast Notification Box (Replaces alert) -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- 1. STICKY HEADER & PROGRESS BAR -->
+  <header class="sticky top-0 z-40 glass-header bg-white/90 dark:bg-slate-900/90 border-b border-slate-200 dark:border-slate-800 shadow-sm no-print">
+    <!-- Reading Progress Indicator -->
+    <div class="w-full h-1 bg-slate-200 dark:bg-slate-800">
+      <div id="reading-progress" class="h-full bg-gradient-to-r from-indigo-600 via-blue-500 to-emerald-500 transition-all duration-150" style="width: 0%;"></div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 gap-3">
+        <!-- Brand / Title -->
+        <a href="#beranda" class="flex items-center gap-3 group shrink-0">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-700 to-emerald-600 flex items-center justify-center text-white shadow-md group-hover:scale-105 transition-transform">
+            <i class="fa-solid fa-compass-drafting text-lg"></i>
+          </div>
+          <div class="leading-tight">
+            <span class="font-display font-bold text-sm sm:text-base tracking-tight text-slate-900 dark:text-white block">
+              Keahlian Digital <span class="text-indigo-600 dark:text-indigo-400">SPBE</span>
+            </span>
+            <span class="text-[11px] font-medium text-slate-500 dark:text-slate-400 hidden sm:block">
+              Analisis Sistem &amp; Desain Produk Digital
+            </span>
+          </div>
+        </a>
+
+        <!-- Desktop Navigation Links -->
+        <nav aria-label="Navigasi Utama" class="hidden lg:flex items-center gap-1 text-sm font-medium">
+          <a href="#kerangka-5w1h" class="px-3 py-2 rounded-lg text-slate-600 hover:text-indigo-600 hover:bg-indigo-50 dark:text-slate-300 dark:hover:text-indigo-400 dark:hover:bg-slate-800 transition">5W+1H</a>
+          <a href="#peta-artefak" class="px-3 py-2 rounded-lg text-slate-600 hover:text-indigo-600 hover:bg-indigo-50 dark:text-slate-300 dark:hover:text-indigo-400 dark:hover:bg-slate-800 transition">Peta Artefak</a>
+          <a href="#storytelling-spbe" class="px-3 py-2 rounded-lg text-slate-600 hover:text-indigo-600 hover:bg-indigo-50 dark:text-slate-300 dark:hover:text-indigo-400 dark:hover:bg-slate-800 transition">Storytelling</a>
+          <a href="#simulator-cetak-biru" class="px-3 py-2 rounded-lg text-slate-600 hover:text-indigo-600 hover:bg-indigo-50 dark:text-slate-300 dark:hover:text-indigo-400 dark:hover:bg-slate-800 transition">Simulator</a>
+          <a href="#kuis-evaluasi" class="px-3 py-2 rounded-lg text-slate-600 hover:text-indigo-600 hover:bg-indigo-50 dark:text-slate-300 dark:hover:text-indigo-400 dark:hover:bg-slate-800 transition">Kuis</a>
+          <a href="#referensi-resmi" class="px-3 py-2 rounded-lg text-slate-600 hover:text-indigo-600 hover:bg-indigo-50 dark:text-slate-300 dark:hover:text-indigo-400 dark:hover:bg-slate-800 transition">Referensi</a>
+        </nav>
+
+        <!-- Action Controls: Search Trigger, Theme Toggle, Print, Mobile Menu -->
+        <div class="flex items-center gap-2">
+          <!-- Quick Search Input (Desktop) -->
+          <div class="relative hidden md:block">
+            <i class="fa-solid fa-magnifying-glass text-xs text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input
+              type="text"
+              id="global-quick-search"
+              placeholder="Cari BPMN, WCAG, Perpres..."
+              aria-label="Pencarian cepat materi"
+              class="w-48 xl:w-56 pl-8 pr-3 py-1.5 text-xs rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-slate-800 dark:text-slate-100 placeholder-slate-400"
+            />
+          </div>
+
+          <!-- Dark / Light Mode Toggle -->
+          <button
+            id="theme-toggle"
+            type="button"
+            aria-label="Ubah Mode Gelap atau Terang"
+            title="Ubah Mode Gelap / Terang"
+            class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-amber-300 border border-slate-200 dark:border-slate-700 transition focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          >
+            <i id="theme-icon" class="fa-solid fa-moon text-sm"></i>
+          </button>
+
+          <!-- Print / Export PDF Button -->
+          <button
+            type="button"
+            onclick="window.print()"
+            title="Cetak atau Simpan sebagai PDF"
+            class="hidden sm:inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          >
+            <i class="fa-solid fa-print"></i>
+            <span>Cetak / PDF</span>
+          </button>
+
+          <!-- Mobile Menu Button -->
+          <button
+            id="mobile-menu-btn"
+            type="button"
+            aria-label="Buka Menu Navigasi"
+            class="lg:hidden p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700"
+          >
+            <i class="fa-solid fa-bars"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Dropdown Menu -->
+      <div id="mobile-menu" class="hidden lg:hidden pb-4 pt-2 border-t border-slate-200 dark:border-slate-800 space-y-2">
+        <div class="relative mb-2">
+          <i class="fa-solid fa-magnifying-glass text-xs text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+          <input
+            type="text"
+            id="mobile-quick-search"
+            placeholder="Cari topik (misal: SRS, Design System, Perpres 95)..."
+            class="w-full pl-8 pr-3 py-2 text-xs rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          />
+        </div>
+        <div class="grid grid-cols-2 gap-1.5 text-xs font-medium">
+          <a href="#kerangka-5w1h" class="mobile-nav-link px-3 py-2.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-slate-700">1. Kerangka 5W+1H</a>
+          <a href="#peta-artefak" class="mobile-nav-link px-3 py-2.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-slate-700">2. Peta Artefak</a>
+          <a href="#storytelling-spbe" class="mobile-nav-link px-3 py-2.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-slate-700">3. Storytelling SPBE</a>
+          <a href="#simulator-cetak-biru" class="mobile-nav-link px-3 py-2.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-slate-700">4. Simulator Blueprint</a>
+          <a href="#kuis-evaluasi" class="mobile-nav-link px-3 py-2.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-slate-700">5. Kuis Praktis</a>
+          <a href="#referensi-resmi" class="mobile-nav-link px-3 py-2.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-slate-700">6. Referensi Resmi</a>
+        </div>
+        <button
+          type="button"
+          onclick="window.print()"
+          class="w-full mt-2 flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-semibold"
+        >
+          <i class="fa-solid fa-print"></i> Cetak Dokumen / Simpan PDF
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Search Result Banner (appears when user searches in header) -->
+  <div id="search-banner" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 no-print">
+    <div class="p-4 rounded-2xl bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">Hasil Pencarian Cepat:</span>
+        <p id="search-summary" class="text-sm text-slate-700 dark:text-slate-200 mt-0.5"></p>
+      </div>
+      <button id="clear-search-btn" type="button" class="self-start sm:self-center px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:bg-slate-100">
+        Tutup Pencarian
+      </button>
+    </div>
+  </div>
+
+  <!-- HERO SECTION -->
+  <section id="beranda" class="relative overflow-hidden pt-10 pb-14 sm:pt-14 sm:pb-20 border-b border-slate-200 dark:border-slate-800">
+    <!-- Decorative subtle background gradient -->
+    <div class="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-indigo-100/80 via-slate-50 to-emerald-50/60 dark:from-indigo-950/40 dark:via-slate-950 dark:to-emerald-950/20"></div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+        <div class="lg:col-span-7 space-y-6">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-indigo-100 dark:bg-indigo-950/80 border border-indigo-200 dark:border-indigo-800 text-indigo-800 dark:text-indigo-300 text-xs font-semibold">
+            <i class="fa-solid fa-shield-halved text-emerald-600 dark:text-emerald-400"></i>
+            <span>Kompetensi Inti Transformasi Digital &amp; SPBE Nasional</span>
+          </div>
+
+          <h1 class="font-display font-extrabold text-3xl sm:text-4xl lg:text-5xl text-slate-900 dark:text-white tracking-tight leading-[1.15]">
+            Aspek Keahlian Digital: <br class="hidden sm:inline" />
+            <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-emerald-600 dark:from-indigo-400 dark:to-emerald-400">
+              Analisis Sistem &amp; Desain Produk Digital
+            </span>
+          </h1>
+
+          <p class="text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed max-w-2xl">
+            Panduan komprehensif berbasis regulasi SPBE dan standar rekayasa perangkat lunak internasional untuk memastikan aplikasi instansi pemerintah tidak sekadar <em>"digitalisasi formulir kertas"</em>, melainkan solusi layanan publik yang terintegrasi, inklusif, dan berpusat pada warga.
+          </p>
+
+          <div class="flex flex-wrap gap-3 pt-1 no-print">
+            <a href="#kerangka-5w1h" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-md shadow-indigo-600/20 transition">
+              <span>Eksplorasi 5W+1H</span>
+              <i class="fa-solid fa-arrow-down text-xs"></i>
+            </a>
+            <a href="#storytelling-spbe" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-100 font-semibold text-sm border border-slate-300 dark:border-slate-700 transition">
+              <i class="fa-solid fa-book-open text-emerald-600 dark:text-emerald-400"></i>
+              <span>Baca Studi Kasus Nyata</span>
+            </a>
+          </div>
+
+          <!-- Compliance Badges -->
+          <div class="pt-4 border-t border-slate-200/80 dark:border-slate-800 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-slate-500 dark:text-slate-400">
+            <span class="flex items-center gap-1.5"><i class="fa-solid fa-circle-check text-emerald-500"></i> Perpres 95/2018 &amp; 132/2022</span>
+            <span class="flex items-center gap-1.5"><i class="fa-solid fa-circle-check text-emerald-500"></i> PermenPANRB 19/2018 &amp; 32/2020</span>
+            <span class="flex items-center gap-1.5"><i class="fa-solid fa-circle-check text-emerald-500"></i> ISO/IEC/IEEE 29148 &amp; WCAG 2.1 AA</span>
+          </div>
+        </div>
+
+        <!-- Right Visual Card: Dual Pillar Synergy -->
+        <div class="lg:col-span-5">
+          <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-xl shadow-slate-200/50 dark:shadow-none space-y-5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Sinergi Dua Disiplin Utama</span>
+              <span class="px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 text-xs font-semibold">
+                Zero Silo Approach
+              </span>
+            </div>
+
+            <!-- Pillar 1 -->
+            <div class="p-4 rounded-2xl bg-indigo-50/80 dark:bg-indigo-950/40 border border-indigo-100 dark:border-indigo-900/70">
+              <div class="flex items-start gap-3.5">
+                <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 mt-0.5">
+                  <i class="fa-solid fa-diagram-project"></i>
+                </div>
+                <div>
+                  <h2 class="font-display font-bold text-slate-900 dark:text-white text-base">1. Analisis Sistem (System Analysis)</h2>
+                  <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">
+                    Memastikan <strong>"Membangun Sistem yang Benar"</strong>: penyederhanaan proses bisnis (BPR), pemodelan BPMN 2.0, spesifikasi kebutuhan (SRS/BRD), interoperabilitas data, dan kepatuhan Arsitektur SPBE.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Connector -->
+            <div class="flex items-center justify-center -my-2">
+              <div class="px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-semibold text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
+                <i class="fa-solid fa-arrows-up-down text-indigo-500"></i>
+                <span>Jembatan Kebijakan &amp; Pengalaman Warga</span>
+              </div>
+            </div>
+
+            <!-- Pillar 2 -->
+            <div class="p-4 rounded-2xl bg-emerald-50/80 dark:bg-emerald-950/30 border border-emerald-100 dark:border-emerald-900/70">
+              <div class="flex items-start gap-3.5">
+                <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 mt-0.5">
+                  <i class="fa-solid fa-object-group"></i>
+                </div>
+                <div>
+                  <h2 class="font-display font-bold text-slate-900 dark:text-white text-base">2. Desain Produk Digital (Product &amp; UX Design)</h2>
+                  <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">
+                    Memastikan <strong>"Sistem Dibangun dengan Benar untuk Manusia"</strong>: riset pengguna (HCD), <em>Design Thinking</em>, <em>prototyping</em>, <em>Design System</em> konsisten, dan aksesibilitas inklusif (WCAG 2.1 AA).
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN CONTENT CONTAINER -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-20">
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 2: KERANGKA 5W + 1H INTERAKTIF                                -->
+    <!-- ===================================================================== -->
+    <section id="kerangka-5w1h" class="scroll-mt-24 space-y-6 searchable-section" data-topic="5W+1H What Why Who When Where How Analisis Sistem Desain Produk SPBE BPMN SRS Design Thinking WCAG">
+      <div class="max-w-3xl">
+        <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Fondasi Konseptual &amp; Regulasi</span>
+        <h2 class="font-display font-bold text-2xl sm:text-3xl text-slate-900 dark:text-white mt-1">
+          Membedah Analisis Sistem &amp; Desain Produk Digital melalui 5W + 1H
+        </h2>
+        <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 mt-2">
+          Pilih setiap dimensi pertanyaan di bawah ini untuk memahami landasan teknis, hukum, aktor pelaksana, serta metodologi standar di lingkungan instansi pemerintah.
+        </p>
+      </div>
+
+      <!-- 5W+1H Interactive Tabs -->
+      <div role="tablist" aria-label="Tab Pertanyaan 5W+1H" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 no-print">
+        <button type="button" role="tab" aria-selected="true" data-tab="what" class="w5h1-tab active-w5h1 flex flex-col items-start p-3.5 rounded-2xl border text-left transition cursor-pointer bg-indigo-600 text-white border-indigo-600 shadow-md">
+          <span class="text-[11px] font-bold uppercase opacity-80">01 • WHAT</span>
+          <span class="font-display font-bold text-base mt-0.5">Apa Itu?</span>
+        </button>
+        <button type="button" role="tab" aria-selected="false" data-tab="why" class="w5h1-tab flex flex-col items-start p-3.5 rounded-2xl border text-left transition cursor-pointer bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 border-slate-200 dark:border-slate-800 hover:border-indigo-400">
+          <span class="text-[11px] font-bold uppercase text-indigo-600 dark:text-indigo-400">02 • WHY</span>
+          <span class="font-display font-bold text-base mt-0.5">Mengapa Krusial?</span>
+        </button>
+        <button type="button" role="tab" aria-selected="false" data-tab="who" class="w5h1-tab flex flex-col items-start p-3.5 rounded-2xl border text-left transition cursor-pointer bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 border-slate-200 dark:border-slate-800 hover:border-indigo-400">
+          <span class="text-[11px] font-bold uppercase text-indigo-600 dark:text-indigo-400">03 • WHO</span>
+          <span class="font-display font-bold text-base mt-0.5">Siapa Terlibat?</span>
+        </button>
+        <button type="button" role="tab" aria-selected="false" data-tab="when" class="w5h1-tab flex flex-col items-start p-3.5 rounded-2xl border text-left transition cursor-pointer bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 border-slate-200 dark:border-slate-800 hover:border-indigo-400">
+          <span class="text-[11px] font-bold uppercase text-indigo-600 dark:text-indigo-400">04 • WHEN</span>
+          <span class="font-display font-bold text-base mt-0.5">Kapan Dilakukan?</span>
+        </button>
+        <button type="button" role="tab" aria-selected="false" data-tab="where" class="w5h1-tab flex flex-col items-start p-3.5 rounded-2xl border text-left transition cursor-pointer bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 border-slate-200 dark:border-slate-800 hover:border-indigo-400">
+          <span class="text-[11px] font-bold uppercase text-indigo-600 dark:text-indigo-400">05 • WHERE</span>
+          <span class="font-display font-bold text-base mt-0.5">Di Mana Diterapkan?</span>
+        </button>
+        <button type="button" role="tab" aria-selected="false" data-tab="how" class="w5h1-tab flex flex-col items-start p-3.5 rounded-2xl border text-left transition cursor-pointer bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 border-slate-200 dark:border-slate-800 hover:border-indigo-400">
+          <span class="text-[11px] font-bold uppercase text-emerald-600 dark:text-emerald-400">06 • HOW</span>
+          <span class="font-display font-bold text-base mt-0.5">Bagaimana Caranya?</span>
+        </button>
+      </div>
+
+      <!-- Dynamic 5W+1H Content Display Card -->
+      <div id="w5h1-content-box" class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm">
+        <!-- Rendered by JavaScript -->
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 3: PETA ARTEFAK & PERBANDINGAN METODOLOGI INTERAKTIF          -->
+    <!-- ===================================================================== -->
+    <section id="peta-artefak" class="scroll-mt-24 space-y-6 searchable-section" data-topic="Peta Artefak BPMN As-Is To-Be SRS BRD Use Case ERD User Persona Customer Journey Map Wireframe Prototype Design System Usability Audit">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div class="max-w-2xl">
+          <span class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Deliverables &amp; Standar Dokumentasi</span>
+          <h2 class="font-display font-bold text-2xl sm:text-3xl text-slate-900 dark:text-white mt-1">
+            Peta Artefak Wajib: Analisis Sistem vs Desain Produk Digital
+          </h2>
+          <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 mt-2">
+            Saring berdasarkan disiplin atau kata kunci untuk melihat dokumen keluaran yang harus dihasilkan sebelum kode program ditulis.
+          </p>
+        </div>
+
+        <!-- Filter & Search Controls -->
+        <div class="flex flex-wrap items-center gap-2 no-print">
+          <button type="button" data-filter="all" class="artifact-filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white transition">Semua (8)</button>
+          <button type="button" data-filter="sistem" class="artifact-filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-indigo-100 transition">Analisis Sistem (4)</button>
+          <button type="button" data-filter="produk" class="artifact-filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-emerald-100 transition">Desain Produk (4)</button>
+        </div>
+      </div>
+
+      <!-- Search Input for Artifacts -->
+      <div class="relative max-w-md no-print">
+        <i class="fa-solid fa-filter text-xs text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+        <input
+          type="text"
+          id="artifact-search"
+          placeholder="Filter artefak (misal: BPMN, SRS, Persona, WCAG, ERD)..."
+          class="w-full pl-9 pr-4 py-2.5 text-sm rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+        />
+      </div>
+
+      <!-- Responsive Artifact Cards Grid -->
+      <div id="artifact-grid" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <!-- Populated via JS -->
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 4: STORYTELLING IMPLEMENTASI DI INSTANSI PEMERINTAH           -->
+    <!-- ===================================================================== -->
+    <section id="storytelling-spbe" class="scroll-mt-24 space-y-8 searchable-section" data-topic="Storytelling Implementasi Instansi Pemerintah SIPANDU Portal Layanan Publik Daerah Sebelum As-Is Sesudah To-Be Pranata Komputer UX Designer">
+      <div class="rounded-3xl bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white p-6 sm:p-10 shadow-xl border border-indigo-900/60">
+        <div class="max-w-3xl space-y-3">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-xs font-semibold">
+            <i class="fa-solid fa-feather-pointed"></i>
+            <span>Studi Kasus Naratif • Transformasi Layanan Publik Daerah</span>
+          </div>
+          <h2 class="font-display font-extrabold text-2xl sm:text-3xl lg:text-4xl leading-tight">
+            Dari 14 Loket &amp; Berkas Map Kuning Menuju <span class="text-emerald-400">SIPANDU</span>: Kisah Nyata Rekayasa Ulang Layanan Publik
+          </h2>
+          <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+            Sebuah ilustrasi berbasis praktik terbaik transformasi digital pada Dinas Penanaman Modal &amp; Pelayanan Terpadu Satu Pintu (DPMPTSP) serta Dinas Sosial di tingkat Pemerintah Provinsi/Kabupaten.
+          </p>
+        </div>
+
+        <!-- Narrative Story Chapters -->
+        <div class="grid lg:grid-cols-3 gap-6 mt-8">
+          <!-- Bab 1 -->
+          <article class="p-5 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-sm space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-amber-300">Bab I • Titik Balik</span>
+              <span class="w-8 h-8 rounded-lg bg-amber-500/20 text-amber-300 flex items-center justify-center text-sm font-bold">1</span>
+            </div>
+            <h3 class="font-display font-bold text-lg text-white">Jebakan "Digitalisasi Kertas"</h3>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              Awalnya, Pemda meluncurkan aplikasi web versi 1.0 yang ternyata hanya memindahkan formulir kertas ke laman web. Warga seperti <strong>Bu Ratna (46 tahun, pelaku UMKM keripik singkong)</strong> tetap harus mengunggah 9 file PDF hasil pindai KTP, NPWP, dan surat pengantar RT/RW secara berulang setiap kali mengurus izin edar dan bantuan modal, lalu tetap diminta datang ke kantor untuk verifikasi fisik.
+            </p>
+          </article>
+
+          <!-- Bab 2 -->
+          <article class="p-5 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-sm space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-indigo-300">Bab II • Intervensi Keahlian</span>
+              <span class="w-8 h-8 rounded-lg bg-indigo-500/20 text-indigo-300 flex items-center justify-center text-sm font-bold">2</span>
+            </div>
+            <h3 class="font-display font-bold text-lg text-white">Kolaborasi Analis Sistem &amp; Desainer UX</h3>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              Tim Transformasi Digital—terdiri dari <strong>Pranata Komputer Ahli Muda (System Analyst)</strong>, <strong>Desainer Produk Digital (UX Researcher/Designer)</strong>, dan <strong>Bagian Organisasi/Tata Laksana</strong>—turun ke loket layanan selama 2 minggu. Analis Sistem memangkas alur persetujuan berjenjang dari 9 tahap menjadi 3 tahap otomatis lewat integrasi API Dukcapil &amp; OSS (<em>Business Process Reengineering</em>), sementara Desainer UX merancang antarmuka ramah ponsel dengan bahasa non-birokratis.
+            </p>
+          </article>
+
+          <!-- Bab 3 -->
+          <article class="p-5 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-sm space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-emerald-300">Bab III • Dampak Terukur</span>
+              <span class="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-300 flex items-center justify-center text-sm font-bold">3</span>
+            </div>
+            <h3 class="font-display font-bold text-lg text-white">Layanan Inklusif Tanpa Antre</h3>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              Portal <strong>SIPANDU</strong> dirilis dengan <em>Design System</em> berstandar kontras WCAG 2.1 AA, fitur pelacakan status waktu nyata (<em>real-time tracking</em>) layaknya paket ekspedisi, serta tanda tangan elektronik tersertifikasi (BSrE). Tingkat kegagalan pengajuan warga turun drastis dari 48% menjadi 6%, dan indeks kepuasan masyarakat (IKM) melonjak ke predikat Sangat Baik.
+            </p>
+          </article>
+        </div>
+
+        <!-- Interactive As-Is vs To-Be Switcher -->
+        <div class="mt-8 pt-8 border-t border-white/10">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
+            <div>
+              <h3 class="font-display font-bold text-xl text-white">Perbandingan Proses Bisnis &amp; Pengalaman Warga</h3>
+              <p class="text-xs sm:text-sm text-slate-300">Klik tombol di bawah untuk membandingkan kondisi sebelum (As-Is) dan sesudah (To-Be) intervensi.</p>
+            </div>
+            <div class="inline-flex p-1 rounded-xl bg-slate-800 border border-slate-700 self-start no-print">
+              <button type="button" id="btn-asis" class="story-toggle-btn px-4 py-2 rounded-lg text-xs font-bold bg-rose-600 text-white transition">
+                <i class="fa-solid fa-triangle-exclamation mr-1.5"></i> Kondisi Awal (As-Is)
+              </button>
+              <button type="button" id="btn-tobe" class="story-toggle-btn px-4 py-2 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition">
+                <i class="fa-solid fa-wand-magic-sparkles mr-1.5"></i> Pasca Transformasi (To-Be)
+              </button>
+            </div>
+          </div>
+
+          <div id="story-comparison-panel" class="rounded-2xl bg-slate-950/70 border border-slate-800 p-5 sm:p-6">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Stakeholder Voices / Quotes -->
+        <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-4 mt-8">
+          <div class="p-4 rounded-2xl bg-white/5 border border-white/10">
+            <p class="text-xs italic text-slate-300 leading-relaxed">
+              "Tanpa Peta Proses Bisnis To-Be dan SRS yang tajam, vendor hanya akan mengoding ulang kekacauan birokrasi lama ke dalam bentuk web."
+            </p>
+            <div class="mt-3 pt-2 border-t border-white/10 flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-full bg-indigo-600 flex items-center justify-center text-xs font-bold">AR</div>
+              <div>
+                <div class="text-xs font-bold text-white">Arif Rahman, S.Kom.</div>
+                <div class="text-[11px] text-indigo-300">Pranata Komputer / System Analyst</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-white/5 border border-white/10">
+            <p class="text-xs italic text-slate-300 leading-relaxed">
+              "Menguji prototipe langsung ke pedagang pasar dan penyandang disabilitas netra membuka mata kami bahwa istilah hukum harus diterjemahkan ke bahasa sehari-hari."
+            </p>
+            <div class="mt-3 pt-2 border-t border-white/10 flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-full bg-emerald-600 flex items-center justify-center text-xs font-bold">ND</div>
+              <div>
+                <div class="text-xs font-bold text-white">Nadia Kusuma</div>
+                <div class="text-[11px] text-emerald-300">Lead Product &amp; UX Designer</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-white/5 border border-white/10">
+            <p class="text-xs italic text-slate-300 leading-relaxed">
+              "SOP tidak lagi terpisah dari aplikasi. Ketika alur BPMN disederhanakan, Standar Pelayanan Publik (SPP) langsung selaras dengan alur layar pengguna."
+            </p>
+            <div class="mt-3 pt-2 border-t border-white/10 flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-full bg-amber-600 flex items-center justify-center text-xs font-bold">HS</div>
+              <div>
+                <div class="text-xs font-bold text-white">Dra. Hesti Suryani</div>
+                <div class="text-[11px] text-amber-300">Analis Kebijakan / Bag. Organisasi</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-white/5 border border-white/10">
+            <p class="text-xs italic text-slate-300 leading-relaxed">
+              "Dulu saya harus tutup warung dua hari demi mengurus izin. Sekarang cukup pakai HP sambil jaga toko, 15 menit izin terbit resmi."
+            </p>
+            <div class="mt-3 pt-2 border-t border-white/10 flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-full bg-sky-600 flex items-center justify-center text-xs font-bold">BR</div>
+              <div>
+                <div class="text-xs font-bold text-white">Ibu Ratna Sari</div>
+                <div class="text-[11px] text-sky-300">Warga &amp; Pelaku UMKM</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 5: SIMULATOR INTERAKTIF CETAK BIRU PRODUK DIGITAL PEMERINTAH  -->
+    <!-- ===================================================================== -->
+    <section id="simulator-cetak-biru" class="scroll-mt-24 space-y-6 searchable-section" data-topic="Simulator Cetak Biru Blueprint Layanan Data Statistik Terpadu Perizinan Usaha Mikro Pengaduan Bantuan Sosial UAT">
+      <div class="max-w-3xl">
+        <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Laboratorium Praktik</span>
+        <h2 class="font-display font-bold text-2xl sm:text-3xl text-slate-900 dark:text-white mt-1">
+          Simulator Perancangan Spesifikasi &amp; Alur Produk Digital Pemerintahan
+        </h2>
+        <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 mt-2">
+          Pilih skenario layanan publik, pendekatan riset &amp; analisis, serta prioritas inklusivitas untuk menyusun kerangka awal <strong>Dokumen Spesifikasi &amp; Desain (BRD/SRS + UX Brief)</strong> siap pakai.
+        </p>
+      </div>
+
+      <div class="grid lg:grid-cols-12 gap-6 items-start">
+        <!-- Control Panel -->
+        <div class="lg:col-span-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-5 no-print">
+          <div>
+            <label for="sim-scenario" class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
+              1. Pilih Skenario Layanan Publik
+            </label>
+            <select id="sim-scenario" class="w-full p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="pst">Pelayanan Statistik Terpadu (PST) &amp; Permintaan Data Mikro</option>
+              <option value="umkm">Perizinan Berusaha Mikro &amp; Sertifikasi Halal/PIRT</option>
+              <option value="bansos">Pengaduan Masyarakat &amp; Pemutakhiran Data Bantuan Sosial</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="sim-method" class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
+              2. Pendekatan Analisis &amp; Riset Utama
+            </label>
+            <select id="sim-method" class="w-full p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="bpr_hcd">BPR (BPMN 2.0) + Contextual Inquiry &amp; Usability Testing</option>
+              <option value="double_diamond">Double Diamond + Pemetaan Interoperabilitas API SPBE</option>
+              <option value="lean_gov">Lean Gov Agile + Rapid Prototyping &amp; Service Blueprint</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="sim-inclusion" class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
+              3. Fokus Inklusivitas &amp; Aksesibilitas
+            </label>
+            <select id="sim-inclusion" class="w-full p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="wcag_mobile">Mobile-First Hemat Kuota + Standar WCAG 2.1 Level AA</option>
+              <option value="assisted_digital">Assisted Digital (Mode Pendamping Petugas Desa/Loket)</option>
+              <option value="plain_language">Plain Language (Bahasa Mudah) + Pembaca Layar (Screen Reader)</option>
+            </select>
+          </div>
+
+          <button
+            type="button"
+            id="copy-blueprint-btn"
+            class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-sm flex items-center justify-center gap-2 transition"
+          >
+            <i class="fa-regular fa-copy"></i>
+            <span>Salin Cetak Biru ke Clipboard</span>
+          </button>
+        </div>
+
+        <!-- Generated Output Panel -->
+        <div class="lg:col-span-7 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm">
+          <div class="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-slate-800">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Output Otomatis Blueprint</span>
+              <h3 id="sim-out-title" class="font-display font-bold text-lg sm:text-xl text-slate-900 dark:text-white mt-0.5">
+                Cetak Biru Layanan
+              </h3>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 text-xs font-semibold">
+              Siap Kajian SPBE
+            </span>
+          </div>
+
+          <div id="sim-output-content" class="mt-5 space-y-4 text-sm">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 6: KUIS INTERAKTIF EVALUASI PEMAHAMAN (5 SOAL SKENARIO)       -->
+    <!-- ===================================================================== -->
+    <section id="kuis-evaluasi" class="scroll-mt-24 space-y-6 searchable-section" data-topic="Kuis Evaluasi Pemahaman Pranata Komputer Analisis Sistem Desain Produk SPBE">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div class="max-w-2xl">
+          <span class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Uji Kompetensi Praktis</span>
+          <h2 class="font-display font-bold text-2xl sm:text-3xl text-slate-900 dark:text-white mt-1">
+            Kuis Skenario: Analisis Sistem &amp; Desain Produk Digital
+          </h2>
+          <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 mt-2">
+            Uji pemahaman Anda melalui 5 studi kasus keputusan teknis dan desain yang sering dihadapi Pranata Komputer, Analis Sistem, dan Desainer UX di instansi pemerintah.
+          </p>
+        </div>
+
+        <div id="quiz-score-badge" class="self-start sm:self-end px-4 py-2 rounded-2xl bg-indigo-100 dark:bg-indigo-950 border border-indigo-200 dark:border-indigo-800 text-indigo-800 dark:text-indigo-200 text-sm font-bold">
+          Skor Saat Ini: <span id="quiz-score-val">0</span> / 5
+        </div>
+      </div>
+
+      <div id="quiz-container" class="space-y-5">
+        <!-- Populated by JS -->
+      </div>
+
+      <div class="flex justify-end no-print">
+        <button type="button" id="reset-quiz-btn" class="px-4 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-xs font-semibold transition">
+          <i class="fa-solid fa-rotate-right mr-1.5"></i> Ulangi Semua Pertanyaan
+        </button>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 7: DAFTAR SUMBER REFERENSI RESMI & TERVERIFIKASI               -->
+    <!-- ===================================================================== -->
+    <section id="referensi-resmi" class="scroll-mt-24 space-y-6 pt-6 border-t border-slate-200 dark:border-slate-800 searchable-section" data-topic="Sumber Referensi Resmi Regulasi Perpres 95 2018 Perpres 132 2022 PermenPANRB 19 2018 PermenPANRB 32 2020 PermenPANRB 14 2023 ISO 29148 ISO 9241-210 WCAG 2.1 BPMN 2.0">
+      <div class="max-w-3xl">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 text-xs font-semibold mb-2">
+          <i class="fa-solid fa-certificate"></i>
+          <span>Jaminan Akurasi &amp; Anti-Halusinasi</span>
+        </div>
+        <h2 class="font-display font-bold text-2xl sm:text-3xl text-slate-900 dark:text-white">
+          Daftar Sumber Referensi Regulasi &amp; Standar Internasional
+        </h2>
+        <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 mt-2">
+          Seluruh kerangka konseptual, terminologi, peran jabatan fungsional, dan artefak pada halaman ini merujuk langsung pada peraturan perundang-undangan Republik Indonesia serta standar rekayasa global yang berlaku sah.
+        </p>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-5">
+        <!-- Column 1: Regulasi Nasional -->
+        <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-4">
+          <h3 class="font-display font-bold text-lg text-indigo-700 dark:text-indigo-400 flex items-center gap-2">
+            <i class="fa-solid fa-landmark"></i>
+            <span>A. Regulasi Pemerintah Republik Indonesia</span>
+          </h3>
+          <ul class="space-y-3.5 text-sm">
+            <li class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-100 dark:border-slate-800">
+              <div class="font-bold text-slate-900 dark:text-white">1. Peraturan Presiden Nomor 95 Tahun 2018</div>
+              <div class="text-xs text-indigo-600 dark:text-indigo-400 font-medium mt-0.5">Tentang Sistem Pemerintahan Berbasis Elektronik (SPBE)</div>
+              <p class="text-xs text-slate-600 dark:text-slate-300 mt-1.5 leading-relaxed">
+                Menetapkan tata kelola dan manajemen SPBE, keterpaduan proses bisnis, pembangunan aplikasi SPBE berbasis layanan terintegrasi, serta pencegahan duplikasi aplikasi antarinstansi.
+              </p>
+            </li>
+            <li class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-100 dark:border-slate-800">
+              <div class="font-bold text-slate-900 dark:text-white">2. Peraturan Presiden Nomor 132 Tahun 2022</div>
+              <div class="text-xs text-indigo-600 dark:text-indigo-400 font-medium mt-0.5">Tentang Arsitektur Sistem Pemerintahan Berbasis Elektronik Nasional</div>
+              <p class="text-xs text-slate-600 dark:text-slate-300 mt-1.5 leading-relaxed">
+                Mengatur 6 domain Arsitektur SPBE (Proses Bisnis, Data dan Informasi, Infrastruktur, Aplikasi, Keamanan, dan Layanan) sebagai rujukan wajib sebelum merancang dan membangun aplikasi pemerintah.
+              </p>
+            </li>
+            <li class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-100 dark:border-slate-800">
+              <div class="font-bold text-slate-900 dark:text-white">3. PermenPANRB Nomor 19 Tahun 2018</div>
+              <div class="text-xs text-indigo-600 dark:text-indigo-400 font-medium mt-0.5">Tentang Penyusunan Peta Proses Bisnis Instansi Pemerintah</div>
+              <p class="text-xs text-slate-600 dark:text-slate-300 mt-1.5 leading-relaxed">
+                Menjadi pedoman resmi dalam memetakan proses lintas fungsi (<em>cross-functional</em>) dari level 0 hingga level subproses/SOP sebelum dilakukan otomasi sistem informasi.
+              </p>
+            </li>
+            <li class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-100 dark:border-slate-800">
+              <div class="font-bold text-slate-900 dark:text-white">4. PermenPANRB Nomor 32 Tahun 2020</div>
+              <div class="text-xs text-indigo-600 dark:text-indigo-400 font-medium mt-0.5">Tentang Jabatan Fungsional Pranata Komputer</div>
+              <p class="text-xs text-slate-600 dark:text-slate-300 mt-1.5 leading-relaxed">
+                Menguraikan butir kegiatan teknis ASN Pranata Komputer dalam sub-unsur analisis sistem informasi, perancangan sistem, pengujian perangkat lunak, dan pengelolaan data.
+              </p>
+            </li>
+            <li class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-100 dark:border-slate-800">
+              <div class="font-bold text-slate-900 dark:text-white">5. PermenPANRB Nomor 14 Tahun 2023 &amp; UU No. 25 Tahun 2009</div>
+              <div class="text-xs text-indigo-600 dark:text-indigo-400 font-medium mt-0.5">Tentang Pelayanan Publik &amp; Penyelenggaraan Pelayanan Publik Elektronik</div>
+              <p class="text-xs text-slate-600 dark:text-slate-300 mt-1.5 leading-relaxed">
+                Mewajibkan penyelenggara layanan publik menjamin kemudahan akses, kejelasan standar pelayanan, transparansi waktu, dan pemenuhan hak kelompok rentan/disabilitas.
+              </p>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Column 2: Standar Internasional -->
+        <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-4">
+          <h3 class="font-display font-bold text-lg text-emerald-700 dark:text-emerald-400 flex items-center gap-2">
+            <i class="fa-solid fa-globe"></i>
+            <span>B. Standar Teknis &amp; Metodologi Internasional</span>
+          </h3>
+          <ul class="space-y-3.5 text-sm">
+            <li class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-100 dark:border-slate-800">
+              <div class="font-bold text-slate-900 dark:text-white">1. ISO/IEC/IEEE 29148:2018</div>
+              <div class="text-xs text-emerald-600 dark:text-emerald-400 font-medium mt-0.5">Systems and Software Engineering — Life Cycle Processes — Requirements Engineering</div>
+              <p class="text-xs text-slate-600 dark:text-slate-300 mt-1.5 leading-relaxed">
+                Standar global penyusunan dokumen <em>Business Requirements Specification (BRS)</em> dan <em>Software Requirements Specification (SRS)</em> yang terukur, tidak ambigu, dan dapat diverifikasi.
+              </p>
+            </li>
+            <li class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-100 dark:border-slate-800">
+              <div class="font-bold text-slate-900 dark:text-white">2. ISO 9241-210:2019</div>
+              <div class="text-xs text-emerald-600 dark:text-emerald-400 font-medium mt-0.5">Ergonomics of Human-System Interaction — Human-Centred Design (HCD)</div>
+              <p class="text-xs text-slate-600 dark:text-slate-300 mt-1.5 leading-relaxed">
+                Acuan baku perancangan produk interaktif berbasis pemahaman mendalam atas pengguna, tugas, dan lingkungan penggunaan melalui iterasi prototipe dan evaluasi kegunaan (<em>usability</em>).
+              </p>
+            </li>
+            <li class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-100 dark:border-slate-800">
+              <div class="font-bold text-slate-900 dark:text-white">3. W3C Web Content Accessibility Guidelines (WCAG) 2.1 Level AA</div>
+              <div class="text-xs text-emerald-600 dark:text-emerald-400 font-medium mt-0.5">World Wide Web Consortium Accessibility Standard</div>
+              <p class="text-xs text-slate-600 dark:text-slate-300 mt-1.5 leading-relaxed">
+                Standar internasional untuk memastikan produk digital pemerintah dapat diakses penyandang disabilitas (kontras warna minimal 4.5:1, navigasi keyboard, dukungan pembaca layar, dan teks alternatif).
+              </p>
+            </li>
+            <li class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-100 dark:border-slate-800">
+              <div class="font-bold text-slate-900 dark:text-white">4. OMG BPMN 2.0 (ISO/IEC 19510:2013) &amp; UML 2.5</div>
+              <div class="text-xs text-emerald-600 dark:text-emerald-400 font-medium mt-0.5">Object Management Group Modeling Standards</div>
+              <p class="text-xs text-slate-600 dark:text-slate-300 mt-1.5 leading-relaxed">
+                Notasi standar pemodelan alur proses bisnis lintas unit (<em>Swimlane, Gateway, Events</em>) serta pemodelan perilaku dan struktur perangkat lunak (<em>Use Case, Sequence, Activity, ERD</em>).
+              </p>
+            </li>
+            <li class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-100 dark:border-slate-800">
+              <div class="font-bold text-slate-900 dark:text-white">5. UK Design Council Double Diamond &amp; Nielsen Norman Group</div>
+              <div class="text-xs text-emerald-600 dark:text-emerald-400 font-medium mt-0.5">Kerangka Kerja Design Thinking &amp; Heuristik Usabilitas</div>
+              <p class="text-xs text-slate-600 dark:text-slate-300 mt-1.5 leading-relaxed">
+                Metodologi eksplorasi masalah-solusi (<em>Discover, Define, Develop, Deliver</em>) dan 10 prinsip heuristik antarmuka pengguna untuk meminimalkan beban kognitif warga.
+              </p>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 mt-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
+      <div class="flex items-center gap-2.5">
+        <div class="w-7 h-7 rounded-lg bg-indigo-600 text-white flex items-center justify-center">
+          <i class="fa-solid fa-compass-drafting text-xs"></i>
+        </div>
+        <span>
+          Modul Edukasi Kompetensi Digital ASN &amp; Praktisi SPBE • <strong>Analisis Sistem &amp; Desain Produk Digital</strong>
+        </span>
+      </div>
+      <div class="flex items-center gap-4">
+        <a href="#beranda" class="hover:text-indigo-600 dark:hover:text-indigo-400 font-medium">Kembali ke Atas ↑</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- JAVASCRIPT APPLICATION LOGIC -->
+  <script>
+    // =========================================================================
+    // 1. DATA: 5W + 1H COMPREHENSIVE KNOWLEDGE BASE
+    // =========================================================================
+    const w5h1Data = {
+      what: {
+        badge: "01 • WHAT (Definisi & Ruang Lingkup)",
+        title: "Apa Itu Analisis Sistem dan Desain Produk Digital di Instansi Pemerintah?",
+        summary: "Keduanya merupakan dua sisi mata uang dalam rekayasa layanan digital pemerintahan: Analisis Sistem membedah logika bisnis, aturan regulasi, dan arsitektur data; sedangkan Desain Produk Digital menerjemahkannya menjadi pengalaman interaksi manusia yang intuitif, empatik, dan inklusif.",
+        leftTitle: "Analisis Sistem (System Analysis)",
+        leftIcon: "fa-diagram-project",
+        leftPoints: [
+          "<strong>Business Process Reengineering (BPR):</strong> Menyederhanakan alur kerja birokrasi yang berbelit sebelum diotomasi menjadi aplikasi.",
+          "<strong>Pemodelan Proses &amp; Data:</strong> Menyusun diagram BPMN 2.0 (As-Is dan To-Be), UML (Use Case, Activity, Sequence), serta Entity Relationship Diagram (ERD).",
+          "<strong>Spesifikasi Kebutuhan (BRD &amp; SRS):</strong> Mendefinisikan kebutuhan fungsional, non-fungsional (keamanan, kinerja, audit trail), dan aturan bisnis sesuai ISO/IEC/IEEE 29148.",
+          "<strong>Penyelarasan Arsitektur SPBE:</strong> Memastikan aplikasi selaras dengan Peta Rencana SPBE, berbagi pakai data (interoperabilitas), dan tidak tumpang tindih (Perpres 132/2022)."
+        ],
+        rightTitle: "Desain Produk Digital (Digital Product Design)",
+        rightIcon: "fa-object-group",
+        rightPoints: [
+          "<strong>Human-Centered Design (HCD):</strong> Merancang layanan berdasarkan kebutuhan nyata warga dan aparatur (ISO 9241-210), bukan sekadar struktur organisasi instansi.",
+          "<strong>User Research &amp; Service Blueprint:</strong> Melakukan wawancara pengguna, pemetaan perjalanan layanan (Customer Journey Map), dan identifikasi titik hambatan (pain points).",
+          "<strong>Prototyping &amp; Design System:</strong> Membuat wireframe, prototipe interaktif, serta pustaka komponen UI konsisten agar seluruh kanal layanan pemerintah seragam.",
+          "<strong>Aksesibilitas Inklusif (WCAG 2.1 AA):</strong> Menjamin warga lanjut usia, penyandang disabilitas, dan pengguna ponsel berspesifikasi rendah tetap dapat mengakses layanan."
+        ],
+        regNote: "Landasan Hukum: Perpres No. 95 Tahun 2018 (Pasal 27–38 tentang Pembangunan Aplikasi SPBE) & Perpres No. 132 Tahun 2022."
+      },
+      why: {
+        badge: "02 • WHY (Urgensi & Dampak Strategis)",
+        title: "Mengapa Instansi Pemerintah Wajib Menguasai Keahlian Ini?",
+        summary: "Banyak proyek TIK pemerintah gagal dimanfaatkan optimal bukan karena kekurangan anggaran perangkat keras, melainkan karena aplikasi dibangun tanpa analisis proses bisnis yang matang dan tanpa riset kebutuhan pengguna.",
+        leftTitle: "Risiko Jika Diabaikan (Anti-Pattern)",
+        leftIcon: "fa-triangle-exclamation",
+        leftPoints: [
+          "<strong>Paving the Cowpath:</strong> Memindahkan formulir kertas yang rumit ke layar komputer tanpa memangkas birokrasi—masyarakat tetap harus mengunggah belasan PDF dan datang ke kantor.",
+          "<strong>Silo Aplikasi (Ribuan Aplikasi Terpisah):</strong> Setiap bidang membuat aplikasi sendiri tanpa integrasi data, memaksa warga mengisi NIK dan alamat berulang kali.",
+          "<strong>Tingkat Adopsi Rendah &amp; Pemborosan Anggaran:</strong> Aplikasi sulit dipahami (bahasa teknis/hukum kaku), memicu antrean bantuan di loket fisik dan rendahnya nilai evaluasi SPBE.",
+          "<strong>Pembengkakan Biaya Revisi:</strong> Mengubah alur saat aplikasi sudah dikoding (tahap produksi) memakan biaya hingga 10x–30x lebih mahal dibanding memperbaiki di tahap prototipe."
+        ],
+        rightTitle: "Manfaat Strategis Bagi Pemerintah &amp; Warga",
+        rightIcon: "fa-chart-line",
+        rightPoints: [
+          "<strong>Efisiensi Waktu &amp; Anggaran (SLA Terukur):</strong> Otomasi validasi data memangkas waktu layanan dari hitungan hari menjadi hitungan menit.",
+          "<strong>Peningkatan Indeks SPBE &amp; Pelayanan Publik:</strong> Memenuhi indikator kematangan Proses Bisnis, Layanan SPBE, dan Kepuasan Pengguna.",
+          "<strong>Kepercayaan Publik (Public Trust):</strong> Transparansi status permohonan secara waktu nyata menekan potensi pungutan liar dan maladministrasi.",
+          "<strong>Keberlanjutan Sistem:</strong> Dokumentasi SRS, BPMN, dan Design System memudahkan pemeliharaan jangka panjang meski terjadi mutasi pejabat atau pergantian vendor."
+        ],
+        regNote: "Landasan Hukum: PermenPANRB No. 14 Tahun 2023 tentang Pelayanan Publik & Prinsip Efisiensi Belanja SPBE."
+      },
+      who: {
+        badge: "03 • WHO (Aktor & Kolaborasi Lintas Peran)",
+        title: "Siapa Saja yang Terlibat dalam Ekosistem Ini?",
+        summary: "Analisis sistem dan desain produk digital bukan pekerjaan satu orang di ruang tertutup, melainkan kolaborasi lintas disiplin antara jabatan fungsional teknis, pemilik proses bisnis, dan masyarakat pengguna.",
+        leftTitle: "Tim Inti Teknis &amp; Desain",
+        leftIcon: "fa-users-gear",
+        leftPoints: [
+          "<strong>Pranata Komputer / System Analyst:</strong> Sesuai PermenPANRB No. 32 Tahun 2020, bertugas menganalisis kebutuhan sistem, menyusun model proses/data, dan mengawal standar teknis.",
+          "<strong>Product Manager / Product Owner Instansi:</strong> Pejabat/koordinator layanan yang menentukan prioritas fitur berdasarkan nilai manfaat publik dan target kinerja instansi.",
+          "<strong>UX Researcher &amp; UI/UX Designer:</strong> Menggali wawasan lapangan dari warga/petugas, merancang arsitektur informasi, prototipe, dan menguji kemudahan pakai.",
+          "<strong>Data Architect &amp; Information Security Officer:</strong> Memastikan kesesuaian metadata Satu Data Indonesia (Perpres 39/2019) serta perlindungan data pribadi (UU PDP No. 27/2022)."
+        ],
+        rightTitle: "Pemangku Kepentingan &amp; Pengguna",
+        rightIcon: "fa-people-arrows",
+        rightPoints: [
+          "<strong>Unit Pemilik Proses Bisnis (Business Owner):</strong> Dinas teknis atau direktorat yang memahami regulasi substantif layanan (misal: perizinan, kesehatan, kependudukan).",
+          "<strong>Bagian Organisasi &amp; Tata Laksana:</strong> Menyelaraskan alur digital dengan Peta Proses Bisnis Instansi (PermenPANRB 19/2018) dan Standar Operasional Prosedur (SOP).",
+          "<strong>Petugas Front-Office &amp; Verifikator Back-Office:</strong> Pengguna internal yang setiap hari memproses pengajuan dan memahami celah kendala operasional.",
+          "<strong>Masyarakat / Pelaku Usaha / Kelompok Rentan:</strong> Pengguna akhir eksternal yang wajib dilibatkan dalam riset awal dan pengujian kegunaan (Usability Testing)."
+        ],
+        regNote: "Landasan Hukum: PermenPANRB No. 32 Tahun 2020 tentang Jabatan Fungsional Pranata Komputer & UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi."
+      },
+      when: {
+        badge: "04 • WHEN (Siklus Hidup Pengembangan)",
+        title: "Kapan Analisis Sistem dan Desain Produk Dilakukan?",
+        summary: "Dilakukan secara terstruktur sejak fase pra-pengadaan (perencanaan arsitektur) hingga pasca-peluncuran melalui siklus iteratif yang berkelanjutan—bukan sekadar formalitas dokumen di akhir proyek.",
+        leftTitle: "Fase Pra-Pembangunan &amp; Perancangan",
+        leftIcon: "fa-calendar-check",
+        leftPoints: [
+          "<strong>1. Fase Penemuan (Discovery &amp; As-Is Audit):</strong> Sebelum penganggaran/KAK disusun. Mengidentifikasi akar masalah layanan, audit proses bisnis lama, dan riset lapangan pengguna.",
+          "<strong>2. Fase Definisi &amp; Rekayasa Ulang (Define &amp; BPR):</strong> Merancang proses bisnis To-Be (BPMN 2.0), menetapkan kebutuhan data interoperabilitas, dan menyusun BRD/SRS.",
+          "<strong>3. Fase Perancangan &amp; Validasi Prototipe (Design &amp; Prototype):</strong> Sebelum penulisan kode (coding). Membuat wireframe hingga prototipe interaktif dan mengujinya ke 5–10 pengguna nyata.",
+          "<strong>4. Fase Spesifikasi Teknis &amp; KAK Pengadaan:</strong> Dokumen SRS dan prototipe tervalidasi menjadi lampiran wajib Kerangka Acuan Kerja (KAK) agar vendor/tim pengembang memiliki acuan pasti."
+        ],
+        rightTitle: "Fase Pengembangan &amp; Pasca-Rilis",
+        rightIcon: "fa-arrows-spin",
+        rightPoints: [
+          "<strong>5. Pendampingan Sprint (Agile Delivery):</strong> Analis dan Desainer mendampingi developer untuk klarifikasi User Stories, edge cases, dan penyesuaian komponen UI.",
+          "<strong>6. User Acceptance Testing (UAT) &amp; Audit Aksesibilitas:</strong> Sebelum rilis publik, memverifikasi bahwa 100% skenario SRS dan standar WCAG 2.1 AA terpenuhi.",
+          "<strong>7. Evaluasi Pasca-Implementasi (Continuous Improvement):</strong> Setelah rilis, memantau analitik penggunaan (drop-off rate formulir), tiket aduan, dan survei kepuasan untuk iterasi versi berikutnya."
+        ],
+        regNote: "Prinsip Emas: 'Validasi dengan prototipe sebelum menulis satu baris kode produksi pun.'"
+      },
+      where: {
+        badge: "05 • WHERE (Lokus Penerapan)",
+        title: "Di Mana Keahlian Ini Diterapkan dalam Ekosistem Pemerintahan?",
+        summary: "Berlaku menyeluruh pada seluruh spektrum layanan digital pemerintah, baik pada layanan langsung kepada masyarakat (G2C), dunia usaha (G2B), antarinstansi (G2G), maupun tata kelola internal aparatur (G2E).",
+        leftTitle: "Layanan Eksternal (Public-Facing)",
+        leftIcon: "fa-building-user",
+        leftPoints: [
+          "<strong>Portal Layanan Publik Terpadu (Mal Pelayanan Publik Digital):</strong> Integrasi layanan kependudukan, perizinan berusaha, perpajakan daerah, dan kesehatan dalam satu pintu masuk (Single Sign-On).",
+          "<strong>Portal Satu Data &amp; Statistik Publik:</strong> Penyajian data terbuka (Open Data), dasbor indikator pembangunan, dan layanan permintaan data mikro bagi peneliti dan masyarakat.",
+          "<strong>Kanal Pengaduan &amp; Bantuan Sosial:</strong> Sistem pelaporan warga (seperti SP4N-LAPOR!), pendaftaran beasiswa, serta verifikasi bantuan sosial berbasis geo-tagging."
+        ],
+        rightTitle: "Sistem Internal &amp; Lintas Instansi",
+        rightIcon: "fa-network-wired",
+        rightPoints: [
+          "<strong>Sistem Pemerintahan Terintegrasi (G2G):</strong> Pertukaran data antar-Kementerian/Lembaga/Pemda melalui API Gateway dan Penghubung Layanan Pemerintah.",
+          "<strong>Aplikasi Administrasi Pemerintahan (G2E):</strong> Tata naskah dinas elektronik (e-Office), perencanaan penganggaran, manajemen kinerja ASN, dan pengawasan internal.",
+          "<strong>Aplikasi Pendampingan Lapangan (Assisted Digital):</strong> Aplikasi mobile bagi penyuluh pertanian, kader posyandu, pendamping PKH, dan petugas pencacah survei lapangan."
+        ],
+        regNote: "Mencakup Instansi Pusat (Kementerian/Lembaga) maupun Pemerintah Daerah (Provinsi, Kabupaten, Kota)."
+      },
+      how: {
+        badge: "06 • HOW (Metodologi & Langkah Kerja)",
+        title: "Bagaimana Langkah Sistematis Melaksanakannya?",
+        summary: "Menggabungkan kerangka kerja Double Diamond (Design Thinking) dengan rekayasa kebutuhan perangkat lunak (Requirements Engineering) serta tata kelola Arsitektur SPBE.",
+        leftTitle: "Tahap 1–3: Eksplorasi &amp; Rekayasa Bisnis",
+        leftIcon: "fa-compass",
+        leftPoints: [
+          "<strong>Langkah 1 — Pemetaan Ekosistem &amp; Riset Pengguna (Discover):</strong> Wawancara mendalam dengan warga dan petugas loket, observasi lapangan (contextual inquiry), serta audit aplikasi eksisting.",
+          "<strong>Langkah 2 — Analisis Akar Masalah &amp; BPR (Define):</strong> Menyusun User Persona, Customer Journey Map, dan memangkas langkah birokrasi yang tidak bernilai tambah dalam diagram BPMN 2.0 To-Be.",
+          "<strong>Langkah 3 — Spesifikasi Kebutuhan Terstruktur:</strong> Menulis User Stories dengan kriteria penerimaan (Acceptance Criteria format Given-When-Then), pemodelan UML/ERD, dan matriks interoperabilitas API."
+        ],
+        rightTitle: "Tahap 4–6: Perancangan UI/UX &amp; Validasi",
+        rightIcon: "fa-pen-ruler",
+        rightPoints: [
+          "<strong>Langkah 4 — Arsitektur Informasi &amp; Wireframing (Develop):</strong> Menyusun struktur menu (Card Sorting), alur layar (User Flow), dan sketsa tata letak rendah (Low-Fidelity Wireframe).",
+          "<strong>Langkah 5 — High-Fidelity Prototype &amp; Design System:</strong> Menerapkan tipografi mudah baca, hierarki visual jelas, kontras warna WCAG 2.1 AA, serta microcopy berbahasa Indonesia yang ramah.",
+          "<strong>Langkah 6 — Usability Testing &amp; Serah Terima (Deliver):</strong> Menguji prototipe dengan skenario tugas nyata, memperbaiki hambatan UI, lalu menyerahkan paket spesifikasi lengkap ke tim pengembang."
+        ],
+        regNote: "Output Terintegrasi: Paket Cetak Biru = BPMN 2.0 + SRS/User Stories + Prototipe Teruji + Standar Aksesibilitas."
+      }
+    };
+
+    // =========================================================================
+    // 2. DATA: ARTIFACT MAP (ANALISIS SISTEM VS DESAIN PRODUK DIGITAL)
+    // =========================================================================
+    const artifactsData = [
+      {
+        id: "bpmn",
+        category: "sistem",
+        categoryLabel: "Analisis Sistem",
+        title: "Diagram Proses Bisnis (BPMN 2.0 As-Is & To-Be)",
+        standard: "PermenPANRB 19/2018 & ISO/IEC 19510",
+        icon: "fa-diagram-project",
+        desc: "Memetakan alur kerja lintas aktor/unit kerja (Swimlane), titik keputusan (Gateway), serta perbandingan proses lama dan proses baru hasil penyederhanaan.",
+        purpose: "Menghilangkan duplikasi verifikasi dan menyelaraskan SOP dengan alur aplikasi."
+      },
+      {
+        id: "srs",
+        category: "sistem",
+        categoryLabel: "Analisis Sistem",
+        title: "Dokumen BRD / SRS & User Stories",
+        standard: "ISO/IEC/IEEE 29148:2018",
+        icon: "fa-file-contract",
+        desc: "Spesifikasi kebutuhan fungsional, aturan validasi bisnis, kebutuhan non-fungsional (keamanan, SLA waktu respon, audit log), dan kriteria penerimaan (UAT).",
+        purpose: "Menjadi kontrak teknis objektif antara instansi pemilik layanan dan pengembang."
+      },
+      {
+        id: "uml_erd",
+        category: "sistem",
+        categoryLabel: "Analisis Sistem",
+        title: "Pemodelan UML & Entity Relationship Diagram (ERD)",
+        standard: "OMG UML 2.5 & Satu Data Indonesia",
+        icon: "fa-database",
+        desc: "Use Case Diagram, Sequence Diagram pertukaran API, serta rancangan struktur basis data relasional yang mengacu pada standar metadata nasional.",
+        purpose: "Menjamin integritas data dan kesiapan interoperabilitas antarinstansi."
+      },
+      {
+        id: "spbe_arch",
+        category: "sistem",
+        categoryLabel: "Analisis Sistem",
+        title: "Matriks Keterpaduan Arsitektur SPBE",
+        standard: "Perpres No. 132 Tahun 2022",
+        icon: "fa-sitemap",
+        desc: "Pemetaan keterkaitan antara Domain Proses Bisnis, Domain Layanan, Domain Data, Domain Aplikasi, dan Domain Keamanan Informasi.",
+        purpose: "Mencegah pembangunan aplikasi baru jika layanan sejenis sudah tersedia secara nasional."
+      },
+      {
+        id: "persona",
+        category: "produk",
+        categoryLabel: "Desain Produk",
+        title: "User Persona & Empathy Map Berbasis Riset",
+        standard: "ISO 9241-210:2019 (HCD)",
+        icon: "fa-id-card-clip",
+        desc: "Profil arketipe pengguna nyata (misal: pelaku UMKM desa, lansia penerima manfaat, verifikator dinas) lengkap dengan tujuan, keterbatasan perangkat, dan literasi digital.",
+        purpose: "Mencegah tim merancang aplikasi berdasarkan asumsi pribadi atau bias pejabat."
+      },
+      {
+        id: "cjm",
+        category: "produk",
+        categoryLabel: "Desain Produk",
+        title: "Customer Journey Map & Service Blueprint",
+        standard: "Service Design Standards",
+        icon: "fa-route",
+        desc: "Visualisasi menyeluruh perjalanan warga sebelum, saat, dan sesudah menggunakan layanan—menghubungkan interaksi layar depan (frontstage) dengan proses belakang (backstage).",
+        purpose: "Mendeteksi titik frustrasi pengguna (drop-off points) dan memperbaiki komunikasi layanan."
+      },
+      {
+        id: "prototype",
+        category: "produk",
+        categoryLabel: "Desain Produk",
+        title: "Information Architecture, Wireframe & Interactive Prototype",
+        standard: "Nielsen Heuristics & Double Diamond",
+        icon: "fa-mobile-screen-button",
+        desc: "Struktur navigasi, tata letak alur pengisian formulir bertahap (progressive disclosure), hingga simulasi antarmuka klik-jalan sebelum proses pemrograman.",
+        purpose: "Memungkinkan pengujian alur layanan secara cepat dan murah sebelum biaya coding keluar."
+      },
+      {
+        id: "design_system",
+        category: "produk",
+        categoryLabel: "Desain Produk",
+        title: "Government Design System & Audit Aksesibilitas",
+        standard: "WCAG 2.1 Level AA",
+        icon: "fa-universal-access",
+        desc: "Kumpulan komponen antarmuka standar (tombol, formulir, pesan galat, tipografi, palet warna kontras tinggi) beserta laporan pengujian inklusivitas disabilitas.",
+        purpose: "Menjamin konsistensi identitas digital pemerintah dan aksesibilitas bagi seluruh warga."
+      }
+    ];
+
+    // =========================================================================
+    // 3. DATA: STORYTELLING COMPARISON (AS-IS VS TO-BE)
+    // =========================================================================
+    const storyComparisonData = {
+      asis: {
+        badge: "KONDISI AWAL (AS-IS) • SEBELUM REKAYASA ULANG",
+        badgeClass: "bg-rose-500/20 text-rose-300 border-rose-500/30",
+        metrics: [
+          { label: "Waktu Penyelesaian", value: "14 Hari Kerja", sub: "Sering molor karena berkas terselip" },
+          { label: "Dokumen Unggahan", value: "9 File PDF", sub: "KTP, KK, NPWP diunggah berulang" },
+          { label: "Tingkat Gagal Pengajuan", value: "48% Ditolak", sub: "Salah format & bahasa formulir ambigu" }
+        ],
+        steps: [
+          "Warga mengunduh formulir PDF statis, mencetak, mengisi tulisan tangan, lalu memindai ulang.",
+          "Warga mengunggah 9 berkas terpisah tanpa validasi otomatis; jika ukuran file >2MB muncul pesan error teknis 'HTTP 413 Payload Too Large'.",
+          "Petugas loket memeriksa manual satu per satu dan meneruskan berkas secara berjenjang ke 4 meja pejabat berbeda.",
+          "Tidak ada notifikasi status; warga harus datang ke kantor dinas menanyakan progres pengajuan."
+        ]
+      },
+      tobe: {
+        badge: "PASCA TRANSFORMASI (TO-BE) • BERBASIS ANALISIS SISTEM & UX",
+        badgeClass: "bg-emerald-500/20 text-emerald-300 border-emerald-500/30",
+        metrics: [
+          { label: "Waktu Penyelesaian", value: "15 Menit", sub: "Otomasi validasi & TTE tersertifikasi" },
+          { label: "Dokumen Unggahan", value: "0–1 Dokumen", sub: "Data identitas ditarik via API Dukcapil" },
+          { label: "Tingkat Gagal Pengajuan", value: "Hanya 6%", sub: "Validasi waktu nyata & bahasa mudah" }
+        ],
+        steps: [
+          "Warga masuk menggunakan Identitas Kependudukan Digital / SSO; data dasar terisi otomatis (pre-filled) dengan persetujuan pengguna.",
+          "Formulir dirancang bertahap (1 langkah 1 topik) dengan bahasa sehari-hari, panduan visual jelas, dan kompresi foto otomatis di perangkat.",
+          "Sistem memvalidasi kelengkapan kriteria secara otomatis dan langsung mengirim ke 1 verifikator berwenang sesuai BPMN 2.0 To-Be.",
+          "Warga menerima notifikasi WhatsApp/SMS dan dapat melacak posisi berkas secara transparan hingga dokumen ber-TTE terbit."
+        ]
+      }
+    };
+
+    // =========================================================================
+    // 4. DATA: SIMULATOR BLUEPRINT GENERATOR
+    // =========================================================================
+    const simulatorData = {
+      scenarios: {
+        pst: {
+          title: "Pelayanan Statistik Terpadu (PST) & Permintaan Data Mikro",
+          problem: "Peneliti, mahasiswa, dan OPD kesulitan menemukan tabel statistik spesifik di antara ratusan publikasi PDF statis, serta harus mengirim surat fisik berulang untuk permintaan data mikro.",
+          flowToBe: [
+            "1. Pencarian Indikator Cerdas: Pengguna mengetik topik (misal: 'kemiskinan ekstrem kecamatan') dengan filter tahun & wilayah interaktif.",
+            "2. Permintaan Data Mikro Satu Pintu: Pengisian tujuan penelitian secara digital dengan unggah proposal ringkas dan pakta integritas elektronik.",
+            "3. Pengolahan & Anonimisasi Terjadwal: Analis data menerima tiket otomatis, memproses ekstraksi data teranonimisasi, dan mengunggah ke ruang unduh aman.",
+            "4. Unduh Multi-Format & Sitasi Otomatis: Output tersedia dalam CSV, JSON (API), XLSX, dan visualisasi grafik siap pakai."
+          ],
+          artifacts: "BPMN 2.0 Permintaan Data Mikro, Katalog Metadata Satu Data (Perpres 39/2019), SRS Keamanan & Anonimisasi Data, Wireframe Portal Pencarian Data.",
+          uat: "Given peneliti login SSO, When mengajukan permintaan data mikro dengan proposal lengkap, Then sistem menerbitkan nomor tiket waktu nyata dan SLA maksimal 3 hari kerja."
+        },
+        umkm: {
+          title: "Perizinan Berusaha Mikro & Fasilitasi Sertifikasi Produk",
+          problem: "Pelaku usaha mikro di daerah sering gagal mendaftar karena istilah klasifikasi baku (KBLI) yang membingungkan dan tampilan formulir yang tidak ramah layar ponsel.",
+          flowToBe: [
+            "1. Asisten Pemilihan Jenis Usaha: Pencarian KBLI menggunakan kata kunci bahasa sehari-hari (misal: 'jualan kue rumahan' otomatis memetakan kode KBLI tepat).",
+            "2. Integrasi Data Kependudukan: Validasi NIK otomatis tanpa perlu mengunggah foto KTP berulang.",
+            "3. Pengisian Bertahap Simpan-Draf: Setiap langkah tersimpan otomatis sehingga aman meski sinyal internet pedesaan terputus.",
+            "4. Penerbitan Izin & Pendampingan Lanjutan: Sertifikat terbit dengan QR Code verifikasi dan rekomendasi fasilitasi kemasan/halal."
+          ],
+          artifacts: "Customer Journey Map Pelaku UMKM, BPMN 2.0 Integrasi OSS-RBA, SRS Interoperabilitas API Dukcapil, Prototipe Mobile-First.",
+          uat: "Given pelaku UMKM mengakses via ponsel layar 360px, When memilih jenis usaha dengan kata kunci awam, Then sistem menampilkan kode KBLI yang sesuai dalam < 2 detik."
+        },
+        bansos: {
+          title: "Pengaduan Masyarakat & Pemutakhiran Data Bantuan Sosial",
+          problem: "Warga miskin kesulitan melaporkan ketidaktepatan sasaran bantuan sosial karena aplikasi berat, membutuhkan kuota besar, dan tidak memiliki mekanisme pelacakan tindak lanjut.",
+          flowToBe: [
+            "1. Pelaporan Ringan & Offline-Ready: Formulir aduan ringan (< 150 KB) dengan fitur simpan lokal sementara saat berada di area blank spot.",
+            "2. Verifikasi Geotagging & Pendamping Desa: Integrasi koordinat lokasi untuk memudahkan verifikasi faktual oleh petugas sosial kecamatan/desa.",
+            "3. Triase Otomatis & Routing Berjenjang: Pengaduan otomatis diteruskan ke dinas terkait berdasarkan kategori masalah.",
+            "4. Transparansi Penyelesaian: Pelapor memperoleh bukti tindak lanjut lapangan beserta foto/berita acara terverifikasi."
+          ],
+          artifacts: "Service Blueprint Layanan Pengaduan, ERD Riwayat Verifikasi Lapangan, SRS Pelindungan Data Pribadi (UU PDP), Audit Aksesibilitas WCAG 2.1 AA.",
+          uat: "Given warga melaporkan aduan dengan lampiran foto dari perangkat berspesifikasi rendah, When jaringan terputus sesaat, Then data draf tetap tersimpan tanpa perlu mengetik ulang."
+        }
+      },
+      methods: {
+        bpr_hcd: "Kombinasi Business Process Reengineering (pemangkasan birokrasi BPMN 2.0) dengan Contextual Inquiry (observasi langsung di loket/lapangan) dan Moderated Usability Testing.",
+        double_diamond: "Siklus Double Diamond (Discover-Define-Develop-Deliver) yang dipadukan dengan pemetaan kontrak API lintas instansi sesuai Arsitektur SPBE Nasional.",
+        lean_gov: "Pendekatan Lean Government Agile: iterasi cepat 2 mingguan menggunakan Service Blueprint dan pengujian prototipe berulang bersama petugas front-office dan warga."
+      },
+      inclusions: {
+        wcag_mobile: "Desain Mobile-First hemat kuota data, ukuran target sentuh minimal 44x44px, rasio kontras warna >= 4.5:1 (WCAG 2.1 Level AA), dan dukungan pembesaran teks 200%.",
+        assisted_digital: "Dilengkapi mode 'Assisted Digital' bagi petugas pendamping desa/kelurahan untuk membantu warga lansia atau yang belum memiliki gawai pintar secara akuntabel.",
+        plain_language: "Penerapan kaidah Bahasa Indonesia Sederhana (Plain Language) bebas jargon birokrasi kaku, label formulir eksplisit, dan dukungan penuh pembaca layar (NVDA/TalkBack)."
+      }
+    };
+
+    // =========================================================================
+    // 5. DATA: INTERACTIVE SCENARIO QUIZ (5 QUESTIONS)
+    // =========================================================================
+    const quizData = [
+      {
+        q: "1. Sebuah Dinas ingin mendigitalkan layanan perizinan yang saat ini membutuhkan tanda tangan berjenjang dari 5 pejabat dan 8 lampiran fotokopi berkas. Langkah PERTAMA yang paling tepat dilakukan oleh Analis Sistem dan Desainer Produk adalah...",
+        options: [
+          "Langsung membuat desain antarmuka web modern dengan 8 kolom unggah file agar sesuai SOP lama.",
+          "Melakukan Business Process Reengineering (BPR) untuk memangkas tahapan redundan menjadi BPMN 2.0 To-Be serta riset kebutuhan pengguna sebelum mendesain layar.",
+          "Meminta tim programmer langsung membangun basis data dan halaman login terlebih dahulu.",
+          "Membeli lisensi perangkat lunak manajemen dokumen tanpa mengubah alur kerja."
+        ],
+        answer: 1,
+        explanation: "Tepat! Sesuai prinsip SPBE (Perpres 95/2018) dan PermenPANRB 19/2018, proses bisnis harus disederhanakan terlebih dahulu (BPR) sebelum diotomasi agar tidak terjebak pada 'digitalisasi formulir kertas' (paving the cowpath)."
+      },
+      {
+        q: "2. Dalam penyusunan spesifikasi kebutuhan perangkat lunak pemerintahan sesuai standar ISO/IEC/IEEE 29148:2018, manakah contoh kalimat kebutuhan yang PALING baik dan dapat diuji?",
+        options: [
+          "Sistem harus tampil menarik, cepat, dan mudah digunakan oleh semua warga.",
+          "Sistem harus bisa memproses pengajuan izin dengan baik.",
+          "Sistem harus memvalidasi NIK pemohon melalui API Dukcapil dalam waktu maksimal 3 detik dan menampilkan pesan panduan spesifik jika NIK tidak ditemukan.",
+          "Aplikasi dibuat menggunakan warna biru agar terlihat profesional."
+        ],
+        answer: 2,
+        explanation: "Benar! Spesifikasi kebutuhan (SRS) harus spesifik, terukur (<= 3 detik), tidak ambigu, dan memiliki perilaku sistem yang jelas saat terjadi kondisi pengecualian sehingga dapat diverifikasi saat UAT."
+      },
+      {
+        q: "3. Apa fungsi utama dari 'Design System' dan pemenuhan standar 'WCAG 2.1 Level AA' pada produk digital instansi pemerintah?",
+        options: [
+          "Hanya untuk memperindah tampilan halaman beranda agar memenangkan lomba desain.",
+          "Menjamin konsistensi komponen antarmuka lintas layanan serta memastikan seluruh warga—termasuk penyandang disabilitas dan lansia—dapat mengakses layanan secara setara.",
+          "Menggantikan kebutuhan dokumen arsitektur basis data dan keamanan informasi.",
+          "Membatasi akses aplikasi hanya untuk pengguna komputer desktop berlayar lebar."
+        ],
+        answer: 1,
+        explanation: "Tepat sekali! Layanan publik bersifat universal (UU 25/2009 & PermenPANRB 14/2023). Design System menjaga konsistensi pengalaman warga, sedangkan WCAG 2.1 AA memastikan aksesibilitas inklusif."
+      },
+      {
+        q: "4. Sebelum menyusun Kerangka Acuan Kerja (KAK) pengadaan pengembangan aplikasi layanan publik, tim membuat prototipe interaktif (clickable prototype) dan mengujinya kepada 8 warga dari beragam latar belakang. Apa manfaat utama langkah ini?",
+        options: [
+          "Menemukan kebingungan alur dan istilah birokratis sejak dini sehingga perbaikan dilakukan pada desain (biaya murah) sebelum masuk tahap pemrograman.",
+          "Menggantikan proses User Acceptance Testing (UAT) setelah aplikasi selesai dibuat.",
+          "Menghilangkan kewajiban menyusun dokumen SRS dan BPMN.",
+          "Memastikan server cloud tidak akan pernah mengalami gangguan."
+        ],
+        answer: 0,
+        explanation: "Benar! Dalam kerangka Human-Centered Design (ISO 9241-210), pengujian prototipe sejak dini mencegah pembengkakan biaya revisi kode dan memastikan solusi benar-benar dipahami masyarakat."
+      },
+      {
+        q: "5. Berdasarkan Perpres No. 132 Tahun 2022 tentang Arsitektur SPBE Nasional, mengapa Analisis Sistem wajib memetakan Domain Data dan Domain Layanan sebelum membangun aplikasi baru?",
+        options: [
+          "Agar setiap bidang di instansi memiliki aplikasi sendiri yang terpisah.",
+          "Untuk memastikan keterpaduan layanan, mencegah duplikasi pembangunan aplikasi sejenis, dan memanfaatkan pertukaran data (interoperabilitas) yang sudah tersedia.",
+          "Agar vendor pengembang bebas menentukan format struktur data sendiri.",
+          "Karena arsitektur SPBE hanya berlaku untuk instansi pusat saja."
+        ],
+        answer: 1,
+        explanation: "Tepat! Arsitektur SPBE Nasional mewajibkan keterpaduan antar-6 domain (Proses Bisnis, Data, Infrastruktur, Aplikasi, Keamanan, Layanan) untuk menghapus silo aplikasi dan mewujudkan layanan pemerintah terpadu."
+      }
+    ];
+
+    // =========================================================================
+    // 6. INITIALIZATION & UI INTERACTION HANDLERS
+    // =========================================================================
+    document.addEventListener("DOMContentLoaded", () => {
+      initTheme();
+      initScrollProgress();
+      initMobileMenu();
+      initQuickSearch();
+      initW5H1Tabs();
+      initArtifactSection();
+      initStoryComparison();
+      initSimulator();
+      initQuiz();
+    });
+
+    // --- Toast Notification Helper (Replaces alert) ---
+    function showToast(message, type = "success") {
+      const container = document.getElementById("toast-container");
+      const toast = document.createElement("div");
+      const bgClass = type === "success"
+        ? "bg-slate-900 dark:bg-emerald-900 text-white border-emerald-500/40"
+        : "bg-rose-900 text-white border-rose-500/40";
+
+      toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-2xl border shadow-lg text-xs font-semibold animate-panel ${bgClass}`;
+      toast.innerHTML = `<i class="fa-solid ${type === "success" ? "fa-circle-check text-emerald-400" : "fa-circle-exclamation text-rose-300"}"></i><span>${message}</span>`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transition = "opacity 0.3s ease";
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+
+    // --- Dark / Light Mode Toggle with localStorage ---
+    function initTheme() {
+      const htmlEl = document.documentElement;
+      const toggleBtn = document.getElementById("theme-toggle");
+      const iconEl = document.getElementById("theme-icon");
+
+      const savedTheme = localStorage.getItem("spbe_theme_mode");
+      const systemPrefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+
+      if (savedTheme === "dark" || (!savedTheme && systemPrefersDark)) {
+        htmlEl.classList.add("dark");
+        iconEl.className = "fa-solid fa-sun text-sm";
+      } else {
+        htmlEl.classList.remove("dark");
+        iconEl.className = "fa-solid fa-moon text-sm";
+      }
+
+      toggleBtn.addEventListener("click", () => {
+        const isDark = htmlEl.classList.toggle("dark");
+        localStorage.setItem("spbe_theme_mode", isDark ? "dark" : "light");
+        iconEl.className = isDark ? "fa-solid fa-sun text-sm" : "fa-solid fa-moon text-sm";
+        showToast(isDark ? "Mode Gelap diaktifkan" : "Mode Terang diaktifkan");
+      });
+    }
+
+    // --- Reading Progress Bar ---
+    function initScrollProgress() {
+      const bar = document.getElementById("reading-progress");
+      window.addEventListener("scroll", () => {
+        const scrollTop = window.scrollY;
+        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        const progress = docHeight > 0 ? Math.min(100, Math.round((scrollTop / docHeight) * 100)) : 0;
+        bar.style.width = `${progress}%`;
+      }, { passive: true });
+    }
+
+    // --- Mobile Navigation Menu ---
+    function initMobileMenu() {
+      const btn = document.getElementById("mobile-menu-btn");
+      const menu = document.getElementById("mobile-menu");
+      const links = document.querySelectorAll(".mobile-nav-link");
+
+      btn.addEventListener("click", () => {
+        menu.classList.toggle("hidden");
+      });
+
+      links.forEach(link => {
+        link.addEventListener("click", () => {
+          menu.classList.add("hidden");
+        });
+      });
+    }
+
+    // --- Header Quick Search across Sections ---
+    function initQuickSearch() {
+      const desktopInput = document.getElementById("global-quick-search");
+      const mobileInput = document.getElementById("mobile-quick-search");
+      const banner = document.getElementById("search-banner");
+      const summary = document.getElementById("search-summary");
+      const clearBtn = document.getElementById("clear-search-btn");
+      const sections = document.querySelectorAll(".searchable-section");
+
+      function handleSearch(query) {
+        const q = query.trim().toLowerCase();
+        if (!q) {
+          banner.classList.add("hidden");
+          sections.forEach(sec => sec.classList.remove("ring-2", "ring-indigo-500", "rounded-3xl"));
+          return;
+        }
+
+        const matches = [];
+        sections.forEach(sec => {
+          const text = (sec.dataset.topic + " " + sec.innerText).toLowerCase();
+          if (text.includes(q)) {
+            sec.classList.add("ring-2", "ring-indigo-500", "rounded-3xl");
+            const heading = sec.querySelector("h2");
+            if (heading) {
+              matches.push({ title: heading.innerText, id: sec.id });
+            }
+          } else {
+            sec.classList.remove("ring-2", "ring-indigo-500", "rounded-3xl");
+          }
+        });
+
+        banner.classList.remove("hidden");
+        if (matches.length > 0) {
+          summary.innerHTML = `Ditemukan pada <strong>${matches.length} bagian</strong> untuk kata kunci <em>"${query}"</em>: ` +
+            matches.map(m => `<a href="#${m.id}" class="underline font-semibold text-indigo-700 dark:text-indigo-300 ml-1">${m.title}</a>`).join(", ");
+        } else {
+          summary.innerHTML = `Tidak ditemukan kecocokan langsung untuk <em>"${query}"</em>. Coba kata kunci seperti <strong>BPMN, SRS, WCAG, Perpres, Persona</strong>.`;
+        }
+      }
+
+      desktopInput.addEventListener("input", (e) => {
+        mobileInput.value = e.target.value;
+        handleSearch(e.target.value);
+      });
+
+      mobileInput.addEventListener("input", (e) => {
+        desktopInput.value = e.target.value;
+        handleSearch(e.target.value);
+      });
+
+      clearBtn.addEventListener("click", () => {
+        desktopInput.value = "";
+        mobileInput.value = "";
+        handleSearch("");
+      });
+    }
+
+    // --- 5W + 1H Interactive Tabs ---
+    function initW5H1Tabs() {
+      const tabs = document.querySelectorAll(".w5h1-tab");
+      const container = document.getElementById("w5h1-content-box");
+
+      function renderTab(key) {
+        const data = w5h1Data[key];
+        if (!data) return;
+
+        container.innerHTML = `
+          <div class="animate-panel space-y-6">
+            <div class="border-b border-slate-200 dark:border-slate-800 pb-5">
+              <span class="inline-block px-3 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 text-xs font-bold uppercase tracking-wider">
+                ${data.badge}
+              </span>
+              <h3 class="font-display font-bold text-xl sm:text-2xl text-slate-900 dark:text-white mt-2">
+                ${data.title}
+              </h3>
+              <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 mt-2 leading-relaxed">
+                ${data.summary}
+              </p>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-6">
+              <!-- Left Column -->
+              <div class="p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 space-y-3.5">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0">
+                    <i class="fa-solid ${data.leftIcon} text-sm"></i>
+                  </div>
+                  <h4 class="font-display font-bold text-base text-slate-900 dark:text-white">${data.leftTitle}</h4>
+                </div>
+                <ul class="space-y-2.5 text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+                  ${data.leftPoints.map(pt => `<li class="flex items-start gap-2.5"><i class="fa-solid fa-check text-indigo-600 dark:text-indigo-400 mt-1 shrink-0"></i><span>${pt}</span></li>`).join("")}
+                </ul>
+              </div>
+
+              <!-- Right Column -->
+              <div class="p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 space-y-3.5">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
+                    <i class="fa-solid ${data.rightIcon} text-sm"></i>
+                  </div>
+                  <h4 class="font-display font-bold text-base text-slate-900 dark:text-white">${data.rightTitle}</h4>
+                </div>
+                <ul class="space-y-2.5 text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+                  ${data.rightPoints.map(pt => `<li class="flex items-start gap-2.5"><i class="fa-solid fa-check text-emerald-600 dark:text-emerald-400 mt-1 shrink-0"></i><span>${pt}</span></li>`).join("")}
+                </ul>
+              </div>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 flex items-center gap-3 text-xs font-medium text-amber-900 dark:text-amber-200">
+              <i class="fa-solid fa-scale-balanced text-amber-600 dark:text-amber-400 text-sm shrink-0"></i>
+              <span>${data.regNote}</span>
+            </div>
+          </div>
+        `;
+      }
+
+      tabs.forEach(tab => {
+        tab.addEventListener("click", () => {
+          tabs.forEach(t => {
+            t.setAttribute("aria-selected", "false");
+            t.className = "w5h1-tab flex flex-col items-start p-3.5 rounded-2xl border text-left transition cursor-pointer bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 border-slate-200 dark:border-slate-800 hover:border-indigo-400";
+            const topLabel = t.querySelector("span:first-child");
+            if (topLabel) topLabel.className = "text-[11px] font-bold uppercase text-indigo-600 dark:text-indigo-400";
+          });
+
+          tab.setAttribute("aria-selected", "true");
+          tab.className = "w5h1-tab active-w5h1 flex flex-col items-start p-3.5 rounded-2xl border text-left transition cursor-pointer bg-indigo-600 text-white border-indigo-600 shadow-md";
+          const activeTop = tab.querySelector("span:first-child");
+          if (activeTop) activeTop.className = "text-[11px] font-bold uppercase opacity-80";
+
+          renderTab(tab.dataset.tab);
+        });
+      });
+
+      // Default render
+      renderTab("what");
+    }
+
+    // --- Artifact Map Filter & Search ---
+    function initArtifactSection() {
+      const grid = document.getElementById("artifact-grid");
+      const filterBtns = document.querySelectorAll(".artifact-filter-btn");
+      const searchInput = document.getElementById("artifact-search");
+
+      let activeCategory = "all";
+      let searchTerm = "";
+
+      function renderArtifacts() {
+        const filtered = artifactsData.filter(item => {
+          const matchCat = activeCategory === "all" || item.category === activeCategory;
+          const fullText = `${item.title} ${item.standard} ${item.desc} ${item.purpose} ${item.categoryLabel}`.toLowerCase();
+          const matchSearch = fullText.includes(searchTerm.toLowerCase());
+          return matchCat && matchSearch;
+        });
+
+        if (filtered.length === 0) {
+          grid.innerHTML = `
+            <div class="col-span-full p-8 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-center text-sm text-slate-500">
+              Tidak ada artefak yang sesuai dengan kata kunci pencarian Anda.
+            </div>
+          `;
+          return;
+        }
+
+        grid.innerHTML = filtered.map(item => {
+          const isSistem = item.category === "sistem";
+          const badgeStyle = isSistem
+            ? "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-950 dark:text-indigo-300 dark:border-indigo-800"
+            : "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950 dark:text-emerald-300 dark:border-emerald-800";
+          const iconBg = isSistem ? "bg-indigo-600" : "bg-emerald-600";
+
+          return `
+            <article class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm hover:shadow-md transition flex flex-col justify-between space-y-4 animate-panel">
+              <div class="space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="px-2.5 py-1 rounded-lg border text-[11px] font-bold ${badgeStyle}">
+                    ${item.categoryLabel}
+                  </span>
+                  <div class="w-8 h-8 rounded-lg ${iconBg} text-white flex items-center justify-center text-xs">
+                    <i class="fa-solid ${item.icon}"></i>
+                  </div>
+                </div>
+                <h3 class="font-display font-bold text-base text-slate-900 dark:text-white leading-snug">
+                  ${item.title}
+                </h3>
+                <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                  ${item.desc}
+                </p>
+              </div>
+              <div class="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-1.5">
+                <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                  <i class="fa-solid fa-bookmark mr-1 text-indigo-500"></i> Acuan: ${item.standard}
+                </div>
+                <div class="text-[11px] text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/70 p-2 rounded-lg">
+                  <strong>Nilai Guna:</strong> ${item.purpose}
+                </div>
+              </div>
+            </article>
+          `;
+        }).join("");
+      }
+
+      filterBtns.forEach(btn => {
+        btn.addEventListener("click", () => {
+          activeCategory = btn.dataset.filter;
+          filterBtns.forEach(b => {
+            b.className = "artifact-filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-indigo-100 transition";
+          });
+          btn.className = "artifact-filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white transition";
+          renderArtifacts();
+        });
+      });
+
+      searchInput.addEventListener("input", (e) => {
+        searchTerm = e.target.value;
+        renderArtifacts();
+      });
+
+      renderArtifacts();
+    }
+
+    // --- Storytelling As-Is vs To-Be Interactive Switch ---
+    function initStoryComparison() {
+      const btnAsIs = document.getElementById("btn-asis");
+      const btnToBe = document.getElementById("btn-tobe");
+      const panel = document.getElementById("story-comparison-panel");
+
+      function renderStoryState(mode) {
+        const d = storyComparisonData[mode];
+        panel.innerHTML = `
+          <div class="animate-panel space-y-5">
+            <span class="inline-block px-3 py-1 rounded-full border text-xs font-bold ${d.badgeClass}">
+              ${d.badge}
+            </span>
+
+            <div class="grid sm:grid-cols-3 gap-4">
+              ${d.metrics.map(m => `
+                <div class="p-4 rounded-xl bg-white/5 border border-white/10">
+                  <div class="text-xs text-slate-400">${m.label}</div>
+                  <div class="font-display font-extrabold text-xl sm:text-2xl text-white mt-1">${m.value}</div>
+                  <div class="text-[11px] text-slate-300 mt-1">${m.sub}</div>
+                </div>
+              `).join("")}
+            </div>
+
+            <div class="space-y-2.5">
+              <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Alur Pengalaman Warga &amp; Pemrosesan Sistem:</div>
+              <ol class="space-y-2 text-xs sm:text-sm text-slate-200">
+                ${d.steps.map((st, idx) => `
+                  <li class="flex items-start gap-3 p-3 rounded-xl bg-white/5">
+                    <span class="w-6 h-6 rounded-full bg-indigo-600/80 text-white flex items-center justify-center text-xs font-bold shrink-0">${idx + 1}</span>
+                    <span>${st}</span>
+                  </li>
+                `).join("")}
+              </ol>
+            </div>
+          </div>
+        `;
+      }
+
+      btnAsIs.addEventListener("click", () => {
+        btnAsIs.className = "story-toggle-btn px-4 py-2 rounded-lg text-xs font-bold bg-rose-600 text-white transition";
+        btnToBe.className = "story-toggle-btn px-4 py-2 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition";
+        renderStoryState("asis");
+      });
+
+      btnToBe.addEventListener("click", () => {
+        btnToBe.className = "story-toggle-btn px-4 py-2 rounded-lg text-xs font-bold bg-emerald-600 text-white transition";
+        btnAsIs.className = "story-toggle-btn px-4 py-2 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition";
+        renderStoryState("tobe");
+      });
+
+      // Start with To-Be or As-Is (start with As-Is so user can click to transform!)
+      renderStoryState("asis");
+    }
+
+    // --- Blueprint Simulator ---
+    function initSimulator() {
+      const scenarioSelect = document.getElementById("sim-scenario");
+      const methodSelect = document.getElementById("sim-method");
+      const inclusionSelect = document.getElementById("sim-inclusion");
+      const titleEl = document.getElementById("sim-out-title");
+      const contentEl = document.getElementById("sim-output-content");
+      const copyBtn = document.getElementById("copy-blueprint-btn");
+
+      let currentPlainText = "";
+
+      function updateBlueprint() {
+        const sc = simulatorData.scenarios[scenarioSelect.value];
+        const mt = simulatorData.methods[methodSelect.value];
+        const inc = simulatorData.inclusions[inclusionSelect.value];
+
+        titleEl.textContent = sc.title;
+
+        contentEl.innerHTML = `
+          <div class="animate-panel space-y-4">
+            <div class="p-3.5 rounded-2xl bg-rose-50/70 dark:bg-rose-950/30 border border-rose-200/70 dark:border-rose-900/60">
+              <div class="text-xs font-bold uppercase text-rose-700 dark:text-rose-300 mb-1">A. Rumusan Masalah Layanan (Problem Statement)</div>
+              <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">${sc.problem}</p>
+            </div>
+
+            <div class="p-3.5 rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200/70 dark:border-indigo-900/60">
+              <div class="text-xs font-bold uppercase text-indigo-700 dark:text-indigo-300 mb-1.5">B. Alur Proses Digital Terpadu (To-Be Flow)</div>
+              <ul class="space-y-1.5 text-xs sm:text-sm text-slate-700 dark:text-slate-300">
+                ${sc.flowToBe.map(f => `<li>${f}</li>`).join("")}
+              </ul>
+            </div>
+
+            <div class="grid sm:grid-cols-2 gap-3.5">
+              <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+                <div class="text-xs font-bold uppercase text-slate-600 dark:text-slate-300 mb-1">C. Metodologi &amp; Artefak Wajib</div>
+                <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed mb-2">${mt}</p>
+                <p class="text-xs font-semibold text-indigo-700 dark:text-indigo-300">Dokumen: ${sc.artifacts}</p>
+              </div>
+
+              <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+                <div class="text-xs font-bold uppercase text-slate-600 dark:text-slate-300 mb-1">D. Standar Inklusivitas &amp; Kriteria UAT</div>
+                <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed mb-2">${inc}</p>
+                <p class="text-xs font-mono bg-white dark:bg-slate-900 p-2 rounded-lg border border-slate-200 dark:border-slate-700 text-emerald-700 dark:text-emerald-300">
+                  ${sc.uat}
+                </p>
+              </div>
+            </div>
+          </div>
+        `;
+
+        currentPlainText = [
+          `CETAK BIRU ANALISIS SISTEM & DESAIN PRODUK DIGITAL PEMERINTAHAN`,
+          `Skenario Layanan: ${sc.title}`,
+          `\n1. RUMUSAN MASALAH:\n${sc.problem}`,
+          `\n2. ALUR PROSES TO-BE:\n${sc.flowToBe.join("\n")}`,
+          `\n3. METODOLOGI & ARTEFAK SPBE:\n${mt}\nArtefak Wajib: ${sc.artifacts}`,
+          `\n4. STANDAR INKLUSIVITAS & AKSESIBILITAS:\n${inc}`,
+          `\n5. CONTOH KRITERIA PENERIMAAN (UAT):\n${sc.uat}`
+        ].join("\n");
+      }
+
+      scenarioSelect.addEventListener("change", updateBlueprint);
+      methodSelect.addEventListener("change", updateBlueprint);
+      inclusionSelect.addEventListener("change", updateBlueprint);
+
+      copyBtn.addEventListener("click", () => {
+        const tempArea = document.createElement("textarea");
+        tempArea.value = currentPlainText;
+        tempArea.style.position = "fixed";
+        tempArea.style.left = "-9999px";
+        document.body.appendChild(tempArea);
+        tempArea.select();
+        try {
+          document.execCommand("copy");
+          showToast("Cetak biru spesifikasi berhasil disalin ke clipboard!");
+        } catch (err) {
+          showToast("Gagal menyalin teks secara otomatis.", "error");
+        }
+        document.body.removeChild(tempArea);
+      });
+
+      updateBlueprint();
+    }
+
+    // --- Interactive Scenario Quiz ---
+    function initQuiz() {
+      const container = document.getElementById("quiz-container");
+      const scoreValEl = document.getElementById("quiz-score-val");
+      const resetBtn = document.getElementById("reset-quiz-btn");
+
+      let userAnswers = new Array(quizData.length).fill(null);
+
+      function renderQuiz() {
+        const currentScore = userAnswers.reduce((acc, ans, idx) => {
+          return acc + (ans === quizData[idx].answer ? 1 : 0);
+        }, 0);
+        scoreValEl.textContent = currentScore;
+
+        container.innerHTML = quizData.map((item, qIdx) => {
+          const selected = userAnswers[qIdx];
+          const isAnswered = selected !== null;
+
+          return `
+            <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-4">
+              <h3 class="font-display font-bold text-base sm:text-lg text-slate-900 dark:text-white leading-snug">
+                ${item.q}
+              </h3>
+
+              <div class="grid gap-2.5">
+                ${item.options.map((opt, oIdx) => {
+                  let btnClass = "bg-slate-50 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-indigo-400";
+                  let iconHtml = `<span class="w-6 h-6 rounded-full border border-slate-300 dark:border-slate-600 flex items-center justify-center text-xs font-bold shrink-0">${String.fromCharCode(65 + oIdx)}</span>`;
+
+                  if (isAnswered) {
+                    if (oIdx === item.answer) {
+                      btnClass = "bg-emerald-50 dark:bg-emerald-950/50 border-emerald-500 text-emerald-900 dark:text-emerald-200 font-medium";
+                      iconHtml = `<span class="w-6 h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center text-xs shrink-0"><i class="fa-solid fa-check"></i></span>`;
+                    } else if (oIdx === selected && selected !== item.answer) {
+                      btnClass = "bg-rose-50 dark:bg-rose-950/50 border-rose-500 text-rose-900 dark:text-rose-200";
+                      iconHtml = `<span class="w-6 h-6 rounded-full bg-rose-600 text-white flex items-center justify-center text-xs shrink-0"><i class="fa-solid fa-xmark"></i></span>`;
+                    }
+                  }
+
+                  return `
+                    <button
+                      type="button"
+                      data-q="${qIdx}"
+                      data-o="${oIdx}"
+                      ${isAnswered ? "disabled" : ""}
+                      class="quiz-opt-btn w-full text-left p-3.5 rounded-2xl border text-xs sm:text-sm flex items-start gap-3 transition ${btnClass}"
+                    >
+                      ${iconHtml}
+                      <span class="leading-relaxed">${opt}</span>
+                    </button>
+                  `;
+                }).join("")}
+              </div>
+
+              ${isAnswered ? `
+                <div class="p-4 rounded-2xl ${selected === item.answer ? "bg-emerald-50/80 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-800" : "bg-amber-50/80 dark:bg-amber-950/30 border-amber-200 dark:border-amber-800"} border text-xs sm:text-sm text-slate-700 dark:text-slate-200 animate-panel">
+                  <strong>Pembahasan:</strong> ${item.explanation}
+                </div>
+              ` : ""}
+            </div>
+          `;
+        }).join("");
+
+        document.querySelectorAll(".quiz-opt-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const qIndex = parseInt(btn.dataset.q, 10);
+            const oIndex = parseInt(btn.dataset.o, 10);
+            userAnswers[qIndex] = oIndex;
+            renderQuiz();
+
+            if (userAnswers.every(a => a !== null)) {
+              const finalScore = userAnswers.reduce((acc, ans, idx) => acc + (ans === quizData[idx].answer ? 1 : 0), 0);
+              showToast(`Kuis selesai! Skor Anda: ${finalScore} dari ${quizData.length}`);
+            }
+          });
+        });
+      }
+
+      resetBtn.addEventListener("click", () => {
+        userAnswers = new Array(quizData.length).fill(null);
+        renderQuiz();
+        showToast("Kuis berhasil diatur ulang");
+      });
+
+      renderQuiz();
+    }
+  </script>
+</body>
+</html>
