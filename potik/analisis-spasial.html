@@ -1,0 +1,1399 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Analisis Spasial untuk Mahasiswa | Panduan Interaktif</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#100c08;
+    --bg-2:#181310;
+    --card:rgba(255,255,255,0.035);
+    --card-border:rgba(255,255,255,0.08);
+    --text:#f4ebe3;
+    --muted:#a09087;
+    --amber:#d97706;
+    --amber-2:#f59e0b;
+    --amber-3:#fbbf24;
+    --sage:#84cc16;
+    --sage-2:#a3e635;
+    --terra:#ea580c;
+    --terra-2:#fb923c;
+    --teal:#0d9488;
+    --teal-2:#14b8a6;
+    --rose:#e11d48;
+    --rose-2:#fb7185;
+    --grad-1:linear-gradient(135deg,#d97706 0%,#84cc16 100%);
+    --grad-2:linear-gradient(135deg,#ea580c 0%,#fbbf24 100%);
+    --grad-3:linear-gradient(135deg,#0d9488 0%,#84cc16 100%);
+    --grad-4:linear-gradient(135deg,#fbbf24 0%,#fb7185 100%);
+    --grad-5:linear-gradient(135deg,#a3e635 0%,#14b8a6 100%);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth;overflow-x:hidden}
+  body{
+    font-family:'Plus Jakarta Sans',system-ui,sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    line-height:1.65;
+    overflow-x:hidden;
+  }
+  ::selection{background:rgba(217,119,6,0.3);color:var(--amber-3)}
+  .bg-decoration{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+  .blob{position:absolute;border-radius:50%;filter:blur(90px);opacity:0.22}
+  .blob-1{width:580px;height:580px;background:#d97706;top:-150px;right:-100px;animation:float 22s ease-in-out infinite}
+  .blob-2{width:480px;height:480px;background:#84cc16;bottom:-100px;left:-100px;animation:float 28s ease-in-out infinite reverse}
+  .blob-3{width:400px;height:400px;background:#0d9488;top:42%;left:55%;animation:float 32s ease-in-out infinite}
+  .grid-bg{
+    position:absolute;inset:0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.025) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(255,255,255,0.025) 1px,transparent 1px);
+    background-size:60px 60px;
+    mask-image:radial-gradient(ellipse at center,black 0%,transparent 75%);
+    -webkit-mask-image:radial-gradient(ellipse at center,black 0%,transparent 75%);
+  }
+  @keyframes float{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(50px,40px) scale(1.08)}}
+
+  nav{
+    position:fixed;top:0;left:0;right:0;z-index:100;
+    background:rgba(16,12,8,0.78);
+    backdrop-filter:blur(20px);
+    -webkit-backdrop-filter:blur(20px);
+    border-bottom:1px solid var(--card-border);
+    padding:14px 0;
+  }
+  nav .container{display:flex;align-items:center;justify-content:space-between}
+  .logo{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:1.25rem;display:flex;align-items:center;gap:10px}
+  .logo-icon{
+    width:34px;height:34px;border-radius:10px;
+    background:var(--grad-1);
+    display:grid;place-items:center;
+    box-shadow:0 8px 20px -8px var(--amber);
+    font-size:1.05rem;font-family:'JetBrains Mono',monospace;
+  }
+  .nav-links{display:flex;gap:4px;list-style:none;flex-wrap:wrap}
+  .nav-links a{color:var(--muted);text-decoration:none;padding:8px 12px;border-radius:10px;font-size:.86rem;font-weight:500;transition:all .2s ease}
+  .nav-links a:hover{color:var(--text);background:rgba(255,255,255,0.05)}
+  .menu-toggle{display:none;background:none;border:none;color:var(--text);font-size:1.5rem;cursor:pointer}
+
+  .container{max-width:1180px;margin:0 auto;padding:0 24px;position:relative;z-index:1}
+
+  .hero{min-height:100vh;display:flex;align-items:center;padding:120px 0 80px;position:relative}
+  .hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:50px;align-items:center}
+  .badge{
+    display:inline-flex;align-items:center;gap:8px;
+    padding:6px 14px;border-radius:99px;
+    background:rgba(217,119,6,0.15);border:1px solid rgba(217,119,6,0.3);
+    color:#fdd5b8;font-size:.82rem;font-weight:600;margin-bottom:24px;
+  }
+  .badge .dot{width:8px;height:8px;border-radius:50%;background:var(--amber);box-shadow:0 0 12px var(--amber);animation:pulse 2s ease infinite}
+  @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.6;transform:scale(1.2)}}
+  .hero h1{font-family:'Space Grotesk',sans-serif;font-size:clamp(2.4rem,5vw,4rem);line-height:1.05;font-weight:700;letter-spacing:-0.02em;margin-bottom:22px}
+  .hero h1 .grad{background:var(--grad-1);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero p.lead{color:var(--muted);font-size:1.08rem;max-width:540px;margin-bottom:32px}
+  .hero-stats{display:flex;gap:30px;flex-wrap:wrap;margin-top:36px}
+  .stat{display:flex;flex-direction:column}
+  .stat .num{font-family:'Space Grotesk',sans-serif;font-size:1.8rem;font-weight:700;background:var(--grad-1);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .stat .label{font-size:.82rem;color:var(--muted);margin-top:2px}
+
+  .hero-visual{position:relative;height:480px;display:flex;align-items:center;justify-content:center}
+  .hero-svg{width:100%;max-width:420px}
+  .floating-card{
+    position:absolute;background:rgba(255,255,255,0.06);
+    backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+    border:1px solid var(--card-border);border-radius:14px;
+    padding:12px 16px;box-shadow:0 15px 35px -15px rgba(0,0,0,0.6);
+    animation:floatCard 6s ease-in-out infinite;z-index:2;
+  }
+  .fc-1{top:0;left:0;animation-delay:0s}
+  .fc-2{top:130px;right:0;animation-delay:1.5s}
+  .fc-3{bottom:0;left:0;animation-delay:3s}
+  .fc-4{bottom:60px;right:0;animation-delay:4.5s}
+  @keyframes floatCard{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+  .floating-card .fc-label{font-size:.7rem;color:var(--muted);margin-bottom:4px;text-transform:uppercase;letter-spacing:.08em;font-weight:600}
+  .floating-card .fc-value{font-family:'JetBrains Mono',monospace;font-size:.88rem;font-weight:700;color:var(--amber-3)}
+  .floating-card.sage .fc-value{color:var(--sage-2)}
+  .floating-card.teal .fc-value{color:var(--teal-2)}
+  .floating-card.rose .fc-value{color:var(--rose-2)}
+
+  section{padding:80px 0;position:relative;scroll-margin-top:70px}
+  footer{scroll-margin-top:70px}
+  .section-head{max-width:740px;margin:0 auto 56px;text-align:center}
+  .section-tag{
+    display:inline-block;padding:5px 14px;border-radius:99px;
+    background:rgba(217,119,6,0.12);border:1px solid rgba(217,119,6,0.25);
+    color:#fdd5b8;font-size:.78rem;font-weight:600;margin-bottom:18px;letter-spacing:.05em;
+  }
+  .section-head h2{font-family:'Space Grotesk',sans-serif;font-size:clamp(1.8rem,3.5vw,2.6rem);line-height:1.1;font-weight:700;letter-spacing:-0.02em;margin-bottom:14px}
+  .section-head p{color:var(--muted);font-size:1.02rem}
+
+  .card{
+    background:var(--card);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    border:1px solid var(--card-border);border-radius:22px;padding:28px;
+    transition:transform .3s ease, border-color .3s ease, box-shadow .3s ease;
+    max-width:100%;min-width:0;overflow-wrap:break-word;
+  }
+  .card:hover{transform:translateY(-4px);border-color:rgba(217,119,6,0.4);box-shadow:0 25px 60px -25px rgba(217,119,6,0.35)}
+  .card-icon{width:54px;height:54px;border-radius:14px;display:grid;place-items:center;font-size:1.6rem;margin-bottom:18px}
+  .card h3{font-family:'Space Grotesk',sans-serif;font-size:1.2rem;font-weight:600;margin-bottom:10px}
+  .card p{color:var(--muted);font-size:.95rem}
+  .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;max-width:100%;min-width:0}
+  .grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:24px;max-width:100%;min-width:0}
+  .grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;max-width:100%;min-width:0}
+
+  .def-box{
+    background:linear-gradient(135deg,rgba(217,119,6,0.12),rgba(132,204,22,0.06));
+    border:1px solid rgba(217,119,6,0.3);border-radius:20px;padding:34px;
+    margin-bottom:40px;display:flex;gap:24px;align-items:flex-start;
+  }
+  .def-box .quote-mark{font-family:'Space Grotesk',sans-serif;font-size:3.5rem;font-weight:700;line-height:1;background:var(--grad-1);-webkit-background-clip:text;background-clip:text;color:transparent;flex-shrink:0}
+  .def-box h3{font-size:1.3rem;margin-bottom:10px;font-family:'Space Grotesk',sans-serif}
+  .def-box p{color:var(--muted);font-size:1rem}
+
+  .example{margin-top:18px;padding:16px 18px;background:rgba(251,191,36,0.08);border-left:3px solid var(--amber-3);border-radius:0 12px 12px 0;font-size:.92rem}
+  .example .ex-label{display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--amber-3);margin-bottom:6px}
+  .example p{color:#ead4b8;font-size:.9rem;line-height:1.6}
+
+  .tip{margin-top:18px;padding:14px 18px;background:rgba(132,204,22,0.08);border-left:3px solid var(--sage);border-radius:0 12px 12px 0;font-size:.9rem;color:#d4e6a3;display:flex;gap:10px;align-items:flex-start}
+  .tip-icon{flex-shrink:0;color:var(--sage);font-size:1.1rem;line-height:1.6}
+
+  .warn{margin-top:18px;padding:14px 18px;background:rgba(225,29,72,0.08);border-left:3px solid var(--rose);border-radius:0 12px 12px 0;font-size:.9rem;color:#fcc6d2;display:flex;gap:10px;align-items:flex-start}
+  .warn-icon{flex-shrink:0;color:var(--rose);font-size:1.1rem;line-height:1.6}
+
+  .formula-box{background:rgba(0,0,0,0.3);border:1px solid var(--card-border);border-radius:14px;padding:20px;margin:14px 0;text-align:center;overflow-x:auto;max-width:100%}
+  .formula-box .f-label{font-size:.74rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px;font-weight:600}
+  .formula-box .f-math{font-family:'JetBrains Mono',monospace;font-size:1.05rem;color:var(--amber-3);font-weight:600;word-break:break-word;white-space:normal;overflow-wrap:anywhere}
+  .formula-box.sage .f-math{color:var(--sage-2)}
+  .formula-box.teal .f-math{color:var(--teal-2)}
+  .formula-box.rose .f-math{color:var(--rose-2)}
+
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;background:rgba(255,255,255,0.03);padding:6px;border-radius:14px;margin-bottom:24px;border:1px solid var(--card-border)}
+  .tab-btn{flex:1;min-width:120px;padding:12px 16px;border-radius:10px;background:transparent;border:none;color:var(--muted);font-family:inherit;font-weight:600;font-size:.92rem;cursor:pointer;transition:all .25s ease}
+  .tab-btn:hover{color:var(--text)}
+  .tab-btn.active{background:var(--grad-1);color:#2a1808;box-shadow:0 10px 25px -10px var(--amber)}
+  .tab-content{display:none;animation:fadeIn .4s ease}
+  .tab-content.active{display:block}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+  .calc-card{background:linear-gradient(135deg,rgba(217,119,6,0.08),rgba(132,204,22,0.04));border:1px solid rgba(217,119,6,0.3);border-radius:24px;padding:32px}
+  .calc-input{width:100%;background:rgba(0,0,0,0.3);border:1px solid var(--card-border);border-radius:12px;padding:14px 18px;color:var(--text);font-family:'JetBrains Mono',monospace;font-size:1rem;transition:all .2s ease}
+  .calc-input:focus{outline:none;border-color:var(--amber);box-shadow:0 0 0 3px rgba(217,119,6,0.2)}
+  .calc-input::placeholder{color:#6b5d52}
+  .calc-btn{background:var(--grad-1);color:#2a1808;border:none;padding:13px 28px;border-radius:12px;font-family:inherit;font-weight:700;font-size:.95rem;cursor:pointer;transition:transform .2s ease, box-shadow .2s ease;box-shadow:0 10px 25px -10px var(--amber)}
+  .calc-btn:hover{transform:translateY(-2px);box-shadow:0 15px 30px -10px var(--amber)}
+  .calc-btn:active{transform:translateY(0)}
+  .calc-btn.sage{background:var(--grad-3);color:#06281b;box-shadow:0 10px 25px -10px var(--teal)}
+  .calc-btn.rose{background:var(--grad-4);color:#3a1c08;box-shadow:0 10px 25px -10px var(--rose)}
+
+  .result-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:24px}
+  .result-box{background:rgba(0,0,0,0.25);border:1px solid var(--card-border);border-radius:14px;padding:18px;text-align:center}
+  .result-box .rb-label{font-size:.74rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+  .result-box .rb-value{font-family:'Space Grotesk',sans-serif;font-size:1.4rem;font-weight:700;background:var(--grad-1);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .result-box.sage .rb-value{background:var(--grad-3);-webkit-background-clip:text;background-clip:text}
+  .result-box.rose .rb-value{background:linear-gradient(135deg,#e11d48,#fb7185);-webkit-background-clip:text;background-clip:text}
+  .result-box.teal .rb-value{background:var(--grad-5);-webkit-background-clip:text;background-clip:text}
+
+  .compare-table{width:100%;border-collapse:separate;border-spacing:0;background:rgba(255,255,255,0.02);border-radius:16px;overflow:hidden;border:1px solid var(--card-border);font-size:.92rem;table-layout:auto}
+  .compare-table td,.compare-table th{word-break:break-word;overflow-wrap:anywhere;padding:16px 20px;text-align:left}
+  .compare-table th{background:rgba(217,119,6,0.1);font-family:'Space Grotesk',sans-serif;font-size:.82rem;font-weight:600;color:#fdd5b8;text-transform:uppercase;letter-spacing:.05em}
+  .compare-table td{border-top:1px solid var(--card-border);color:var(--muted)}
+  .compare-table td:first-child{color:var(--text);font-weight:600}
+  .compare-table tr:hover td{background:rgba(255,255,255,0.02)}
+  .pill{display:inline-block;padding:3px 10px;border-radius:99px;font-size:.78rem;font-weight:600}
+  .pill.a{background:rgba(217,119,6,0.15);color:var(--amber-3);border:1px solid rgba(217,119,6,0.3)}
+  .pill.s{background:rgba(132,204,22,0.15);color:var(--sage-2);border:1px solid rgba(132,204,22,0.3)}
+  .pill.t{background:rgba(13,148,136,0.15);color:var(--teal-2);border:1px solid rgba(13,148,136,0.3)}
+  .pill.r{background:rgba(225,29,72,0.15);color:var(--rose-2);border:1px solid rgba(225,29,72,0.3)}
+
+  .viz-box{background:rgba(0,0,0,0.25);border:1px solid var(--card-border);border-radius:18px;padding:24px;margin-top:20px}
+  .viz-box svg{width:100%;height:auto;display:block;min-height:240px}
+
+  .quiz-card{background:rgba(255,255,255,0.04);border:1px solid var(--card-border);border-radius:20px;padding:28px;margin-bottom:18px;transition:all .3s ease}
+  .quiz-question{font-family:'Space Grotesk',sans-serif;font-size:1.05rem;font-weight:600;margin-bottom:18px;display:flex;gap:12px}
+  .quiz-q-num{flex-shrink:0;width:32px;height:32px;border-radius:50%;background:var(--grad-1);display:grid;place-items:center;color:#2a1808;font-size:.85rem;font-weight:700}
+  .quiz-options{display:grid;gap:10px;margin-left:44px}
+  .quiz-opt{padding:12px 18px;background:rgba(255,255,255,0.03);border:1px solid var(--card-border);border-radius:10px;cursor:pointer;transition:all .2s ease;font-size:.92rem;display:flex;align-items:center;gap:10px}
+  .quiz-opt:hover{background:rgba(217,119,6,0.1);border-color:rgba(217,119,6,0.4)}
+  .quiz-opt .opt-letter{width:24px;height:24px;border-radius:6px;background:rgba(255,255,255,0.06);display:grid;place-items:center;font-weight:700;font-size:.8rem;flex-shrink:0}
+  .quiz-opt.correct{background:rgba(132,204,22,0.15);border-color:var(--sage);color:#c4e6a3}
+  .quiz-opt.correct .opt-letter{background:var(--sage);color:#1a2a08}
+  .quiz-opt.wrong{background:rgba(225,29,72,0.15);border-color:var(--rose);color:#fcd0d8}
+  .quiz-opt.wrong .opt-letter{background:var(--rose);color:#3a0814}
+  .quiz-feedback{margin-top:14px;margin-left:44px;padding:12px 16px;border-radius:10px;font-size:.9rem;display:none}
+  .quiz-feedback.show{display:block;animation:fadeIn .3s ease}
+  .quiz-feedback.correct{background:rgba(132,204,22,0.1);color:#c4e6a3;border:1px solid rgba(132,204,22,0.3)}
+  .quiz-feedback.wrong{background:rgba(225,29,72,0.1);color:#fcd0d8;border:1px solid rgba(225,29,72,0.3)}
+  .quiz-score{text-align:center;padding:28px;background:linear-gradient(135deg,rgba(217,119,6,0.15),rgba(132,204,22,0.1));border:1px solid rgba(217,119,6,0.3);border-radius:20px;margin-top:24px;display:none}
+  .quiz-score.show{display:block;animation:fadeIn .4s ease}
+  .quiz-score .score-num{font-family:'Space Grotesk',sans-serif;font-size:3rem;font-weight:700;background:var(--grad-1);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+  .reveal{opacity:0;transform:translateY(30px);transition:opacity .8s ease, transform .8s ease}
+  .reveal.visible{opacity:1;transform:translateY(0)}
+
+  .stepper{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:24px}
+  .step{padding:16px;background:rgba(255,255,255,0.03);border:1px solid var(--card-border);position:relative}
+  .step:not(:last-child)::after{content:'';position:absolute;top:50%;right:-10px;width:20px;height:2px;background:var(--card-border);transform:translateY(-50%)}
+  .step .step-num{font-family:'Space Grotesk',sans-serif;font-size:.78rem;color:var(--amber-3);font-weight:700;margin-bottom:6px}
+  .step .step-text{font-size:.88rem;color:var(--text);font-weight:600}
+  .step .step-desc{font-size:.8rem;color:var(--muted);margin-top:4px;line-height:1.5}
+
+  footer{padding:60px 0 40px;border-top:1px solid var(--card-border);text-align:center;color:var(--muted);margin-top:40px}
+  footer .logo{justify-content:center;margin-bottom:14px}
+  footer p{font-size:.88rem;max-width:500px;margin:0 auto 18px}
+
+  @media(max-width:900px){
+    .hero-grid{grid-template-columns:1fr;gap:30px}
+    .hero-visual{height:380px}
+    .grid-3,.grid-2,.grid-4{grid-template-columns:1fr}
+    .result-grid{grid-template-columns:repeat(2,1fr)}
+    .nav-links{position:fixed;top:60px;left:0;right:0;background:rgba(16,12,8,0.95);backdrop-filter:blur(20px);flex-direction:column;padding:20px;border-bottom:1px solid var(--card-border);transform:translateY(-150%);transition:transform .3s ease}
+    .nav-links.open{transform:translateY(0)}
+    .menu-toggle{display:block}
+    .quiz-options{margin-left:0}
+    .quiz-feedback{margin-left:0}
+    .def-box{flex-direction:column;gap:12px}
+    .floating-card{padding:8px 12px}
+    .floating-card .fc-value{font-size:.74rem}
+    .fc-1{top:0;left:0}
+    .fc-2{top:120px;right:0}
+    .fc-3{bottom:20px;left:0}
+    .fc-4{bottom:90px;right:0}
+    .stepper{grid-template-columns:1fr 1fr}
+    .step:not(:last-child)::after{display:none}
+    .step{margin-bottom:8px}
+    .hero-stats{gap:18px 24px}
+    .stat{flex:1 1 calc(50% - 12px);min-width:0}
+    .compare-table{display:block;overflow-x:auto;white-space:nowrap;border-radius:14px;table-layout:fixed;max-width:100%}
+  }
+  @media(max-width:560px){
+    .hero h1{font-size:2.2rem}
+    section{padding:60px 0}
+    .card{padding:22px}
+    .calc-card{padding:22px}
+    .formula-box .f-math{font-size:.92rem}
+  }
+  @media(max-width:420px){
+    .formula-box .f-math{font-size:.8rem}
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-decoration">
+  <div class="grid-bg"></div>
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+  <div class="blob blob-3"></div>
+</div>
+
+<nav>
+  <div class="container">
+    <div class="logo">
+      <div class="logo-icon">GIS</div>
+      <span>Analisis Spasial</span>
+    </div>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="#pengertian">Pengertian</a></li>
+      <li><a href="#data-spasial">Data Spasial</a></li>
+      <li><a href="#autokorelasi">Autokorelasi</a></li>
+      <li><a href="#interpolasi">Interpolasi</a></li>
+      <li><a href="#hotspot">Hotspot</a></li>
+      <li><a href="#regresi-spasial">Regresi Spasial</a></li>
+      <li><a href="#kuis">Kuis</a></li>
+    </ul>
+    <button class="menu-toggle" id="menuToggle" aria-label="Menu">&#9776;</button>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="container">
+    <div class="hero-grid">
+      <div>
+        <div class="badge"><span class="dot"></span> Topik Lanjutan · Riset Geospasial</div>
+        <h1>Analisis <span class="grad">Spasial</span> untuk Mahasiswa</h1>
+        <p class="lead">Dari Moran's I, Geary's C, Kriging, IDW, hingga Hotspot Analysis &amp; Regresi Spasial. Pelajari statistik yang mempertimbangkan lokasi geografis — lengkap dengan visualisasi peta &amp; simulasi autokorelasi.</p>
+        <div class="hero-stats">
+          <div class="stat"><span class="num" data-count="7">0</span><span class="label">Topik Spasial</span></div>
+          <div class="stat"><span class="num" data-count="20">0</span><span class="label">+ Contoh Riset</span></div>
+          <div class="stat"><span class="num" data-count="5">0</span><span class="label">Alat Interaktif</span></div>
+          <div class="stat"><span class="num" data-count="6">0</span><span class="label">Soal Kuis</span></div>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <svg class="hero-svg" viewBox="0 0 420 320" preserveAspectRatio="xMidYMid meet">
+          <defs>
+            <radialGradient id="hot1" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#e11d48" stop-opacity="0.7"/>
+              <stop offset="100%" stop-color="#e11d48" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="hot2" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.6"/>
+              <stop offset="100%" stop-color="#fbbf24" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="cold" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#0d9488" stop-opacity="0.5"/>
+              <stop offset="100%" stop-color="#0d9488" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <!-- Grid map -->
+          <g stroke="rgba(255,255,255,0.08)" stroke-width="1" fill="rgba(255,255,255,0.02)">
+            <rect x="40" y="40" width="80" height="60"/>
+            <rect x="120" y="40" width="80" height="60"/>
+            <rect x="200" y="40" width="80" height="60"/>
+            <rect x="280" y="40" width="80" height="60"/>
+            <rect x="40" y="100" width="80" height="60"/>
+            <rect x="120" y="100" width="80" height="60"/>
+            <rect x="200" y="100" width="80" height="60"/>
+            <rect x="280" y="100" width="80" height="60"/>
+            <rect x="40" y="160" width="80" height="60"/>
+            <rect x="120" y="160" width="80" height="60"/>
+            <rect x="200" y="160" width="80" height="60"/>
+            <rect x="280" y="160" width="80" height="60"/>
+            <rect x="40" y="220" width="80" height="60"/>
+            <rect x="120" y="220" width="80" height="60"/>
+            <rect x="200" y="220" width="80" height="60"/>
+            <rect x="280" y="220" width="80" height="60"/>
+          </g>
+          <!-- Hotspot zones -->
+          <ellipse cx="160" cy="130" rx="80" ry="60" fill="url(#hot1)"/>
+          <ellipse cx="320" cy="80" rx="55" ry="45" fill="url(#hot2)"/>
+          <ellipse cx="80" cy="240" rx="60" ry="50" fill="url(#cold)"/>
+          <!-- Points (locations) -->
+          <circle cx="80" cy="70" r="3" fill="#fb923c"/>
+          <circle cx="140" cy="100" r="4" fill="#fbbf24"/>
+          <circle cx="180" cy="130" r="5" fill="#e11d48"/>
+          <circle cx="160" cy="160" r="4" fill="#e11d48"/>
+          <circle cx="200" cy="120" r="3" fill="#fbbf24"/>
+          <circle cx="240" cy="90" r="4" fill="#fbbf24"/>
+          <circle cx="320" cy="70" r="4" fill="#fbbf24"/>
+          <circle cx="100" cy="220" r="3" fill="#14b8a6"/>
+          <circle cx="60" cy="250" r="4" fill="#14b8a6"/>
+          <circle cx="120" cy="240" r="3" fill="#14b8a6"/>
+          <circle cx="200" cy="220" r="3" fill="#84cc16"/>
+          <circle cx="280" cy="240" r="3" fill="#84cc16"/>
+          <circle cx="340" cy="200" r="3" fill="#fb923c"/>
+          <circle cx="360" cy="160" r="3" fill="#fb923c"/>
+          <!-- Legend -->
+          <text x="50" y="30" fill="#fbbf24" font-size="10" font-weight="700" font-family="'Space Grotesk'">PETA HOTSPOT</text>
+          <text x="40" y="310" fill="#a09087" font-size="10" font-family="'Plus Jakarta Sans'">Merah = Tinggi · Kuning = Sedang · Hijau = Rendah</text>
+        </svg>
+        <div class="floating-card fc-1">
+          <div class="fc-label">Moran's I</div>
+          <div class="fc-value">I = +0.62</div>
+        </div>
+        <div class="floating-card fc-2 sage">
+          <div class="fc-label">Kriging</div>
+          <div class="fc-value">Interpolasi</div>
+        </div>
+        <div class="floating-card fc-3 teal">
+          <div class="fc-label">IDW</div>
+          <div class="fc-value">Weighted</div>
+        </div>
+        <div class="floating-card fc-4 rose">
+          <div class="fc-label">Getis-Ord</div>
+          <div class="fc-value">Gi* Hotspot</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section id="pengertian">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="section-tag">01 — Pengertian</span>
+      <h2>Apa Itu Analisis Spasial?</h2>
+      <p>Statistik yang memanfaatkan lokasi geografis sebagai variabel utama.</p>
+    </div>
+
+    <div class="def-box reveal">
+      <div class="quote-mark">"</div>
+      <div>
+        <h3>Analisis spasial adalah kumpulan metode statistik yang mempertimbangkan <strong>lokasi geografis</strong> dari data — menguji pola, hubungan, dan prediksi berdasarkan dimensi ruang.</h3>
+        <p>Asas pertama geografi (Tobler's First Law): "<em>Segala sesuatu berhubungan dengan segala lainnya, tetapi hal-hal yang dekat lebih berhubungan daripada yang jauh</em>". Inilah fondasi autokorelasi spasial.</p>
+      </div>
+    </div>
+
+    <div class="grid-3">
+      <div class="card reveal">
+        <div class="card-icon" style="background:linear-gradient(135deg,rgba(217,119,6,0.2),rgba(217,119,6,0.05));color:var(--amber-3)">🗺️</div>
+        <h3>Konsep Inti</h3>
+        <p>Data spasial punya 3 komponen: <strong>lokasi</strong> (koordinat), <strong>atribut</strong> (nilai), <strong>topologi</strong> (hubungan antar lokasi). Beda dengan statistik biasa — spasial mengasumsikan ketergantungan antar lokasi.</p>
+        <div class="example">
+          <span class="ex-label">Contoh Nyata</span>
+          <p>Harga tanah di Jakarta Pusat lebih dekat ke nilai Jakarta Selatan dibanding Bogor. Lokasi menentukan nilai — bukan acak.</p>
+        </div>
+      </div>
+
+      <div class="card reveal">
+        <div class="card-icon" style="background:linear-gradient(135deg,rgba(132,204,22,0.2),rgba(132,204,22,0.05));color:var(--sage-2)">🌍</div>
+        <h3>Mengapa Spasial Penting?</h3>
+        <p>Banyak fenomena punya dimensi ruang: penyebaran penyakit, kualitas udara, harga properti, kejahatan. Mengabaikan spasial = hasil bias.</p>
+        <div class="example">
+          <span class="ex-label">Contoh Nyata</span>
+          <p>Kasus COVID-19: tingkat infeksi tidak acak — menyebar dari satu pusat (klaster). Pemetaan hotspot membantu pemerintah targetkan intervensi.</p>
+        </div>
+      </div>
+
+      <div class="card reveal">
+        <div class="card-icon" style="background:linear-gradient(135deg,rgba(13,148,136,0.2),rgba(13,148,136,0.05));color:var(--teal-2)">🧭</div>
+        <h3>Aplikasi Riset Mahasiswa</h3>
+        <p>Skripsi geografi, tata kota, kesehatan masyarakat, ekonomi regional, ilmu lingkungan, sosiologi. Tools: QGIS, ArcGIS, GeoDa, R-sp, Python-geopandas.</p>
+        <div class="warn">
+          <span class="warn-icon">⚠️</span>
+          <span>Spasial sering dilupakan di riset non-geografi. Padahal banyak data punya lokasi (alamat, kota, koordinat) — sayang kalau tidak dimanfaatkan.</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card reveal" style="margin-top:30px">
+      <h3 style="font-family:'Space Grotesk',sans-serif;font-size:1.3rem;margin-bottom:14px">🧭 Peta Metode Analisis Spasial</h3>
+      <table class="compare-table">
+        <thead>
+          <tr><th>Tujuan</th><th>Metode</th><th>Output</th><th>Contoh Riset</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Uji pola acak</td><td><span class="pill a">Moran's I</span> / <span class="pill a">Geary's C</span></td><td>Indeks autokorelasi</td><td>Sebaran kasus DB di kota</td></tr>
+          <tr><td>Identifikasi klaster</td><td><span class="pill s">Getis-Ord Gi*</span> / <span class="pill s">LISA</span></td><td>Hotspot/Coldspot</td><td>Lokasi kejahatan tinggi</td></tr>
+          <tr><td>Interpolasi nilai</td><td><span class="pill t">IDW</span> / <span class="pill t">Kriging</span></td><td>Peta kontinu</td><td>Prediksi curah hujan</td></tr>
+          <tr><td>Densitas kejadian</td><td><span class="pill a">Kernel Density</span></td><td>Peta heat</td><td>Densitas kecelakaan jalan</td></tr>
+          <tr><td>Regresi dengan spasial</td><td><span class="pill r">Spatial Lag</span> / <span class="pill r">Spatial Error</span></td><td>Model regresi</td><td>Harga tanah &amp; faktor spasial</td></tr>
+          <tr><td>Analisis ketetanggaan</td><td><span class="pill s">Spatial Weights</span></td><td>Matriks W</td><td>Hubungan antar kecamatan</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="data-spasial">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="section-tag">02 — Data Spasial</span>
+      <h2>Jenis-Jenis Data Spasial</h2>
+      <p>Memahami format data spasial sebelum memilih metode analisis.</p>
+    </div>
+
+    <div class="grid-2">
+      <div class="card reveal">
+        <h3 style="font-family:'Space Grotesk',sans-serif;font-size:1.4rem;margin-bottom:14px">Vektor vs Raster</h3>
+        <p style="color:var(--muted);margin-bottom:14px">Dua format dasar data spasial. Pilih sesuai fenomena yang dipelajari.</p>
+        <table class="compare-table">
+          <thead><tr><th>Aspek</th><th>Vektor</th><th>Raster</th></tr></thead>
+          <tbody>
+            <tr><td>Komponen</td><td>Titik, garis, poligon</td><td>Grid piksel</td></tr>
+            <tr><td>Skala</td><td>Presisi tinggi</td><td>Resolusi tetap</td></tr>
+            <tr><td>Penyimpanan</td><td>Kompak</td><td>Besar</td></tr>
+            <tr><td>Edit</td><td>Mudah</td><td>Sulit</td></tr>
+            <tr><td>Cocok untuk</td><td>Batas admin, jalan</td><td>Citra satelit, elevasi</td></tr>
+            <tr><td>Format</td><td>Shapefile, GeoJSON</td><td>GeoTIFF, ASCII</td></tr>
+          </tbody>
+        </table>
+        <div class="example">
+          <span class="ex-label">Contoh Nyata</span>
+          <p>Vektor: peta batas provinsi (poligon), jalan (garis), rumah sakit (titik). Raster: citra Landsat, model elevasi (DEM), peta curah hujan.</p>
+        </div>
+      </div>
+
+      <div class="card reveal">
+        <h3 style="font-family:'Space Grotesk',sans-serif;font-size:1.4rem;margin-bottom:14px">Komponen Data Spasial</h3>
+        <p style="color:var(--muted);margin-bottom:14px">Setiap objek spasial punya 3 komponen:</p>
+        <div style="display:grid;gap:10px">
+          <div style="padding:14px;background:rgba(217,119,6,0.06);border-left:3px solid var(--amber);border-radius:0 10px 10px 0">
+            <strong style="color:var(--amber-3)">1. Lokasi (Spatial)</strong> — koordinat X, Y (latitude, longitude). Menentukan posisi di permukaan bumi.
+          </div>
+          <div style="padding:14px;background:rgba(132,204,22,0.06);border-left:3px solid var(--sage);border-radius:0 10px 10px 0">
+            <strong style="color:var(--sage-2)">2. Atribut (Thematic)</strong> — nilai yang melekat: populasi, suhu, harga. Yang dianalisis.
+          </div>
+          <div style="padding:14px;background:rgba(13,148,136,0.06);border-left:3px solid var(--teal);border-radius:0 10px 10px 0">
+            <strong style="color:var(--teal-2)">3. Topologi (Relationship)</strong> — hubungan antar objek: berdekatan, di dalam, bersebelahan.
+          </div>
+        </div>
+        <div class="tip">
+          <span class="tip-icon">💡</span>
+          <span>Sistem koordinat penting! WGS84 (EPSG:4326) untuk GPS global, DGN-95 untuk Indonesia. Pastikan semua layer punya CRS sama sebelum analisis.</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card reveal" style="margin-top:24px">
+      <h3 style="font-family:'Space Grotesk',sans-serif;font-size:1.3rem;margin-bottom:14px">📋 Format File Spasial Umum</h3>
+      <table class="compare-table">
+        <thead>
+          <tr><th>Format</th><th>Tipe</th><th>Keunggulan</th><th>Software</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Shapefile (.shp)</td><td>Vektor</td><td>Standar industri</td><td>QGIS, ArcGIS</td></tr>
+          <tr><td>GeoJSON (.geojson)</td><td>Vektor</td><td>Web-friendly, JSON</td><td>Web map, Leaflet</td></tr>
+          <tr><td>GeoPackage (.gpkg)</td><td>Vektor + Raster</td><td>Modern, satu file</td><td>QGIS, modern GIS</td></tr>
+          <tr><td>GeoTIFF (.tif)</td><td>Raster</td><td>Standar raster</td><td>Semua GIS</td></tr>
+          <tr><td>KML/KMZ</td><td>Vektor</td><td>Google Earth</td><td>Google Earth</td></tr>
+          <tr><td>CSV + koordinat</td><td>Titik</td><td>Sederhana, Excel</td><td>Konversi ke shapefile</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="autokorelasi">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="section-tag">03 — Autokorelasi Spasial</span>
+      <h2>Moran's I &amp; Geary's C</h2>
+      <p>Mengukur seberapa kuat nilai yang berdekatan mirip satu sama lain.</p>
+    </div>
+
+    <div class="grid-2">
+      <div class="card reveal">
+        <h3 style="font-family:'Space Grotesk',sans-serif;font-size:1.4rem;margin-bottom:14px">Konsep Autokorelasi</h3>
+        <p style="color:var(--muted);margin-bottom:14px">Autokorelasi spasial = korelasi antara nilai yang berlokasi berdekatan. Positif (mirip), negatif (berlawanan), nol (acak).</p>
+        <div class="formula-box">
+          <div class="f-label">Moran's I</div>
+          <div class="f-math">I = (n / ΣΣwᵢⱼ) × ΣΣ wᵢⱼ(xᵢ−x̄)(xⱼ−x̄) / Σ(xᵢ−x̄)²</div>
+        </div>
+        <p style="font-size:.85rem;color:var(--muted);margin-top:8px">wᵢⱼ = bobot spasial (mis. 1 jika bersebelahan, 0 jika tidak), xᵢ = nilai di lokasi i</p>
+        <div class="example">
+          <span class="ex-label">Contoh Nyata</span>
+          <p>Tingkat kemiskinan per kecamatan. Kalau kecamatan miskin berdekatan dengan kecamatan miskin juga → autokorelasi positif. Moran's I &gt; 0.</p>
+        </div>
+      </div>
+
+      <div class="card reveal">
+        <h3 style="font-family:'Space Grotesk',sans-serif;font-size:1.4rem;margin-bottom:14px">Interpretasi</h3>
+        <p style="color:var(--muted);margin-bottom:14px">Moran's I berkisar -1 hingga +1:</p>
+        <table class="compare-table">
+          <thead><tr><th>Nilai I</th><th>Interpretasi</th></tr></thead>
+          <tbody>
+            <tr><td>I ≈ +1</td><td>Klaster kuat (mirip dekat)</td></tr>
+            <tr><td>I &gt; 0</td><td>Autokorelasi positif</td></tr>
+            <tr><td>I ≈ 0</td><td>Acak (tidak ada pola)</td></tr>
+            <tr><td>I &lt; 0</td><td>Autokorelasi negatif</td></tr>
+            <tr><td>I ≈ −1</td><td>Polasegmen (mirip berlawanan)</td></tr>
+          </tbody>
+        </table>
+        <div class="tip">
+          <span class="tip-icon">💡</span>
+          <span>Geary's C mirip Moran's I, rentang 0-2. C &lt; 1 = autokorelasi positif, C = 1 acak, C &gt; 1 negatif. Geary lebih sensitif ke perbedaan lokal.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Interactive Moran's I Simulator -->
+    <div class="card reveal" style="margin-top:24px">
+      <h3 style="font-family:'Space Grotesk',sans-serif;font-size:1.4rem;margin-bottom:8px">🔬 Simulator Moran's I</h3>
+      <p style="color:var(--muted);margin-bottom:14px">Pilih skenario autokorelasi (klaster, acak, atau polasegmen). Lihat bagaimana nilai di grid 8×8 berubah, dan hitung Moran's I otomatis.</p>
+      <div class="tabs" style="background:rgba(0,0,0,0.25)">
+        <button class="tab-btn moran-tab active" data-moran="cluster">Klaster (I&gt;0)</button>
+        <button class="tab-btn moran-tab" data-moran="random">Acak (I≈0)</button>
+        <button class="tab-btn moran-tab" data-moran="checker">Polasegmen (I&lt;0)</button>
+      </div>
+      <div class="viz-box" style="margin-top:20px">
+        <svg id="moranSvg" viewBox="0 0 480 380" preserveAspectRatio="xMidYMid meet" style="min-height:280px"></svg>
+      </div>
+      <div class="result-grid" style="grid-template-columns:repeat(4,1fr);margin-top:18px">
+        <div class="result-box">
+          <div class="rb-label">Moran's I</div>
+          <div class="rb-value" id="moranI">—</div>
+        </div>
+        <div class="result-box sage">
+          <div class="rb-label">E(I) (Null)</div>
+          <div class="rb-value" id="moranE">—</div>
+        </div>
+        <div class="result-box teal">
+          <div class="rb-label">Z-score</div>
+          <div class="rb-value" id="moranZ">—</div>
+        </div>
+        <div class="result-box rose">
+          <div class="rb-label">Interpretasi</div>
+          <div class="rb-value" id="moranInterp" style="font-size:.95rem">—</div>
+        </div>
+      </div>
+      <p style="font-size:.85rem;color:var(--muted);margin-top:14px;text-align:center">💡 Klaster: nilai tinggi berkelompok. Acak: tidak ada pola. Polasegmen: tinggi-rendah berselang-seling (seperti papan catur).</p>
+    </div>
+  </div>
+</section>
+
+<section id="interpolasi">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="section-tag">04 — Interpolasi Spasial</span>
+      <h2>Interpolasi: Memprediksi Nilai Lokasi Tidak Teramati</h2>
+      <p>Mengestimasi nilai di lokasi yang tidak punya data, berdasarkan titik-titik teramati di sekitarnya.</p>
+    </div>
+
+    <div class="tabs reveal">
+      <button class="tab-btn int-tab active" data-tab="idw">📊 IDW</button>
+      <button class="tab-btn int-tab" data-tab="kriging">🪙 Kriging</button>
+      <button class="tab-btn int-tab" data-tab="spline">📈 Spline</button>
+    </div>
+
+    <div class="tab-content active" id="tab-idw">
+      <div class="grid-2">
+        <div>
+          <h3 style="font-family:'Space Grotesk',sans-serif;font-size:1.4rem;margin-bottom:14px">Inverse Distance Weighting (IDW)</h3>
+          <p style="color:var(--muted);margin-bottom:14px">Prediksi nilai di lokasi tak teramati dengan rata-rata tertimbang dari titik teramati, bobot berbanding terbalik dengan jarak.</p>
+          <div class="formula-box">
+            <div class="f-label">Rumus IDW</div>
+            <div class="f-math">ẑ(s₀) = Σᵢ wᵢ·z(sᵢ) / Σᵢ wᵢ</div>
+          </div>
+          <div class="formula-box sage" style="margin-top:10px">
+            <div class="f-label">Bobot</div>
+            <div class="f-math">wᵢ = 1 / d(s₀, sᵢ)^p</div>
+          </div>
+          <p style="font-size:.85rem;color:var(--muted);margin-top:8px">p = parameter power (umumnya 2). Makin besar p, makin kuat pengaruh titik terdekat.</p>
+          <div class="example">
+            <span class="ex-label">Contoh Nyata</span>
+            <p>Prediksi suhu di kampus utama. Stasiun cuaca terdekat: A (5°C, 2 km), B (7°C, 5 km), C (6°C, 8 km). IDW dengan p=2: lebih berat ke A karena paling dekat.</p>
+          </div>
+        </div>
+        <div>
+          <h3 style="font-family:'Space Grotesk',sans-serif;font-size:1.4rem;margin-bottom:14px">Kelebihan &amp; Kekurangan</h3>
+          <table class="compare-table">
+            <thead><tr><th>Aspek</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td>Sederhana &amp; intuitif</td><td><span class="pill s">Kelebihan</span></td></tr>
+              <tr><td>Cepat dihitung</td><td><span class="pill s">Kelebihan</span></td></tr>
+              <tr><td>Tidak butuh asumsi distribusi</td><td><span class="pill s">Kelebihan</span></td></tr>
+              <tr><td>Tidak memberi error estimation</td><td><span class="pill r">Kekurangan</span></td></tr>
+              <tr><td>Tidak akurat jika titik sedikit</td><td><span class="pill r">Kekurangan</span></td></tr>
+              <tr><td>Peka terhadap outlier</td><td><span class="pill r">Kekurangan</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-content" id="tab-kriging">
+      <div class="grid-2">
+        <div>
+          <h3 style="font-family:'Space Grotesk',sans-serif;font-size:1.4rem;margin-bottom:14px">Kriging</h3>
+          <p style="color:var(--muted);margin-bottom:14px">Metode interpolasi geostatistik yang memakai <strong>variogram</strong> untuk memodelkan struktur spasial. Memberi prediksi + error (variance).</p>
+          <div class="formula-box teal">
+            <div class="f-label">Kriging (Gaussian)</div>
+            <div class="f-math">ẑ(s₀) = Σᵢ λᵢ·z(sᵢ)</div>
+          </div>
+          <p style="font-size:.85rem;color:var(--muted);margin-top:8px">λᵢ = bobot optimal dari variogram, dihitung lewat sistem persamaan.</p>
+          <div class="example">
+            <span class="ex-label">Contoh Nyata</span>
+            <p>Prediksi kadar polutan udara di lokasi tidak ada sensor. Kriging memberi prediksi + interval kepercayaan — tahu seberapa yakin estimasi kita.</p>
+          </div>
+        </div>
+        <div>
+          <h3 style="font-family:'Space Grotesk',sans-serif;font-size:1.4rem;margin-bottom:14px">Jenis Kriging</h3>
+          <table class="compare-table">
+            <thead><tr><th>Jenis</th><th>Asumsi</th></tr></thead>
+            <tbody>
+              <tr><td>Ordinary Kriging</td><td>Mean tidak diketahui, konstan</td></tr>
+              <tr><td>Simple Kriging</td><td>Mean diketahui</td></tr>
+              <tr><td>Universal Kriging</td><td>Mean = fungsi polinomial posisi</td></tr>
+              <tr><td>Indicator Kriging</td><td>Data biner (0/1)</td></tr>
+              <tr><td>Co-Kriging</td><td>Pakai variabel sekunder</td></tr>
+            </tbody>
+          </table>
+          <div class="tip">
+            <span class="tip-icon">💡</span>
+            <span>Kriging adalah "best linear unbiased estimator" (BLUE). Tapi butuh data cukup (&gt;100 titik) untuk estimasi variogram reliable.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-content" id="tab-spline">
+      <div class="grid-2">
+        <div>
+          <h3 style="font-family:'Space Grotesk',sans-serif;font-size:1.4rem;margin-bottom:14px">Spline Interpolation</h3>
+          <p style="color:var(--muted);margin-bottom:14px">Memakai fungsi matematika spline (polinomial terbagi) yang melewati semua titik teramati. Menghasilkan permukaan halus.</p>
+          <div class="formula-box">
+            <div class="f-label">Spline</div>
+            <div class="f-math">min Σ (zᵢ − ẑᵢ)² + λ∫(∂²ẑ)²dA</div>
+          </div>
+          <p style="font-size:.85rem;color:var(--muted);margin-top:8px">λ = parameter smoothing. Menghasilkan permukaan minimum curvature.</p>
+          <div class="example">
+            <span class="ex-label">Contoh Nyata</span>
+            <p>Model elevasi permukaan dari titik ketinggian. Spline menghasilkan kontur halus tanpa "taju" yang muncul di IDW.</p>
+          </div>
+        </div>
+        <div>
+          <h3 style="font-family:'Space Grotesk',sans-serif;font-size:1.4rem;margin-bottom:14px">IDW vs Kriging vs Spline</h3>
+          <table class="compare-table">
+            <thead><tr><th>Aspek</th><th>IDW</th><th>Kriging</th><th>Spline</th></tr></thead>
+            <tbody>
+              <tr><td>Kompleksitas</td><td>Rendah</td><td>Tinggi</td><td>Sedang</td></tr>
+              <tr><td>Asumsi</td><td>Tidak ada</td><td>Variogram</td><td>Halus</td></tr>
+              <tr><td>Error estimate</td><td>Tidak</td><td>Ya</td><td>Tidak</td></tr>
+              <tr><td>Sampel kecil</td><td>OK</td><td>Sulit</td><td>OK</td></tr>
+              <tr><td>Permukaan</td><td>"Bullseye"</td><td>Realistis</td><td>Sangat halus</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Interactive Interpolation Visualization -->
+    <div class="card reveal" style="margin-top:24px">
+      <h3 style="font-family:'Space Grotesk',sans-serif;font-size:1.4rem;margin-bottom:8px">🔬 Visualisasi: IDW vs Kriging</h3>
+      <p style="color:var(--muted);margin-bottom:14px">15 titik dengan nilai (warna = tinggi-rendah). Lihat bagaimana IDW dan Kriging menginterpolasi seluruh area.</p>
+      <div class="tabs" style="background:rgba(0,0,0,0.25)">
+        <button class="tab-btn int-viz-tab active" data-int="idw">IDW</button>
+        <button class="tab-btn int-viz-tab" data-int="kriging">Kriging</button>
+        <button class="tab-btn int-viz-tab" data-int="nearest">Nearest Neighbor</button>
+      </div>
+      <div class="viz-box" style="margin-top:20px">
+        <svg id="intSvg" viewBox="0 0 600 360" preserveAspectRatio="xMidYMid meet" style="min-height:280px"></svg>
+      </div>
+      <div class="result-grid" style="grid-template-columns:repeat(3,1fr);margin-top:18px">
+        <div class="result-box">
+          <div class="rb-label">Metode</div>
+          <div class="rb-value" id="intMethod" style="font-size:1rem">IDW</div>
+        </div>
+        <div class="result-box sage">
+          <div class="rb-label">Titik Teramati</div>
+          <div class="rb-value" id="intPoints">15</div>
+        </div>
+        <div class="result-box teal">
+          <div class="rb-label">Piksel Interpolasi</div>
+          <div class="rb-value" id="intPixels">484</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="hotspot">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="section-tag">05 — Hotspot Analysis</span>
+      <h2>Analisis Hotspot: Getis-Ord &amp; Kernel Density</h2>
+      <p>Identifikasi lokasi dengan nilai tinggi (hotspot) atau rendah (coldspot) yang signifikan secara spasial.</p>
+    </div>
+
+    <div class="grid-2">
+      <div class="card reveal">
+        <h3 style="font-family:'Space Grotesk',sans-serif;font-size:1.4rem;margin-bottom:14px">Getis-Ord Gi*</h3>
+        <p style="color:var(--muted);margin-bottom:14px">Menguji untuk tiap lokasi: apakah nilai tinggi (atau rendah) berkluster di sekitar lokasi ini? Output: z-score &amp; p-value per lokasi.</p>
+        <div class="formula-box rose">
+          <div class="f-label">Statistik Gi*</div>
+          <div class="f-math">Gi* = Σⱼ wᵢⱼ·xⱼ − X̄·Σⱼwᵢⱼ / S·√(n·Σⱼwᵢⱼ² − (Σⱼwᵢⱼ)²)/n−1</div>
+        </div>
+        <p style="font-size:.85rem;color:var(--muted);margin-top:8px">Gi* &gt; 1.96 → hotspot signifikan, Gi* &lt; −1.96 → coldspot signifikan (α=0.05)</p>
+        <div class="example">
+          <span class="ex-label">Contoh Nyata</span>
+          <p>Lokasi kejahatan kampus. Getis-Ord identifikasi area "hotspot" (kejahatan tinggi berkelompok) vs "coldspot" (aman berkelompok). Polisi bisa patroli targeted.</p>
+        </div>
+      </div>
+
+      <div class="card reveal">
+        <h3 style="font-family:'Space Grotesk',sans-serif;font-size:1.4rem;margin-bottom:14px">Kernel Density Estimation (KDE)</h3>
+        <p style="color:var(--muted);margin-bottom:14px">Mengestimasi densitas kejadian di seluruh area, dengan menjumlahkan fungsi kernel di sekitar tiap titik. Menghasilkan peta "heat" yang halus.</p>
+        <div class="formula-box">
+          <div class="f-label">KDE Spasial</div>
+          <div class="f-math">f(s) = (1/nh²) Σᵢ K((s − sᵢ)/h)</div>
+        </div>
+        <p style="font-size:.85rem;color:var(--muted);margin-top:8px">K = fungsi kernel (Gaussian, Epanechnikov), h = bandwidth (radius pencarian)</p>
+        <div class="example">
+          <span class="ex-label">Contoh Nyata</span>
+          <p>Lokasi kecelakaan lalu lintas. KDE menghasilkan peta "heat" menunjukkan segmen jalan paling rawan. Bandwidth kecil = detail lokal, bandwidth besar = tren regional.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Interactive Hotspot Visualization -->
+    <div class="card reveal" style="margin-top:24px">
+      <h3 style="font-family:'Space Grotesk',sans-serif;font-size:1.4rem;margin-bottom:8px">🔥 Visualisasi: Kernel Density Map</h3>
+      <p style="color:var(--muted);margin-bottom:14px">Geser slider untuk mengatur bandwidth kernel. Lihat bagaimana peta densitas berubah dari detail halus menjadi tren regional.</p>
+      <div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:14px">
+        <label style="font-size:.9rem;color:var(--muted);font-weight:600">Bandwidth (h):</label>
+        <input type="range" id="kdeSlider" min="20" max="120" step="5" value="50" style="flex:1;min-width:240px;accent-color:var(--amber)">
+        <span id="kdeH" style="font-family:'JetBrains Mono',monospace;font-size:1.1rem;font-weight:700;color:var(--amber-3);min-width:60px">50</span>
+      </div>
+      <div class="viz-box">
+        <svg id="kdeSvg" viewBox="0 0 600 380" preserveAspectRatio="xMidYMid meet" style="min-height:280px"></svg>
+      </div>
+      <div class="result-grid" style="grid-template-columns:repeat(4,1fr);margin-top:18px">
+        <div class="result-box">
+          <div class="rb-label">Bandwidth</div>
+          <div class="rb-value" id="kdeBw">50</div>
+        </div>
+        <div class="result-box sage">
+          <div class="rb-label">Titik Kejadian</div>
+          <div class="rb-value" id="kdePts">40</div>
+        </div>
+        <div class="result-box teal">
+          <div class="rb-label">Area Terpetakan</div>
+          <div class="rb-value">576 px²</div>
+        </div>
+        <div class="result-box rose">
+          <div class="rb-label">Max Density</div>
+          <div class="rb-value" id="kdeMax">—</div>
+        </div>
+      </div>
+      <p style="font-size:.85rem;color:var(--muted);margin-top:14px;text-align:center">💡 Bandwidth kecil → detail halus, banyak hotspot lokal. Bandwidth besar → tren regional, peta lebih halus.</p>
+    </div>
+  </div>
+</section>
+
+<section id="regresi-spasial">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="section-tag">06 — Regresi Spasial</span>
+      <h2>Regresi Spasial: Spatial Lag &amp; Error</h2>
+      <p>Regresi biasa (OLS) asumsikan residual independen. Di spasial, residual sering autokorelasi — gunakan model spasial.</p>
+    </div>
+
+    <div class="grid-2">
+      <div class="card reveal">
+        <h3 style="font-family:'Space Grotesk',sans-serif;font-size:1.4rem;margin-bottom:14px">Mengapa Tidak Bisa OLS?</h3>
+        <p style="color:var(--muted);margin-bottom:14px">OLS asumsikan residual independen. Kalau ada autokorelasi spasial: estimasi tidak efisien, standar error bias, hipotesis salah.</p>
+        <div class="warn">
+          <span class="warn-icon">⚠️</span>
+          <span>Jangan langsung pakai OLS pada data spasial! Cek dulu dengan Moran's I pada residual OLS — kalau signifikan, gunakan model spasial.</span>
+        </div>
+        <div class="example">
+          <span class="ex-label">Contoh Nyata</span>
+          <p>Model harga rumah dengan OLS: luas, kamar, lokasi. Residual OLS ternyata autokorel (rumah berdekatan punya error mirip). Solusi: Spatial Lag atau Spatial Error model.</p>
+        </div>
+      </div>
+
+      <div class="card reveal">
+        <h3 style="font-family:'Space Grotesk',sans-serif;font-size:1.4rem;margin-bottom:14px">Dua Model Utama</h3>
+        <table class="compare-table">
+          <thead><tr><th>Aspek</th><th>Spatial Lag (SAR)</th><th>Spatial Error (SEM)</th></tr></thead>
+          <tbody>
+            <tr><td>Masalah</td><td>Y dependen spasial</td><td>Error autokorel</td></tr>
+            <tr><td>Penyebab</td><td>Spill-over efek Y</td><td>Variabel hilang spasial</td></tr>
+            <tr><td>Parameter</td><td>ρ (rho)</td><td>λ (lambda)</td></tr>
+            <tr><td>Diagnosa</td><td>Lagrange Multiplier LM-lag</td><td>LM-error</td></tr>
+            <tr><td>Interpretasi</td><td>Y di lokasi lain mempengaruhi</td><td>Struktur spasial pada error</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card reveal" style="margin-top:24px">
+      <h3 style="font-family:'Space Grotesk',sans-serif;font-size:1.3rem;margin-bottom:14px">📋 Tahapan Regresi Spasial</h3>
+      <table class="compare-table">
+        <thead>
+          <tr><th>Tahap</th><th>Langkah</th><th>Tools / Uji</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>1</td><td>Estimasi OLS</td><td>Regresi linear biasa</td></tr>
+          <tr><td>2</td><td>Uji autokorelasi residual</td><td>Moran's I residual</td></tr>
+          <tr><td>3</td><td>Jika signifikan: pilih model</td><td>LM-lag vs LM-error (Robust)</td></tr>
+          <tr><td>4</td><td>Estimasi model spasial</td><td>Spatial Lag (SAR) / Error (SEM)</td></tr>
+          <tr><td>5</td><td>Diagnostik akhir</td><td>Berbanding AIC, R², residual Moran</td></tr>
+          <tr><td>6</td><td>Interpretasi</td><td>Perhatikan efek langsung + indirect (spill-over)</td></tr>
+        </tbody>
+      </table>
+      <div class="tip">
+        <span class="tip-icon">💡</span>
+        <span>Software: R (spdep, spatialreg), Python (spreg, pysal), GeoDa (GUI). Untuk GWR (Geographically Weighted Regression) yang mengizinkan koefisien bervariasi per lokasi, pakai MGWR atau GWR4.</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="kuis">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="section-tag">07 — Kuis Interaktif</span>
+      <h2>Uji Pemahamanmu</h2>
+      <p>6 soal pilihan ganda tentang analisis spasial. Lihat skormu di akhir!</p>
+    </div>
+    <div class="reveal" id="quizContainer"></div>
+    <div class="quiz-score" id="quizScore">
+      <div style="font-size:.95rem;color:var(--muted);margin-bottom:6px">Skor Akhir</div>
+      <div class="score-num" id="scoreNum">0 / 6</div>
+      <div id="scoreMsg" style="font-size:1rem;margin-top:8px;color:var(--muted)">—</div>
+      <button class="calc-btn" id="quizReset" style="margin-top:18px">Coba Lagi</button>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <div class="logo">
+      <div class="logo-icon">GIS</div>
+      <span>Analisis Spasial</span>
+    </div>
+    <p>Panduan interaktif analisis spasial untuk mahasiswa: data spasial, Moran's I, Kriging, IDW, Kernel Density, Hotspot (Getis-Ord), &amp; Regresi Spasial — dengan visualisasi peta interaktif.</p>
+    <p style="font-size:.82rem;color:#6b5d52;margin-top:14px">Dibuat untuk tujuan edukasi · 2026</p>
+  </div>
+</footer>
+
+<script>
+  /* NAV */
+  const menuToggle = document.getElementById('menuToggle');
+  const navLinks = document.getElementById('navLinks');
+  menuToggle.addEventListener('click', () => navLinks.classList.toggle('open'));
+  navLinks.querySelectorAll('a').forEach(a => a.addEventListener('click', () => navLinks.classList.remove('open')));
+
+  /* COUNT UP */
+  const counters = document.querySelectorAll('[data-count]');
+  const counterObs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        const el = e.target; const target = parseInt(el.dataset.count);
+        let cur = 0; const step = Math.max(1, Math.floor(target / 30));
+        const timer = setInterval(() => {
+          cur += step; if (cur >= target) { cur = target; clearInterval(timer); }
+          el.textContent = cur;
+        }, 40);
+        counterObs.unobserve(el);
+      }
+    });
+  }, {threshold: 0.5});
+  counters.forEach(c => counterObs.observe(c));
+
+  /* REVEAL */
+  const revealObs = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); revealObs.unobserve(e.target); } });
+  }, {threshold: 0.12});
+  document.querySelectorAll('.reveal').forEach(el => revealObs.observe(el));
+
+  /* TABS - Interpolation */
+  document.querySelectorAll('.int-tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const tab = btn.dataset.tab;
+      document.querySelectorAll('.int-tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+      document.getElementById('tab-' + tab).classList.add('active');
+    });
+  });
+
+  /* ===== MORAN'S I SIMULATOR ===== */
+  function generateGrid(mode) {
+    const n = 8;
+    const grid = [];
+    for (let i = 0; i < n; i++) {
+      grid.push([]);
+      for (let j = 0; j < n; j++) {
+        let v;
+        if (mode === 'cluster') {
+          // Cluster high values in top-left, low in bottom-right
+          const distTopLeft = Math.sqrt(i*i + j*j);
+          const distBotRight = Math.sqrt((n-1-i)**2 + (n-1-j)**2);
+          v = (distTopLeft - distBotRight) / (n * 1.4) + (Math.random() - 0.5) * 0.3;
+        } else if (mode === 'random') {
+          v = Math.random();
+        } else if (mode === 'checker') {
+          // Checkerboard pattern
+          v = (i + j) % 2 === 0 ? 0.8 : 0.2;
+          v += (Math.random() - 0.5) * 0.1;
+        }
+        grid[i].push(v);
+      }
+    }
+    return grid;
+  }
+  function computeMoranI(grid) {
+    const n = grid.length;
+    const flat = [];
+    grid.forEach(row => row.forEach(v => flat.push(v)));
+    const xbar = flat.reduce((s, v) => s + v, 0) / flat.length;
+    let numerator = 0, sumW = 0, denom = 0;
+    for (let i = 0; i < n; i++) {
+      for (let j = 0; j < n; j++) {
+        const idx = i * n + j;
+        denom += Math.pow(flat[idx] - xbar, 2);
+        // Queen contiguity weights (8 neighbors)
+        for (let di = -1; di <= 1; di++) {
+          for (let dj = -1; dj <= 1; dj++) {
+            if (di === 0 && dj === 0) continue;
+            const ni = i + di, nj = j + dj;
+            if (ni < 0 || ni >= n || nj < 0 || nj >= n) continue;
+            const idx2 = ni * n + nj;
+            const w = 1;
+            numerator += w * (flat[idx] - xbar) * (flat[idx2] - xbar);
+            sumW += w;
+          }
+        }
+      }
+    }
+    const I = (flat.length * numerator) / (sumW * denom);
+    const E_I = -1 / (flat.length - 1);
+    // Variance approximation (randomization assumption, simplified)
+    const n_total = flat.length;
+    const m2 = denom / n_total;  // second moment (variance)
+    const m4 = flat.reduce((s, v) => s + Math.pow(v - xbar, 4), 0) / n_total;
+    const S1 = 2 * sumW;
+    // Simplified variance under randomization
+    let varI = 0;
+    if (m2 > 0 && n_total > 1) {
+      const n2 = n_total * n_total;
+      const S1sq_over_S0sq = S1 * S1 / (sumW * sumW);
+      varI = (n2 * S1sq_over_S0sq * (m4 / (m2 * m2) - 3) / (n_total - 1)) / n_total;
+      // Fallback to a reasonable default if calculated value is too small or negative
+      if (varI <= 0) {
+        varI = 1 / (n_total - 1);  // use expected variance as fallback
+      }
+    } else {
+      varI = 1 / (n_total - 1);
+    }
+    const zScore = varI > 0 ? (I - E_I) / Math.sqrt(varI) : 0;
+    return { I, E_I, zScore, xbar };
+  }
+  function renderMoran(mode) {
+    const grid = generateGrid(mode);
+    const { I, E_I, zScore } = computeMoranI(grid);
+    const svg = document.getElementById('moranSvg');
+    const cellSize = 40;
+    const pad = 40;
+    let html = '';
+    // Color scale: low (teal) to high (amber)
+    grid.forEach((row, i) => {
+      row.forEach((v, j) => {
+        // Normalize v to 0-1
+        const norm = Math.max(0, Math.min(1, (v + 0.2) / 1.4));
+        const r = Math.round(13 + (225 - 13) * norm);
+        const g = Math.round(148 + (29 - 148) * norm);
+        const b = Math.round(136 + (72 - 136) * norm);
+        const fill = `rgb(${r},${g},${b})`;
+        const x = pad + j * cellSize;
+        const y = pad + i * cellSize;
+        html += `<rect x="${x}" y="${y}" width="${cellSize - 2}" height="${cellSize - 2}" fill="${fill}" rx="2"/>`;
+        html += `<text x="${x + cellSize/2 - 1}" y="${y + cellSize/2 + 4}" text-anchor="middle" fill="white" font-size="10" font-weight="700" font-family="'JetBrains Mono'">${v.toFixed(2)}</text>`;
+      });
+    });
+    // Color scale legend
+    const lx = pad + 8 * cellSize + 20;
+    for (let i = 0; i < 8; i++) {
+      const norm = i / 7;
+      const r = Math.round(13 + (225 - 13) * norm);
+      const g = Math.round(148 + (29 - 148) * norm);
+      const b = Math.round(136 + (72 - 136) * norm);
+      const fill = `rgb(${r},${g},${b})`;
+      html += `<rect x="${lx}" y="${pad + i * 20}" width="14" height="20" fill="${fill}"/>`;
+    }
+    html += `<text x="${lx + 18}" y="${pad + 14}" fill="#14b8a6" font-size="10" font-weight="700">Rendah</text>`;
+    html += `<text x="${lx + 18}" y="${pad + 7*20 + 14}" fill="#fbbf24" font-size="10" font-weight="700">Tinggi</text>`;
+    // Axis labels
+    html += `<text x="${pad + 4*cellSize}" y="${pad - 12}" text-anchor="middle" fill="#a09087" font-size="11" font-family="'Plus Jakarta Sans'">Grid Spasial 8×8</text>`;
+    svg.innerHTML = html;
+    // Stats
+    document.getElementById('moranI').textContent = I.toFixed(3);
+    document.getElementById('moranE').textContent = E_I.toFixed(3);
+    document.getElementById('moranZ').textContent = zScore.toFixed(2);
+    let interp;
+    if (I > 0.3) interp = 'Klaster Positif';
+    else if (I < -0.3) interp = 'Polasegmen';
+    else interp = 'Acak';
+    document.getElementById('moranInterp').textContent = interp;
+  }
+  document.querySelectorAll('.moran-tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.moran-tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderMoran(btn.dataset.moran);
+    });
+  });
+  renderMoran('cluster');
+
+  /* ===== INTERPOLATION VISUALIZATION ===== */
+  // Generate 15 random points with values
+  let intPoints = [];
+  function genIntPoints() {
+    intPoints = [];
+    // Create a smooth gradient underlying field
+    for (let i = 0; i < 15; i++) {
+      const x = 50 + Math.random() * 500;
+      const y = 30 + Math.random() * 300;
+      // Value based on underlying function + noise
+      const v = (Math.sin(x/100) + Math.cos(y/80) + Math.random() * 0.5) / 2 + 1;
+      intPoints.push({ x, y, v });
+    }
+  }
+  function renderIntViz(method) {
+    if (intPoints.length === 0) genIntPoints();
+    const svg = document.getElementById('intSvg');
+    const pad = { l: 20, r: 20, t: 20, b: 30 };
+    const w = 600 - pad.l - pad.r;
+    const h = 360 - pad.t - pad.b;
+    // Render as 22x16 pixels grid
+    const cols = 22, rows = 16;
+    const pxW = w / cols, pxH = h / rows;
+    let html = '';
+    // For each grid cell, compute interpolated value
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const cx = pad.l + c * pxW + pxW / 2;
+        const cy = pad.t + r * pxH + pxH / 2;
+        let v;
+        if (method === 'idw') {
+          // IDW with p=2
+          let num = 0, den = 0;
+          intPoints.forEach(p => {
+            const d = Math.sqrt(Math.pow(p.x - cx, 2) + Math.pow(p.y - cy, 2));
+            const w = 1 / Math.pow(Math.max(d, 5), 2);
+            num += w * p.v;
+            den += w;
+          });
+          v = den > 0 ? num / den : 0;
+        } else if (method === 'kriging') {
+          // Approximate Kriging with Gaussian smoothing (simpler)
+          let num = 0, den = 0;
+          intPoints.forEach(p => {
+            const d = Math.sqrt(Math.pow(p.x - cx, 2) + Math.pow(p.y - cy, 2));
+            const w = Math.exp(-d * d / (2 * 80 * 80)); // Gaussian
+            num += w * p.v;
+            den += w;
+          });
+          v = den > 0 ? num / den : 0;
+        } else if (method === 'nearest') {
+          // Nearest neighbor
+          let minD = Infinity, nearestV = 0;
+          intPoints.forEach(p => {
+            const d = Math.sqrt(Math.pow(p.x - cx, 2) + Math.pow(p.y - cy, 2));
+            if (d < minD) { minD = d; nearestV = p.v; }
+          });
+          v = nearestV;
+        }
+        // Normalize and color
+        const norm = Math.max(0, Math.min(1, (v + 0.5) / 2.5));
+        const r_color = Math.round(13 + (251 - 13) * norm);
+        const g_color = Math.round(148 + (191 - 148) * norm);
+        const b_color = Math.round(136 + (36 - 136) * norm);
+        const fill = `rgb(${r_color},${g_color},${b_color})`;
+        html += `<rect x="${pad.l + c * pxW}" y="${pad.t + r * pxH}" width="${pxW + 0.5}" height="${pxH + 0.5}" fill="${fill}" opacity="0.85"/>`;
+      }
+    }
+    // Draw sample points on top
+    intPoints.forEach(p => {
+      const norm = Math.max(0, Math.min(1, (p.v + 0.5) / 2.5));
+      const fillColor = norm > 0.6 ? '#e11d48' : (norm < 0.4 ? '#0d9488' : '#fbbf24');
+      html += `<circle cx="${p.x}" cy="${p.y}" r="6" fill="${fillColor}" stroke="white" stroke-width="2"/>`;
+    });
+    // Border
+    html += `<rect x="${pad.l}" y="${pad.t}" width="${w}" height="${h}" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="1.5"/>`;
+    // Legend
+    html += `<text x="${pad.l + 4}" y="${360 - 8}" text-anchor="start" fill="#fb7185" font-size="10" font-weight="600" font-family="'Space Grotesk'">Tinggi</text>`;
+    html += `<text x="${pad.l + w - 4}" y="${360 - 8}" text-anchor="end" fill="#14b8a6" font-size="10" font-weight="600" font-family="'Space Grotesk'">Rendah</text>`;
+    html += `<text x="${pad.l + w/2}" y="${360 - 8}" text-anchor="middle" fill="#a09087" font-size="10" font-family="'Plus Jakarta Sans'">Peta Interpolasi (15 titik sampel)</text>`;
+    svg.innerHTML = html;
+    document.getElementById('intMethod').textContent = method === 'idw' ? 'IDW' : (method === 'kriging' ? 'Kriging' : 'Nearest Neighbor');
+  }
+  document.querySelectorAll('.int-viz-tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.int-viz-tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderIntViz(btn.dataset.int);
+    });
+  });
+  genIntPoints();
+  renderIntViz('idw');
+
+  /* ===== KDE / HOTSPOT VISUALIZATION ===== */
+  let kdePoints = [];
+  function genKdePoints() {
+    kdePoints = [];
+    // Generate 40 points, with 2 clusters of high density (hotspots)
+    for (let i = 0; i < 25; i++) {
+      // Cluster 1: top-left
+      kdePoints.push({
+        x: 150 + (Math.random() - 0.5) * 100,
+        y: 120 + (Math.random() - 0.5) * 80
+      });
+    }
+    for (let i = 0; i < 12; i++) {
+      // Cluster 2: bottom-right
+      kdePoints.push({
+        x: 430 + (Math.random() - 0.5) * 80,
+        y: 250 + (Math.random() - 0.5) * 60
+      });
+    }
+    for (let i = 0; i < 3; i++) {
+      // Random scattered
+      kdePoints.push({
+        x: 50 + Math.random() * 500,
+        y: 30 + Math.random() * 300
+      });
+    }
+  }
+  function renderKde(h) {
+    if (kdePoints.length === 0) genKdePoints();
+    const svg = document.getElementById('kdeSvg');
+    const pad = { l: 20, r: 20, t: 20, b: 30 };
+    const w = 600 - pad.l - pad.r;
+    const h_total = 380 - pad.t - pad.b;
+    const cols = 24, rows = 16;
+    const pxW = w / cols, pxH = h_total / rows;
+    let maxDensity = 0;
+    const densityGrid = [];
+    for (let r = 0; r < rows; r++) {
+      densityGrid.push([]);
+      for (let c = 0; c < cols; c++) {
+        const cx = pad.l + c * pxW + pxW / 2;
+        const cy = pad.t + r * pxH + pxH / 2;
+        let density = 0;
+        kdePoints.forEach(p => {
+          const dx = p.x - cx, dy = p.y - cy;
+          const d2 = dx * dx + dy * dy;
+          // Gaussian kernel
+          density += Math.exp(-d2 / (2 * h * h));
+        });
+        densityGrid[r].push(density);
+        if (density > maxDensity) maxDensity = density;
+      }
+    }
+    let html = '';
+    // Render density
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const d = densityGrid[r][c];
+        const norm = maxDensity > 0 ? d / maxDensity : 0;
+        // Color from teal (low) -> yellow -> red (high)
+        let fill;
+        if (norm < 0.25) {
+          const t = norm / 0.25;
+          fill = `rgba(13,148,136,${0.2 + t * 0.4})`;
+        } else if (norm < 0.6) {
+          const t = (norm - 0.25) / 0.35;
+          fill = `rgba(${Math.round(13 + (251 - 13) * t)},${Math.round(148 + (191 - 148) * t)},${Math.round(136 + (36 - 136) * t)},${0.6 + t * 0.2})`;
+        } else {
+          const t = (norm - 0.6) / 0.4;
+          fill = `rgba(${Math.round(251 + (225 - 251) * t)},${Math.round(191 + (29 - 191) * t)},${Math.round(36 + (72 - 36) * t)},${0.8 + t * 0.15})`;
+        }
+        html += `<rect x="${pad.l + c * pxW}" y="${pad.t + r * pxH}" width="${pxW + 0.5}" height="${pxH + 0.5}" fill="${fill}"/>`;
+      }
+    }
+    // Draw points on top
+    kdePoints.forEach(p => {
+      html += `<circle cx="${p.x}" cy="${p.y}" r="3" fill="white" stroke="#e11d48" stroke-width="1.5"/>`;
+    });
+    // Border
+    html += `<rect x="${pad.l}" y="${pad.t}" width="${w}" height="${h_total}" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="1.5"/>`;
+    // Legend
+    html += `<text x="${pad.l + w/2}" y="${380 - 8}" text-anchor="middle" fill="#a09087" font-size="10" font-family="'Plus Jakarta Sans'">Kernel Density Map (40 titik kejadian, h=${h})</text>`;
+    // Hotspot label at high density
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const d = densityGrid[r][c];
+        const norm = maxDensity > 0 ? d / maxDensity : 0;
+        if (norm > 0.85) {
+          const cx = pad.l + c * pxW + pxW / 2;
+          const cy = pad.t + r * pxH + pxH / 2;
+          html += `<text x="${cx}" y="${cy + 4}" text-anchor="middle" fill="white" font-size="11" font-weight="700" font-family="'Space Grotesk'">🔥</text>`;
+          break;  // only one label per hotspot region
+        }
+      }
+    }
+    svg.innerHTML = html;
+    document.getElementById('kdeBw').textContent = h;
+    document.getElementById('kdeH').textContent = h;
+    document.getElementById('kdeMax').textContent = maxDensity.toFixed(2);
+  }
+  const kdeSlider = document.getElementById('kdeSlider');
+  kdeSlider.addEventListener('input', (e) => renderKde(parseInt(e.target.value)));
+  genKdePoints();
+  renderKde(50);
+
+  /* ===== QUIZ ===== */
+  const quizData = [
+    {
+      q: "Tobler's First Law of Geography menyatakan bahwa...?",
+      opts: ['Lokasi tidak mempengaruhi nilai data', 'Hal-hal yang dekat lebih berhubungan daripada yang jauh', 'Data spasial selalu acak', 'Spasial = vektor + raster'],
+      correct: 1,
+      fb: 'Tobler: "Segala sesuatu berhubungan dengan segala lainnya, tetapi hal-hal yang dekat lebih berhubungan daripada yang jauh". Inilah dasar autokorelasi spasial.'
+    },
+    {
+      q: 'Moran\'s I = +0.62 mengindikasikan?',
+      opts: ['Autokorelasi negatif', 'Distribusi acak', 'Klaster positif (nilai mirip berdekatan)', 'Tidak ada data spasial'],
+      correct: 2,
+      fb: 'Moran\'s I > 0 = autokorelasi positif. I=+0.62 berarti klaster kuat — nilai tinggi berdekatan dengan tinggi, rendah dengan rendah.'
+    },
+    {
+      q: 'Metode interpolasi yang memberi error estimation (variance) adalah?',
+      opts: ['IDW', 'Nearest Neighbor', 'Kriging', 'Spline'],
+      correct: 2,
+      fb: 'Kriging adalah metode geostatistik yang memberi prediksi + variance (interval kepercayaan). IDW, Spline, dan Nearest Neighbor tidak.'
+    },
+    {
+      q: 'Getis-Ord Gi* digunakan untuk?',
+      opts: ['Memprediksi nilai di lokasi tak teramati', 'Identifikasi hotspot/coldspot signifikan', 'Mengukur autokorelasi global', 'Menggambar peta kontur'],
+      correct: 1,
+      fb: 'Getis-Ord Gi* menguji per lokasi: apakah nilai tinggi/rendah berkluster di sekitar sini. Output: z-score & p-value per lokasi.'
+    },
+    {
+      q: 'Pada regresi data spasial, mengapa OLS sering tidak tepat?',
+      opts: ['Residual tidak independen (autokorelasi spasial)', 'OLS tidak bisa untuk numerik', 'Butuh sampel kecil', 'OLS hanya untuk kategorial'],
+      correct: 0,
+      fb: 'OLS asumsikan residual independen. Di data spasial, residual sering autokorelasi (hal-hal dekat berhubungan). Pakai Spatial Lag atau Spatial Error.'
+    },
+    {
+      q: 'Pada Kernel Density Estimation, bandwidth (h) kecil menghasilkan?',
+      opts: ['Peta halus, tren regional', 'Peta detail halus, banyak hotspot lokal', 'Tidak ada efek', 'Error tidak terdefinisi'],
+      correct: 1,
+      fb: 'Bandwidth kecil → peta detail halus, banyak hotspot lokal. Bandwidth besar → peta halus, tren regional. Trade-off detail vs generalisasi.'
+    }
+  ];
+
+  const quizContainer = document.getElementById('quizContainer');
+  let answered = 0, correctCount = 0;
+  quizData.forEach((item, qi) => {
+    const card = document.createElement('div');
+    card.className = 'quiz-card';
+    const optsHTML = item.opts.map((o, oi) => `
+      <div class="quiz-opt" data-qi="${qi}" data-oi="${oi}">
+        <span class="opt-letter">${String.fromCharCode(65 + oi)}</span>
+        <span>${o}</span>
+      </div>`).join('');
+    card.innerHTML = `
+      <div class="quiz-question">
+        <div class="quiz-q-num">${qi + 1}</div>
+        <div>${item.q}</div>
+      </div>
+      <div class="quiz-options">${optsHTML}</div>
+      <div class="quiz-feedback" id="fb-${qi}"></div>`;
+    quizContainer.appendChild(card);
+  });
+  quizContainer.addEventListener('click', (e) => {
+    const opt = e.target.closest('.quiz-opt');
+    if (!opt) return;
+    const qi = parseInt(opt.dataset.qi);
+    const oi = parseInt(opt.dataset.oi);
+    const card = opt.closest('.quiz-card');
+    if (card.dataset.answered === '1') return;
+    card.dataset.answered = '1';
+    const item = quizData[qi];
+    const fb = document.getElementById('fb-' + qi);
+    if (oi === item.correct) {
+      opt.classList.add('correct');
+      fb.className = 'quiz-feedback show correct';
+      fb.innerHTML = '✓ <strong>Benar!</strong> ' + item.fb;
+      correctCount++;
+    } else {
+      opt.classList.add('wrong');
+      const correctOpt = card.querySelector(`.quiz-opt[data-oi="${item.correct}"]`);
+      correctOpt.classList.add('correct');
+      fb.className = 'quiz-feedback show wrong';
+      fb.innerHTML = '✗ <strong>Belum tepat.</strong> Jawaban benar: <strong>' + item.opts[item.correct] + '</strong>. ' + item.fb;
+    }
+    answered++;
+    if (answered === quizData.length) {
+      const scoreEl = document.getElementById('quizScore');
+      document.getElementById('scoreNum').textContent = correctCount + ' / ' + quizData.length;
+      let msg;
+      if (correctCount === quizData.length) msg = '🎉 Sempurna! Kamu siap analisis spasial.';
+      else if (correctCount >= 4) msg = '👍 Bagus! Beberapa konsep bisa dipertajam lagi.';
+      else msg = '💪 Tetap semangat! Spasial butuh latihan &amp; intuisi geografis.';
+      document.getElementById('scoreMsg').textContent = msg;
+      setTimeout(() => scoreEl.classList.add('show'), 400);
+      scoreEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  });
+  document.getElementById('quizReset').addEventListener('click', () => {
+    answered = 0; correctCount = 0;
+    document.getElementById('quizScore').classList.remove('show');
+    document.querySelectorAll('.quiz-card').forEach(card => {
+      card.dataset.answered = '0';
+      card.querySelectorAll('.quiz-opt').forEach(o => o.classList.remove('correct', 'wrong'));
+      card.querySelectorAll('.quiz-feedback').forEach(f => { f.className = 'quiz-feedback'; f.innerHTML = ''; });
+    });
+    document.getElementById('kuis').scrollIntoView({ behavior: 'smooth' });
+  });
+</script>
+</body>
+</html>
