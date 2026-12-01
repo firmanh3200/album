@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kalkulator Mitigasi & Estimasi Pengeluaran 3 Bulan — SPKRT 2027</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              200: '#c7d2fe',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              800: '#3730a3',
+              900: '#312e81',
+              950: '#1e1b4b',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .sticky-calc-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      background: rgba(255, 255, 255, 0.93);
+      border-bottom: 1px solid #e2e8f0;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- STICKY HEADER -->
+  <header class="sticky-calc-header">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 md:h-[68px] flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 md:w-10 md:h-10 rounded-xl bg-gradient-to-br from-brand-600 to-indigo-800 flex items-center justify-center text-white font-extrabold shadow-sm shrink-0 text-sm md:text-base">
+          SP
+        </div>
+        <div class="truncate">
+          <div class="flex items-center gap-1.5">
+            <span class="font-extrabold text-slate-900 text-sm sm:text-base md:text-lg tracking-tight truncate">
+              Kalkulator 3 Bulan • SPKRT 2027
+            </span>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200">
+              Mitigasi Lapangan
+            </span>
+          </div>
+          <p class="text-[11px] md:text-xs text-slate-500 truncate">
+            Akumulasi BL (3 Bulan) &amp; HR (Total HR × 3 × 30 ÷ 7) + Penyimpanan Lokal &amp; CSV
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <a
+          href="index.html"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-bold transition min-h-[40px]"
+        >
+          <svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+          </svg>
+          <span>Panduan</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-8 space-y-6 sm:space-y-8">
+
+    <!-- KONTEKS PERMASALAHAN & MITIGASI -->
+    <section class="rounded-2xl bg-gradient-to-br from-brand-950 via-brand-900 to-indigo-800 text-white p-5 sm:p-7 shadow-lg">
+      <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
+        <div class="space-y-2 max-w-3xl">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-400/20 text-amber-200 border border-amber-300/30 text-[11px] font-bold">
+            Mitigasi Risiko Kesenjangan Data di Lapangan
+          </span>
+          <h1 class="text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight leading-snug">
+            Kalkulator Estimasi Pengeluaran 3 Bulan &amp; Cek Kesenjangan Pendapatan (S)
+          </h1>
+          <p class="text-indigo-100/90 text-xs sm:text-sm leading-relaxed">
+            Dirancang agar petugas dapat mendeteksi dini ketimpangan antara akumulasi pengeluaran 3 bulan (nonmakanan <strong class="text-white">BL</strong> + makanan <strong class="text-white">HR</strong>) dan pendapatan yang ditanyakan pada kuesioner <strong class="text-amber-300">S</strong> sebelum data masuk ke tahap pengolahan.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-2 text-xs lg:w-80 shrink-0">
+          <div class="bg-white/10 border border-white/15 rounded-xl p-2.5">
+            <span class="font-bold text-amber-300 block">1. Beda Periode Catat</span>
+            <span class="text-indigo-100">BL bulanan (3 bln) vs HR mingguan (1 minggu) → diakumulasi 3 bulan.</span>
+          </div>
+          <div class="bg-white/10 border border-white/15 rounded-xl p-2.5">
+            <span class="font-bold text-emerald-300 block">2. Pendapatan di S</span>
+            <span class="text-indigo-100">Pendapatan tercatat pada kuesioner S; perlu disandingkan langsung.</span>
+          </div>
+          <div class="bg-white/10 border border-white/15 rounded-xl p-2.5">
+            <span class="font-bold text-rose-300 block">3. Risiko Pengolahan</span>
+            <span class="text-indigo-100">Kesenjangan tinggi baru ketahuan saat pengolahan memicu revisi/klarifikasi ulang.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- KALKULATOR UTAMA -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 sm:p-7">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 sm:pb-5 border-b border-slate-100">
+        <div>
+          <h2 class="text-lg sm:text-2xl font-extrabold text-slate-900">
+            Input &amp; Perhitungan Otomatis 3 Bulan
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+            Isi nilai rupiah (BL1, BL2, Total HR, dan opsional Pendapatan di S). Semua hasil dihitung otomatis.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btnCalcSample" type="button" class="px-3 py-2 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-700 border border-brand-200 text-xs font-bold transition min-h-[38px]">
+            Isi Contoh Simulasi
+          </button>
+          <button id="btnCalcClear" type="button" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition min-h-[38px]">
+            Bersihkan Form
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 mt-5">
+        <!-- KOLOM INPUT -->
+        <div class="lg:col-span-6 space-y-4">
+          <div class="p-3.5 sm:p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-brand-700">Identitas Rumah Tangga (Opsional)</span>
+              <span class="text-[11px] text-slate-400">Untuk Rekap &amp; CSV</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="calcNks" class="block text-xs font-semibold text-slate-700 mb-1">NKS / Kode Sampel</label>
+                <input id="calcNks" type="text" placeholder="Contoh: 001234" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm font-mono focus:ring-2 focus:ring-brand-500 outline-none" />
+              </div>
+              <div>
+                <label for="calcResponden" class="block text-xs font-semibold text-slate-700 mb-1">No. Urut / Nama KRT</label>
+                <input id="calcResponden" type="text" placeholder="Contoh: KRT-01 / Pak Budi" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm focus:ring-2 focus:ring-brand-500 outline-none" />
+              </div>
+            </div>
+          </div>
+
+          <div class="p-3.5 sm:p-4 rounded-xl bg-blue-50/50 border border-blue-200/80 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-blue-900">A. Pengeluaran Nonmakanan (BL — 3 Bulan)</span>
+              <span class="text-[11px] font-mono text-blue-700 bg-blue-100 px-2 py-0.5 rounded">Bulanan</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="inputBl1" class="block text-xs font-bold text-slate-700 mb-1">Input Total BL1 (Rp)</label>
+                <input id="inputBl1" type="number" min="0" step="1" placeholder="0" class="calc-trigger w-full px-3 py-2.5 rounded-lg border border-slate-300 bg-white text-sm font-mono font-semibold focus:ring-2 focus:ring-blue-500 outline-none" />
+              </div>
+              <div>
+                <label for="inputBl2" class="block text-xs font-bold text-slate-700 mb-1">Input Total BL2 (Rp)</label>
+                <input id="inputBl2" type="number" min="0" step="1" placeholder="0" class="calc-trigger w-full px-3 py-2.5 rounded-lg border border-slate-300 bg-white text-sm font-mono font-semibold focus:ring-2 focus:ring-blue-500 outline-none" />
+              </div>
+            </div>
+
+            <div>
+              <label for="bl3Method" class="block text-xs font-semibold text-slate-700 mb-1">Metode Perkiraan BL3 (Otomatis)</label>
+              <select id="bl3Method" class="calc-trigger w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs sm:text-sm font-medium focus:ring-2 focus:ring-blue-500 outline-none">
+                <option value="avg">Rata-rata BL1 &amp; BL2: (BL1 + BL2) ÷ 2</option>
+                <option value="bl2">Mengikuti tren bulan terakhir: sama dengan BL2</option>
+                <option value="max">Konservatif tertinggi: MAX(BL1, BL2)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="p-3.5 sm:p-4 rounded-xl bg-emerald-50/50 border border-emerald-200/80 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-900">B. Pengeluaran Makanan (HR → 3 Bulan)</span>
+              <span class="text-[11px] font-mono text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded">× 3 × 30 ÷ 7</span>
+            </div>
+
+            <div>
+              <label for="inputHr" class="block text-xs font-bold text-slate-700 mb-1">Input Total HR — 1 Minggu (Rp)</label>
+              <input id="inputHr" type="number" min="0" step="1" placeholder="0" class="calc-trigger w-full px-3 py-2.5 rounded-lg border border-slate-300 bg-white text-sm font-mono font-semibold focus:ring-2 focus:ring-emerald-500 outline-none" />
+              <p class="text-[11px] text-slate-500 mt-1">
+                Rumus akumulasi 3 bulan: <span class="font-mono font-semibold text-slate-700">Total HR × 3 × 30 ÷ 7</span>
+              </p>
+            </div>
+          </div>
+
+          <div class="p-3.5 sm:p-4 rounded-xl bg-amber-50/60 border border-amber-200/90 space-y-2">
+            <div class="flex items-center justify-between">
+              <label for="inputPendapatanS" class="text-xs font-extrabold uppercase tracking-wider text-amber-900">
+                C. Pendapatan di Kuesioner S (3 Bulan — Opsional)
+              </label>
+              <span class="text-[11px] font-semibold text-amber-800">Cross-Check</span>
+            </div>
+            <input id="inputPendapatanS" type="number" min="0" step="1" placeholder="Masukkan estimasi pendapatan 3 bulan dari S" class="calc-trigger w-full px-3 py-2.5 rounded-lg border border-amber-300 bg-white text-sm font-mono font-semibold focus:ring-2 focus:ring-amber-500 outline-none" />
+            <p class="text-[11px] text-amber-900/80">
+              Membantu mendeteksi kesenjangan besar antara total pengeluaran 3 bulan dan pendapatan yang tercatat di S saat di lapangan.
+            </p>
+          </div>
+        </div>
+
+        <!-- KOLOM HASIL OTOMATIS -->
+        <div class="lg:col-span-6 flex flex-col justify-between space-y-4">
+          <div class="rounded-2xl border border-slate-200 bg-slate-50/80 p-4 sm:p-5 space-y-3.5">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-slate-800">
+                Ringkasan Hasil Perhitungan Otomatis
+              </h3>
+              <span class="text-[11px] font-mono text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full font-semibold">
+                Real-Time
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="bg-white rounded-xl p-3.5 border border-slate-200/90">
+                <span class="text-[11px] font-semibold text-slate-500 block">Perkiraan BL3 (Otomatis)</span>
+                <span id="resEstBl3" class="text-base sm:text-lg font-extrabold font-mono text-blue-700 mt-0.5 block">Rp 0</span>
+                <span id="resBl3FormulaNote" class="text-[10px] text-slate-400 font-mono">(BL1 + BL2) ÷ 2</span>
+              </div>
+
+              <div class="bg-white rounded-xl p-3.5 border border-slate-200/90">
+                <span class="text-[11px] font-semibold text-slate-500 block">Pengeluaran Nonmakanan (3 Bln)</span>
+                <span id="resNonFood3M" class="text-base sm:text-lg font-extrabold font-mono text-slate-900 mt-0.5 block">Rp 0</span>
+                <span class="text-[10px] text-slate-400 font-mono">BL1 + BL2 + Perkiraan BL3</span>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-xl p-3.5 border border-emerald-200">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold text-emerald-900">Pengeluaran Makanan (3 Bulan)</span>
+                <span class="text-[10px] font-mono bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded font-semibold">Total HR × 3 × 30 ÷ 7</span>
+              </div>
+              <span id="resFood3M" class="text-lg sm:text-xl font-extrabold font-mono text-emerald-700 mt-1 block">Rp 0</span>
+            </div>
+
+            <div class="rounded-xl bg-gradient-to-r from-brand-900 to-indigo-800 text-white p-4 shadow-xs">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-indigo-200">Total Pengeluaran (3 Bulan)</span>
+                <span class="text-[11px] font-mono text-amber-300">Nonmakanan + Makanan</span>
+              </div>
+              <div id="resTotalExp3M" class="text-2xl sm:text-3xl font-extrabold font-mono text-white mt-1">Rp 0</div>
+              <div class="mt-2 pt-2 border-t border-white/15 flex flex-wrap items-center justify-between gap-2 text-[11px] text-indigo-100">
+                <span>Rata-rata per bulan: <strong id="resAvgPerMonth" class="font-mono text-white">Rp 0</strong></span>
+                <span>Porsi Makanan: <strong id="resFoodShare" class="font-mono text-emerald-300">0%</strong></span>
+              </div>
+            </div>
+
+            <div id="gapAlertBox" class="rounded-xl border p-3.5 bg-slate-100 border-slate-200 text-slate-700 transition">
+              <div class="flex items-start gap-2.5">
+                <span id="gapBadge" class="px-2 py-0.5 rounded text-[11px] font-bold bg-slate-200 text-slate-700 shrink-0 mt-0.5">INFO</span>
+                <div class="text-xs space-y-1">
+                  <p id="gapTitle" class="font-bold">Belum ada isian Pendapatan di Kuesioner S</p>
+                  <p id="gapDesc" class="text-slate-600 leading-relaxed">
+                    Masukkan nilai pendapatan 3 bulan dari kuesioner S untuk melihat selisih dan rasio pengeluaran terhadap pendapatan.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <button id="btnSaveRecord" type="button" class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-brand-600 hover:bg-brand-700 active:scale-[0.99] text-white text-xs sm:text-sm font-bold shadow-xs transition min-h-[44px]">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
+              </svg>
+              <span>Simpan ke Penyimpanan Lokal</span>
+            </button>
+
+            <button id="btnExportCsv" type="button" class="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white text-xs sm:text-sm font-bold shadow-xs transition min-h-[44px]">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+              </svg>
+              <span>Ekspor CSV</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- DAFTAR REKAP TERSIMPAN DI LOCALSTORAGE -->
+      <div class="mt-7 sm:mt-8 pt-6 border-t border-slate-200">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div>
+            <h3 class="text-base sm:text-lg font-extrabold text-slate-900">
+              Rekap Tersimpan di Penyimpanan Lokal (<span id="savedCountBadge" class="font-mono text-brand-700">0</span>)
+            </h3>
+            <p class="text-xs text-slate-500">
+              Data tersimpan otomatis di browser perangkat ini (<span class="font-mono">localStorage</span>) dan dapat diekspor ke CSV kapan saja.
+            </p>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button id="btnExportCsvTable" type="button" class="px-3 py-2 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold transition min-h-[38px]">
+              Unduh CSV (.csv)
+            </button>
+            <button id="btnClearAllRecords" type="button" class="px-3 py-2 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition min-h-[38px]">
+              Hapus Semua Rekap
+            </button>
+          </div>
+        </div>
+
+        <div id="savedRecordsEmpty" class="rounded-xl border border-dashed border-slate-300 bg-slate-50/60 p-6 text-center text-xs sm:text-sm text-slate-500">
+          Belum ada data rumah tangga yang disimpan. Isi kalkulator di atas lalu klik <strong class="text-slate-700">"Simpan ke Penyimpanan Lokal"</strong>.
+        </div>
+
+        <div id="savedRecordsWrapper" class="hidden overflow-x-auto rounded-xl border border-slate-200">
+          <table class="w-full text-left border-collapse text-xs min-w-[820px]">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 uppercase tracking-wider border-b border-slate-200">
+                <th class="py-3 px-3 font-bold">NKS / KRT</th>
+                <th class="py-3 px-3 font-bold text-right">BL1</th>
+                <th class="py-3 px-3 font-bold text-right">BL2</th>
+                <th class="py-3 px-3 font-bold text-right">Est. BL3</th>
+                <th class="py-3 px-3 font-bold text-right">Nonmakanan 3B</th>
+                <th class="py-3 px-3 font-bold text-right">Total HR</th>
+                <th class="py-3 px-3 font-bold text-right">Makanan 3B</th>
+                <th class="py-3 px-3 font-bold text-right">Total Peng. 3B</th>
+                <th class="py-3 px-3 font-bold text-right">Pend. (S)</th>
+                <th class="py-3 px-3 font-bold text-center">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="savedRecordsBody" class="divide-y divide-slate-100 bg-white"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="bg-white border-t border-slate-200 mt-10">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <p class="text-center sm:text-left">Kalkulator Mitigasi SPKRT 2027 • Penyimpanan Lokal Browser &amp; Ekspor CSV</p>
+      <a href="index.html" class="font-semibold text-brand-600 hover:underline">← Kembali ke Panduan Penyalinan Data</a>
+    </div>
+  </footer>
+
+  <script>
+    const STORAGE_KEY_CALC_DRAFT = "spkrt27_calc_draft_v1";
+    const STORAGE_KEY_CALC_RECORDS = "spkrt27_calc_records_v1";
+
+    let savedRecords = [];
+
+    function formatRupiah(num) {
+      const n = Number(num) || 0;
+      return "Rp " + Math.round(n).toLocaleString("id-ID");
+    }
+
+    function computeValues() {
+      const bl1 = Math.max(0, parseFloat(document.getElementById("inputBl1").value) || 0);
+      const bl2 = Math.max(0, parseFloat(document.getElementById("inputBl2").value) || 0);
+      const hr = Math.max(0, parseFloat(document.getElementById("inputHr").value) || 0);
+      const method = document.getElementById("bl3Method").value;
+      const incomeRaw = document.getElementById("inputPendapatanS").value;
+      const hasIncome = incomeRaw !== "" && !isNaN(parseFloat(incomeRaw));
+      const incomeS = hasIncome ? Math.max(0, parseFloat(incomeRaw)) : 0;
+
+      let estBl3 = 0;
+      let formulaNote = "(BL1 + BL2) ÷ 2";
+      if (method === "bl2") {
+        estBl3 = bl2;
+        formulaNote = "Mengikuti BL2";
+      } else if (method === "max") {
+        estBl3 = Math.max(bl1, bl2);
+        formulaNote = "MAX(BL1, BL2)";
+      } else {
+        estBl3 = (bl1 + bl2) / 2;
+        formulaNote = "(BL1 + BL2) ÷ 2";
+      }
+
+      const nonFood3M = bl1 + bl2 + estBl3;
+      const food3M = (hr * 3 * 30) / 7;
+      const totalExp3M = nonFood3M + food3M;
+      const avgPerMonth = totalExp3M / 3;
+      const foodShare = totalExp3M > 0 ? (food3M / totalExp3M) * 100 : 0;
+
+      return {
+        bl1,
+        bl2,
+        estBl3,
+        formulaNote,
+        nonFood3M,
+        hr,
+        food3M,
+        totalExp3M,
+        avgPerMonth,
+        foodShare,
+        hasIncome,
+        incomeS
+      };
+    }
+
+    function updateCalculatorUI() {
+      const v = computeValues();
+
+      document.getElementById("resEstBl3").textContent = formatRupiah(v.estBl3);
+      document.getElementById("resBl3FormulaNote").textContent = v.formulaNote;
+      document.getElementById("resNonFood3M").textContent = formatRupiah(v.nonFood3M);
+      document.getElementById("resFood3M").textContent = formatRupiah(v.food3M);
+      document.getElementById("resTotalExp3M").textContent = formatRupiah(v.totalExp3M);
+      document.getElementById("resAvgPerMonth").textContent = formatRupiah(v.avgPerMonth);
+      document.getElementById("resFoodShare").textContent = `${v.foodShare.toFixed(1)}%`;
+
+      const alertBox = document.getElementById("gapAlertBox");
+      const badge = document.getElementById("gapBadge");
+      const title = document.getElementById("gapTitle");
+      const desc = document.getElementById("gapDesc");
+
+      if (!v.hasIncome || (v.totalExp3M === 0 && v.incomeS === 0)) {
+        alertBox.className = "rounded-xl border p-3.5 bg-slate-100 border-slate-200 text-slate-700 transition";
+        badge.className = "px-2 py-0.5 rounded text-[11px] font-bold bg-slate-200 text-slate-700 shrink-0 mt-0.5";
+        badge.textContent = "INFO";
+        title.textContent = "Belum ada isian Pendapatan di Kuesioner S";
+        desc.textContent = "Masukkan nilai pendapatan 3 bulan dari kuesioner S untuk melihat selisih dan rasio pengeluaran terhadap pendapatan.";
+      } else {
+        const diff = v.totalExp3M - v.incomeS;
+        const ratio = v.incomeS > 0 ? (v.totalExp3M / v.incomeS) * 100 : null;
+
+        if (ratio !== null && ratio >= 150) {
+          alertBox.className = "rounded-xl border p-3.5 bg-rose-50 border-rose-300 text-rose-950 transition";
+          badge.className = "px-2 py-0.5 rounded text-[11px] font-bold bg-rose-600 text-white shrink-0 mt-0.5";
+          badge.textContent = "RISIKO TINGGI";
+          title.textContent = `Pengeluaran jauh melebihi Pendapatan di S (${ratio.toFixed(0)}%)`;
+          desc.textContent = `Selisih pengeluaran terhadap pendapatan: ${formatRupiah(diff)}. Segera konfirmasi ulang isian BL, HR, dan pendapatan di S sebelum ke pengolahan.`;
+        } else if (ratio !== null && ratio >= 115) {
+          alertBox.className = "rounded-xl border p-3.5 bg-amber-50 border-amber-300 text-amber-950 transition";
+          badge.className = "px-2 py-0.5 rounded text-[11px] font-bold bg-amber-500 text-white shrink-0 mt-0.5";
+          badge.textContent = "PERHATIAN";
+          title.textContent = `Pengeluaran lebih tinggi dari Pendapatan di S (${ratio.toFixed(0)}%)`;
+          desc.textContent = `Selisih: ${formatRupiah(diff)}. Periksa apakah ada tabungan/pinjaman/pemberian atau kesalahan pencatatan satuan/periode.`;
+        } else {
+          alertBox.className = "rounded-xl border p-3.5 bg-emerald-50 border-emerald-300 text-emerald-950 transition";
+          badge.className = "px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-600 text-white shrink-0 mt-0.5";
+          badge.textContent = "WAJAR";
+          const ratioText = ratio !== null ? ` (${ratio.toFixed(0)}% dari pendapatan)` : "";
+          const signText = diff > 0 ? `Pengeluaran lebih tinggi ${formatRupiah(diff)}` : `Pengeluaran lebih rendah ${formatRupiah(Math.abs(diff))}`;
+          title.textContent = `Kesenjangan relatif terkendali${ratioText}`;
+          desc.textContent = `${signText} dibanding pendapatan yang tercatat pada kuesioner S.`;
+        }
+      }
+
+      saveDraftToLocalStorage();
+    }
+
+    function saveDraftToLocalStorage() {
+      try {
+        const draft = {
+          nks: document.getElementById("calcNks").value,
+          responden: document.getElementById("calcResponden").value,
+          bl1: document.getElementById("inputBl1").value,
+          bl2: document.getElementById("inputBl2").value,
+          bl3Method: document.getElementById("bl3Method").value,
+          hr: document.getElementById("inputHr").value,
+          incomeS: document.getElementById("inputPendapatanS").value
+        };
+        localStorage.setItem(STORAGE_KEY_CALC_DRAFT, JSON.stringify(draft));
+      } catch (e) {}
+    }
+
+    function loadDraftFromLocalStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_CALC_DRAFT);
+        if (!raw) return;
+        const draft = JSON.parse(raw);
+        if (draft.nks !== undefined) document.getElementById("calcNks").value = draft.nks;
+        if (draft.responden !== undefined) document.getElementById("calcResponden").value = draft.responden;
+        if (draft.bl1 !== undefined) document.getElementById("inputBl1").value = draft.bl1;
+        if (draft.bl2 !== undefined) document.getElementById("inputBl2").value = draft.bl2;
+        if (draft.bl3Method !== undefined) document.getElementById("bl3Method").value = draft.bl3Method;
+        if (draft.hr !== undefined) document.getElementById("inputHr").value = draft.hr;
+        if (draft.incomeS !== undefined) document.getElementById("inputPendapatanS").value = draft.incomeS;
+      } catch (e) {}
+    }
+
+    function loadSavedRecords() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_CALC_RECORDS);
+        savedRecords = raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        savedRecords = [];
+      }
+    }
+
+    function persistSavedRecords() {
+      try {
+        localStorage.setItem(STORAGE_KEY_CALC_RECORDS, JSON.stringify(savedRecords));
+      } catch (e) {}
+    }
+
+    function renderSavedRecords() {
+      const badge = document.getElementById("savedCountBadge");
+      const emptyEl = document.getElementById("savedRecordsEmpty");
+      const wrapperEl = document.getElementById("savedRecordsWrapper");
+      const tbody = document.getElementById("savedRecordsBody");
+
+      badge.textContent = savedRecords.length;
+
+      if (savedRecords.length === 0) {
+        emptyEl.classList.remove("hidden");
+        wrapperEl.classList.add("hidden");
+        tbody.innerHTML = "";
+        return;
+      }
+
+      emptyEl.classList.add("hidden");
+      wrapperEl.classList.remove("hidden");
+
+      tbody.innerHTML = savedRecords.map((rec, idx) => `
+        <tr class="hover:bg-slate-50/80 transition">
+          <td class="py-2.5 px-3 font-semibold text-slate-800">
+            <div class="font-mono text-xs text-brand-700">${escapeHtml(rec.nks || "-")}</div>
+            <div class="text-slate-600">${escapeHtml(rec.responden || "Tanpa Nama KRT")}</div>
+          </td>
+          <td class="py-2.5 px-3 text-right font-mono">${formatRupiah(rec.bl1)}</td>
+          <td class="py-2.5 px-3 text-right font-mono">${formatRupiah(rec.bl2)}</td>
+          <td class="py-2.5 px-3 text-right font-mono text-blue-700 font-semibold">${formatRupiah(rec.estBl3)}</td>
+          <td class="py-2.5 px-3 text-right font-mono font-semibold">${formatRupiah(rec.nonFood3M)}</td>
+          <td class="py-2.5 px-3 text-right font-mono">${formatRupiah(rec.hr)}</td>
+          <td class="py-2.5 px-3 text-right font-mono text-emerald-700 font-semibold">${formatRupiah(rec.food3M)}</td>
+          <td class="py-2.5 px-3 text-right font-mono font-bold text-slate-900">${formatRupiah(rec.totalExp3M)}</td>
+          <td class="py-2.5 px-3 text-right font-mono text-amber-800">${rec.hasIncome ? formatRupiah(rec.incomeS) : "-"}</td>
+          <td class="py-2.5 px-3 text-center whitespace-nowrap">
+            <button onclick="loadRecordToForm(${idx})" class="px-2 py-1 rounded bg-brand-50 hover:bg-brand-100 text-brand-700 font-bold mr-1" title="Muat ke form">Muat</button>
+            <button onclick="deleteRecord(${idx})" class="px-2 py-1 rounded bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold" title="Hapus baris">Hapus</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function loadRecordToForm(index) {
+      const rec = savedRecords[index];
+      if (!rec) return;
+      document.getElementById("calcNks").value = rec.nks || "";
+      document.getElementById("calcResponden").value = rec.responden || "";
+      document.getElementById("inputBl1").value = rec.bl1 || 0;
+      document.getElementById("inputBl2").value = rec.bl2 || 0;
+      document.getElementById("bl3Method").value = rec.bl3Method || "avg";
+      document.getElementById("inputHr").value = rec.hr || 0;
+      document.getElementById("inputPendapatanS").value = rec.hasIncome ? rec.incomeS : "";
+      updateCalculatorUI();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function deleteRecord(index) {
+      savedRecords.splice(index, 1);
+      persistSavedRecords();
+      renderSavedRecords();
+    }
+
+    function saveCurrentRecord() {
+      const v = computeValues();
+      const record = {
+        savedAt: new Date().toISOString(),
+        nks: document.getElementById("calcNks").value.trim(),
+        responden: document.getElementById("calcResponden").value.trim(),
+        bl1: Math.round(v.bl1),
+        bl2: Math.round(v.bl2),
+        bl3Method: document.getElementById("bl3Method").value,
+        estBl3: Math.round(v.estBl3),
+        nonFood3M: Math.round(v.nonFood3M),
+        hr: Math.round(v.hr),
+        food3M: Math.round(v.food3M),
+        totalExp3M: Math.round(v.totalExp3M),
+        hasIncome: v.hasIncome,
+        incomeS: v.hasIncome ? Math.round(v.incomeS) : null
+      };
+
+      savedRecords.unshift(record);
+      persistSavedRecords();
+      renderSavedRecords();
+    }
+
+    function csvEscape(val) {
+      const s = val === null || val === undefined ? "" : String(val);
+      return `"${s.replace(/"/g, '""')}"`;
+    }
+
+    function exportCsv() {
+      const v = computeValues();
+      const rowsToExport = savedRecords.length > 0 ? savedRecords : [{
+        savedAt: new Date().toISOString(),
+        nks: document.getElementById("calcNks").value.trim(),
+        responden: document.getElementById("calcResponden").value.trim(),
+        bl1: Math.round(v.bl1),
+        bl2: Math.round(v.bl2),
+        bl3Method: document.getElementById("bl3Method").value,
+        estBl3: Math.round(v.estBl3),
+        nonFood3M: Math.round(v.nonFood3M),
+        hr: Math.round(v.hr),
+        food3M: Math.round(v.food3M),
+        totalExp3M: Math.round(v.totalExp3M),
+        hasIncome: v.hasIncome,
+        incomeS: v.hasIncome ? Math.round(v.incomeS) : ""
+      }];
+
+      const headers = [
+        "Waktu_Simpan",
+        "NKS",
+        "Responden_KRT",
+        "BL1",
+        "BL2",
+        "Metode_BL3",
+        "Perkiraan_BL3",
+        "Pengeluaran_Nonmakanan_3_Bulan",
+        "Total_HR_1_Minggu",
+        "Pengeluaran_Makanan_3_Bulan_HRx3x30div7",
+        "Total_Pengeluaran_3_Bulan",
+        "Pendapatan_S_3_Bulan",
+        "Selisih_Pengeluaran_Kurang_Pendapatan_S"
+      ];
+
+      const lines = [headers.map(csvEscape).join(",")];
+      rowsToExport.forEach(r => {
+        const inc = r.hasIncome && r.incomeS !== null && r.incomeS !== "" ? Number(r.incomeS) : "";
+        const diff = inc !== "" ? Number(r.totalExp3M) - inc : "";
+        lines.push([
+          r.savedAt || "",
+          r.nks || "",
+          r.responden || "",
+          r.bl1 ?? 0,
+          r.bl2 ?? 0,
+          r.bl3Method || "avg",
+          r.estBl3 ?? 0,
+          r.nonFood3M ?? 0,
+          r.hr ?? 0,
+          r.food3M ?? 0,
+          r.totalExp3M ?? 0,
+          inc,
+          diff
+        ].map(csvEscape).join(","));
+      });
+
+      const bom = "﻿";
+      const blob = new Blob([bom + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      const stamp = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `kalkulator_pengeluaran_3bulan_spkrt2027_${stamp}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      loadDraftFromLocalStorage();
+      loadSavedRecords();
+      renderSavedRecords();
+      updateCalculatorUI();
+
+      document.querySelectorAll(".calc-trigger").forEach(el => {
+        el.addEventListener("input", updateCalculatorUI);
+        el.addEventListener("change", updateCalculatorUI);
+      });
+
+      ["calcNks", "calcResponden"].forEach(id => {
+        document.getElementById(id).addEventListener("input", saveDraftToLocalStorage);
+      });
+
+      document.getElementById("btnCalcSample").addEventListener("click", () => {
+        document.getElementById("calcNks").value = "004512";
+        document.getElementById("calcResponden").value = "KRT-03 / Ibu Sari";
+        document.getElementById("inputBl1").value = "1450000";
+        document.getElementById("inputBl2").value = "1650000";
+        document.getElementById("bl3Method").value = "avg";
+        document.getElementById("inputHr").value = "420000";
+        document.getElementById("inputPendapatanS").value = "12000000";
+        updateCalculatorUI();
+      });
+
+      document.getElementById("btnCalcClear").addEventListener("click", () => {
+        document.getElementById("calcNks").value = "";
+        document.getElementById("calcResponden").value = "";
+        document.getElementById("inputBl1").value = "";
+        document.getElementById("inputBl2").value = "";
+        document.getElementById("bl3Method").value = "avg";
+        document.getElementById("inputHr").value = "";
+        document.getElementById("inputPendapatanS").value = "";
+        try { localStorage.removeItem(STORAGE_KEY_CALC_DRAFT); } catch (e) {}
+        updateCalculatorUI();
+      });
+
+      document.getElementById("btnSaveRecord").addEventListener("click", saveCurrentRecord);
+      document.getElementById("btnExportCsv").addEventListener("click", exportCsv);
+      document.getElementById("btnExportCsvTable").addEventListener("click", exportCsv);
+
+      document.getElementById("btnClearAllRecords").addEventListener("click", () => {
+        if (savedRecords.length === 0) return;
+        savedRecords = [];
+        persistSavedRecords();
+        renderSavedRecords();
+      });
+    });
+  </script>
+</body>
+</html>
