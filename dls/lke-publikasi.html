@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="id" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LKE Kualitas Publikasi BPS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        bps: {
+                            50: '#e6f4ea',
+                            100: '#ceebd5',
+                            500: '#198754',
+                            600: '#146c43',
+                            700: '#0f5132',
+                            800: '#0b3c25',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100 transition-colors duration-300 min-h-screen flex flex-col">
+
+    <!-- Sticky Header -->
+    <header class="sticky top-0 z-50 bg-white/90 dark:bg-slate-800/90 backdrop-blur-md shadow-sm border-b border-slate-200 dark:border-slate-700">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="bg-bps-600 text-white p-2 rounded-lg shadow-md">
+                    <i class="fa-solid fa-clipboard-check text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold tracking-tight text-slate-900 dark:text-white">LKE Kualitas Publikasi</h1>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Pedoman Pembuatan Publikasi BPS Edisi 2023</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center space-x-2 sm:space-x-3">
+                <!-- Progress Indicator Badge -->
+                <div class="hidden md:flex items-center bg-slate-100 dark:bg-slate-700 px-3 py-1.5 rounded-full text-xs font-medium">
+                    <span class="mr-2">Progres:</span>
+                    <span id="progress-text" class="font-bold text-bps-600 dark:text-bps-400">0%</span>
+                    <span id="progress-count" class="ml-1 text-slate-400 font-normal">(0/13)</span>
+                </div>
+
+                <!-- Export Options -->
+                <div class="flex items-center space-x-1.5">
+                    <button onclick="exportResults('json')" class="flex items-center space-x-1 bg-bps-600 hover:bg-bps-700 text-white px-3 py-1.5 rounded-lg text-xs font-semibold shadow-sm transition" title="Ekspor ke JSON">
+                        <i class="fa-solid fa-file-code"></i>
+                        <span class="hidden sm:inline">JSON</span>
+                    </button>
+                    <button onclick="exportResults('csv')" class="flex items-center space-x-1 bg-emerald-700 hover:bg-emerald-800 text-white px-3 py-1.5 rounded-lg text-xs font-semibold shadow-sm transition" title="Ekspor ke CSV">
+                        <i class="fa-solid fa-file-csv"></i>
+                        <span class="hidden sm:inline">CSV</span>
+                    </button>
+                </div>
+                
+                <!-- Dark/Light Toggle Button -->
+                <button onclick="toggleDarkMode()" class="p-2.5 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-600 transition" title="Ubah Mode Tampilan">
+                    <i id="theme-icon" class="fa-solid fa-moon"></i>
+                </button>
+            </div>
+        </div>
+        <!-- Progress Bar Line -->
+        <div class="w-full bg-slate-200 dark:bg-slate-700 h-1">
+            <div id="progress-bar" class="bg-bps-600 h-1 w-0 transition-all duration-300"></div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 py-8 space-y-8">
+        
+        <!-- Intro Card -->
+        <div class="bg-white dark:bg-slate-800 rounded-2xl p-6 shadow-sm border border-slate-200 dark:border-slate-700 relative overflow-hidden">
+            <div class="absolute right-0 top-0 translate-x-6 -translate-y-6 w-32 h-32 bg-bps-500/10 rounded-full pointer-events-none"></div>
+            <h2 class="text-xl font-bold mb-2 text-slate-900 dark:text-white flex items-center">
+                <i class="fa-solid fa-circle-info text-bps-600 dark:text-bps-400 mr-2"></i> Petunjuk Penggunaan Lembar Kerja
+            </h2>
+            <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                Lembar Kerja Evaluasi (LKE) ini digunakan untuk memverifikasi naskah publikasi BPS. Lengkapi keterangan umum publikasi di bawah ini, berikan centang pada item verifikasi, serta tuliskan catatan atau revisi yang diperlukan. Gunakan tombol ekspor di atas untuk mengunduh laporan dalam format <strong>JSON</strong> atau <strong>CSV</strong>.
+            </p>
+        </div>
+
+        <!-- General Info Form Section -->
+        <section class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 overflow-hidden">
+            <div class="bg-slate-100 dark:bg-slate-700/50 px-6 py-4 border-b border-slate-200 dark:border-slate-700 flex justify-between items-center">
+                <h3 class="font-bold text-slate-900 dark:text-white flex items-center">
+                    <i class="fa-solid fa-id-card text-bps-600 dark:text-bps-400 mr-2.5"></i> Keterangan Umum Publikasi
+                </h3>
+                <span class="text-xs px-2.5 py-1 bg-bps-100 dark:bg-bps-900/40 text-bps-700 dark:text-bps-300 rounded-full font-semibold">Identitas</span>
+            </div>
+            <div class="p-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Judul Publikasi</label>
+                    <input type="text" id="meta-judul" placeholder="Contoh: Statistik Indonesia 2026" class="meta-input w-full text-sm bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-800 dark:text-slate-100 focus:outline-none focus:border-bps-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Tim Penyusun</label>
+                    <input type="text" id="meta-tim" placeholder="Contoh: Direktorat Diseminasi Statistik" class="meta-input w-full text-sm bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-800 dark:text-slate-100 focus:outline-none focus:border-bps-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Tanggal Diterima</label>
+                    <input type="date" id="meta-tgl-terima" class="meta-input w-full text-sm bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-800 dark:text-slate-100 focus:outline-none focus:border-bps-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Tanggal Pemeriksaan</label>
+                    <input type="date" id="meta-tgl-iksa" class="meta-input w-full text-sm bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-800 dark:text-slate-100 focus:outline-none focus:border-bps-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Nama Pengirim</label>
+                    <input type="text" id="meta-pengirim" placeholder="Nama pengirim naskah" class="meta-input w-full text-sm bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-800 dark:text-slate-100 focus:outline-none focus:border-bps-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Nama Pemeriksa</label>
+                    <input type="text" id="meta-pemeriksa" placeholder="Nama tim pemeriksa/editor" class="meta-input w-full text-sm bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-800 dark:text-slate-100 focus:outline-none focus:border-bps-500">
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 1: Perencanaan & Administrasi -->
+        <section class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 overflow-hidden">
+            <div class="bg-slate-100 dark:bg-slate-700/50 px-6 py-4 border-b border-slate-200 dark:border-slate-700 flex justify-between items-center">
+                <h3 class="font-bold text-slate-900 dark:text-white flex items-center">
+                    <span class="bg-bps-600 text-white w-7 h-7 rounded-lg inline-flex items-center justify-center text-xs mr-3 font-mono">01</span>
+                    Perencanaan & Administrasi Publikasi
+                </h3>
+                <span class="text-xs px-2.5 py-1 bg-bps-100 dark:bg-bps-900/40 text-bps-700 dark:text-bps-300 rounded-full font-semibold">Wajib</span>
+            </div>
+            <div class="p-6 divide-y divide-slate-100 dark:divide-slate-700 space-y-4">
+                <!-- Item 1 -->
+                <div class="pt-4 first:pt-0">
+                    <label class="flex items-start cursor-pointer group">
+                        <input type="checkbox" data-id="1_1" class="checklist-item mt-1 w-4 h-4 text-bps-600 rounded border-slate-300 focus:ring-bps-500">
+                        <div class="ml-3 text-sm">
+                            <span class="font-medium text-slate-900 dark:text-slate-100 group-hover:text-bps-600 transition">Identifikasi Sasaran & Pengguna</span>
+                            <p class="text-slate-500 dark:text-slate-400 text-xs mt-0.5">Karakteristik pembaca, kebutuhan data, dan gaya bahasa disesuaikan dengan segmen pembaca.</p>
+                        </div>
+                    </label>
+                    <div class="mt-2 ml-7">
+                        <input type="text" data-note="1_1" placeholder="Catatan/revisi untuk item ini..." class="note-input w-full text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-700 dark:text-slate-300 focus:outline-none focus:border-bps-500">
+                    </div>
+                </div>
+                <!-- Item 2 -->
+                <div class="pt-4">
+                    <label class="flex items-start cursor-pointer group">
+                        <input type="checkbox" data-id="1_2" class="checklist-item mt-1 w-4 h-4 text-bps-600 rounded border-slate-300 focus:ring-bps-500">
+                        <div class="ml-3 text-sm">
+                            <span class="font-medium text-slate-900 dark:text-slate-100 group-hover:text-bps-600 transition">Konsistensi Ukuran Publikasi Berkala</span>
+                            <p class="text-slate-500 dark:text-slate-400 text-xs mt-0.5">Ukuran buku (misal: B5 ISO) konsisten minimal selama 10 tahun berturut-turut.</p>
+                        </div>
+                    </label>
+                    <div class="mt-2 ml-7">
+                        <input type="text" data-note="1_2" placeholder="Catatan/revisi untuk item ini..." class="note-input w-full text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-700 dark:text-slate-300 focus:outline-none focus:border-bps-500">
+                    </div>
+                </div>
+                <!-- Item 3 -->
+                <div class="pt-4">
+                    <label class="flex items-start cursor-pointer group">
+                        <input type="checkbox" data-id="1_3" class="checklist-item mt-1 w-4 h-4 text-bps-600 rounded border-slate-300 focus:ring-bps-500">
+                        <div class="ml-3 text-sm">
+                            <span class="font-medium text-slate-900 dark:text-slate-100 group-hover:text-bps-600 transition">Tertib Penomoran Publikasi</span>
+                            <p class="text-slate-500 dark:text-slate-400 text-xs mt-0.5">Nomor Katalog, Nomor Publikasi, serta ISBN/ISSN terdaftar dan tercantum benar.</p>
+                        </div>
+                    </label>
+                    <div class="mt-2 ml-7">
+                        <input type="text" data-note="1_3" placeholder="Catatan/revisi untuk item ini..." class="note-input w-full text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-700 dark:text-slate-300 focus:outline-none focus:border-bps-500">
+                    </div>
+                </div>
+                <!-- Item 4 -->
+                <div class="pt-4">
+                    <label class="flex items-start cursor-pointer group">
+                        <input type="checkbox" data-id="1_4" class="checklist-item mt-1 w-4 h-4 text-bps-600 rounded border-slate-300 focus:ring-bps-500">
+                        <div class="ml-3 text-sm">
+                            <span class="font-medium text-slate-900 dark:text-slate-100 group-hover:text-bps-600 transition">Status Terbitan Open Access (ISSN)</span>
+                            <p class="text-slate-500 dark:text-slate-400 text-xs mt-0.5">Status diset *open access* agar dapat terindeks ROAD dan disebarluaskan.</p>
+                        </div>
+                    </label>
+                    <div class="mt-2 ml-7">
+                        <input type="text" data-note="1_4" placeholder="Catatan/revisi untuk item ini..." class="note-input w-full text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-700 dark:text-slate-300 focus:outline-none focus:border-bps-500">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 2: Perwajahan & Halaman Kover -->
+        <section class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 overflow-hidden">
+            <div class="bg-slate-100 dark:bg-slate-700/50 px-6 py-4 border-b border-slate-200 dark:border-slate-700 flex justify-between items-center">
+                <h3 class="font-bold text-slate-900 dark:text-white flex items-center">
+                    <span class="bg-bps-600 text-white w-7 h-7 rounded-lg inline-flex items-center justify-center text-xs mr-3 font-mono">02</span>
+                    Perwajahan & Halaman Kover
+                </h3>
+                <span class="text-xs px-2.5 py-1 bg-bps-100 dark:bg-bps-900/40 text-bps-700 dark:text-bps-300 rounded-full font-semibold">Wajib</span>
+            </div>
+            <div class="p-6 divide-y divide-slate-100 dark:divide-slate-700 space-y-4">
+                <div class="pt-4 first:pt-0">
+                    <label class="flex items-start cursor-pointer group">
+                        <input type="checkbox" data-id="2_1" class="checklist-item mt-1 w-4 h-4 text-bps-600 rounded border-slate-300 focus:ring-bps-500">
+                        <div class="ml-3 text-sm">
+                            <span class="font-medium text-slate-900 dark:text-slate-100 group-hover:text-bps-600 transition">Komponen Kover Depan Lengkap</span>
+                            <p class="text-slate-500 dark:text-slate-400 text-xs mt-0.5">Memuat logo/nama BPS, judul utama, subjudul, edisi/tahun, dan ilustrasi sesuai pedoman.</p>
+                        </div>
+                    </label>
+                    <div class="mt-2 ml-7">
+                        <input type="text" data-note="2_1" placeholder="Catatan/revisi untuk item ini..." class="note-input w-full text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-700 dark:text-slate-300 focus:outline-none focus:border-bps-500">
+                    </div>
+                </div>
+                <div class="pt-4">
+                    <label class="flex items-start cursor-pointer group">
+                        <input type="checkbox" data-id="2_2" class="checklist-item mt-1 w-4 h-4 text-bps-600 rounded border-slate-300 focus:ring-bps-500">
+                        <div class="ml-3 text-sm">
+                            <span class="font-medium text-slate-900 dark:text-slate-100 group-hover:text-bps-600 transition">Kover Belakang & Punggung Buku</span>
+                            <p class="text-slate-500 dark:text-slate-400 text-xs mt-0.5">Memuat alamat instansi, barcode ISBN/ISSN, logo BPS, serta sinopsis singkat.</p>
+                        </div>
+                    </label>
+                    <div class="mt-2 ml-7">
+                        <input type="text" data-note="2_2" placeholder="Catatan/revisi untuk item ini..." class="note-input w-full text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-700 dark:text-slate-300 focus:outline-none focus:border-bps-500">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 3: Halaman Pendahuluan -->
+        <section class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 overflow-hidden">
+            <div class="bg-slate-100 dark:bg-slate-700/50 px-6 py-4 border-b border-slate-200 dark:border-slate-700 flex justify-between items-center">
+                <h3 class="font-bold text-slate-900 dark:text-white flex items-center">
+                    <span class="bg-bps-600 text-white w-7 h-7 rounded-lg inline-flex items-center justify-center text-xs mr-3 font-mono">03</span>
+                    Halaman Pendahuluan & Struktur Awal
+                </h3>
+                <span class="text-xs px-2.5 py-1 bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 rounded-full font-semibold">Aturan Halaman Ganjil</span>
+            </div>
+            <div class="p-6 divide-y divide-slate-100 dark:divide-slate-700 space-y-4">
+                <div class="pt-4 first:pt-0">
+                    <label class="flex items-start cursor-pointer group">
+                        <input type="checkbox" data-id="3_1" class="checklist-item mt-1 w-4 h-4 text-bps-600 rounded border-slate-300 focus:ring-bps-500">
+                        <div class="ml-3 text-sm">
+                            <span class="font-medium text-slate-900 dark:text-slate-100 group-hover:text-bps-600 transition">Urutan Halaman Pendahuluan Baku</span>
+                            <p class="text-slate-500 dark:text-slate-400 text-xs mt-0.5">Judul, Katalog, Tim Penyusun, Kata Pengantar (ditandatangani pimpinan eselon II, tanpa NIP), Daftar Isi.</p>
+                        </div>
+                    </label>
+                    <div class="mt-2 ml-7">
+                        <input type="text" data-note="3_1" placeholder="Catatan/revisi untuk item ini..." class="note-input w-full text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-700 dark:text-slate-300 focus:outline-none focus:border-bps-500">
+                    </div>
+                </div>
+                <div class="pt-4">
+                    <label class="flex items-start cursor-pointer group">
+                        <input type="checkbox" data-id="3_2" class="checklist-item mt-1 w-4 h-4 text-bps-600 rounded border-slate-300 focus:ring-bps-500">
+                        <div class="ml-3 text-sm">
+                            <span class="font-medium text-slate-900 dark:text-slate-100 group-hover:text-bps-600 transition">Komponen Halaman Katalog Lengkap</span>
+                            <p class="text-slate-500 dark:text-slate-400 text-xs mt-0.5">Mencantumkan Nomor Katalog, ISSN/ISBN, Nomor Publikasi, ukuran buku, dan jumlah halaman.</p>
+                        </div>
+                    </label>
+                    <div class="mt-2 ml-7">
+                        <input type="text" data-note="3_2" placeholder="Catatan/revisi untuk item ini..." class="note-input w-full text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-700 dark:text-slate-300 focus:outline-none focus:border-bps-500">
+                    </div>
+                </div>
+                <div class="pt-4">
+                    <label class="flex items-start cursor-pointer group">
+                        <input type="checkbox" data-id="3_3" class="checklist-item mt-1 w-4 h-4 text-bps-600 rounded border-slate-300 focus:ring-bps-500">
+                        <div class="ml-3 text-sm">
+                            <span class="font-medium text-slate-900 dark:text-slate-100 group-hover:text-bps-600 transition">Dimulai pada Halaman Kanan (Ganjil)</span>
+                            <p class="text-slate-500 dark:text-slate-400 text-xs mt-0.5">Setiap komponen pendahuluan utama dimulai dari halaman ganjil (*facing pages*).</p>
+                        </div>
+                    </label>
+                    <div class="mt-2 ml-7">
+                        <input type="text" data-note="3_3" placeholder="Catatan/revisi untuk item ini..." class="note-input w-full text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-700 dark:text-slate-300 focus:outline-none focus:border-bps-500">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 4: Halaman Isi & Penataan Teks -->
+        <section class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 overflow-hidden">
+            <div class="bg-slate-100 dark:bg-slate-700/50 px-6 py-4 border-b border-slate-200 dark:border-slate-700 flex justify-between items-center">
+                <h3 class="font-bold text-slate-900 dark:text-white flex items-center">
+                    <span class="bg-bps-600 text-white w-7 h-7 rounded-lg inline-flex items-center justify-center text-xs mr-3 font-mono">04</span>
+                    Halaman Isi & Penataan Teks (*Layout*)
+                </h3>
+                <span class="text-xs px-2.5 py-1 bg-bps-100 dark:bg-bps-900/40 text-bps-700 dark:text-bps-300 rounded-full font-semibold">Wajib</span>
+            </div>
+            <div class="p-6 divide-y divide-slate-100 dark:divide-slate-700 space-y-4">
+                <div class="pt-4 first:pt-0">
+                    <label class="flex items-start cursor-pointer group">
+                        <input type="checkbox" data-id="4_1" class="checklist-item mt-1 w-4 h-4 text-bps-600 rounded border-slate-300 focus:ring-bps-500">
+                        <div class="ml-3 text-sm">
+                            <span class="font-medium text-slate-900 dark:text-slate-100 group-hover:text-bps-600 transition">Penerapan *Running Title* & Penomoran Bab</span>
+                            <p class="text-slate-500 dark:text-slate-400 text-xs mt-0.5">Setiap bab dimulai dari halaman ganjil, memiliki *running title* dwibahasa, serta nomor halaman.</p>
+                        </div>
+                    </label>
+                    <div class="mt-2 ml-7">
+                        <input type="text" data-note="4_1" placeholder="Catatan/revisi untuk item ini..." class="note-input w-full text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-700 dark:text-slate-300 focus:outline-none focus:border-bps-500">
+                    </div>
+                </div>
+                <div class="pt-4">
+                    <label class="flex items-start cursor-pointer group">
+                        <input type="checkbox" data-id="4_2" class="checklist-item mt-1 w-4 h-4 text-bps-600 rounded border-slate-300 focus:ring-bps-500">
+                        <div class="ml-3 text-sm">
+                            <span class="font-medium text-slate-900 dark:text-slate-100 group-hover:text-bps-600 transition">Menghindari Kesalahan *Layout* (*Widow, Orphan, Rivers*)</span>
+                            <p class="text-slate-500 dark:text-slate-400 text-xs mt-0.5">Teks diperiksa dari sisa baris terisolasi (*widow/orphan*) serta spasi berderet yang tidak wajar.</p>
+                        </div>
+                    </label>
+                    <div class="mt-2 ml-7">
+                        <input type="text" data-note="4_2" placeholder="Catatan/revisi untuk item ini..." class="note-input w-full text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-700 dark:text-slate-300 focus:outline-none focus:border-bps-500">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 5: Halaman Penutup -->
+        <section class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 overflow-hidden">
+            <div class="bg-slate-100 dark:bg-slate-700/50 px-6 py-4 border-b border-slate-200 dark:border-slate-700 flex justify-between items-center">
+                <h3 class="font-bold text-slate-900 dark:text-white flex items-center">
+                    <span class="bg-bps-600 text-white w-7 h-7 rounded-lg inline-flex items-center justify-center text-xs mr-3 font-mono">05</span>
+                    Halaman Penutup & Referensi
+                </h3>
+                <span class="text-xs px-2.5 py-1 bg-bps-100 dark:bg-bps-900/40 text-bps-700 dark:text-bps-300 rounded-full font-semibold">Wajib/Opsional</span>
+            </div>
+            <div class="p-6 divide-y divide-slate-100 dark:divide-slate-700 space-y-4">
+                <div class="pt-4 first:pt-0">
+                    <label class="flex items-start cursor-pointer group">
+                        <input type="checkbox" data-id="5_1" class="checklist-item mt-1 w-4 h-4 text-bps-600 rounded border-slate-300 focus:ring-bps-500">
+                        <div class="ml-3 text-sm">
+                            <span class="font-medium text-slate-900 dark:text-slate-100 group-hover:text-bps-600 transition">Daftar Pustaka Sesuai Standar ISO 690</span>
+                            <p class="text-slate-500 dark:text-slate-400 text-xs mt-0.5">Disusun menurut abjad mencantumkan referensi buku, majalah, atau elektronik yang dirujuk.</p>
+                        </div>
+                    </label>
+                    <div class="mt-2 ml-7">
+                        <input type="text" data-note="5_1" placeholder="Catatan/revisi untuk item ini..." class="note-input w-full text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-700 dark:text-slate-300 focus:outline-none focus:border-bps-500">
+                    </div>
+                </div>
+                <div class="pt-4">
+                    <label class="flex items-start cursor-pointer group">
+                        <input type="checkbox" data-id="5_2" class="checklist-item mt-1 w-4 h-4 text-bps-600 rounded border-slate-300 focus:ring-bps-500">
+                        <div class="ml-3 text-sm">
+                            <span class="font-medium text-slate-900 dark:text-slate-100 group-hover:text-bps-600 transition">Indeks & Glosarium (Jika Ada)</span>
+                            <p class="text-slate-500 dark:text-slate-400 text-xs mt-0.5">Istilah teknis dan indeks kata kunci disusun untuk memudahkan penelusuran pembaca.</p>
+                        </div>
+                    </label>
+                    <div class="mt-2 ml-7">
+                        <input type="text" data-note="5_2" placeholder="Catatan/revisi untuk item ini..." class="note-input w-full text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-700 dark:text-slate-300 focus:outline-none focus:border-bps-500">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Summary Status Box -->
+        <div id="status-box" class="bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900 rounded-2xl p-6 text-center transition-all duration-300">
+            <h3 id="status-title" class="text-lg font-bold text-amber-800 dark:text-amber-300 mb-1">Status Pemeriksaan: Belum Selesai</h3>
+            <p id="status-desc" class="text-sm text-amber-700 dark:text-amber-400">Silakan lengkapi keterangan umum, centang poin-poin pemeriksaan, serta isi catatan perbaikan.</p>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="mt-12 bg-white dark:bg-slate-800 border-t border-slate-200 dark:border-slate-700 py-6 text-center text-xs text-slate-500 dark:text-slate-400">
+        <p>Direktorat Diseminasi Statistik — Badan Pusat Statistik &copy; 2026</p>
+    </footer>
+
+    <!-- Interactive Script -->
+    <script>
+        // Dark Mode Toggle
+        function toggleDarkMode() {
+            const html = document.documentElement;
+            const icon = document.getElementById('theme-icon');
+            if (html.classList.contains('light')) {
+                html.classList.remove('light');
+                html.classList.add('dark');
+                icon.classList.remove('fa-moon');
+                icon.classList.add('fa-sun');
+                localStorage.setItem('theme', 'dark');
+            } else {
+                html.classList.remove('dark');
+                html.classList.add('light');
+                icon.classList.remove('fa-sun');
+                icon.classList.add('fa-moon');
+                localStorage.setItem('theme', 'light');
+            }
+        }
+
+        // Initialize Theme from Storage
+        if (localStorage.getItem('theme') === 'dark' || (!localStorage.getItem('theme') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.remove('light');
+            document.documentElement.classList.add('dark');
+            document.getElementById('theme-icon').classList.replace('fa-moon', 'fa-sun');
+        }
+
+        // Elements
+        const metaInputs = document.querySelectorAll('.meta-input');
+        const checkboxes = document.querySelectorAll('.checklist-item');
+        const noteInputs = document.querySelectorAll('.note-input');
+        const progressBar = document.getElementById('progress-bar');
+        const progressText = document.getElementById('progress-text');
+        const progressCount = document.getElementById('progress-count');
+        const statusBox = document.getElementById('status-box');
+        const statusTitle = document.getElementById('status-title');
+        const statusDesc = document.getElementById('status-desc');
+
+        // Load saved state from LocalStorage
+        function loadState() {
+            const savedData = JSON.parse(localStorage.getItem('lke_pub_state_v2') || '{}');
+            
+            // Meta inputs
+            if (savedData.meta) {
+                metaInputs.forEach(input => {
+                    if (savedData.meta[input.id] !== undefined) {
+                        input.value = savedData.meta[input.id];
+                    }
+                });
+            }
+
+            // Checkboxes
+            checkboxes.forEach(cb => {
+                const id = cb.getAttribute('data-id');
+                if (savedData.checkboxes && savedData.checkboxes[id] !== undefined) {
+                    cb.checked = savedData.checkboxes[id];
+                }
+            });
+
+            // Notes
+            noteInputs.forEach(input => {
+                const id = input.getAttribute('data-note');
+                if (savedData.notes && savedData.notes[id] !== undefined) {
+                    input.value = savedData.notes[id];
+                }
+            });
+
+            updateProgress();
+        }
+
+        // Save state to LocalStorage
+        function saveState() {
+            const metaState = {};
+            metaInputs.forEach(input => metaState[input.id] = input.value);
+
+            const cbState = {};
+            checkboxes.forEach(cb => cbState[cb.getAttribute('data-id')] = cb.checked);
+            
+            const noteState = {};
+            noteInputs.forEach(input => noteState[input.getAttribute('data-note')] = input.value);
+
+            localStorage.setItem('lke_pub_state_v2', JSON.stringify({
+                meta: metaState,
+                checkboxes: cbState,
+                notes: noteState
+            }));
+        }
+
+        function updateProgress() {
+            const total = checkboxes.length;
+            const checked = Array.from(checkboxes).filter(cb => cb.checked).length;
+            const percentage = Math.round((checked / total) * 100);
+
+            progressBar.style.width = percentage + '%';
+            progressText.textContent = percentage + '%';
+            progressCount.textContent = `(${checked}/${total})`;
+
+            if (percentage === 100) {
+                statusBox.className = "bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900 rounded-2xl p-6 text-center transition-all duration-300";
+                statusTitle.className = "text-lg font-bold text-emerald-800 dark:text-emerald-300 mb-1";
+                statusTitle.textContent = "Status Pemeriksaan: Sempurna & Siap Rilis! 🎉";
+                statusDesc.className = "text-sm text-emerald-700 dark:text-emerald-400";
+                statusDesc.textContent = "Semua komponen pemeriksaan kualitas publikasi telah terpenuhi sesuai pedoman resmi BPS.";
+            } else if (percentage >= 70) {
+                statusBox.className = "bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-900 rounded-2xl p-6 text-center transition-all duration-300";
+                statusTitle.className = "text-lg font-bold text-blue-800 dark:text-blue-300 mb-1";
+                statusTitle.textContent = "Status Pemeriksaan: Mendekati Selesai";
+                statusDesc.className = "text-sm text-blue-700 dark:text-blue-400";
+                statusDesc.textContent = `Sebagian besar komponen (${percentage}%) telah diperiksa. Selesaikan beberapa poin tersisa.`;
+            } else {
+                statusBox.className = "bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900 rounded-2xl p-6 text-center transition-all duration-300";
+                statusTitle.className = "text-lg font-bold text-amber-800 dark:text-amber-300 mb-1";
+                statusTitle.textContent = "Status Pemeriksaan: Sedang Berlangsung";
+                statusDesc.className = "text-sm text-amber-700 dark:text-amber-400";
+                statusDesc.textContent = "Silakan lengkapi keterangan umum, centang poin-poin pemeriksaan, serta isi catatan perbaikan.";
+            }
+            saveState();
+        }
+
+        checkboxes.forEach(cb => cb.addEventListener('change', updateProgress));
+        noteInputs.forEach(input => input.addEventListener('input', saveState));
+        metaInputs.forEach(input => input.addEventListener('input', saveState));
+
+        // Export Results to JSON or CSV
+        function exportResults(format) {
+            const metaData = {
+                judulPublikasi: document.getElementById('meta-judul').value || '-',
+                timPenyusun: document.getElementById('meta-tim').value || '-',
+                tanggalDiterima: document.getElementById('meta-tgl-terima').value || '-',
+                tanggalPemeriksaan: document.getElementById('meta-tgl-iksa').value || '-',
+                namaPengirim: document.getElementById('meta-pengirim').value || '-',
+                namaPemeriksa: document.getElementById('meta-pemeriksa').value || '-'
+            };
+
+            const items = [];
+            checkboxes.forEach(cb => {
+                const id = cb.getAttribute('data-id');
+                const labelText = cb.closest('label').querySelector('span').textContent;
+                const noteVal = document.querySelector(`[data-note="${id}"]`).value;
+                items.push({
+                    id: id,
+                    komponen: labelText,
+                    status: cb.checked ? "Selesai/Terpenuhi" : "Belum/Tidak Terpenuhi",
+                    catatan: noteVal || "-"
+                });
+            });
+
+            const timestamp = new Date().toISOString().slice(0,10);
+            const sanitizedTitle = (metaData.judulPublikasi !== '-' ? metaData.judulPublikasi.replace(/[^a-z0-9]/gi, '_').toLowerCase() : 'publikasi');
+
+            if (format === 'json') {
+                const report = {
+                    title: "Laporan Hasil Lembar Kerja Evaluasi (LKE) Kualitas Publikasi BPS",
+                    exportDate: new Date().toISOString(),
+                    keteranganUmum: metaData,
+                    progres: progressText.textContent,
+                    items: items
+                };
+
+                const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(report, null, 2));
+                const downloadAnchor = document.createElement('a');
+                downloadAnchor.setAttribute("href", dataStr);
+                downloadAnchor.setAttribute("download", `LKE_${sanitizedTitle}_${timestamp}.json`);
+                document.body.appendChild(downloadAnchor);
+                downloadAnchor.click();
+                downloadAnchor.remove();
+            } else if (format === 'csv') {
+                let csvRows = [];
+                
+                // Keterangan Umum Section in CSV
+                csvRows.push(["--- KETERANGAN UMUM ---"]);
+                csvRows.push(["Judul Publikasi", `"${metaData.judulPublikasi}"`]);
+                csvRows.push(["Tim Penyusun", `"${metaData.timPenyusun}"`]);
+                csvRows.push(["Tanggal Diterima", `"${metaData.tanggalDiterima}"`]);
+                csvRows.push(["Tanggal Pemeriksaan", `"${metaData.tanggalPemeriksaan}"`]);
+                csvRows.push(["Nama Pengirim", `"${metaData.namaPengirim}"`]);
+                csvRows.push(["Nama Pemeriksa", `"${metaData.namaPemeriksa}"`]);
+                csvRows.push(["Progres Pemeriksaan", `"${progressText.textContent} (${progressCount.textContent})"`]);
+                csvRows.push([]); 
+                
+                // Checklist Items Table Header
+                csvRows.push(["ID", "Komponen Pemeriksaan", "Status", "Catatan"]);
+                items.forEach(item => {
+                    csvRows.push([
+                        `"${item.id}"`,
+                        `"${item.komponen.replace(/"/g, '""')}"`,
+                        `"${item.status}"`,
+                        `"${item.catatan.replace(/"/g, '""')}"`
+                    ]);
+                });
+
+                const csvContent = "data:text/csv;charset=utf-8,\uFEFF" + csvRows.map(e => e.join(",")).join("\n");
+                const encodedUri = encodeURI(csvContent);
+                const downloadAnchor = document.createElement('a');
+                downloadAnchor.setAttribute("href", encodedUri);
+                downloadAnchor.setAttribute("download", `LKE_${sanitizedTitle}_${timestamp}.csv`);
+                document.body.appendChild(downloadAnchor);
+                downloadAnchor.click();
+                downloadAnchor.remove();
+            }
+        }
+
+        // Run on load
+        loadState();
+    </script>
+</body>
+</html>
