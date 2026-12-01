@@ -426,7 +426,7 @@
       const title = document.getElementById("gapTitle");
       const desc = document.getElementById("gapDesc");
 
-      if (!v.hasIncome || (v.totalExp3M === 0 && v.incomeS === 0)) {
+      if (!v.hasIncome) {
         alertBox.className = "rounded-xl border p-3.5 bg-slate-100 border-slate-200 text-slate-700 transition";
         badge.className = "px-2 py-0.5 rounded text-[11px] font-bold bg-slate-200 text-slate-700 shrink-0 mt-0.5";
         badge.textContent = "INFO";
@@ -436,26 +436,29 @@
         const diff = v.totalExp3M - v.incomeS;
         const ratio = v.incomeS > 0 ? (v.totalExp3M / v.incomeS) * 100 : null;
 
-        if (ratio !== null && ratio >= 150) {
-          alertBox.className = "rounded-xl border p-3.5 bg-rose-50 border-rose-300 text-rose-950 transition";
-          badge.className = "px-2 py-0.5 rounded text-[11px] font-bold bg-rose-600 text-white shrink-0 mt-0.5";
-          badge.textContent = "RISIKO TINGGI";
-          title.textContent = `Pengeluaran jauh melebihi Pendapatan di S (${ratio.toFixed(0)}%)`;
-          desc.textContent = `Selisih pengeluaran terhadap pendapatan: ${formatRupiah(diff)}. Segera konfirmasi ulang isian BL, HR, dan pendapatan di S sebelum ke pengolahan.`;
-        } else if (ratio !== null && ratio >= 115) {
+        if (ratio === null || ratio < 80 || ratio > 120) {
           alertBox.className = "rounded-xl border p-3.5 bg-amber-50 border-amber-300 text-amber-950 transition";
           badge.className = "px-2 py-0.5 rounded text-[11px] font-bold bg-amber-500 text-white shrink-0 mt-0.5";
-          badge.textContent = "PERHATIAN";
-          title.textContent = `Pengeluaran lebih tinggi dari Pendapatan di S (${ratio.toFixed(0)}%)`;
-          desc.textContent = `Selisih: ${formatRupiah(diff)}. Periksa apakah ada tabungan/pinjaman/pemberian atau kesalahan pencatatan satuan/periode.`;
+          badge.textContent = "WARNING";
+
+          if (ratio === null) {
+            title.textContent = "Pendapatan di Kuesioner S bernilai nol";
+            desc.textContent = `Total pengeluaran 3 bulan sebesar ${formatRupiah(v.totalExp3M)} tidak dapat dibandingkan dengan pendapatan nol. Periksa kembali isian pendapatan di S.`;
+          } else if (ratio < 80) {
+            title.textContent = `Pengeluaran di bawah batas wajar (${ratio.toFixed(0)}% dari pendapatan)`;
+            desc.textContent = `Selisih pengeluaran terhadap pendapatan: ${formatRupiah(diff)}. Rasio berada di bawah 80%; periksa kembali periode atau kelengkapan isian BL, HR, dan pendapatan di S.`;
+          } else {
+            title.textContent = `Pengeluaran di atas batas wajar (${ratio.toFixed(0)}% dari pendapatan)`;
+            desc.textContent = `Selisih pengeluaran terhadap pendapatan: ${formatRupiah(diff)}. Rasio melebihi 120%; periksa kembali isian BL, HR, dan pendapatan di S.`;
+          }
         } else {
           alertBox.className = "rounded-xl border p-3.5 bg-emerald-50 border-emerald-300 text-emerald-950 transition";
           badge.className = "px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-600 text-white shrink-0 mt-0.5";
           badge.textContent = "WAJAR";
-          const ratioText = ratio !== null ? ` (${ratio.toFixed(0)}% dari pendapatan)` : "";
+          const ratioText = ` (${ratio.toFixed(0)}% dari pendapatan)`;
           const signText = diff > 0 ? `Pengeluaran lebih tinggi ${formatRupiah(diff)}` : `Pengeluaran lebih rendah ${formatRupiah(Math.abs(diff))}`;
-          title.textContent = `Kesenjangan relatif terkendali${ratioText}`;
-          desc.textContent = `${signText} dibanding pendapatan yang tercatat pada kuesioner S.`;
+          title.textContent = `Rasio pengeluaran berada dalam batas wajar${ratioText}`;
+          desc.textContent = `${signText} dibanding pendapatan yang tercatat pada kuesioner S. Rentang wajar adalah 80–120%.`;
         }
       }
 
