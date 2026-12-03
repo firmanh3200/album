@@ -1,0 +1,1348 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LKE — Laporan Kinerja & Evaluasi</title>
+    <style>
+        /* ========== RESET & BASE ========== */
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #1a1a2e;
+            --secondary: #16213e;
+            --accent: #0f3460;
+            --highlight: #e94560;
+            --gold: #f0a500;
+            --light: #f8f9fa;
+            --card-bg: #ffffff;
+            --text: #2d2d2d;
+            --text-light: #6c757d;
+            --shadow: 0 10px 40px rgba(0,0,0,0.08);
+            --shadow-hover: 0 20px 60px rgba(0,0,0,0.15);
+            --radius: 16px;
+            --transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--light);
+            color: var(--text);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* ========== ANIMATED BACKGROUND ========== */
+        .bg-animation {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .bg-animation .circle {
+            position: absolute;
+            border-radius: 50%;
+            opacity: 0.06;
+            animation: floatBubble 20s infinite ease-in-out;
+        }
+
+        .bg-animation .circle:nth-child(1) {
+            width: 400px; height: 400px;
+            background: var(--highlight);
+            top: -100px; left: -100px;
+            animation-duration: 18s;
+        }
+        .bg-animation .circle:nth-child(2) {
+            width: 300px; height: 300px;
+            background: var(--accent);
+            top: 50%; right: -80px;
+            animation-duration: 22s;
+            animation-delay: -5s;
+        }
+        .bg-animation .circle:nth-child(3) {
+            width: 500px; height: 500px;
+            background: var(--gold);
+            bottom: -150px; left: 30%;
+            animation-duration: 25s;
+            animation-delay: -10s;
+        }
+        .bg-animation .circle:nth-child(4) {
+            width: 250px; height: 250px;
+            background: var(--highlight);
+            top: 30%; left: 50%;
+            animation-duration: 20s;
+            animation-delay: -3s;
+        }
+
+        @keyframes floatBubble {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            25% { transform: translate(30px, -40px) scale(1.1); }
+            50% { transform: translate(-20px, 20px) scale(0.95); }
+            75% { transform: translate(40px, 30px) scale(1.05); }
+        }
+
+        /* ========== NAVBAR ========== */
+        .navbar {
+            position: fixed;
+            top: 0; width: 100%;
+            z-index: 1000;
+            background: rgba(26, 26, 46, 0.95);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            padding: 0 2rem;
+            transition: var(--transition);
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .navbar.scrolled {
+            box-shadow: 0 4px 30px rgba(0,0,0,0.2);
+        }
+
+        .navbar-inner {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 70px;
+        }
+
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+        }
+
+        .navbar-logo {
+            width: 42px; height: 42px;
+            background: linear-gradient(135deg, var(--highlight), var(--gold));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            color: white;
+            font-weight: 800;
+        }
+
+        .navbar-title {
+            color: white;
+            font-size: 1.3rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        .navbar-title span { color: var(--highlight); }
+
+        .nav-links {
+            display: flex;
+            gap: 8px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: rgba(255,255,255,0.75);
+            text-decoration: none;
+            padding: 8px 18px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: var(--transition);
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            color: white;
+            background: rgba(233, 69, 96, 0.2);
+        }
+
+        .hamburger {
+            display: none;
+            flex-direction: column;
+            gap: 5px;
+            cursor: pointer;
+            padding: 5px;
+            z-index: 1001;
+        }
+
+        .hamburger span {
+            width: 28px; height: 3px;
+            background: white;
+            border-radius: 3px;
+            transition: var(--transition);
+        }
+
+        .hamburger.active span:nth-child(1) { transform: rotate(45deg) translate(5px, 6px); }
+        .hamburger.active span:nth-child(2) { opacity: 0; }
+        .hamburger.active span:nth-child(3) { transform: rotate(-45deg) translate(5px, -6px); }
+
+        /* ========== HERO SECTION ========== */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 120px 2rem 80px;
+            position: relative;
+        }
+
+        .hero-content { max-width: 900px; }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(233, 69, 96, 0.1);
+            border: 1px solid rgba(233, 69, 96, 0.2);
+            color: var(--highlight);
+            padding: 8px 20px;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 24px;
+            animation: fadeInDown 0.8s ease;
+        }
+
+        .hero-badge .dot {
+            width: 8px; height: 8px;
+            background: var(--highlight);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.5); }
+        }
+
+        .hero h1 {
+            font-size: clamp(2.5rem, 6vw, 4.5rem);
+            font-weight: 800;
+            line-height: 1.1;
+            margin-bottom: 20px;
+            animation: fadeInUp 0.8s ease 0.2s both;
+        }
+
+        .hero h1 .gradient-text {
+            background: linear-gradient(135deg, var(--highlight), var(--gold));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero p {
+            font-size: clamp(1rem, 2vw, 1.25rem);
+            color: var(--text-light);
+            max-width: 650px;
+            margin: 0 auto 40px;
+            animation: fadeInUp 0.8s ease 0.4s both;
+        }
+
+        .hero-stats {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            flex-wrap: wrap;
+            margin-bottom: 40px;
+            animation: fadeInUp 0.8s ease 0.6s both;
+        }
+
+        .stat-item { text-align: center; }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--primary);
+            line-height: 1;
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            color: var(--text-light);
+            margin-top: 4px;
+            font-weight: 500;
+        }
+
+        .hero-actions {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            flex-wrap: wrap;
+            animation: fadeInUp 0.8s ease 0.8s both;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 14px 32px;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            border: none;
+            transition: var(--transition);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--highlight), #c0392b);
+            color: white;
+            box-shadow: 0 8px 25px rgba(233, 69, 96, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 35px rgba(233, 69, 96, 0.4);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+        }
+
+        .btn-outline:hover {
+            background: var(--primary);
+            color: white;
+            transform: translateY(-3px);
+        }
+
+        .scroll-indicator {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            animation: bounce 2s infinite;
+        }
+
+        .scroll-indicator svg {
+            width: 30px; height: 30px;
+            color: var(--text-light);
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateX(-50%) translateY(0); }
+            50% { transform: translateX(-50%) translateY(10px); }
+        }
+
+        /* ========== CONTROLS ========== */
+        .controls-section {
+            padding: 0 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .search-container {
+            position: relative;
+            max-width: 600px;
+            margin: 0 auto 30px;
+        }
+
+        .search-container svg {
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 22px; height: 22px;
+            color: var(--text-light);
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 16px 20px 16px 52px;
+            border: 2px solid #e9ecef;
+            border-radius: 14px;
+            font-size: 1rem;
+            background: white;
+            transition: var(--transition);
+            outline: none;
+            font-family: inherit;
+        }
+
+        .search-input:focus {
+            border-color: var(--highlight);
+            box-shadow: 0 0 0 4px rgba(233, 69, 96, 0.1);
+        }
+
+        .filter-tags {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .filter-tag {
+            padding: 8px 20px;
+            border-radius: 50px;
+            border: 2px solid #e9ecef;
+            background: white;
+            color: var(--text-light);
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            user-select: none;
+        }
+
+        .filter-tag:hover {
+            border-color: var(--highlight);
+            color: var(--highlight);
+        }
+
+        .filter-tag.active {
+            background: var(--highlight);
+            border-color: var(--highlight);
+            color: white;
+        }
+
+        /* ========== SORT CONTROLS ========== */
+        .sort-controls {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .sort-label {
+            font-size: 0.9rem;
+            color: var(--text-light);
+            font-weight: 600;
+        }
+
+        .sort-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            border-radius: 10px;
+            border: 2px solid #e9ecef;
+            background: white;
+            color: var(--text);
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            font-family: inherit;
+        }
+
+        .sort-btn:hover {
+            border-color: var(--highlight);
+            color: var(--highlight);
+        }
+
+        .sort-btn.active {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: white;
+        }
+
+        .sort-btn svg {
+            width: 16px; height: 16px;
+        }
+
+        .sort-btn.active svg {
+            color: var(--gold);
+        }
+
+        /* ========== CARDS GRID ========== */
+        .cards-section {
+            padding: 60px 2rem 100px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .section-header h2 {
+            font-size: clamp(1.8rem, 4vw, 2.5rem);
+            font-weight: 800;
+            margin-bottom: 12px;
+        }
+
+        .section-header p {
+            color: var(--text-light);
+            font-size: 1.05rem;
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 24px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 32px 28px;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            text-decoration: none;
+            color: inherit;
+            display: block;
+            border: 1px solid rgba(0,0,0,0.04);
+            opacity: 0;
+            transform: translateY(30px);
+            animation: cardAppear 0.6s ease forwards;
+        }
+
+        .card:nth-child(1) { animation-delay: 0.05s; }
+        .card:nth-child(2) { animation-delay: 0.1s; }
+        .card:nth-child(3) { animation-delay: 0.15s; }
+        .card:nth-child(4) { animation-delay: 0.2s; }
+        .card:nth-child(5) { animation-delay: 0.25s; }
+        .card:nth-child(6) { animation-delay: 0.3s; }
+        .card:nth-child(7) { animation-delay: 0.35s; }
+        .card:nth-child(8) { animation-delay: 0.4s; }
+        .card:nth-child(9) { animation-delay: 0.45s; }
+        .card:nth-child(10) { animation-delay: 0.5s; }
+        .card:nth-child(11) { animation-delay: 0.55s; }
+        .card:nth-child(12) { animation-delay: 0.6s; }
+        .card:nth-child(13) { animation-delay: 0.65s; }
+        .card:nth-child(14) { animation-delay: 0.7s; }
+
+        @keyframes cardAppear {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 4px;
+            background: linear-gradient(90deg, var(--card-color, var(--highlight)), var(--card-color-end, var(--gold)));
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.4s ease;
+        }
+
+        .card:hover::before { transform: scaleX(1); }
+
+        .card:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .card-icon {
+            width: 56px; height: 56px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            background: var(--icon-bg, rgba(233, 69, 96, 0.1));
+            transition: var(--transition);
+        }
+
+        .card:hover .card-icon {
+            transform: scale(1.1) rotate(-5deg);
+        }
+
+        .card-tag {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 6px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 12px;
+            background: var(--tag-bg, rgba(233, 69, 96, 0.08));
+            color: var(--tag-color, var(--highlight));
+        }
+
+        .card h3 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            line-height: 1.3;
+        }
+
+        .card p {
+            color: var(--text-light);
+            font-size: 0.9rem;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 16px;
+            border-top: 1px solid #f0f0f0;
+        }
+
+        .card-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--highlight);
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: var(--transition);
+        }
+
+        .card:hover .card-link { gap: 10px; }
+
+        .card-link svg {
+            width: 18px; height: 18px;
+            transition: var(--transition);
+        }
+
+        .card:hover .card-link svg { transform: translateX(4px); }
+
+        .card-file {
+            font-size: 0.75rem;
+            color: #adb5bd;
+            font-weight: 500;
+        }
+
+        /* ========== INFO SECTION ========== */
+        .info-section {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            padding: 80px 2rem;
+            color: white;
+        }
+
+        .info-grid {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+        }
+
+        .info-card {
+            text-align: center;
+            padding: 30px 20px;
+            border-radius: var(--radius);
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.08);
+            transition: var(--transition);
+        }
+
+        .info-card:hover {
+            background: rgba(255,255,255,0.1);
+            transform: translateY(-5px);
+        }
+
+        .info-icon {
+            font-size: 2.5rem;
+            margin-bottom: 16px;
+        }
+
+        .info-card h3 {
+            font-size: 1.1rem;
+            margin-bottom: 8px;
+        }
+
+        .info-card p {
+            font-size: 0.9rem;
+            color: rgba(255,255,255,0.6);
+            line-height: 1.6;
+        }
+
+        /* ========== FOOTER ========== */
+        .footer {
+            background: var(--primary);
+            color: rgba(255,255,255,0.6);
+            text-align: center;
+            padding: 30px 2rem;
+            font-size: 0.9rem;
+            border-top: 1px solid rgba(255,255,255,0.05);
+        }
+
+        /* ========== NO RESULTS ========== */
+        .no-results {
+            text-align: center;
+            padding: 60px 20px;
+            display: none;
+        }
+
+        .no-results.show { display: block; }
+
+        .no-results svg {
+            width: 80px; height: 80px;
+            color: #dee2e6;
+            margin-bottom: 16px;
+        }
+
+        .no-results h3 {
+            font-size: 1.3rem;
+            margin-bottom: 8px;
+        }
+
+        .no-results p { color: var(--text-light); }
+
+        /* ========== BACK TO TOP ========== */
+        .back-to-top {
+            position: fixed;
+            bottom: 30px; right: 30px;
+            width: 50px; height: 50px;
+            border-radius: 14px;
+            background: var(--highlight);
+            color: white;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 25px rgba(233, 69, 96, 0.3);
+            transition: var(--transition);
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(20px);
+            z-index: 999;
+        }
+
+        .back-to-top.show {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .back-to-top:hover {
+            transform: translateY(-5px);
+        }
+
+        .back-to-top svg { width: 24px; height: 24px; }
+
+        /* ========== ANIMATIONS ========== */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ========== RESPONSIVE ========== */
+        @media (max-width: 768px) {
+            .hamburger { display: flex; }
+
+            .nav-links {
+                position: fixed;
+                top: 0; right: -100%;
+                width: 280px; height: 100vh;
+                background: var(--primary);
+                flex-direction: column;
+                padding: 90px 30px 30px;
+                transition: var(--transition);
+                box-shadow: -10px 0 40px rgba(0,0,0,0.3);
+            }
+
+            .nav-links.open { right: 0; }
+
+            .nav-links a { padding: 12px 18px; font-size: 1rem; }
+
+            .hero-stats { gap: 24px; }
+
+            .cards-grid { grid-template-columns: 1fr; }
+
+            .stat-number { font-size: 2rem; }
+
+            .hero { padding: 100px 1.5rem 60px; }
+        }
+
+        @media (max-width: 480px) {
+            .hero-actions {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .btn {
+                width: 100%;
+                max-width: 280px;
+                justify-content: center;
+            }
+
+            .filter-tags { gap: 6px; }
+
+            .filter-tag {
+                padding: 6px 14px;
+                font-size: 0.8rem;
+            }
+
+            .sort-controls {
+                flex-direction: column;
+                gap: 8px;
+            }
+
+            .sort-btn { width: 100%; max-width: 280px; justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Animated Background -->
+    <div class="bg-animation">
+        <div class="circle"></div>
+        <div class="circle"></div>
+        <div class="circle"></div>
+        <div class="circle"></div>
+    </div>
+
+    <!-- Navbar -->
+    <nav class="navbar" id="navbar">
+        <div class="navbar-inner">
+            <a href="#" class="navbar-brand">
+                <div class="navbar-logo">L</div>
+                <div class="navbar-title">LKE <span>Portal</span></div>
+            </a>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="#beranda" class="active">Beranda</a></li>
+                <li><a href="#laporan">Laporan</a></li>
+                <li><a href="#tentang">Tentang</a></li>
+            </ul>
+            <div class="hamburger" id="hamburger">
+                <span></span><span></span><span></span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero" id="beranda">
+        <div class="hero-content">
+            <div class="hero-badge">
+                <span class="dot"></span>
+                Portal Laporan Kinerja & Evaluasi 2026
+            </div>
+            <h1>
+                Laporan Kinerja<br>
+                <span class="gradient-text">& Evaluasi Instansi</span>
+            </h1>
+            <p>
+                Akses seluruh dokumen Laporan Kinerja Evaluasi (LKE) secara terpusat, 
+                terstruktur, dan transparan. Pilih kategori laporan yang Anda butuhkan.
+            </p>
+            <div class="hero-stats">
+                <div class="stat-item">
+                    <div class="stat-number"><span class="counter" data-target="14">0</span></div>
+                    <div class="stat-label">Dokumen Laporan</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number"><span class="counter" data-target="10">0</span></div>
+                    <div class="stat-label">Kategori Evaluasi</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number"><span class="counter" data-target="100">0</span>%</div>
+                    <div class="stat-label">Transparansi</div>
+                </div>
+            </div>
+            <div class="hero-actions">
+                <a href="#laporan" class="btn btn-primary">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>
+                    Lihat Semua Laporan
+                </a>
+                <a href="#tentang" class="btn btn-outline">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+                    Tentang LKE
+                </a>
+            </div>
+        </div>
+        <div class="scroll-indicator">
+            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M7 13l5 5 5-5M7 6l5 5 5-5"/></svg>
+        </div>
+    </section>
+
+    <!-- Search & Filter -->
+    <section id="laporan">
+        <div class="controls-section" style="padding-top: 40px;">
+            <div class="search-container">
+                <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+                <input type="text" class="search-input" id="searchInput" placeholder="Cari laporan... (contoh: SAKIP, ISO, TIK)">
+            </div>
+
+            <div class="filter-tags" id="filterTags">
+                <button class="filter-tag active" data-filter="all">Semua</button>
+                <button class="filter-tag" data-filter="akuntabilitas">Akuntabilitas</button>
+                <button class="filter-tag" data-filter="pengawasan">Pengawasan</button>
+                <button class="filter-tag" data-filter="reformasi">Reformasi Birokrasi</button>
+                <button class="filter-tag" data-filter="teknologi">Teknologi</button>
+                <button class="filter-tag" data-filter="manajemen">Manajemen</button>
+            </div>
+
+            <!-- Sort Controls -->
+            <div class="sort-controls">
+                <span class="sort-label">🔽 Urutkan:</span>
+                <button class="sort-btn active" data-sort="asc" id="sortAsc">
+                    <svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M3 6h18M6 12h12M9 18h6"/></svg>
+                    A → Z (Ascending)
+                </button>
+                <button class="sort-btn" data-sort="desc" id="sortDesc">
+                    <svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M3 18h18M6 12h12M9 6h6"/></svg>
+                    Z → A (Descending)
+                </button>
+            </div>
+        </div>
+
+        <!-- Cards Grid -->
+        <div class="cards-section">
+            <div class="section-header">
+                <h2>📋 Daftar Laporan LKE</h2>
+                <p>Klik kartu untuk membuka laporan di tab baru</p>
+            </div>
+
+            <div class="cards-grid" id="cardsGrid">
+
+                <!-- Card: AKIP -->
+                <a href="lke-akip.html" target="_blank" rel="noopener" class="card" data-category="akuntabilitas" data-keywords="akip akuntabilitas kinerja instansi pemerintah" data-title="AKIP">
+                    <div class="card-icon" style="--icon-bg: rgba(240,165,0,0.1);">🎯</div>
+                    <span class="card-tag" style="--tag-bg: rgba(240,165,0,0.08); --tag-color: #f0a500;">Akuntabilitas</span>
+                    <h3>AKIP</h3>
+                    <p>Akuntabilitas Kinerja Instansi Pemerintah — Penilaian menyeluruh terhadap pengelolaan kinerja organisasi.</p>
+                    <div class="card-footer">
+                        <span class="card-link">Buka Laporan <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
+                        <span class="card-file">lke-akip.html</span>
+                    </div>
+                </a>
+
+                <!-- Card: Anggaran -->
+                <a href="lke-anggaran.html" target="_blank" rel="noopener" class="card" data-category="manajemen" data-keywords="anggaran keuangan fiscal budget" data-title="Anggaran">
+                    <div class="card-icon" style="--icon-bg: rgba(155,89,182,0.1);">💰</div>
+                    <span class="card-tag" style="--tag-bg: rgba(155,89,182,0.08); --tag-color: #9b59b6;">Manajemen</span>
+                    <h3>Anggaran</h3>
+                    <p>Laporan evaluasi pelaksanaan anggaran — efektivitas, efisiensi, dan akuntabilitas keuangan.</p>
+                    <div class="card-footer">
+                        <span class="card-link">Buka Laporan <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
+                        <span class="card-file">lke-anggaran.html</span>
+                    </div>
+                </a>
+
+                <!-- Card: BPKP -->
+                <a href="lke-bpkp.html" target="_blank" rel="noopener" class="card" data-category="pengawasan" data-keywords="bpkp badan pengawasan keuangan pembangunan" data-title="BPKP">
+                    <div class="card-icon" style="--icon-bg: rgba(52,152,219,0.1);">🔍</div>
+                    <span class="card-tag" style="--tag-bg: rgba(52,152,219,0.08); --tag-color: #3498db;">Pengawasan</span>
+                    <h3>BPKP</h3>
+                    <p>Badan Pengawasan Keuangan dan Pembangunan — Hasil pengawasan dan rekomendasi BPKP.</p>
+                    <div class="card-footer">
+                        <span class="card-link">Buka Laporan <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
+                        <span class="card-file">lke-bpkp.html</span>
+                    </div>
+                </a>
+
+                <!-- Card: EPSS -->
+                <a href="lke-epss.html" target="_blank" rel="noopener" class="card" data-category="pengawasan" data-keywords="epss evaluasi pemerintah sistem pemerintahan" data-title="EPSS">
+                    <div class="card-icon" style="--icon-bg: rgba(26,188,156,0.1);">🏛️</div>
+                    <span class="card-tag" style="--tag-bg: rgba(26,188,156,0.08); --tag-color: #1abc9c;">Pengawasan</span>
+                    <h3>EPSS</h3>
+                    <p>Evaluasi Pemerintah atas Sistem Pemerintahan — penilaian sistem pemerintahan secara menyeluruh.</p>
+                    <div class="card-footer">
+                        <span class="card-link">Buka Laporan <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
+                        <span class="card-file">lke-epss.html</span>
+                    </div>
+                </a>
+
+                <!-- Card: ISO -->
+                <a href="lke-iso.html" target="_blank" rel="noopener" class="card" data-category="manajemen" data-keywords="iso standar internasional mutu kualitas quality" data-title="ISO">
+                    <div class="card-icon" style="--icon-bg: rgba(231,76,60,0.1);">🏅</div>
+                    <span class="card-tag" style="--tag-bg: rgba(231,76,60,0.08); --tag-color: #e74c3c;">Manajemen</span>
+                    <h3>ISO</h3>
+                    <p>Sertifikasi dan evaluasi standar ISO — jaminan mutu dan kualitas layanan organisasi.</p>
+                    <div class="card-footer">
+                        <span class="card-link">Buka Laporan <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
+                        <span class="card-file">lke-iso.html</span>
+                    </div>
+                </a>
+
+                <!-- Card: KIP -->
+                <a href="lke-kip.html" target="_blank" rel="noopener" class="card" data-category="akuntabilitas" data-keywords="kip kinerja instansi pemerintah" data-title="KIP">
+                    <div class="card-icon" style="--icon-bg: rgba(15,52,96,0.1);">📈</div>
+                    <span class="card-tag" style="--tag-bg: rgba(15,52,96,0.08); --tag-color: #0f3460;">Akuntabilitas</span>
+                    <h3>KIP</h3>
+                    <p>Kinerja Instansi Pemerintah — Laporan evaluasi kinerja menyeluruh instansi pemerintah.</p>
+                    <div class="card-footer">
+                        <span class="card-link">Buka Laporan <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
+                        <span class="card-file">lke-kip.html</span>
+                    </div>
+                </a>
+
+                <!-- Card: Kontinu WBBM -->
+                <a href="lke-kontinu-wbbm.html" target="_blank" rel="noopener" class="card" data-category="reformasi" data-keywords="kontinu wbbm berkelanjutan reformasi birokrasi" data-title="Kontinu WBBM">
+                    <div class="card-icon" style="--icon-bg: rgba(22,160,133,0.1);">🔄</div>
+                    <span class="card-tag" style="--tag-bg: rgba(22,160,133,0.08); --tag-color: #16a085;">Reformasi Birokrasi</span>
+                    <h3>Kontinu WBBM</h3>
+                    <p>Pemeliharaan dan keberlanjutan predikat WBBM — evaluasi kontinu zona integritas.</p>
+                    <div class="card-footer">
+                        <span class="card-link">Buka Laporan <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
+                        <span class="card-file">lke-kontinu-wbbm.html</span>
+                    </div>
+                </a>
+
+                <!-- Card: Manajemen Risiko -->
+                <a href="lke-mr.html" target="_blank" rel="noopener" class="card" data-category="manajemen" data-keywords="mr manajemen risiko risk management" data-title="Manajemen Risiko">
+                    <div class="card-icon" style="--icon-bg: rgba(243,156,18,0.1);">⚠️</div>
+                    <span class="card-tag" style="--tag-bg: rgba(243,156,18,0.08); --tag-color: #f39c12;">Manajemen</span>
+                    <h3>Manajemen Risiko</h3>
+                    <p>Evaluasi penerapan manajemen risiko — identifikasi, analisis, dan mitigasi risiko organisasi.</p>
+                    <div class="card-footer">
+                        <span class="card-link">Buka Laporan <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
+                        <span class="card-file">lke-mr.html</span>
+                    </div>
+                </a>
+
+                <!-- Card: PEKPPP -->
+                <a href="lke-pekppp.html" target="_blank" rel="noopener" class="card" data-category="manajemen" data-keywords="pekppp penguatan kapasitas ppp procurement" data-title="PEKPPP">
+                    <div class="card-icon" style="--icon-bg: rgba(192,57,43,0.1);">🤝</div>
+                    <span class="card-tag" style="--tag-bg: rgba(192,57,43,0.08); --tag-color: #c0392b;">Manajemen</span>
+                    <h3>PEKPPP</h3>
+                    <p>Penguatan Kapasitas Pelaku Pengadaan Barang/Jasa Pemerintah — evaluasi kapasitas SDM pengadaan.</p>
+                    <div class="card-footer">
+                        <span class="card-link">Buka Laporan <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
+                        <span class="card-file">lke-pekppp.html</span>
+                    </div>
+                </a>
+
+                <!-- Card: SAKIP -->
+                <a href="lke-sakip.html" target="_blank" rel="noopener" class="card" data-category="akuntabilitas" data-keywords="sakip sistem akuntabilitas kinerja instansi pemerintah" data-title="SAKIP">
+                    <div class="card-icon" style="--icon-bg: rgba(233,69,96,0.1);">📊</div>
+                    <span class="card-tag" style="--tag-bg: rgba(233,69,96,0.08); --tag-color: #e94560;">Akuntabilitas</span>
+                    <h3>SAKIP</h3>
+                    <p>Sistem Akuntabilitas Kinerja Instansi Pemerintah — Evaluasi penerapan dan capaian kinerja berbasis sistem.</p>
+                    <div class="card-footer">
+                        <span class="card-link">Buka Laporan <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
+                        <span class="card-file">lke-sakip.html</span>
+                    </div>
+                </a>
+
+                <!-- Card: SPIP -->
+                <a href="lke-spip.html" target="_blank" rel="noopener" class="card" data-category="pengawasan" data-keywords="spip sistem pengendalian intern pemerintah" data-title="SPIP">
+                    <div class="card-icon" style="--icon-bg: rgba(46,204,113,0.1);">🛡️</div>
+                    <span class="card-tag" style="--tag-bg: rgba(46,204,113,0.08); --tag-color: #2ecc71;">Pengawasan</span>
+                    <h3>SPIP</h3>
+                    <p>Sistem Pengendalian Intern Pemerintah — Evaluasi efektivitas pengendalian internal organisasi.</p>
+                    <div class="card-footer">
+                        <span class="card-link">Buka Laporan <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
+                        <span class="card-file">lke-spip.html</span>
+                    </div>
+                </a>
+
+                <!-- Card: TIK -->
+                <a href="lke-tik.html" target="_blank" rel="noopener" class="card" data-category="teknologi" data-keywords="tik teknologi informasi komunikasi digital it" data-title="TIK">
+                    <div class="card-icon" style="--icon-bg: rgba(52,73,94,0.1);">💻</div>
+                    <span class="card-tag" style="--tag-bg: rgba(52,73,94,0.08); --tag-color: #34495e;">Teknologi</span>
+                    <h3>TIK</h3>
+                    <p>Teknologi Informasi dan Komunikasi — Evaluasi penerapan dan maturitas TIK organisasi.</p>
+                    <div class="card-footer">
+                        <span class="card-link">Buka Laporan <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
+                        <span class="card-file">lke-tik.html</span>
+                    </div>
+                </a>
+
+                <!-- Card: WBK -->
+                <a href="lke-wbk.html" target="_blank" rel="noopener" class="card" data-category="reformasi" data-keywords="wbk wilayah bebas korupsi reformasi birokrasi" data-title="WBK">
+                    <div class="card-icon" style="--icon-bg: rgba(41,128,185,0.1);">🏆</div>
+                    <span class="card-tag" style="--tag-bg: rgba(41,128,185,0.08); --tag-color: #2980b9;">Reformasi Birokrasi</span>
+                    <h3>WBK</h3>
+                    <p>Wilayah Bebas dari Korupsi — Predikat dan evaluasi zona integritas WBK.</p>
+                    <div class="card-footer">
+                        <span class="card-link">Buka Laporan <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
+                        <span class="card-file">lke-wbk.html</span>
+                    </div>
+                </a>
+
+                <!-- Card: WBBM -->
+                <a href="lke-wbbm.html" target="_blank" rel="noopener" class="card" data-category="reformasi" data-keywords="wbbm wilayah birokrasi bersih melayani reformasi" data-title="WBBM">
+                    <div class="card-icon" style="--icon-bg: rgba(142,68,173,0.1);">⭐</div>
+                    <span class="card-tag" style="--tag-bg: rgba(142,68,173,0.08); --tag-color: #8e44ad;">Reformasi Birokrasi</span>
+                    <h3>WBBM</h3>
+                    <p>Wilayah Birokrasi Bersih Melayani — Evaluasi predikat WBBM dan reformasi pelayanan publik.</p>
+                    <div class="card-footer">
+                        <span class="card-link">Buka Laporan <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
+                        <span class="card-file">lke-wbbm.html</span>
+                    </div>
+                </a>
+
+            </div>
+
+            <!-- No Results -->
+            <div class="no-results" id="noResults">
+                <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                <h3>Tidak ada laporan ditemukan</h3>
+                <p>Coba gunakan kata kunci lain atau pilih kategori berbeda.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Info Section -->
+    <section class="info-section" id="tentang">
+        <div class="info-grid">
+            <div class="info-card">
+                <div class="info-icon">🎯</div>
+                <h3>Akuntabilitas</h3>
+                <p>Memastikan setiap instansi pemerintah bertanggung jawab atas kinerja dan penggunaan sumber daya secara transparan.</p>
+            </div>
+            <div class="info-card">
+                <div class="info-icon">🔍</div>
+                <h3>Pengawasan</h3>
+                <p>Sistem pengawasan internal dan eksternal yang efektif untuk menjaga integritas dan kualitas penyelenggaraan pemerintahan.</p>
+            </div>
+            <div class="info-card">
+                <div class="info-icon">⚡</div>
+                <h3>Reformasi Birokrasi</h3>
+                <p>Transformasi tata kelola pemerintahan menuju birokrasi yang bersih, efektif, dan berorientasi pada pelayanan publik.</p>
+            </div>
+            <div class="info-card">
+                <div class="info-icon">🌐</div>
+                <h3>Transformasi Digital</h3>
+                <p>Pemanfaatan teknologi informasi untuk meningkatkan efisiensi, transparansi, dan kualitas layanan pemerintahan.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>© 2026 Portal LKE — Laporan Kinerja & Evaluasi Instansi. Seluruh hak dilindungi.</p>
+    </footer>
+
+    <!-- Back to Top -->
+    <button class="back-to-top" id="backToTop" aria-label="Kembali ke atas">
+        <svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M5 15l7-7 7 7"/></svg>
+    </button>
+
+    <script>
+        // ========== NAVBAR SCROLL ==========
+        const navbar = document.getElementById('navbar');
+        const backToTop = document.getElementById('backToTop');
+
+        window.addEventListener('scroll', () => {
+            navbar.classList.toggle('scrolled', window.scrollY > 50);
+            backToTop.classList.toggle('show', window.scrollY > 500);
+        });
+
+        backToTop.addEventListener('click', () => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        // ========== HAMBURGER MENU ==========
+        const hamburger = document.getElementById('hamburger');
+        const navLinks = document.getElementById('navLinks');
+
+        hamburger.addEventListener('click', () => {
+            hamburger.classList.toggle('active');
+            navLinks.classList.toggle('open');
+        });
+
+        navLinks.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', () => {
+                hamburger.classList.remove('active');
+                navLinks.classList.remove('open');
+            });
+        });
+
+        // ========== COUNTER ANIMATION ==========
+        const counters = document.querySelectorAll('.counter');
+        let counterAnimated = false;
+
+        function animateCounters() {
+            if (counterAnimated) return;
+            counterAnimated = true;
+
+            counters.forEach(counter => {
+                const target = +counter.getAttribute('data-target');
+                const duration = 2000;
+                const step = target / (duration / 16);
+                let current = 0;
+
+                const updateCounter = () => {
+                    current += step;
+                    if (current < target) {
+                        counter.textContent = Math.ceil(current);
+                        requestAnimationFrame(updateCounter);
+                    } else {
+                        counter.textContent = target;
+                    }
+                };
+
+                updateCounter();
+            });
+        }
+
+        const heroObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) animateCounters();
+            });
+        }, { threshold: 0.5 });
+
+        const heroStats = document.querySelector('.hero-stats');
+        if (heroStats) heroObserver.observe(heroStats);
+
+        // ========== SORTING ==========
+        const cardsGrid = document.getElementById('cardsGrid');
+        const sortAscBtn = document.getElementById('sortAsc');
+        const sortDescBtn = document.getElementById('sortDesc');
+        let currentSort = 'asc';
+
+        function sortCards(order) {
+            currentSort = order;
+            const cards = Array.from(cardsGrid.querySelectorAll('.card'));
+
+            cards.sort((a, b) => {
+                const titleA = a.getAttribute('data-title').toLowerCase();
+                const titleB = b.getAttribute('data-title').toLowerCase();
+
+                if (order === 'asc') {
+                    return titleA.localeCompare(titleB, 'id');
+                } else {
+                    return titleB.localeCompare(titleA, 'id');
+                }
+            });
+
+            // Re-append sorted cards with animation reset
+            cards.forEach((card, index) => {
+                card.style.animation = 'none';
+                card.offsetHeight; // trigger reflow
+                card.style.animation = `cardAppear 0.5s ease ${index * 0.05}s forwards`;
+                cardsGrid.appendChild(card);
+            });
+
+            // Update active button
+            sortAscBtn.classList.toggle('active', order === 'asc');
+            sortDescBtn.classList.toggle('active', order === 'desc');
+        }
+
+        sortAscBtn.addEventListener('click', () => sortCards('asc'));
+        sortDescBtn.addEventListener('click', () => sortCards('desc'));
+
+        // ========== SEARCH & FILTER ==========
+        const searchInput = document.getElementById('searchInput');
+        const filterTags = document.querySelectorAll('.filter-tag');
+        const noResults = document.getElementById('noResults');
+        let activeFilter = 'all';
+
+        function filterCards() {
+            const query = searchInput.value.toLowerCase().trim();
+            const cards = Array.from(cardsGrid.querySelectorAll('.card'));
+            let visibleCount = 0;
+
+            cards.forEach(card => {
+                const category = card.getAttribute('data-category');
+                const keywords = card.getAttribute('data-keywords').toLowerCase();
+                const title = card.getAttribute('data-title').toLowerCase();
+                const desc = card.querySelector('p').textContent.toLowerCase();
+
+                const matchesFilter = activeFilter === 'all' || category === activeFilter;
+                const matchesSearch = !query ||
+                    title.includes(query) ||
+                    desc.includes(query) ||
+                    keywords.includes(query);
+
+                if (matchesFilter && matchesSearch) {
+                    card.style.display = 'block';
+                    visibleCount++;
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+
+            noResults.classList.toggle('show', visibleCount === 0);
+        }
+
+        searchInput.addEventListener('input', filterCards);
+
+        filterTags.forEach(tag => {
+            tag.addEventListener('click', () => {
+                filterTags.forEach(t => t.classList.remove('active'));
+                tag.classList.add('active');
+                activeFilter = tag.getAttribute('data-filter');
+                filterCards();
+            });
+        });
+
+        // ========== ACTIVE NAV LINK ON SCROLL ==========
+        const sections = document.querySelectorAll('section[id]');
+        const navItems = document.querySelectorAll('.nav-links a');
+
+        window.addEventListener('scroll', () => {
+            let current = '';
+            sections.forEach(section => {
+                if (window.scrollY >= section.offsetTop - 100) {
+                    current = section.getAttribute('id');
+                }
+            });
+
+            navItems.forEach(item => {
+                item.classList.remove('active');
+                if (item.getAttribute('href') === '#' + current) {
+                    item.classList.add('active');
+                }
+            });
+        });
+
+        // ========== CARD RIPPLE EFFECT ==========
+        document.querySelectorAll('.card').forEach(card => {
+            card.addEventListener('click', function(e) {
+                const ripple = document.createElement('div');
+                const rect = this.getBoundingClientRect();
+                const size = Math.max(rect.width, rect.height);
+
+                ripple.style.cssText = `
+                    position: absolute;
+                    width: ${size}px;
+                    height: ${size}px;
+                    border-radius: 50%;
+                    background: rgba(233, 69, 96, 0.1);
+                    left: ${e.clientX - rect.left - size/2}px;
+                    top: ${e.clientY - rect.top - size/2}px;
+                    transform: scale(0);
+                    animation: rippleEffect 0.6s ease-out;
+                    pointer-events: none;
+                `;
+
+                this.appendChild(ripple);
+                setTimeout(() => ripple.remove(), 600);
+            });
+        });
+
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes rippleEffect {
+                to { transform: scale(2.5); opacity: 0; }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // ========== INFO CARDS REVEAL ==========
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('.info-card').forEach(card => {
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(30px)';
+            card.style.transition = 'all 0.6s ease';
+            revealObserver.observe(card);
+        });
+    </script>
+</body>
+</html>
