@@ -1,0 +1,3080 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>Studio Infografis — Generator Visual Data Modern &amp; Responsif</title>
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & VARIABEL TEMA (SWISS EDITORIAL + GLASSMORPHISM)
+       ========================================================================== */
+    :root {
+      --bg-app: #f3f6fb;
+      --bg-surface: #ffffff;
+      --bg-surface-soft: #f8fafc;
+      --bg-glass: rgba(255, 255, 255, 0.86);
+      --bg-input: #ffffff;
+      --border-subtle: rgba(15, 23, 42, 0.08);
+      --border-strong: rgba(15, 23, 42, 0.16);
+      --text-main: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: rgba(37, 99, 235, 0.09);
+      --success: #059669;
+      --danger: #dc2626;
+      --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-sm: 0 4px 12px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 12px 28px -6px rgba(15, 23, 42, 0.08), 0 4px 10px -2px rgba(15, 23, 42, 0.04);
+      --shadow-poster: 0 24px 60px -12px rgba(15, 23, 42, 0.18), 0 8px 24px -6px rgba(15, 23, 42, 0.08);
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --header-h: 64px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    html.dark {
+      --bg-app: #0b1120;
+      --bg-surface: #131c31;
+      --bg-surface-soft: #1a2540;
+      --bg-glass: rgba(19, 28, 49, 0.86);
+      --bg-input: #0f172a;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text-main: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #60a5fa;
+      --primary-soft: rgba(59, 130, 246, 0.16);
+      --shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.35);
+      --shadow-poster: 0 28px 64px rgba(0, 0, 0, 0.55);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-sans);
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+    }
+
+    /* Custom Scrollbar Halus */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--border-strong);
+      border-radius: 99px;
+    }
+
+    /* ==========================================================================
+       2. HEADER STICKY GLASSMORPHISM (1 BARIS BERSIH DI DESKTOP & PONSEL)
+       ========================================================================== */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      height: var(--header-h);
+      background-color: var(--bg-glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #2563eb 0%, #0ea5e9 100%);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 6px 14px rgba(37, 99, 235, 0.28);
+    }
+
+    .brand-title-wrap {
+      min-width: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-subtitle {
+      margin: 0;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 38px;
+      padding: 0 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background-color: var(--bg-surface);
+      color: var(--text-main);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s cubic-bezier(0.2, 0.8, 0.2, 1);
+      white-space: nowrap;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .btn:hover {
+      background-color: var(--bg-surface-soft);
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      border-color: transparent;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #1d4ed8, #1e40af);
+      color: #ffffff;
+    }
+
+    .btn-success {
+      background: linear-gradient(135deg, #059669, #047857);
+      border-color: transparent;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(5, 150, 105, 0.25);
+    }
+
+    .btn-success:hover {
+      filter: brightness(1.06);
+      color: #ffffff;
+    }
+
+    .btn-ghost-danger {
+      color: var(--danger);
+      background-color: transparent;
+      border-color: var(--border-subtle);
+    }
+
+    .btn-ghost-danger:hover {
+      background-color: rgba(220, 38, 38, 0.08);
+      border-color: rgba(220, 38, 38, 0.25);
+    }
+
+    .preset-dropdown {
+      height: 38px;
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(37, 99, 235, 0.28);
+      background-color: var(--primary-soft);
+      color: var(--primary);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      outline: none;
+      max-width: 195px;
+    }
+
+    /* ==========================================================================
+       3. STICKY FLOATING SEGMENTED CONTROL KHUSUS PONSEL (<= 960px)
+       ========================================================================== */
+    .mobile-segmented-wrap {
+      display: none;
+      position: sticky;
+      top: var(--header-h);
+      z-index: 95;
+      padding: 10px 16px;
+      background-color: var(--bg-glass);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .segmented-pill {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background-color: var(--bg-surface-soft);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 4px;
+      gap: 4px;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.04);
+    }
+
+    .seg-btn {
+      height: 38px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.86rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .seg-btn.active {
+      background-color: var(--bg-surface);
+      color: var(--primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* ==========================================================================
+       4. WORKSPACE SPLIT-SCREEN (440px EDITOR + FLEX CANVAS)
+       ========================================================================== */
+    .workspace {
+      display: grid;
+      grid-template-columns: 440px 1fr;
+      min-height: calc(100vh - var(--header-h));
+    }
+
+    /* PANEL EDITOR KIRI */
+    .editor-sidebar {
+      background-color: var(--bg-app);
+      border-right: 1px solid var(--border-subtle);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      height: calc(100vh - var(--header-h));
+      overflow-y: auto;
+    }
+
+    .editor-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 0.8rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .badge-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 99px;
+      background-color: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    /* GRID 9 JENIS INFOGRAFIS */
+    .type-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .type-card-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 5px;
+      padding: 10px 6px;
+      min-height: 66px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background-color: var(--bg-surface-soft);
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .type-card-btn:hover {
+      border-color: var(--primary);
+      background-color: var(--bg-surface);
+      transform: translateY(-1px);
+    }
+
+    .type-card-btn.active {
+      background-color: var(--primary-soft);
+      border-color: var(--primary);
+      box-shadow: 0 0 0 1.5px var(--primary);
+      color: var(--primary);
+    }
+
+    .type-card-btn .t-ico {
+      font-size: 1.25rem;
+      line-height: 1;
+    }
+
+    .type-card-btn .t-lbl {
+      font-size: 0.74rem;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    /* PANDUAN MINI EDUKASI */
+    .edu-guide {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: linear-gradient(to right, var(--primary-soft), transparent);
+      border-left: 3px solid var(--primary);
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .edu-guide-title {
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 4px;
+      font-size: 0.81rem;
+    }
+
+    .edu-guide ul {
+      margin: 6px 0 0 16px;
+      padding: 0;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    /* FORM CONTROLS */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 11px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field.span-2 {
+      grid-column: 1 / -1;
+    }
+
+    .field label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .input-control {
+      width: 100%;
+      min-height: 40px;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background-color: var(--bg-input);
+      color: var(--text-main);
+      font-size: 0.86rem;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .input-control:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+    }
+
+    textarea.input-control {
+      min-height: 64px;
+      resize: vertical;
+    }
+
+    /* PALET WARNA 60-30-10 */
+    .palette-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .palette-card {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background-color: var(--bg-surface-soft);
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s ease;
+      min-width: 0;
+    }
+
+    .palette-card:hover {
+      border-color: var(--border-strong);
+      background-color: var(--bg-surface);
+      transform: translateY(-1px);
+    }
+
+    .palette-card.active {
+      border-color: var(--primary);
+      background-color: var(--primary-soft);
+      box-shadow: 0 0 0 1.5px var(--primary);
+    }
+
+    .palette-dots {
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .palette-dot {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      border: 1.5px solid #ffffff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+    }
+
+    .palette-dot + .palette-dot {
+      margin-left: -4px;
+    }
+
+    .palette-meta {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .palette-title {
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.2;
+    }
+
+    .palette-tag {
+      font-size: 0.65rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 2px;
+      line-height: 1.2;
+    }
+
+    /* DAFTAR ITEM DINAMIS */
+    .items-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .item-box {
+      background-color: var(--bg-surface-soft);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .item-box-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 7px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .item-num {
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 2px 9px;
+      border-radius: 99px;
+    }
+
+    .item-actions {
+      display: flex;
+      gap: 5px;
+    }
+
+    .mini-icon-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
+      border: 1px solid var(--border-subtle);
+      background-color: var(--bg-surface);
+      color: var(--text-secondary);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      font-size: 0.82rem;
+      transition: all 0.14s ease;
+    }
+
+    .mini-icon-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .mini-icon-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .mini-icon-btn.danger:hover {
+      border-color: var(--danger);
+      color: var(--danger);
+      background-color: rgba(220, 38, 38, 0.08);
+    }
+
+    /* ==========================================================================
+       5. PANEL KANVAS PRATINJAU & FLOATING PILL TOOLBAR
+       ========================================================================== */
+    .preview-stage-wrap {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background-color: var(--bg-app);
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(37, 99, 235, 0.06) 0%, transparent 45%),
+        radial-gradient(circle at 85% 85%, rgba(14, 165, 233, 0.06) 0%, transparent 45%),
+        radial-gradient(var(--border-strong) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 22px 22px;
+      min-height: calc(100vh - var(--header-h));
+      overflow-x: hidden;
+    }
+
+    /* Floating Pill Toolbar Mengambang */
+    .floating-toolbar {
+      position: sticky;
+      top: 14px;
+      z-index: 40;
+      margin-top: 14px;
+      padding: 6px 10px;
+      border-radius: 99px;
+      background-color: var(--bg-glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-md);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .pill-group {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .pill-divider {
+      width: 1px;
+      height: 20px;
+      background-color: var(--border-strong);
+      margin: 0 4px;
+    }
+
+    .zoom-pill {
+      height: 30px;
+      padding: 0 11px;
+      border-radius: 99px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .zoom-pill:hover {
+      background-color: var(--bg-surface-soft);
+      color: var(--text-main);
+    }
+
+    .zoom-pill.active {
+      background-color: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.3);
+    }
+
+    .action-pill {
+      height: 30px;
+      padding: 0 12px;
+      border-radius: 99px;
+      border: 1px solid var(--border-subtle);
+      background-color: var(--bg-surface);
+      color: var(--text-main);
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+    }
+
+    .action-pill:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .canvas-viewport {
+      width: 100%;
+      flex: 1;
+      padding: 22px 16px 44px 16px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      overflow-x: auto;
+    }
+
+    .poster-scale-box {
+      position: relative;
+      transform-origin: top left;
+      transition: width 0.18s ease, height 0.18s ease;
+    }
+
+    .poster-scale-inner {
+      transform-origin: top left;
+      transition: transform 0.18s ease;
+    }
+
+    /* ==========================================================================
+       6. DESAIN KARYA POSTER INFOGRAFIS (SWISS EDITORIAL GRAPHIC DESIGN)
+       ========================================================================== */
+    .poster-artboard {
+      width: 720px;
+      min-height: 900px;
+      background-color: var(--p-bg, #ffffff);
+      color: var(--p-text, #0f172a);
+      box-shadow: var(--shadow-poster);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(15, 23, 42, 0.06);
+    }
+
+    /* Ukuran Kertas Cetak Standar (Proporsi Akurat 96 DPI) */
+    .poster-artboard.paper-a5 { width: 560px; min-height: 794px; }
+    .poster-artboard.paper-b5 { width: 665px; min-height: 945px; }
+    .poster-artboard.paper-a4 { width: 794px; min-height: 1123px; }
+    .poster-artboard.paper-folio { width: 813px; min-height: 1247px; }
+    .poster-artboard.paper-legal { width: 816px; min-height: 1346px; }
+
+    /* Rasio Digital & Media Sosial */
+    .poster-artboard.ratio-4-5 { width: 600px; min-height: 750px; }
+    .poster-artboard.ratio-9-16 { width: 540px; min-height: 960px; }
+    .poster-artboard.ratio-1-1 { width: 680px; min-height: 680px; }
+    .poster-artboard.ratio-16-9 { width: 860px; min-height: 484px; }
+
+    /* Penyesuaian Tipografi & Padding Ringkas Khusus Kertas A5 & Story 9:16 */
+    .poster-artboard.paper-a5 .poster-hero,
+    .poster-artboard.ratio-9-16 .poster-hero {
+      padding: 26px 28px 24px 28px;
+    }
+    .poster-artboard.paper-a5 .poster-heading,
+    .poster-artboard.ratio-9-16 .poster-heading {
+      font-size: 1.62rem;
+    }
+    .poster-artboard.paper-a5 .poster-content,
+    .poster-artboard.ratio-9-16 .poster-content {
+      padding: 22px 28px;
+      gap: 15px;
+    }
+    .poster-artboard.paper-a5 .poster-footer,
+    .poster-artboard.ratio-9-16 .poster-footer {
+      padding: 14px 28px;
+    }
+
+    /* Dekorasi Geometris Halus Poster */
+    .poster-hero {
+      background: linear-gradient(135deg, var(--p-primary) 0%, var(--p-secondary) 100%);
+      color: #ffffff;
+      padding: 34px 38px 30px 38px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .poster-hero-ring-1 {
+      position: absolute;
+      right: -45px;
+      top: -45px;
+      width: 210px;
+      height: 210px;
+      border-radius: 50%;
+      border: 28px solid rgba(255, 255, 255, 0.08);
+      pointer-events: none;
+    }
+
+    .poster-hero-ring-2 {
+      position: absolute;
+      right: 45px;
+      bottom: -65px;
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.07);
+      pointer-events: none;
+    }
+
+    .poster-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 13px;
+      border-radius: 99px;
+      background-color: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    .poster-badge-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: var(--p-accent);
+    }
+
+    .poster-heading {
+      margin: 0 0 10px 0;
+      font-size: 1.95rem;
+      font-weight: 900;
+      line-height: 1.15;
+      letter-spacing: -0.025em;
+      position: relative;
+      z-index: 1;
+    }
+
+    .poster-lead {
+      margin: 0;
+      font-size: 0.96rem;
+      line-height: 1.5;
+      opacity: 0.92;
+      max-width: 92%;
+      position: relative;
+      z-index: 1;
+    }
+
+    .poster-accent-bar {
+      height: 5px;
+      width: 100%;
+      background: linear-gradient(90deg, var(--p-accent) 0%, var(--p-secondary) 100%);
+    }
+
+    /* Badan Konten Poster */
+    .poster-content {
+      padding: 28px 38px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      position: relative;
+    }
+
+    /* Komponen Visual di dalam Poster */
+    .p-kpi-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .p-kpi-box {
+      background-color: var(--p-surface);
+      border: 1px solid var(--p-border);
+      border-top: 4px solid var(--p-primary);
+      border-radius: 14px;
+      padding: 16px 14px;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.03);
+    }
+
+    .p-kpi-icon {
+      font-size: 1.45rem;
+      margin-bottom: 4px;
+    }
+
+    .p-kpi-num {
+      font-size: 1.65rem;
+      font-weight: 900;
+      color: var(--p-primary);
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+    }
+
+    .p-kpi-title {
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--p-text);
+      margin-top: 5px;
+    }
+
+    .p-kpi-desc {
+      font-size: 0.73rem;
+      color: var(--p-muted);
+      margin-top: 3px;
+    }
+
+    .p-chart-panel {
+      background-color: var(--p-surface);
+      border: 1px solid var(--p-border);
+      border-radius: 16px;
+      padding: 18px 20px;
+    }
+
+    .p-chart-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--p-text);
+    }
+
+    .p-callout {
+      background-color: var(--p-accent-soft);
+      border-left: 5px solid var(--p-accent);
+      border-radius: 12px;
+      padding: 14px 18px;
+      font-size: 0.85rem;
+      line-height: 1.48;
+      color: var(--p-text);
+    }
+
+    /* Edukasi & Profil Grid */
+    .p-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .p-info-card {
+      background-color: var(--p-surface);
+      border: 1px solid var(--p-border);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      gap: 13px;
+      align-items: flex-start;
+    }
+
+    .p-info-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--p-primary), var(--p-secondary));
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      font-size: 1.2rem;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+
+    /* Proses / Alur Kerja */
+    .p-step-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .p-step-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background-color: var(--p-surface);
+      border: 1px solid var(--p-border);
+      border-radius: 14px;
+      padding: 13px 16px;
+    }
+
+    .p-step-num {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background-color: var(--p-primary);
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      line-height: 1.05;
+      flex-shrink: 0;
+    }
+
+    .p-pill-tag {
+      padding: 4px 10px;
+      border-radius: 99px;
+      background-color: var(--p-accent-soft);
+      color: var(--p-text);
+      font-size: 0.73rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    /* Linimasa / Timeline */
+    .p-timeline {
+      position: relative;
+      padding-left: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .p-timeline::before {
+      content: "";
+      position: absolute;
+      left: 9px;
+      top: 8px;
+      bottom: 8px;
+      width: 3px;
+      border-radius: 99px;
+      background: linear-gradient(180deg, var(--p-primary), var(--p-accent));
+    }
+
+    .p-tl-item {
+      position: relative;
+      background-color: var(--p-surface);
+      border: 1px solid var(--p-border);
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+
+    .p-tl-item::before {
+      content: "";
+      position: absolute;
+      left: -24px;
+      top: 18px;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background-color: var(--p-accent);
+      border: 3px solid var(--p-bg);
+      box-shadow: 0 0 0 2px var(--p-primary);
+    }
+
+    /* Perbandingan A vs B */
+    .p-vs-head {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .p-vs-col {
+      padding: 12px 16px;
+      border-radius: 12px;
+      color: #ffffff;
+      font-weight: 900;
+      font-size: 0.95rem;
+      text-align: center;
+    }
+
+    .p-vs-circle {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background-color: var(--p-accent);
+      color: #0f172a;
+      font-weight: 900;
+      font-size: 0.8rem;
+      display: grid;
+      place-items: center;
+    }
+
+    .p-vs-row {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 12px;
+      background-color: var(--p-surface);
+      border: 1px solid var(--p-border);
+      border-radius: 12px;
+      padding: 12px 15px;
+      font-size: 0.82rem;
+    }
+
+    .p-vs-mid {
+      padding: 4px 10px;
+      border-radius: 99px;
+      background-color: var(--p-bg);
+      border: 1px solid var(--p-border);
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--p-primary);
+      text-align: center;
+    }
+
+    /* Checklist */
+    .p-check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 13px;
+      background-color: var(--p-surface);
+      border: 1px solid var(--p-border);
+      border-radius: 14px;
+      padding: 13px 16px;
+    }
+
+    .p-check-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background-color: var(--p-primary);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+
+    /* Geografis */
+    .p-geo-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 13px;
+    }
+
+    .p-geo-card {
+      background-color: var(--p-surface);
+      border: 1px solid var(--p-border);
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+
+    .p-geo-track {
+      height: 8px;
+      border-radius: 99px;
+      background-color: var(--p-border);
+      overflow: hidden;
+      margin-top: 9px;
+    }
+
+    .p-geo-fill {
+      height: 100%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, var(--p-primary), var(--p-accent));
+    }
+
+    /* Piramida Hierarki */
+    .p-pyramid {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .p-tier {
+      color: #ffffff;
+      border-radius: 12px;
+      padding: 12px 18px;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+    }
+
+    /* Profil Hero */
+    .p-profile-banner {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      background-color: var(--p-surface);
+      border: 1px solid var(--p-border);
+      border-left: 5px solid var(--p-primary);
+      border-radius: 16px;
+      padding: 18px;
+    }
+
+    .p-profile-ico {
+      width: 58px;
+      height: 58px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, var(--p-primary), var(--p-secondary));
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      font-size: 1.7rem;
+      flex-shrink: 0;
+    }
+
+    /* Footer Poster */
+    .poster-footer {
+      background-color: var(--p-surface);
+      border-top: 1px solid var(--p-border);
+      padding: 16px 38px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      font-size: 0.76rem;
+      color: var(--p-muted);
+    }
+
+    .poster-source {
+      font-weight: 800;
+      color: var(--p-primary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Toast Notification */
+    .toast-stack {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 300;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast-item {
+      background-color: #0f172a;
+      color: #ffffff;
+      padding: 11px 16px;
+      border-radius: 12px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.25);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      animation: toastSlide 0.22s ease;
+    }
+
+    @keyframes toastSlide {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ==========================================================================
+       7. RESPONSIVE BREAKPOINTS (MOBILE-FIRST & TABLET <= 960px)
+       ========================================================================== */
+    @media (max-width: 960px) {
+      .mobile-segmented-wrap {
+        display: block;
+      }
+
+      .workspace {
+        grid-template-columns: 1fr;
+        min-height: calc(100vh - var(--header-h) - 60px);
+      }
+
+      .editor-sidebar {
+        height: auto;
+        overflow-y: visible;
+        border-right: none;
+        padding: 16px;
+      }
+
+      .preview-stage-wrap {
+        min-height: calc(100vh - var(--header-h) - 60px);
+      }
+
+      .workspace[data-view="editor"] .preview-stage-wrap {
+        display: none;
+      }
+
+      .workspace[data-view="preview"] .editor-sidebar {
+        display: none;
+      }
+
+      .canvas-viewport {
+        padding: 16px 12px 36px 12px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      :root {
+        --header-h: 58px;
+      }
+
+      .app-header {
+        padding: 0 12px;
+        gap: 6px;
+      }
+
+      .brand-icon {
+        width: 34px;
+        height: 34px;
+        border-radius: 9px;
+      }
+
+      .brand-title {
+        font-size: 0.94rem;
+      }
+
+      .brand-subtitle {
+        display: none;
+      }
+
+      .header-controls {
+        gap: 5px;
+      }
+
+      .btn {
+        height: 36px;
+        padding: 0 10px;
+        font-size: 0.78rem;
+      }
+
+      .desktop-only-label {
+        display: none;
+      }
+
+      .preset-dropdown {
+        height: 36px;
+        max-width: 112px;
+        padding: 0 8px;
+        font-size: 0.76rem;
+      }
+
+      /* Cegah auto-zoom pada iOS/Android saat fokus input */
+      .input-control, input, select, textarea {
+        font-size: 16px !important;
+      }
+
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      /* Carousel horizontal mulus untuk 9 jenis infografis */
+      .type-grid {
+        display: flex;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        -webkit-overflow-scrolling: touch;
+        padding-bottom: 6px;
+        gap: 8px;
+      }
+
+      .type-card-btn {
+        flex: 0 0 106px;
+        scroll-snap-align: start;
+      }
+
+      .palette-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .floating-toolbar {
+        border-radius: 16px;
+        margin: 10px 12px 0 12px;
+        padding: 6px 8px;
+      }
+
+      .pill-divider {
+        display: none;
+      }
+    }
+
+    /* ==========================================================================
+       8. PRINT STYLES (@media print HANYA MENCETAK POSTER INFOGRAFIS)
+       ========================================================================== */
+    @media print {
+      body * {
+        visibility: hidden !important;
+      }
+      .poster-artboard, .poster-artboard * {
+        visibility: visible !important;
+      }
+      .poster-artboard {
+        position: fixed !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        box-shadow: none !important;
+        border: none !important;
+        margin: 0 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       HEADER STICKY GLASSMORPHISM (1 BARIS RAPI)
+       ======================================================================== -->
+  <header class="app-header" id="appHeader">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+          <path d="M8 16v-5"></path>
+          <path d="M12 16V8"></path>
+          <path d="M16 16v-3"></path>
+        </svg>
+      </div>
+      <div class="brand-title-wrap">
+        <h1 class="brand-title">Studio Infografis</h1>
+        <p class="brand-subtitle">Visual Data Editorial &amp; Publikasi Modern</p>
+      </div>
+    </div>
+
+    <div class="header-controls">
+      <select id="presetSelect" class="preset-dropdown" aria-label="Pilih Contoh Preset" title="Isi Contoh Data Siap Pakai">
+        <option value="">✨ Contoh Data...</option>
+        <option value="statistik">📊 Statistik Makro</option>
+        <option value="edukasi">💡 Informasi &amp; Edukasi</option>
+        <option value="proses">⚙️ Proses &amp; Alur Kerja</option>
+        <option value="linimasa">⏳ Linimasa Program</option>
+        <option value="perbandingan">⚖️ Perbandingan A vs B</option>
+        <option value="daftar">✅ Daftar / Checklist</option>
+        <option value="geografis">🗺️ Geografis Wilayah</option>
+        <option value="hierarki">🔺 Hierarki / Piramida</option>
+        <option value="profil">👤 Resume / Profil</option>
+      </select>
+
+      <button type="button" id="btnTheme" class="btn" title="Mode Gelap / Terang" aria-label="Ubah Tema">
+        <span id="themeIco">🌙</span>
+        <span id="themeTxt" class="desktop-only-label">Gelap</span>
+      </button>
+
+      <button type="button" id="btnReset" class="btn btn-ghost-danger" title="Reset ke Awal" aria-label="Reset Data">
+        <span>↺</span>
+        <span class="desktop-only-label">Reset</span>
+      </button>
+
+      <button type="button" id="btnExportPNG" class="btn btn-success" title="Unduh Gambar PNG HD" aria-label="Unduh PNG">
+        <span>⬇</span>
+        <span><span class="desktop-only-label">Unduh </span>PNG</span>
+      </button>
+
+      <button type="button" id="btnPrintPDF" class="btn btn-primary" title="Cetak atau Simpan PDF" aria-label="Cetak PDF">
+        <span>🖨️</span>
+        <span class="desktop-only-label">Cetak PDF</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- STICKY FLOATING SEGMENTED CONTROL KHUSUS PONSEL / TABLET -->
+  <div class="mobile-segmented-wrap" id="mobileSegWrap">
+    <div class="segmented-pill" role="tablist" aria-label="Mode Tampilan Ponsel">
+      <button type="button" class="seg-btn active" id="segEditBtn" data-view="editor" role="tab" aria-selected="true">
+        ✏️ Edit Data
+      </button>
+      <button type="button" class="seg-btn" id="segPreviewBtn" data-view="preview" role="tab" aria-selected="false">
+        👁️ Pratinjau Poster
+      </button>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       WORKSPACE UTAMA (EDITOR KIRI 440px + KANVAS PRATINJAU KANAN)
+       ======================================================================== -->
+  <main class="workspace" id="workspace" data-view="editor">
+
+    <!-- PANEL KIRI: EDITOR INTERAKTIF -->
+    <aside class="editor-sidebar" aria-label="Editor Konfigurasi Infografis">
+
+      <!-- KARTU 1: PILIH 9 JENIS INFOGRAFIS -->
+      <section class="editor-card">
+        <div class="card-header">
+          <h2 class="card-title">1. Jenis Infografis</h2>
+          <span class="badge-pill" id="badgeTypeName">Statistik</span>
+        </div>
+        <div class="type-grid" id="typeGrid"></div>
+        <div class="edu-guide" id="eduGuideBox"></div>
+      </section>
+
+      <!-- KARTU 2: IDENTITAS, RASIO & PALET WARNA -->
+      <section class="editor-card">
+        <div class="card-header">
+          <h2 class="card-title">2. Identitas, Rasio &amp; Warna</h2>
+          <span class="badge-pill">60-30-10</span>
+        </div>
+
+        <div class="form-grid">
+          <div class="field span-2">
+            <label for="fTitle">Judul Utama Poster</label>
+            <input type="text" id="fTitle" class="input-control" placeholder="Judul utama infografis..." />
+          </div>
+
+          <div class="field span-2">
+            <label for="fSubtitle">Subjudul / Pengantar Singkat</label>
+            <textarea id="fSubtitle" class="input-control" rows="2" placeholder="Ringkasan konteks data..."></textarea>
+          </div>
+
+          <div class="field">
+            <label for="fKicker">Badge Kategori / Edisi</label>
+            <input type="text" id="fKicker" class="input-control" placeholder="LAPORAN 2026" />
+          </div>
+
+          <div class="field">
+            <label for="fOrg">Instansi / Pembuat</label>
+            <input type="text" id="fOrg" class="input-control" placeholder="Nama Instansi" />
+          </div>
+
+          <div class="field">
+            <label for="fSource">Sumber Data Resmi</label>
+            <input type="text" id="fSource" class="input-control" placeholder="BPS / Kementerian, 2026" />
+          </div>
+
+          <div class="field span-2">
+            <label for="fRatio">Ukuran Kertas &amp; Rasio Kanvas</label>
+            <select id="fRatio" class="input-control">
+              <optgroup label="📄 Ukuran Kertas Cetak Standar">
+                <option value="paper-a5">A5 (148 × 210 mm — 560×794 px)</option>
+                <option value="paper-b5">B5 (176 × 250 mm — 665×945 px)</option>
+                <option value="paper-a4" selected>A4 (210 × 297 mm — 794×1123 px)</option>
+                <option value="paper-folio">Folio / F4 (215 × 330 mm — 813×1247 px)</option>
+                <option value="paper-legal">Legal (216 × 356 mm — 816×1346 px)</option>
+              </optgroup>
+              <optgroup label="📱 Rasio Digital &amp; Media Sosial">
+                <option value="ratio-4-5">Instagram Feed (4:5 — 600×750 px)</option>
+                <option value="ratio-9-16">Instagram Story / Reel (9:16 — 540×960 px)</option>
+                <option value="ratio-1-1">Persegi / Square (1:1 — 680×680 px)</option>
+                <option value="ratio-16-9">Presentasi Slide (16:9 — 860×484 px)</option>
+              </optgroup>
+            </select>
+          </div>
+
+          <div class="field span-2">
+            <label for="fFooterNote">Catatan Kaki / Tautan</label>
+            <input type="text" id="fFooterNote" class="input-control" placeholder="Catatan kaki publikasi..." />
+          </div>
+
+          <div class="field span-2">
+            <label for="fInsight" id="lblInsight">Sorotan Insight / Kesimpulan</label>
+            <textarea id="fInsight" class="input-control" rows="2" placeholder="Kesimpulan atau tips utama..."></textarea>
+          </div>
+
+          <!-- Kolom Perbandingan A vs B -->
+          <div class="field" id="wrapOptA" style="display:none;">
+            <label for="fOptA">Label Kolom A (Kiri)</label>
+            <input type="text" id="fOptA" class="input-control" />
+          </div>
+          <div class="field" id="wrapOptB" style="display:none;">
+            <label for="fOptB">Label Kolom B (Kanan)</label>
+            <input type="text" id="fOptB" class="input-control" />
+          </div>
+
+          <!-- Model Grafik Statistik -->
+          <div class="field span-2" id="wrapChartMode">
+            <label for="fChartMode">Visualisasi Grafik Statistik</label>
+            <select id="fChartMode" class="input-control">
+              <option value="both">Kombinasi Grafik Batang + Proporsi Donat</option>
+              <option value="bar">Grafik Batang Horizontal</option>
+              <option value="donut">Grafik Donat &amp; Persentase</option>
+            </select>
+          </div>
+
+          <div class="field span-2">
+            <label>Tema Palet Warna Kurasi Desainer (12 Pilihan)</label>
+            <div class="palette-grid" id="paletteGrid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- KARTU 3: DAFTAR ITEM DATA DINAMIS -->
+      <section class="editor-card">
+        <div class="card-header">
+          <h2 class="card-title">3. Poin Data Visual</h2>
+          <button type="button" id="btnAddRow" class="btn btn-primary" style="height:30px; padding:0 11px; font-size:0.75rem;">
+            + Tambah Poin
+          </button>
+        </div>
+        <div class="items-stack" id="itemsStack"></div>
+      </section>
+    </aside>
+
+    <!-- PANEL KANAN: KANVAS PRATINJAU & FLOATING TOOLBAR -->
+    <section class="preview-stage-wrap" aria-label="Area Pratinjau Poster">
+      <div class="floating-toolbar" role="toolbar" aria-label="Kontrol Pratinjau Kanvas">
+        <span class="badge-pill" id="activePaperBadge" title="Ukuran Kertas / Kanvas Aktif">📄 A4 • 210×297 mm</span>
+        <div class="pill-divider"></div>
+        <div class="pill-group">
+          <button type="button" class="zoom-pill active" data-zoom="auto">📱 Fit Layar</button>
+          <button type="button" class="zoom-pill" data-zoom="0.7">70%</button>
+          <button type="button" class="zoom-pill" data-zoom="0.85">85%</button>
+          <button type="button" class="zoom-pill" data-zoom="1">100%</button>
+        </div>
+        <div class="pill-divider"></div>
+        <div class="pill-group">
+          <button type="button" class="action-pill" id="btnCopyText">📋 Salin Teks</button>
+          <button type="button" class="action-pill" id="btnSaveLocal">💾 Simpan Draf</button>
+        </div>
+      </div>
+
+      <div class="canvas-viewport" id="canvasViewport">
+        <div class="poster-scale-box" id="posterScaleBox">
+          <div class="poster-scale-inner" id="posterScaleInner">
+            <article id="posterArtboard" class="poster-artboard ratio-4-5"></article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- TOAST FEEDBACK -->
+  <div class="toast-stack" id="toastStack"></div>
+
+  <!-- ========================================================================
+       JAVASCRIPT ENGINE (STATE, SVG GENERATOR, CANVAS 2X RETINA PNG EXPORT)
+       ======================================================================== -->
+  <script>
+    (function () {
+      "use strict";
+
+      /* ----------------------------------------------------------------------
+         1. DEFINISI 9 JENIS INFOGRAFIS LENGKAP + PANDUAN EDUKASI & LABEL DINAMIS
+         ---------------------------------------------------------------------- */
+      const TYPES = [
+        {
+          id: "statistik",
+          name: "Statistik",
+          icon: "📊",
+          when: "Ideal untuk menyajikan angka survei, pertumbuhan ekonomi, KPI kinerja, dan proporsi data kuantitatif.",
+          tips: [
+            "Gunakan maksimal 3 kartu KPI utama agar pembaca langsung menangkap angka kunci.",
+            "Sertakan satuan yang jelas (%, Juta, Poin) pada setiap nilai."
+          ],
+          labels: {
+            value: "Angka / Nilai Utama",
+            title: "Nama Indikator",
+            desc: "Keterangan / Tren Data",
+            insight: "Sorotan Insight / Kesimpulan Data"
+          }
+        },
+        {
+          id: "edukasi",
+          name: "Informasi & Edukasi",
+          icon: "💡",
+          when: "Cocok untuk poster kampanye publik, ringkasan materi, tips praktis, dan panduan pengetahuan umum.",
+          tips: [
+            "Gunakan kalimat aktif dan poin singkat yang mudah dipindai mata.",
+            "Kelompokkan informasi ke dalam 4–6 kartu terstruktur."
+          ],
+          labels: {
+            value: "Label Poin / Kategori",
+            title: "Judul Konsep / Materi",
+            desc: "Penjelasan Singkat",
+            insight: "Tips Penting / Pesan Kunci"
+          }
+        },
+        {
+          id: "proses",
+          name: "Proses & Alur",
+          icon: "⚙️",
+          when: "Digunakan untuk menjelaskan SOP layanan publik, alur pendaftaran, tahapan kerja, atau tutorial bertahap.",
+          tips: [
+            "Urutkan tahapan secara kronologis dari awal hingga hasil akhir.",
+            "Cantumkan estimasi waktu atau syarat pada kolom durasi."
+          ],
+          labels: {
+            value: "Estimasi Waktu / Status",
+            title: "Nama Tahapan",
+            desc: "Deskripsi Aktivitas",
+            insight: "Catatan Layanan / Total Durasi"
+          }
+        },
+        {
+          id: "linimasa",
+          name: "Linimasa",
+          icon: "⏳",
+          when: "Tepat untuk peta jalan (roadmap) proyek, sejarah perkembangan, jadwal program, atau tonggak capaian.",
+          tips: [
+            "Tulis tahun, bulan, atau kuartal secara konsisten pada setiap titik.",
+            "Fokus pada pencapaian utama di setiap periode waktu."
+          ],
+          labels: {
+            value: "Tahun / Periode",
+            title: "Tonggak Capaian (Milestone)",
+            desc: "Rincian Perkembangan",
+            insight: "Target Jangka Panjang / Visi"
+          }
+        },
+        {
+          id: "perbandingan",
+          name: "Perbandingan",
+          icon: "⚖️",
+          when: "Efektif untuk membandingkan dua metode, produk, kebijakan, atau kondisi sebelum dan sesudah transformasi.",
+          tips: [
+            "Pastikan parameter pembanding di tengah sejajar dan adil.",
+            "Soroti keunggulan utama pada kesimpulan bawah."
+          ],
+          labels: {
+            value: "Aspek Pembanding",
+            title: "Kondisi Kolom A (Kiri)",
+            desc: "Kondisi Kolom B (Kanan)",
+            insight: "Kesimpulan Perbandingan"
+          }
+        },
+        {
+          id: "daftar",
+          name: "Daftar / Checklist",
+          icon: "✅",
+          when: "Sangat membantu untuk daftar periksa keselamatan, syarat dokumen, rekomendasi kebiasaan baik, atau panduan cepat.",
+          tips: [
+            "Gunakan label prioritas seperti WAJIB, PENTING, atau OPSIONAL.",
+            "Awali setiap judul dengan kata kerja tindakan yang jelas."
+          ],
+          labels: {
+            value: "Status / Prioritas",
+            title: "Item Periksa / Tindakan",
+            desc: "Detail Pemeriksaan",
+            insight: "Ringkasan Manfaat Checklist"
+          }
+        },
+        {
+          id: "geografis",
+          name: "Geografis",
+          icon: "🗺️",
+          when: "Menampilkan pemeringkatan daerah, sebaran indeks provinsi/kota, demografi wilayah, atau cakupan layanan.",
+          tips: [
+            "Urutkan wilayah dari skor tertinggi ke terendah agar mudah dibandingkan.",
+            "Gunakan angka skor atau persentase agar bilah progres akurat."
+          ],
+          labels: {
+            value: "Skor / Angka Capaian",
+            title: "Nama Wilayah / Provinsi",
+            desc: "Predikat / Keterangan",
+            insight: "Sorotan Wilayah Unggulan"
+          }
+        },
+        {
+          id: "hierarki",
+          name: "Hierarki / Piramida",
+          icon: "🔺",
+          when: "Menggambarkan tingkatan prioritas, struktur kebutuhan, alokasi anggaran bertingkat, atau piramida strategi.",
+          tips: [
+            "Tempatkan tingkatan puncak (paling spesifik) pada poin pertama dan fondasi dasar di poin terakhir.",
+            "Sertakan persentase porsi pada setiap level piramida."
+          ],
+          labels: {
+            value: "Level / Porsi (%)",
+            title: "Nama Tingkatan",
+            desc: "Penjelasan Tingkatan",
+            insight: "Prinsip Utama Hierarki"
+          }
+        },
+        {
+          id: "profil",
+          name: "Resume / Profil",
+          icon: "👤",
+          when: "Cocok untuk profil ringkas instansi, portofolio unit kerja, biodata narasumber, atau ikhtisar pencapaian lembaga.",
+          tips: [
+            "Tampilkan metrik pencapaian utama seperti jumlah mitra, inovasi, atau penghargaan.",
+            "Gunakan ringkasan visi yang singkat dan berwibawa."
+          ],
+          labels: {
+            value: "Angka / Sorotan Utama",
+            title: "Bidang Keahlian / Capaian",
+            desc: "Uraian Singkat",
+            insight: "Visi / Ringkasan Profil"
+          }
+        }
+      ];
+
+      /* ----------------------------------------------------------------------
+         2. 12 PALET WARNA KURASI DESAINER (ATURAN 60-30-10)
+         ---------------------------------------------------------------------- */
+      const PALETTES = [
+        {
+          id: "nusantara-biru",
+          name: "Nusantara Biru",
+          tag: "Korporat & Pemerintahan",
+          bg: "#ffffff",
+          surface: "#f0f6fc",
+          border: "#c7dff5",
+          primary: "#0F294A",
+          secondary: "#1D5D9B",
+          accent: "#F4A261",
+          accentSoft: "#fef3c7",
+          text: "#0F294A",
+          muted: "#475569"
+        },
+        {
+          id: "zamrud-katulistiwa",
+          name: "Zamrud Katulistiwa",
+          tag: "Lingkungan & Pembangunan",
+          bg: "#ffffff",
+          surface: "#f0fdf4",
+          border: "#bbf7d0",
+          primary: "#064E3B",
+          secondary: "#059669",
+          accent: "#F59E0B",
+          accentSoft: "#fef3c7",
+          text: "#064E3B",
+          muted: "#374151"
+        },
+        {
+          id: "terakota-senja",
+          name: "Terakota Senja",
+          tag: "Budaya & Ekonomi Kreatif",
+          bg: "#fffcf9",
+          surface: "#fff1e6",
+          border: "#fed7aa",
+          primary: "#7C2D12",
+          secondary: "#C2410C",
+          accent: "#0284C7",
+          accentSoft: "#e0f2fe",
+          text: "#1c1917",
+          muted: "#57534e"
+        },
+        {
+          id: "indigo-modern",
+          name: "Indigo Modern",
+          tag: "Teknologi & Inovasi",
+          bg: "#ffffff",
+          surface: "#eef2ff",
+          border: "#c7d2fe",
+          primary: "#1E1B4B",
+          secondary: "#4338CA",
+          accent: "#10B981",
+          accentSoft: "#d1fae5",
+          text: "#1E1B4B",
+          muted: "#475569"
+        },
+        {
+          id: "samudra-teal",
+          name: "Samudra Teal",
+          tag: "Kesehatan & Layanan Publik",
+          bg: "#ffffff",
+          surface: "#f0fdfa",
+          border: "#99f6e4",
+          primary: "#134E4A",
+          secondary: "#0D9488",
+          accent: "#F97316",
+          accentSoft: "#ffedd5",
+          text: "#134E4A",
+          muted: "#475569"
+        },
+        {
+          id: "royal-plum",
+          name: "Royal Plum",
+          tag: "Pendidikan & Literasi",
+          bg: "#ffffff",
+          surface: "#faf5ff",
+          border: "#e9d5ff",
+          primary: "#3B0764",
+          secondary: "#7E22CE",
+          accent: "#EAB308",
+          accentSoft: "#fef9c3",
+          text: "#2e1065",
+          muted: "#581c87"
+        },
+        {
+          id: "grafit-minimalis",
+          name: "Grafit Minimalis",
+          tag: "Editorial & Laporan Eksekutif",
+          bg: "#ffffff",
+          surface: "#f4f4f5",
+          border: "#d4d4d8",
+          primary: "#18181B",
+          secondary: "#3F3F46",
+          accent: "#E11D48",
+          accentSoft: "#ffe4e6",
+          text: "#09090b",
+          muted: "#52525b"
+        },
+        {
+          id: "maritim-sian",
+          name: "Maritim Sian",
+          tag: "Kelautan & Logistik",
+          bg: "#ffffff",
+          surface: "#f0f9ff",
+          border: "#bae6fd",
+          primary: "#0C4A6E",
+          secondary: "#0284C7",
+          accent: "#FACC15",
+          accentSoft: "#fef9c3",
+          text: "#0C4A6E",
+          muted: "#334155"
+        },
+        {
+          id: "soga-klasik",
+          name: "Soga Klasik",
+          tag: "Batik & Warisan Budaya",
+          bg: "#fffdf9",
+          surface: "#fef3c7",
+          border: "#fde68a",
+          primary: "#451A03",
+          secondary: "#92400E",
+          accent: "#0D9488",
+          accentSoft: "#ccfbf1",
+          text: "#451A03",
+          muted: "#78350f"
+        },
+        {
+          id: "koral-dinamis",
+          name: "Koral Dinamis",
+          tag: "UMKM & Pemasaran",
+          bg: "#ffffff",
+          surface: "#fff1f2",
+          border: "#fecdd3",
+          primary: "#881337",
+          secondary: "#E11D48",
+          accent: "#0EA5E9",
+          accentSoft: "#e0f2fe",
+          text: "#1f2937",
+          muted: "#4b5563"
+        },
+        {
+          id: "zaitun-organik",
+          name: "Zaitun Organik",
+          tag: "Pertanian & Ketahanan Pangan",
+          bg: "#fefff9",
+          surface: "#f7fee7",
+          border: "#d9f99d",
+          primary: "#365314",
+          secondary: "#65A30D",
+          accent: "#EA580C",
+          accentSoft: "#ffedd5",
+          text: "#1a2e05",
+          muted: "#3f6212"
+        },
+        {
+          id: "arktik-slate",
+          name: "Arktik Slate",
+          tag: "Sains Data & Analitik",
+          bg: "#ffffff",
+          surface: "#f8fafc",
+          border: "#cbd5e1",
+          primary: "#0F172A",
+          secondary: "#334155",
+          accent: "#38BDF8",
+          accentSoft: "#e0f2fe",
+          text: "#0F172A",
+          muted: "#475569"
+        }
+      ];
+
+      /* ----------------------------------------------------------------------
+         3. PRESET DATA LENGKAP & KAYA UNTUK SEMUA 9 JENIS INFOGRAFIS
+         ---------------------------------------------------------------------- */
+      const PAPER_SPECS = {
+        "paper-a5": { label: "📄 A5 • 148×210 mm", pageSize: "148mm 210mm", w: 560, h: 794 },
+        "paper-b5": { label: "📄 B5 • 176×250 mm", pageSize: "176mm 250mm", w: 665, h: 945 },
+        "paper-a4": { label: "📄 A4 • 210×297 mm", pageSize: "210mm 297mm", w: 794, h: 1123 },
+        "paper-folio": { label: "📄 Folio/F4 • 215×330 mm", pageSize: "215mm 330mm", w: 813, h: 1247 },
+        "paper-legal": { label: "📄 Legal • 216×356 mm", pageSize: "216mm 356mm", w: 816, h: 1346 },
+        "ratio-4-5": { label: "📱 IG Feed • 4:5", pageSize: "600px 750px", w: 600, h: 750 },
+        "ratio-9-16": { label: "📱 IG Story • 9:16", pageSize: "540px 960px", w: 540, h: 960 },
+        "ratio-1-1": { label: "📱 Square • 1:1", pageSize: "680px 680px", w: 680, h: 680 },
+        "ratio-16-9": { label: "🖥️ Slide • 16:9", pageSize: "860px 484px", w: 860, h: 484 }
+      };
+
+      const PRESETS = {
+        statistik: {
+          type: "statistik",
+          palette: "nusantara-biru",
+          ratio: "paper-a4",
+          kicker: "LAPORAN STATISTIK MAKRO 2026",
+          title: "Akselerasi Ekonomi Digital Indonesia",
+          subtitle: "Pertumbuhan transaksi non-tunai dan adopsi teknologi digital oleh pelaku UMKM nasional sepanjang 2026.",
+          org: "Pusat Kajian Data & Kebijakan Publik",
+          source: "Survei Ekonomi Digital Nasional, 2026",
+          footerNote: "Verifikasi data lengkap di portal statistik resmi.",
+          insight: "Pembayaran QRIS dan perdagangan elektronik menyumbang 68% total pertumbuhan ekonomi digital nasional.",
+          chartMode: "both",
+          optionA: "Konvensional",
+          optionB: "Digital",
+          items: [
+            { icon: "💳", value: "84%", title: "Pembayaran Digital", desc: "Adopsi transaksi non-tunai perkotaan" },
+            { icon: "🏪", value: "27,5 Jt", title: "UMKM Go-Digital", desc: "Naik 18,4% dibanding tahun lalu" },
+            { icon: "🌐", value: "79%", title: "Penetrasi Internet", desc: "Akses jaringan pita lebar aktif" },
+            { icon: "📦", value: "62%", title: "Logistik Terintegrasi", desc: "Pengiriman antar pulau tepat waktu" },
+            { icon: "🛡️", value: "91%", title: "Keamanan Transaksi", desc: "Sertifikasi perlindungan data" }
+          ]
+        },
+        edukasi: {
+          type: "edukasi",
+          palette: "royal-plum",
+          ratio: "paper-a4",
+          kicker: "PANDUAN LITERASI DIGITAL",
+          title: "5 Langkah Cerdas Saring Sebelum Sharing",
+          subtitle: "Lindungi keluarga dan komunitas dari disinformasi serta penipuan digital di ruang siber.",
+          org: "Gerakan Nasional Literasi Digital",
+          source: "Panduan Keamanan Informasi Publik, 2026",
+          footerNote: "Bagikan poster ini untuk mendukung edukasi publik.",
+          insight: "TIPS PENTING: Jangan pernah membagikan kode OTP, PIN, atau mengunduh file APK dari nomor tidak dikenal!",
+          chartMode: "bar",
+          optionA: "Opsi A",
+          optionB: "Opsi B",
+          items: [
+            { icon: "🔍", value: "Langkah 1", title: "Cek Sumber Berita", desc: "Pastikan kabar berasal dari media terverifikasi atau portal resmi pemerintah." },
+            { icon: "📅", value: "Langkah 2", title: "Periksa Tanggal Terbit", desc: "Waspadai berita lama yang didaur ulang seolah peristiwa terkini." },
+            { icon: "🖼️", value: "Langkah 3", title: "Verifikasi Foto & Video", desc: "Gunakan pencarian gambar terbalik untuk memastikan keaslian visual." },
+            { icon: "🧠", value: "Langkah 4", title: "Waspadai Judul Emosional", desc: "Judul provokatif sering kali merupakan umpan klik (clickbait)." }
+          ]
+        },
+        proses: {
+          type: "proses",
+          palette: "samudra-teal",
+          ratio: "paper-a4",
+          kicker: "STANDAR PELAYANAN PUBLIK",
+          title: "Alur Perizinan Berusaha Terpadu Satu Pintu",
+          subtitle: "Proses cepat, transparan, dan bebas pungutan melalui layanan perizinan elektronik.",
+          org: "Dinas Penanaman Modal & PTSP",
+          source: "SOP Pelayanan Terpadu Satu Pintu, 2026",
+          footerNote: "Layanan bantuan tersedia 24 jam via kanal resmi.",
+          insight: "Total estimasi waktu penerbitan izin selesai dalam 1 hari kerja apabila seluruh dokumen lengkap.",
+          chartMode: "bar",
+          optionA: "Opsi A",
+          optionB: "Opsi B",
+          items: [
+            { icon: "📝", value: "15 Menit", title: "Registrasi Akun & Pengisian Data", desc: "Pemohon membuat akun dan mengisi formulir permohonan secara daring." },
+            { icon: "📂", value: "30 Menit", title: "Unggah Dokumen Persyaratan", desc: "Melampirkan identitas, NPWP, dan dokumen teknis sesuai bidang usaha." },
+            { icon: "🔎", value: "2 Jam", title: "Verifikasi Otomatis & Teknis", desc: "Petugas memeriksa kelengkapan dan keabsahan berkas secara digital." },
+            { icon: "✍️", value: "1 Jam", title: "Persetujuan & Tanda Tangan Elektronik", desc: "Pejabat berwenang menerbitkan pengesahan berbasis sertifikat elektronik." },
+            { icon: "📄", value: "Instan", title: "Unduh Sertifikat Izin Resmi", desc: "Dokumen izin ber-QR Code siap dicetak mandiri oleh pemohon." }
+          ]
+        },
+        linimasa: {
+          type: "linimasa",
+          palette: "indigo-modern",
+          ratio: "paper-a4",
+          kicker: "PETA JALAN STRATEGIS",
+          title: "Linimasa Modernisasi Transportasi Publik",
+          subtitle: "Tahapan pengembangan armada ramah lingkungan dan integrasi tiket antarmoda perkotaan.",
+          org: "Otoritas Transportasi Perkotaan",
+          source: "Rencana Induk Transportasi Berkelanjutan, 2026",
+          footerNote: "Komitmen menuju kota rendah emisi karbon.",
+          insight: "Target akhir 2028 seluruh koridor utama telah beroperasi menggunakan 100% armada listrik terintegrasi.",
+          chartMode: "bar",
+          optionA: "Opsi A",
+          optionB: "Opsi B",
+          items: [
+            { icon: "🚉", value: "2023", title: "Integrasi Kartu Pembayaran", desc: "Penyatuan sistem pembayaran elektronik untuk bus kota dan kereta komuter." },
+            { icon: "🚌", value: "2024", title: "Peluncuran 150 Bus Listrik", desc: "Pengoperasian armada bebas emisi di 5 koridor pusat bisnis." },
+            { icon: "📱", value: "2025", title: "Aplikasi Jadwal Real-Time", desc: "Pelacakan posisi armada dan estimasi kedatangan akurat berbasis GPS." },
+            { icon: "🌿", value: "2026", title: "Perluasan Jalur Pengumpan", desc: "Penambahan 24 rute mikrotrans menjangkau kawasan permukiman." }
+          ]
+        },
+        perbandingan: {
+          type: "perbandingan",
+          palette: "terakota-senja",
+          ratio: "paper-a4",
+          kicker: "ANALISIS PERBANDINGAN",
+          title: "Arsip Manual vs Sistem Arsip Digital",
+          subtitle: "Evaluasi efisiensi biaya, kecepatan pencarian dokumen, dan keamanan penyimpanan jangka panjang.",
+          org: "Biro Organisasi & Tata Laksana",
+          source: "Audit Efisiensi Administrasi Perkantoran, 2026",
+          footerNote: "Rekomendasi transformasi tata kelola perkantoran modern.",
+          insight: "KESIMPULAN: Sistem Arsip Digital memangkas biaya operasional hingga 72% dan mempercepat pencarian 60x lipat.",
+          chartMode: "bar",
+          optionA: "Arsip Manual (Kertas)",
+          optionB: "Arsip Digital Terpadu",
+          items: [
+            { icon: "⏱️", value: "Waktu Cari", title: "15–30 menit pencarian fisik", desc: "Kurang dari 5 detik via kata kunci" },
+            { icon: "🏢", value: "Ruang Simpan", title: "Butuh gudang & lemari khusus", desc: "Penyimpanan cloud hemat ruang 100%" },
+            { icon: "💰", value: "Biaya ATK", title: "Tinggi untuk cetak & perawatan", desc: "Hemat anggaran operasional 72%" },
+            { icon: "🔒", value: "Keamanan", title: "Rentan rusak atau hilang", desc: "Terenkripsi & cadangan otomatis" },
+            { icon: "🤝", value: "Kolaborasi", title: "Hanya 1 orang pada satu waktu", desc: "Akses multi-pengguna kapan saja" }
+          ]
+        },
+        daftar: {
+          type: "daftar",
+          palette: "zamrud-katulistiwa",
+          ratio: "paper-a4",
+          kicker: "DAFTAR PERIKSA KESELAMATAN",
+          title: "Checklist Kesiapan Kendaraan Perjalanan Jauh",
+          subtitle: "Pastikan seluruh komponen utama dalam kondisi prima demi keselamatan keluarga di jalan raya.",
+          org: "Forum Keselamatan Lalu Lintas",
+          source: "Panduan Keselamatan Berkendara Nasional, 2026",
+          footerNote: "Utamakan keselamatan, istirahat setiap 4 jam berkendara.",
+          insight: "Pengecekan rutin sebelum berangkat menurunkan risiko gangguan teknis di jalan hingga 85%.",
+          chartMode: "bar",
+          optionA: "Opsi A",
+          optionB: "Opsi B",
+          items: [
+            { icon: "🛞", value: "WAJIB", title: "Tekanan & Ketebalan Ban", desc: "Periksa alur ban utama serta kesiapan ban cadangan dan dongkrak." },
+            { icon: "🛑", value: "WAJIB", title: "Sistem Pengereman & Minyak Rem", desc: "Pastikan kampas rem tebal dan tidak ada kebocoran cairan." },
+            { icon: "🛢️", value: "PENTING", title: "Oli Mesin & Air Radiator", desc: "Cek volume pelumas dan cairan pendingin agar mesin tidak panas berlebih." },
+            { icon: "💡", value: "WAJIB", title: "Lampu Utama, Sein & Rem", desc: "Pastikan seluruh pencahayaan berfungsi normal untuk visibilitas malam." },
+            { icon: "🧰", value: "PENDUKUNG", title: "Kotak P3K & Segitiga Pengaman", desc: "Siapkan obat-obatan dasar, senter, dan alat pemadam api ringan." }
+          ]
+        },
+        geografis: {
+          type: "geografis",
+          palette: "maritim-sian",
+          ratio: "paper-a4",
+          kicker: "PEMETAAN CAPAIAN WILAYAH",
+          title: "Indeks Keterbukaan Informasi Publik Wilayah",
+          subtitle: "Pemeringkatan tingkat kepatuhan dan kualitas layanan informasi publik di 6 provinsi utama.",
+          org: "Komisi Informasi & Tata Kelola",
+          source: "Evaluasi Keterbukaan Informasi Wilayah, 2026",
+          footerNote: "Skala penilaian 0–100 berdasarkan audit portal & layanan PPID.",
+          insight: "Provinsi Jawa Barat dan DI Yogyakarta meraih predikat Informatif tertinggi dengan skor di atas 93 poin.",
+          chartMode: "bar",
+          optionA: "Opsi A",
+          optionB: "Opsi B",
+          items: [
+            { icon: "🥇", value: "95.4", title: "Jawa Barat", desc: "Informatif — Layanan digital terintegrasi" },
+            { icon: "🥈", value: "93.8", title: "DI Yogyakarta", desc: "Informatif — Respon permohonan tercepat" },
+            { icon: "🥉", value: "91.2", title: "Jawa Tengah", desc: "Informatif — Transparansi anggaran desa" },
+            { icon: "📍", value: "88.5", title: "DKI Jakarta", desc: "Menuju Informatif — Portal data terbuka" },
+            { icon: "📍", value: "84.0", title: "Jawa Timur", desc: "Menuju Informatif — Penguatan PPID daerah" },
+            { icon: "📍", value: "79.6", title: "Sumatera Barat", desc: "Cukup Informatif — Akselerasi digitalisasi" }
+          ]
+        },
+        hierarki: {
+          type: "hierarki",
+          palette: "soga-klasik",
+          ratio: "paper-a4",
+          kicker: "STRUKTUR PRIORITAS KEUANGAN",
+          title: "Piramida Perencanaan Keuangan Keluarga Sehat",
+          subtitle: "Susunan fondasi pengelolaan penghasilan dari kebutuhan paling mendasar hingga investasi masa depan.",
+          org: "Klinik Edukasi Keuangan Inklusif",
+          source: "Modul Perencanaan Keuangan Rumah Tangga, 2026",
+          footerNote: "Bangun fondasi bawah terlebih dahulu sebelum naik ke puncak.",
+          insight: "PRINSIP UTAMA: Jangan berinvestasi pada instrumen berisiko tinggi sebelum dana darurat dan proteksi dasar terpenuhi.",
+          chartMode: "bar",
+          optionA: "Opsi A",
+          optionB: "Opsi B",
+          items: [
+            { icon: "👑", value: "Puncak (10%)", title: "Warisan & Filantropi", desc: "Distribusi aset jangka panjang dan kontribusi sosial." },
+            { icon: "📈", value: "Level 4 (20%)", title: "Investasi Pertumbuhan Aset", desc: "Reksa dana, obligasi negara, dan aset produktif masa depan." },
+            { icon: "🛡️", value: "Level 3 (15%)", title: "Proteksi & Asuransi", desc: "Jaminan kesehatan keluarga dan perlindungan risiko." },
+            { icon: "🏦", value: "Level 2 (15%)", title: "Dana Darurat Likuid", desc: "Cadangan 6–12 bulan biaya hidup rutin pada instrumen aman." },
+            { icon: "🏠", value: "Dasar (40%)", title: "Arus Kas & Kebutuhan Pokok", desc: "Pengelolaan pendapatan, pangan, tempat tinggal, dan bebas utang konsumtif." }
+          ]
+        },
+        profil: {
+          type: "profil",
+          palette: "arktik-slate",
+          ratio: "paper-a4",
+          kicker: "PROFIL RINGKAS UNIT KERJA",
+          title: "Balai Inovasi Teknologi & Data Terapan",
+          subtitle: "Pusat pengembangan solusi kecerdasan buatan, analitik data publik, dan inkubasi talenta digital.",
+          org: "Kementerian Riset & Transformasi Digital",
+          source: "Laporan Kinerja Tahunan Lembaga, 2026",
+          footerNote: "Kontak Resmi: halo@balai-inovasi.go.id | @balai.inovasi",
+          insight: "VISI 2026: Menjadi rujukan utama riset terapan yang berdampak langsung bagi efisiensi layanan publik.",
+          chartMode: "bar",
+          optionA: "Opsi A",
+          optionB: "Opsi B",
+          items: [
+            { icon: "🚀", value: "42 Aplikasi", title: "Sistem Digital Publik", desc: "Diadopsi oleh pemerintah daerah dan instansi layanan masyarakat." },
+            { icon: "🎓", value: "12.500+", title: "Talenta Digital Tersertifikasi", desc: "Lulusan pelatihan intensif analisis data dan keamanan siber." },
+            { icon: "🔬", value: "18 Paten", title: "Inovasi Kekayaan Intelektual", desc: "Algoritma pemrosesan bahasa daerah dan sensor lingkungan cerdas." },
+            { icon: "🤝", value: "65 Mitra", title: "Kolaborasi Kampus & Industri", desc: "Ekosistem riset bersama perguruan tinggi negeri dan swasta." }
+          ]
+        }
+      };
+
+      /* ----------------------------------------------------------------------
+         4. STATE & STORAGE KEYS
+         ---------------------------------------------------------------------- */
+      const KEY_DRAFT = "studio_infografis_v2_draft";
+      const KEY_THEME = "studio_infografis_v2_theme";
+
+      let state = JSON.parse(JSON.stringify(PRESETS.statistik));
+      let currentZoom = "auto";
+
+      /* ----------------------------------------------------------------------
+         5. REFERENSI DOM
+         ---------------------------------------------------------------------- */
+      const dom = {
+        appHeader: document.getElementById("appHeader"),
+        mobileSegWrap: document.getElementById("mobileSegWrap"),
+        segEditBtn: document.getElementById("segEditBtn"),
+        segPreviewBtn: document.getElementById("segPreviewBtn"),
+        workspace: document.getElementById("workspace"),
+
+        typeGrid: document.getElementById("typeGrid"),
+        badgeTypeName: document.getElementById("badgeTypeName"),
+        eduGuideBox: document.getElementById("eduGuideBox"),
+        paletteGrid: document.getElementById("paletteGrid"),
+        itemsStack: document.getElementById("itemsStack"),
+
+        fTitle: document.getElementById("fTitle"),
+        fSubtitle: document.getElementById("fSubtitle"),
+        fKicker: document.getElementById("fKicker"),
+        fOrg: document.getElementById("fOrg"),
+        fSource: document.getElementById("fSource"),
+        fRatio: document.getElementById("fRatio"),
+        fFooterNote: document.getElementById("fFooterNote"),
+        fInsight: document.getElementById("fInsight"),
+        lblInsight: document.getElementById("lblInsight"),
+        fOptA: document.getElementById("fOptA"),
+        fOptB: document.getElementById("fOptB"),
+        wrapOptA: document.getElementById("wrapOptA"),
+        wrapOptB: document.getElementById("wrapOptB"),
+        wrapChartMode: document.getElementById("wrapChartMode"),
+        fChartMode: document.getElementById("fChartMode"),
+
+        presetSelect: document.getElementById("presetSelect"),
+        btnTheme: document.getElementById("btnTheme"),
+        themeIco: document.getElementById("themeIco"),
+        themeTxt: document.getElementById("themeTxt"),
+        btnReset: document.getElementById("btnReset"),
+        btnExportPNG: document.getElementById("btnExportPNG"),
+        btnPrintPDF: document.getElementById("btnPrintPDF"),
+        btnAddRow: document.getElementById("btnAddRow"),
+        btnCopyText: document.getElementById("btnCopyText"),
+        btnSaveLocal: document.getElementById("btnSaveLocal"),
+        activePaperBadge: document.getElementById("activePaperBadge"),
+
+        canvasViewport: document.getElementById("canvasViewport"),
+        posterScaleBox: document.getElementById("posterScaleBox"),
+        posterScaleInner: document.getElementById("posterScaleInner"),
+        posterArtboard: document.getElementById("posterArtboard"),
+        toastStack: document.getElementById("toastStack")
+      };
+
+      /* ----------------------------------------------------------------------
+         6. HELPER FUNCTIONS
+         ---------------------------------------------------------------------- */
+      function esc(str) {
+        if (str === null || str === undefined) return "";
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function toast(msg, icon = "✅") {
+        const el = document.createElement("div");
+        el.className = "toast-item";
+        el.innerHTML = `<span>${icon}</span><span>${esc(msg)}</span>`;
+        dom.toastStack.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = "0";
+          el.style.transform = "translateY(8px)";
+          el.style.transition = "all 0.2s ease";
+          setTimeout(() => el.remove(), 220);
+        }, 2600);
+      }
+
+      function parseNum(val) {
+        if (!val) return 0;
+        const n = parseFloat(String(val).replace(/,/g, ".").replace(/[^0-9.]/g, ""));
+        return isNaN(n) ? 0 : n;
+      }
+
+      /* ----------------------------------------------------------------------
+         7. RENDER PANEL EDITOR (9 TIPE, PANDUAN MINI, PALET, ITEM DINAMIS)
+         ---------------------------------------------------------------------- */
+      function renderTypeSelector() {
+        dom.typeGrid.innerHTML = TYPES.map((t) => {
+          const isAct = t.id === state.type ? "active" : "";
+          return `
+            <button type="button" class="type-card-btn ${isAct}" data-type="${t.id}">
+              <span class="t-ico">${t.icon}</span>
+              <span class="t-lbl">${esc(t.name)}</span>
+            </button>
+          `;
+        }).join("");
+
+        dom.typeGrid.querySelectorAll(".type-card-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const next = btn.getAttribute("data-type");
+            if (next && next !== state.type) {
+              state.type = next;
+              updateTypeContext();
+              renderTypeSelector();
+              renderItemsList();
+              renderPoster();
+              saveDraft();
+            }
+          });
+        });
+      }
+
+      function updateTypeContext() {
+        const t = TYPES.find((x) => x.id === state.type) || TYPES[0];
+        dom.badgeTypeName.textContent = t.name;
+        dom.lblInsight.textContent = t.labels.insight;
+
+        dom.eduGuideBox.innerHTML = `
+          <div class="edu-guide-title">💡 Panduan Infografis ${esc(t.name)}</div>
+          <div>${esc(t.when)}</div>
+          <ul>${t.tips.map((tip) => `<li>${esc(tip)}</li>`).join("")}</ul>
+        `;
+
+        const isVs = state.type === "perbandingan";
+        const isStat = state.type === "statistik";
+
+        dom.wrapOptA.style.display = isVs ? "flex" : "none";
+        dom.wrapOptB.style.display = isVs ? "flex" : "none";
+        dom.wrapChartMode.style.display = isStat ? "flex" : "none";
+      }
+
+      function renderPaletteSelector() {
+        dom.paletteGrid.innerHTML = PALETTES.map((p) => {
+          const isAct = p.id === state.palette ? "active" : "";
+          return `
+            <button type="button" class="palette-card ${isAct}" data-palette="${p.id}" title="${esc(p.name)} — ${esc(p.tag)}">
+              <div class="palette-dots" aria-hidden="true">
+                <span class="palette-dot" style="background:${p.primary};" title="60% Primary: ${p.primary}"></span>
+                <span class="palette-dot" style="background:${p.secondary};" title="30% Secondary: ${p.secondary}"></span>
+                <span class="palette-dot" style="background:${p.accent};" title="10% Accent: ${p.accent}"></span>
+              </div>
+              <div class="palette-meta">
+                <span class="palette-title">${esc(p.name)}</span>
+                <span class="palette-tag">${esc(p.tag)}</span>
+              </div>
+            </button>
+          `;
+        }).join("");
+
+        dom.paletteGrid.querySelectorAll(".palette-card").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.palette = btn.getAttribute("data-palette");
+            renderPaletteSelector();
+            renderPoster();
+            saveDraft();
+          });
+        });
+      }
+
+      function syncInputs() {
+        dom.fTitle.value = state.title || "";
+        dom.fSubtitle.value = state.subtitle || "";
+        dom.fKicker.value = state.kicker || "";
+        dom.fOrg.value = state.org || "";
+        dom.fSource.value = state.source || "";
+        dom.fRatio.value = PAPER_SPECS[state.ratio] ? state.ratio : "paper-a4";
+        dom.fFooterNote.value = state.footerNote || "";
+        dom.fInsight.value = state.insight || "";
+        dom.fOptA.value = state.optionA || "Opsi A";
+        dom.fOptB.value = state.optionB || "Opsi B";
+        dom.fChartMode.value = state.chartMode || "both";
+        updatePaperMeta();
+      }
+
+      function updatePaperMeta() {
+        const spec = PAPER_SPECS[state.ratio] || PAPER_SPECS["paper-a4"];
+        if (dom.activePaperBadge) {
+          dom.activePaperBadge.textContent = spec.label;
+        }
+        let pageStyle = document.getElementById("dynamicPageRule");
+        if (!pageStyle) {
+          pageStyle = document.createElement("style");
+          pageStyle.id = "dynamicPageRule";
+          document.head.appendChild(pageStyle);
+        }
+        pageStyle.textContent = `@media print { @page { size: ${spec.pageSize}; margin: 0; } }`;
+      }
+
+      function renderItemsList() {
+        const t = TYPES.find((x) => x.id === state.type) || TYPES[0];
+        const lbl = t.labels;
+
+        dom.itemsStack.innerHTML = state.items.map((item, idx) => `
+          <div class="item-box" data-idx="${idx}">
+            <div class="item-box-top">
+              <span class="item-num">Poin #${idx + 1}</span>
+              <div class="item-actions">
+                <button type="button" class="mini-icon-btn act-up" title="Naikkan" ${idx === 0 ? "disabled" : ""}>↑</button>
+                <button type="button" class="mini-icon-btn act-down" title="Turunkan" ${idx === state.items.length - 1 ? "disabled" : ""}>↓</button>
+                <button type="button" class="mini-icon-btn danger act-del" title="Hapus">✕</button>
+              </div>
+            </div>
+            <div class="form-grid">
+              <div class="field">
+                <label>Ikon / Simbol</label>
+                <input type="text" class="input-control item-field" data-key="icon" value="${esc(item.icon)}" maxlength="6" />
+              </div>
+              <div class="field">
+                <label>${esc(lbl.value)}</label>
+                <input type="text" class="input-control item-field" data-key="value" value="${esc(item.value)}" />
+              </div>
+              <div class="field span-2">
+                <label>${esc(lbl.title)}</label>
+                <input type="text" class="input-control item-field" data-key="title" value="${esc(item.title)}" />
+              </div>
+              <div class="field span-2">
+                <label>${esc(lbl.desc)}</label>
+                <input type="text" class="input-control item-field" data-key="desc" value="${esc(item.desc)}" />
+              </div>
+            </div>
+          </div>
+        `).join("");
+
+        dom.itemsStack.querySelectorAll(".item-field").forEach((inp) => {
+          inp.addEventListener("input", (e) => {
+            const idx = parseInt(e.target.closest(".item-box").getAttribute("data-idx"), 10);
+            const key = e.target.getAttribute("data-key");
+            state.items[idx][key] = e.target.value;
+            renderPoster();
+            saveDraft();
+          });
+        });
+
+        dom.itemsStack.querySelectorAll(".act-up").forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            const idx = parseInt(e.target.closest(".item-box").getAttribute("data-idx"), 10);
+            if (idx > 0) {
+              [state.items[idx - 1], state.items[idx]] = [state.items[idx], state.items[idx - 1]];
+              renderItemsList();
+              renderPoster();
+              saveDraft();
+            }
+          });
+        });
+
+        dom.itemsStack.querySelectorAll(".act-down").forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            const idx = parseInt(e.target.closest(".item-box").getAttribute("data-idx"), 10);
+            if (idx < state.items.length - 1) {
+              [state.items[idx + 1], state.items[idx]] = [state.items[idx], state.items[idx + 1]];
+              renderItemsList();
+              renderPoster();
+              saveDraft();
+            }
+          });
+        });
+
+        dom.itemsStack.querySelectorAll(".act-del").forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            if (state.items.length <= 1) {
+              toast("Minimal harus tersisa 1 poin data.", "⚠️");
+              return;
+            }
+            const idx = parseInt(e.target.closest(".item-box").getAttribute("data-idx"), 10);
+            state.items.splice(idx, 1);
+            renderItemsList();
+            renderPoster();
+            saveDraft();
+          });
+        });
+      }
+
+      /* ----------------------------------------------------------------------
+         8. GENERATOR GRAFIK SVG TAJAM UNTUK STATISTIK
+         ---------------------------------------------------------------------- */
+      function buildStatSVG(items, palette) {
+        const data = items.map((it) => ({
+          label: it.title || "Item",
+          raw: it.value || "0",
+          num: parseNum(it.value)
+        }));
+        const maxVal = Math.max(...data.map((d) => d.num), 1);
+        const sumVal = data.reduce((s, d) => s + d.num, 0) || 1;
+        const colors = [palette.primary, palette.secondary, palette.accent, "#0d9488", "#6366f1", "#ec4899"];
+        const mode = state.chartMode || "both";
+
+        let out = "";
+
+        if (mode === "bar" || mode === "both") {
+          const rowH = 38;
+          const svgH = data.length * rowH + 10;
+          const bars = data.map((d, i) => {
+            const y = i * rowH + 6;
+            const maxW = 345;
+            const w = Math.max(14, Math.round((d.num / maxVal) * maxW));
+            const col = colors[i % colors.length];
+            const lbl = esc(d.label.length > 22 ? d.label.slice(0, 21) + "…" : d.label);
+            return `
+              <g transform="translate(0, ${y})">
+                <text x="0" y="18" fill="${palette.text}" font-size="12.5" font-weight="700" font-family="system-ui, sans-serif">${lbl}</text>
+                <rect x="185" y="4" width="${maxW}" height="19" rx="9.5" fill="${palette.border}" opacity="0.45" />
+                <rect x="185" y="4" width="${w}" height="19" rx="9.5" fill="${col}" />
+                <text x="${185 + maxW + 12}" y="18.5" fill="${palette.primary}" font-size="13" font-weight="800" font-family="system-ui, sans-serif">${esc(d.raw)}</text>
+              </g>
+            `;
+          }).join("");
+
+          out += `
+            <div class="p-chart-panel">
+              <div class="p-chart-head">
+                <span>📈 Perbandingan Capaian Indikator</span>
+                <span style="font-size:0.72rem; color:${palette.muted}; font-weight:600;">Skala Proporsional</span>
+              </div>
+              <svg viewBox="0 0 615 ${svgH}" width="100%" height="${svgH}" xmlns="http://www.w3.org/2000/svg">
+                ${bars}
+              </svg>
+            </div>
+          `;
+        }
+
+        if (mode === "donut" || mode === "both") {
+          const r = 56;
+          const circ = 2 * Math.PI * r;
+          let offset = 0;
+
+          const arcs = data.map((d, i) => {
+            const frac = d.num / sumVal;
+            const dash = frac * circ;
+            const col = colors[i % colors.length];
+            const seg = `
+              <circle cx="80" cy="80" r="${r}" fill="transparent"
+                stroke="${col}" stroke-width="22"
+                stroke-dasharray="${dash} ${circ - dash}"
+                stroke-dashoffset="${-offset}"
+                transform="rotate(-90 80 80)" />
+            `;
+            offset += dash;
+            return seg;
+          }).join("");
+
+          const legend = data.map((d, i) => {
+            const pct = Math.round((d.num / sumVal) * 100);
+            const col = colors[i % colors.length];
+            return `
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:0.78rem; padding:3px 0;">
+                <div style="display:flex; align-items:center; gap:7px;">
+                  <span style="width:11px; height:11px; border-radius:3px; background:${col}; display:inline-block;"></span>
+                  <span style="font-weight:700; color:${palette.text};">${esc(d.label)}</span>
+                </div>
+                <span style="font-weight:800; color:${palette.primary};">${esc(d.raw)} (${pct}%)</span>
+              </div>
+            `;
+          }).join("");
+
+          out += `
+            <div class="p-chart-panel">
+              <div class="p-chart-head">
+                <span>🍩 Distribusi Proporsi Data</span>
+                <span style="font-size:0.72rem; color:${palette.muted}; font-weight:600;">${data.length} Variabel Utama</span>
+              </div>
+              <div style="display:flex; align-items:center; gap:22px; flex-wrap:wrap;">
+                <svg viewBox="0 0 160 160" width="148" height="148" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0;">
+                  <circle cx="80" cy="80" r="${r}" fill="transparent" stroke="${palette.border}" stroke-width="22" />
+                  ${arcs}
+                  <text x="80" y="77" text-anchor="middle" fill="${palette.text}" font-size="16" font-weight="900" font-family="system-ui, sans-serif">${data.length}</text>
+                  <text x="80" y="94" text-anchor="middle" fill="${palette.muted}" font-size="9.5" font-weight="700" font-family="system-ui, sans-serif">INDIKATOR</text>
+                </svg>
+                <div style="flex:1; min-width:210px;">${legend}</div>
+              </div>
+            </div>
+          `;
+        }
+
+        return out;
+      }
+
+      /* ----------------------------------------------------------------------
+         9. RENDERER POSTER INFOGRAFIS UTAMA (9 LAYOUT PROFESIONAL)
+         ---------------------------------------------------------------------- */
+      function renderPoster() {
+        const pal = PALETTES.find((p) => p.id === state.palette) || PALETTES[0];
+
+        dom.posterArtboard.style.setProperty("--p-bg", pal.bg);
+        dom.posterArtboard.style.setProperty("--p-surface", pal.surface);
+        dom.posterArtboard.style.setProperty("--p-border", pal.border);
+        dom.posterArtboard.style.setProperty("--p-primary", pal.primary);
+        dom.posterArtboard.style.setProperty("--p-secondary", pal.secondary);
+        dom.posterArtboard.style.setProperty("--p-accent", pal.accent);
+        dom.posterArtboard.style.setProperty("--p-accent-soft", pal.accentSoft);
+        dom.posterArtboard.style.setProperty("--p-text", pal.text);
+        dom.posterArtboard.style.setProperty("--p-muted", pal.muted);
+
+        const activeRatio = PAPER_SPECS[state.ratio] ? state.ratio : "paper-a4";
+        dom.posterArtboard.className = `poster-artboard ${activeRatio}`;
+        updatePaperMeta();
+
+        let body = "";
+
+        switch (state.type) {
+          case "statistik": {
+            const kpis = state.items.slice(0, 3).map((it) => `
+              <div class="p-kpi-box">
+                <div class="p-kpi-icon">${esc(it.icon || "📊")}</div>
+                <div class="p-kpi-num">${esc(it.value)}</div>
+                <div class="p-kpi-title">${esc(it.title)}</div>
+                <div class="p-kpi-desc">${esc(it.desc)}</div>
+              </div>
+            `).join("");
+
+            body = `
+              <div class="p-kpi-row">${kpis}</div>
+              ${buildStatSVG(state.items, pal)}
+              ${state.insight ? `<div class="p-callout"><strong>📌 INSIGHT UTAMA:</strong> ${esc(state.insight)}</div>` : ""}
+            `;
+            break;
+          }
+
+          case "edukasi": {
+            const cards = state.items.map((it, i) => `
+              <div class="p-info-card">
+                <div class="p-info-badge">${esc(it.icon || (i + 1))}</div>
+                <div>
+                  <div style="font-size:0.7rem; font-weight:800; color:var(--p-primary); text-transform:uppercase; letter-spacing:0.04em;">${esc(it.value)}</div>
+                  <h4 style="margin:2px 0 4px 0; font-size:0.95rem; font-weight:800;">${esc(it.title)}</h4>
+                  <p style="margin:0; font-size:0.8rem; color:var(--p-muted); line-height:1.45;">${esc(it.desc)}</p>
+                </div>
+              </div>
+            `).join("");
+
+            body = `
+              <div class="p-cards-grid">${cards}</div>
+              ${state.insight ? `<div class="p-callout"><strong>💡 ${esc(state.insight)}</strong></div>` : ""}
+            `;
+            break;
+          }
+
+          case "proses": {
+            const steps = state.items.map((it, i) => `
+              <div class="p-step-row">
+                <div class="p-step-num">
+                  <span style="font-size:0.62rem; text-transform:uppercase; opacity:0.85;">Tahap</span>
+                  <span style="font-size:1.1rem;">${i + 1}</span>
+                </div>
+                <div style="font-size:1.45rem;">${esc(it.icon || "⚙️")}</div>
+                <div style="flex:1;">
+                  <h4 style="margin:0 0 3px 0; font-size:0.94rem; font-weight:800;">${esc(it.title)}</h4>
+                  <p style="margin:0; font-size:0.8rem; color:var(--p-muted);">${esc(it.desc)}</p>
+                </div>
+                ${it.value ? `<div class="p-pill-tag">⏱️ ${esc(it.value)}</div>` : ""}
+              </div>
+            `).join("");
+
+            body = `
+              <div class="p-step-list">${steps}</div>
+              ${state.insight ? `<div class="p-callout"><strong>📋 CATATAN LAYANAN:</strong> ${esc(state.insight)}</div>` : ""}
+            `;
+            break;
+          }
+
+          case "linimasa": {
+            const nodes = state.items.map((it) => `
+              <div class="p-tl-item">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                  <span style="display:inline-block; padding:3px 10px; border-radius:99px; background:var(--p-primary); color:#fff; font-size:0.74rem; font-weight:800;">${esc(it.value)}</span>
+                  <span style="font-size:1.25rem;">${esc(it.icon || "📅")}</span>
+                </div>
+                <h4 style="margin:2px 0 4px 0; font-size:0.95rem; font-weight:800;">${esc(it.title)}</h4>
+                <p style="margin:0; font-size:0.8rem; color:var(--p-muted);">${esc(it.desc)}</p>
+              </div>
+            `).join("");
+
+            body = `
+              <div class="p-timeline">${nodes}</div>
+              ${state.insight ? `<div class="p-callout"><strong>🎯 TARGET CAPAIAN:</strong> ${esc(state.insight)}</div>` : ""}
+            `;
+            break;
+          }
+
+          case "perbandingan": {
+            const rows = state.items.map((it) => `
+              <div class="p-vs-row">
+                <div style="font-weight:600; color:var(--p-text);">${esc(it.title)}</div>
+                <div class="p-vs-mid">${esc(it.icon || "⚖️")} ${esc(it.value)}</div>
+                <div style="font-weight:800; color:var(--p-primary); text-align:right;">${esc(it.desc)}</div>
+              </div>
+            `).join("");
+
+            body = `
+              <div class="p-vs-head">
+                <div class="p-vs-col" style="background:var(--p-secondary);">${esc(state.optionA || "Opsi A")}</div>
+                <div class="p-vs-circle">VS</div>
+                <div class="p-vs-col" style="background:var(--p-primary);">${esc(state.optionB || "Opsi B")}</div>
+              </div>
+              <div style="display:flex; flex-direction:column; gap:9px;">${rows}</div>
+              ${state.insight ? `<div class="p-callout"><strong>🏆 ${esc(state.insight)}</strong></div>` : ""}
+            `;
+            break;
+          }
+
+          case "daftar": {
+            const rows = state.items.map((it) => `
+              <div class="p-check-row">
+                <div class="p-check-badge">${esc(it.icon || "✓")}</div>
+                <div style="flex:1;">
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                    <h4 style="margin:0; font-size:0.94rem; font-weight:800;">${esc(it.title)}</h4>
+                    ${it.value ? `<span class="p-pill-tag">${esc(it.value)}</span>` : ""}
+                  </div>
+                  <p style="margin:3px 0 0 0; font-size:0.8rem; color:var(--p-muted);">${esc(it.desc)}</p>
+                </div>
+              </div>
+            `).join("");
+
+            body = `
+              <div style="display:flex; flex-direction:column; gap:10px;">${rows}</div>
+              ${state.insight ? `<div class="p-callout"><strong>✅ RINGKASAN:</strong> ${esc(state.insight)}</div>` : ""}
+            `;
+            break;
+          }
+
+          case "geografis": {
+            const maxVal = Math.max(...state.items.map((it) => parseNum(it.value)), 1);
+            const cards = state.items.map((it, idx) => {
+              const pct = Math.min(100, Math.max(14, Math.round((parseNum(it.value) / maxVal) * 100)));
+              return `
+                <div class="p-geo-card">
+                  <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <span style="font-weight:800; font-size:0.93rem;">${esc(it.icon || "📍")} ${esc(it.title)}</span>
+                    <span style="font-weight:900; font-size:1.1rem; color:var(--p-primary);">${esc(it.value)}</span>
+                  </div>
+                  <div style="font-size:0.75rem; color:var(--p-muted); margin-top:4px;">Peringkat #${idx + 1} • ${esc(it.desc)}</div>
+                  <div class="p-geo-track">
+                    <div class="p-geo-fill" style="width:${pct}%;"></div>
+                  </div>
+                </div>
+              `;
+            }).join("");
+
+            body = `
+              <div class="p-geo-grid">${cards}</div>
+              ${state.insight ? `<div class="p-callout"><strong>🗺️ SOROTAN WILAYAH:</strong> ${esc(state.insight)}</div>` : ""}
+            `;
+            break;
+          }
+
+          case "hierarki": {
+            const total = state.items.length;
+            const tiers = state.items.map((it, idx) => {
+              const wPct = total === 1 ? 86 : Math.round(50 + (idx / (total - 1)) * 50);
+              const bg = idx % 2 === 0 ? "var(--p-primary)" : "var(--p-secondary)";
+              return `
+                <div class="p-tier" style="width:${wPct}%; background:${bg};">
+                  <div style="font-size:0.72rem; font-weight:800; text-transform:uppercase; opacity:0.9;">
+                    ${esc(it.icon || "🔺")} ${esc(it.value)}
+                  </div>
+                  <div style="font-size:0.98rem; font-weight:900; margin:2px 0;">${esc(it.title)}</div>
+                  <div style="font-size:0.77rem; opacity:0.92;">${esc(it.desc)}</div>
+                </div>
+              `;
+            }).join("");
+
+            body = `
+              <div class="p-pyramid">${tiers}</div>
+              ${state.insight ? `<div class="p-callout"><strong>🔺 ${esc(state.insight)}</strong></div>` : ""}
+            `;
+            break;
+          }
+
+          case "profil": {
+            const cards = state.items.map((it) => `
+              <div class="p-info-card">
+                <div class="p-info-badge">${esc(it.icon || "⭐")}</div>
+                <div>
+                  <div style="font-size:0.82rem; font-weight:900; color:var(--p-primary);">${esc(it.value)}</div>
+                  <h4 style="margin:2px 0 4px 0; font-size:0.94rem; font-weight:800;">${esc(it.title)}</h4>
+                  <p style="margin:0; font-size:0.79rem; color:var(--p-muted);">${esc(it.desc)}</p>
+                </div>
+              </div>
+            `).join("");
+
+            body = `
+              <div class="p-profile-banner">
+                <div class="p-profile-ico">🏛️</div>
+                <div>
+                  <div style="font-size:0.72rem; font-weight:800; color:var(--p-primary); text-transform:uppercase; letter-spacing:0.05em;">Identitas Resmi</div>
+                  <h3 style="margin:2px 0 4px 0; font-size:1.15rem; font-weight:900;">${esc(state.org || "Profil Lembaga")}</h3>
+                  <p style="margin:0; font-size:0.82rem; color:var(--p-muted); line-height:1.45;">${esc(state.insight)}</p>
+                </div>
+              </div>
+              <div class="p-cards-grid">${cards}</div>
+            `;
+            break;
+          }
+        }
+
+        dom.posterArtboard.innerHTML = `
+          <div>
+            <header class="poster-hero">
+              <div class="poster-hero-ring-1"></div>
+              <div class="poster-hero-ring-2"></div>
+              <div class="poster-badge">
+                <span class="poster-badge-dot"></span>
+                <span>${esc(state.kicker || "INFOGRAFIS DATA")}</span>
+              </div>
+              <h2 class="poster-heading">${esc(state.title || "Judul Infografis Anda")}</h2>
+              <p class="poster-lead">${esc(state.subtitle || "")}</p>
+            </header>
+            <div class="poster-accent-bar"></div>
+          </div>
+
+          <div class="poster-content">${body}</div>
+
+          <footer class="poster-footer">
+            <div>
+              <div class="poster-source">✔️ Sumber: ${esc(state.source || "Data Terverifikasi")}</div>
+              <div style="margin-top:2px;">${esc(state.footerNote || "")}</div>
+            </div>
+            <div style="text-align:right; font-weight:800; color:var(--p-text);">
+              ${esc(state.org || "")}
+            </div>
+          </footer>
+        `;
+
+        requestAnimationFrame(applyPosterScale);
+      }
+
+      /* ----------------------------------------------------------------------
+         10. KALKULASI PRESISI AUTO-FIT SKALA POSTER (TANPA RUANG KOSONG)
+         ---------------------------------------------------------------------- */
+      function applyPosterScale() {
+        const art = dom.posterArtboard;
+        const box = dom.posterScaleBox;
+        const inner = dom.posterScaleInner;
+        const vp = dom.canvasViewport;
+        if (!art || !box || !inner || !vp) return;
+
+        const spec = PAPER_SPECS[state.ratio] || PAPER_SPECS["paper-a4"];
+        const natW = art.offsetWidth || spec.w;
+        const natH = art.offsetHeight || spec.h;
+
+        let scale = 0.85;
+        if (currentZoom === "auto") {
+          const vpStyle = window.getComputedStyle(vp);
+          const padX = (parseFloat(vpStyle.paddingLeft) || 0) + (parseFloat(vpStyle.paddingRight) || 0);
+          const availW = Math.max(260, vp.clientWidth - padX);
+          scale = Math.min(0.92, availW / natW);
+        } else {
+          scale = parseFloat(currentZoom) || 0.85;
+        }
+
+        inner.style.transform = `scale(${scale})`;
+        box.style.width = `${Math.round(natW * scale)}px`;
+        box.style.height = `${Math.round(natH * scale)}px`;
+      }
+
+      /* ----------------------------------------------------------------------
+         11. EKSPOR PNG RESOLUSI TINGGI 2X RETINA (IDENTIK & TAJAM)
+         ---------------------------------------------------------------------- */
+      function exportHighResPNG() {
+        const spec = PAPER_SPECS[state.ratio] || PAPER_SPECS["paper-a4"];
+        toast(`Merender gambar PNG HD (${spec.label.replace(/^[^\s]+\s/, "")})...`, "⏳");
+
+        const art = dom.posterArtboard;
+        const w = art.offsetWidth || spec.w;
+        const h = art.offsetHeight || spec.h;
+        const dpr = 2;
+
+        const clone = art.cloneNode(true);
+        clone.style.margin = "0";
+        clone.style.boxShadow = "none";
+
+        const styles = Array.from(document.querySelectorAll("style"))
+          .map((s) => s.innerHTML)
+          .join("\n");
+
+        const xml = new XMLSerializer().serializeToString(clone);
+
+        const svg = `
+          <svg xmlns="http://www.w3.org/2000/svg" width="${w * dpr}" height="${h * dpr}" viewBox="0 0 ${w} ${h}">
+            <foreignObject width="100%" height="100%">
+              <div xmlns="http://www.w3.org/1999/xhtml">
+                <style>${styles}</style>
+                ${xml}
+              </div>
+            </foreignObject>
+          </svg>
+        `;
+
+        const blob = new Blob([svg], { type: "image/svg+xml;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const img = new Image();
+
+        img.onload = function () {
+          try {
+            const canvas = document.createElement("canvas");
+            canvas.width = w * dpr;
+            canvas.height = h * dpr;
+            const ctx = canvas.getContext("2d");
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            URL.revokeObjectURL(url);
+
+            canvas.toBlob((pngBlob) => {
+              if (!pngBlob) {
+                toast("Gagal mengekspor PNG. Gunakan tombol Cetak PDF sebagai alternatif.", "⚠️");
+                return;
+              }
+              const a = document.createElement("a");
+              const slug = (state.title || "infografis")
+                .toLowerCase()
+                .replace(/[^a-z0-9]+/g, "-")
+                .replace(/(^-|-$)/g, "");
+              const sizeSlug = (state.ratio || "paper-a4").replace(/^(paper-|ratio-)/, "");
+              a.download = `${slug || "infografis"}-${sizeSlug}-hd.png`;
+              a.href = URL.createObjectURL(pngBlob);
+              document.body.appendChild(a);
+              a.click();
+              document.body.removeChild(a);
+              toast("Gambar PNG HD berhasil diunduh!", "🖼️");
+            }, "image/png");
+          } catch (err) {
+            URL.revokeObjectURL(url);
+            toast("Kendala konversi PNG. Gunakan tombol Cetak PDF.", "⚠️");
+          }
+        };
+
+        img.onerror = function () {
+          URL.revokeObjectURL(url);
+          toast("Browser membatasi kanvas langsung. Gunakan Cetak PDF.", "⚠️");
+        };
+
+        img.src = url;
+      }
+
+      /* ----------------------------------------------------------------------
+         12. SALIN RINGKASAN TEKS, LOCALSTORAGE & TEMA GELAP/TERANG
+         ---------------------------------------------------------------------- */
+      function copySummary() {
+        const lines = [
+          `📊 ${state.title.toUpperCase()}`,
+          state.subtitle,
+          "",
+          ...state.items.map((it, i) => `${i + 1}. ${it.icon} ${it.title} (${it.value}) — ${it.desc}`),
+          "",
+          state.insight ? `💡 ${state.insight}` : "",
+          `✔️ Sumber: ${state.source} | ${state.org}`
+        ].filter(Boolean);
+
+        const ta = document.createElement("textarea");
+        ta.value = lines.join("\n");
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand("copy");
+          toast("Ringkasan teks disalin ke clipboard!", "📋");
+        } catch (e) {
+          toast("Gagal menyalin teks.", "⚠️");
+        }
+        document.body.removeChild(ta);
+      }
+
+      function saveDraft() {
+        try {
+          localStorage.setItem(KEY_DRAFT, JSON.stringify(state));
+        } catch (e) {}
+      }
+
+      function loadDraft() {
+        try {
+          const raw = localStorage.getItem(KEY_DRAFT);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.type && Array.isArray(parsed.items)) {
+              state = parsed;
+            }
+          }
+        } catch (e) {}
+      }
+
+      function setTheme(mode) {
+        const dark = mode === "dark";
+        document.documentElement.classList.toggle("dark", dark);
+        dom.themeIco.textContent = dark ? "☀️" : "🌙";
+        dom.themeTxt.textContent = dark ? "Terang" : "Gelap";
+        try {
+          localStorage.setItem(KEY_THEME, mode);
+        } catch (e) {}
+      }
+
+      /* ----------------------------------------------------------------------
+         13. EVENT BINDING & BOOTSTRAP
+         ---------------------------------------------------------------------- */
+      function initEvents() {
+        const bindings = [
+          [dom.fTitle, "title"],
+          [dom.fSubtitle, "subtitle"],
+          [dom.fKicker, "kicker"],
+          [dom.fOrg, "org"],
+          [dom.fSource, "source"],
+          [dom.fRatio, "ratio"],
+          [dom.fFooterNote, "footerNote"],
+          [dom.fInsight, "insight"],
+          [dom.fOptA, "optionA"],
+          [dom.fOptB, "optionB"],
+          [dom.fChartMode, "chartMode"]
+        ];
+
+        bindings.forEach(([el, key]) => {
+          el.addEventListener("input", () => {
+            state[key] = el.value;
+            renderPoster();
+            saveDraft();
+          });
+        });
+
+        dom.presetSelect.addEventListener("change", (e) => {
+          const k = e.target.value;
+          if (k && PRESETS[k]) {
+            state = JSON.parse(JSON.stringify(PRESETS[k]));
+            syncInputs();
+            updateTypeContext();
+            renderTypeSelector();
+            renderPaletteSelector();
+            renderItemsList();
+            renderPoster();
+            saveDraft();
+            toast(`Preset "${PRESETS[k].title}" diterapkan!`, "✨");
+          }
+          e.target.value = "";
+        });
+
+        dom.btnTheme.addEventListener("click", () => {
+          const isDark = document.documentElement.classList.contains("dark");
+          setTheme(isDark ? "light" : "dark");
+        });
+
+        dom.btnReset.addEventListener("click", () => {
+          state = JSON.parse(JSON.stringify(PRESETS.statistik));
+          syncInputs();
+          updateTypeContext();
+          renderTypeSelector();
+          renderPaletteSelector();
+          renderItemsList();
+          renderPoster();
+          saveDraft();
+          toast("Data dikembalikan ke pengaturan awal.", "↺");
+        });
+
+        dom.btnAddRow.addEventListener("click", () => {
+          state.items.push({
+            icon: "📌",
+            value: "Baru",
+            title: `Poin Data #${state.items.length + 1}`,
+            desc: "Keterangan singkat poin informasi."
+          });
+          renderItemsList();
+          renderPoster();
+          saveDraft();
+        });
+
+        document.querySelectorAll(".zoom-pill").forEach((pill) => {
+          pill.addEventListener("click", () => {
+            document.querySelectorAll(".zoom-pill").forEach((p) => p.classList.remove("active"));
+            pill.classList.add("active");
+            currentZoom = pill.getAttribute("data-zoom") || "auto";
+            applyPosterScale();
+          });
+        });
+
+        // Segmented Control Ponsel (Edit Data <-> Pratinjau Poster)
+        [dom.segEditBtn, dom.segPreviewBtn].forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const view = btn.getAttribute("data-view");
+            dom.workspace.setAttribute("data-view", view);
+            dom.segEditBtn.classList.toggle("active", view === "editor");
+            dom.segPreviewBtn.classList.toggle("active", view === "preview");
+            dom.segEditBtn.setAttribute("aria-selected", String(view === "editor"));
+            dom.segPreviewBtn.setAttribute("aria-selected", String(view === "preview"));
+            window.scrollTo({ top: 0, behavior: "smooth" });
+            if (view === "preview") {
+              requestAnimationFrame(applyPosterScale);
+            }
+          });
+        });
+
+        window.addEventListener("resize", applyPosterScale);
+
+        dom.btnExportPNG.addEventListener("click", exportHighResPNG);
+        dom.btnPrintPDF.addEventListener("click", () => {
+          updatePaperMeta();
+          window.print();
+        });
+        dom.btnCopyText.addEventListener("click", copySummary);
+        dom.btnSaveLocal.addEventListener("click", () => {
+          saveDraft();
+          toast("Draf tersimpan otomatis di browser!", "💾");
+        });
+      }
+
+      window.addEventListener("DOMContentLoaded", () => {
+        let savedTheme = "light";
+        try {
+          savedTheme = localStorage.getItem(KEY_THEME) || "light";
+        } catch (e) {}
+        setTheme(savedTheme);
+
+        loadDraft();
+        syncInputs();
+        updateTypeContext();
+        renderTypeSelector();
+        renderPaletteSelector();
+        renderItemsList();
+        renderPoster();
+        initEvents();
+        applyPosterScale();
+      });
+    })();
+  </script>
+</body>
+</html>
