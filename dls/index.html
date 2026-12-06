@@ -1,0 +1,1659 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kalender Publikasi 2027 — BPS Provinsi Jawa Barat</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+          },
+        }
+      }
+    };
+  </script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    body { font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif; }
+    .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.4); border-radius: 9999px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.7); }
+    @keyframes modalIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .animate-modal { animation: modalIn 0.18s ease-out forwards; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200">
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 border-b border-slate-200/80 dark:border-slate-800 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white flex items-center justify-center shadow-sm shrink-0">
+          <i data-lucide="calendar-days" class="w-5 h-5"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white truncate">
+            Kalender Publikasi 2027
+          </h1>
+          <div class="flex items-center gap-2 flex-wrap">
+            <p class="text-xs text-slate-500 dark:text-slate-400 truncate">
+              BPS Provinsi Jawa Barat • Kirim &amp; Unggah Otomatis H-3 Hari Kerja
+            </p>
+            <span id="syncStatusBadge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+              <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
+              <span>Data Bawaan</span>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <!-- View Switcher -->
+        <div class="inline-flex rounded-xl bg-slate-100 dark:bg-slate-800 p-1 border border-slate-200/70 dark:border-slate-700" role="tablist" aria-label="Mode Tampilan">
+          <button type="button" data-view="month" class="view-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5">
+            <i data-lucide="calendar" class="w-3.5 h-3.5"></i>
+            <span>Bulan</span>
+          </button>
+          <button type="button" data-view="year" class="view-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5">
+            <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i>
+            <span>Tahunan</span>
+          </button>
+          <button type="button" data-view="agenda" class="view-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5">
+            <i data-lucide="list-todo" class="w-3.5 h-3.5"></i>
+            <span>Agenda</span>
+          </button>
+        </div>
+
+        <button type="button" id="btnSyncSheet" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-900/60 transition shadow-sm" title="Sinkronkan ulang data dari Google Spreadsheet">
+          <i data-lucide="refresh-cw" id="syncIcon" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline" id="syncBtnLabel">Sinkronkan</span>
+        </button>
+
+        <label class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700/80 transition shadow-sm cursor-pointer" title="Impor file CSV dari Google Sheets">
+          <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+          <span class="hidden md:inline">Impor CSV</span>
+          <input type="file" id="inputImportCsv" accept=".csv,text/csv" class="hidden" />
+        </label>
+
+        <button type="button" id="btnExportAllIcs" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700/80 transition shadow-sm" title="Unduh semua jadwal terfilter sebagai file .ics">
+          <i data-lucide="calendar-plus" class="w-3.5 h-3.5"></i>
+          <span class="hidden md:inline">Ekspor .ics</span>
+        </button>
+
+        <button type="button" id="btnExportCsv" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700/80 transition shadow-sm" title="Unduh data terfilter sebagai CSV">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Ekspor CSV</span>
+        </button>
+
+        <button type="button" id="btnThemeToggle" class="p-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700/80 transition shadow-sm" aria-label="Ganti Tema" title="Ganti Mode Gelap/Terang">
+          <i data-lucide="moon" id="iconMoon" class="w-4 h-4"></i>
+          <i data-lucide="sun" id="iconSun" class="w-4 h-4 hidden"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-5 space-y-5">
+    <!-- KPI Strip -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3" aria-label="Ringkasan Statistik">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm flex items-center justify-between gap-3">
+        <div>
+          <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Hari Ini</p>
+          <p class="text-2xl font-bold text-slate-900 dark:text-white mt-0.5" id="kpiToday">0</p>
+          <p class="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5" id="kpiTodaySub">6 Des 2026</p>
+        </div>
+        <div class="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
+          <i data-lucide="calendar-clock" class="w-5 h-5"></i>
+        </div>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm flex items-center justify-between gap-3">
+        <div>
+          <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Minggu Ini</p>
+          <p class="text-2xl font-bold text-slate-900 dark:text-white mt-0.5" id="kpiWeek">0</p>
+          <p class="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5" id="kpiWeekSub">30 Nov – 6 Des 2026</p>
+        </div>
+        <div class="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+          <i data-lucide="calendar-range" class="w-5 h-5"></i>
+        </div>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm flex items-center justify-between gap-3">
+        <div>
+          <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Bulan Ini</p>
+          <p class="text-2xl font-bold text-slate-900 dark:text-white mt-0.5" id="kpiMonth">0</p>
+          <p class="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5" id="kpiMonthSub">Desember 2026</p>
+        </div>
+        <div class="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+          <i data-lucide="calendar-days" class="w-5 h-5"></i>
+        </div>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm flex items-center justify-between gap-3">
+        <div>
+          <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Klasifikasi ARC / Non</p>
+          <p class="text-2xl font-bold text-slate-900 dark:text-white mt-0.5" id="kpiArcSplit">0 / 0</p>
+          <p class="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5">ARC vs NON-ARC</p>
+        </div>
+        <div class="w-10 h-10 rounded-xl bg-violet-50 dark:bg-violet-950/60 text-violet-600 dark:text-violet-400 flex items-center justify-center shrink-0">
+          <i data-lucide="layers" class="w-5 h-5"></i>
+        </div>
+      </div>
+    </section>
+
+    <!-- Filter Toolbar -->
+    <section class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3.5">
+      <div class="flex flex-col lg:flex-row gap-3">
+        <!-- Search -->
+        <div class="relative flex-1 min-w-0">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          <input type="text" id="searchInput" placeholder="Cari judul publikasi, nama PIC, atau nomor..." class="w-full pl-10 pr-9 py-2 text-sm rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 transition" />
+          <button type="button" id="btnClearSearch" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200" aria-label="Hapus pencarian">
+            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+
+        <!-- Dropdown Filters -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 lg:w-auto">
+          <select id="filterKlasifikasi" class="px-3 py-2 text-xs sm:text-sm rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500/40">
+            <option value="ALL">Semua Klasifikasi</option>
+            <option value="ARC">ARC</option>
+            <option value="NON-ARC">NON-ARC</option>
+          </select>
+
+          <select id="filterTim" class="px-3 py-2 text-xs sm:text-sm rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500/40 max-w-full sm:max-w-[220px]">
+            <option value="ALL">Semua Tim Kerja</option>
+          </select>
+
+          <select id="filterPicUnggah" class="px-3 py-2 text-xs sm:text-sm rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500/40">
+            <option value="ALL">Semua PIC Unggah</option>
+            <option value="Mira">Mira</option>
+            <option value="Reni">Reni</option>
+            <option value="NONE">Belum Ditentukan</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Stage Chips & Reset -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-100 dark:border-slate-800">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-medium text-slate-500 dark:text-slate-400 mr-1">Tahap Jadwal:</span>
+          <button type="button" data-stage="kirim" class="stage-chip inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition cursor-pointer">
+            <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+            <span>Tanggal Kirim</span>
+          </button>
+          <button type="button" data-stage="unggah" class="stage-chip inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition cursor-pointer">
+            <span class="w-2 h-2 rounded-full bg-blue-600"></span>
+            <span>Tanggal Unggah</span>
+          </button>
+          <button type="button" data-stage="rilis" class="stage-chip inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition cursor-pointer">
+            <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+            <span>Tanggal Rilis</span>
+          </button>
+        </div>
+
+        <button type="button" id="btnResetFilters" class="hidden inline-flex items-center gap-1 text-xs font-semibold text-rose-600 dark:text-rose-400 hover:underline px-2 py-1">
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+          <span>Reset Filter</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Alarm Banner (Active when today === tanggal_kirim) -->
+    <section id="alarmBanner" class="hidden rounded-2xl p-4 bg-rose-50 dark:bg-rose-950/60 border-2 border-rose-400 dark:border-rose-700 shadow-md animate-pulse">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-start gap-3">
+          <div class="w-10 h-10 rounded-xl bg-rose-600 text-white flex items-center justify-center shrink-0">
+            <i data-lucide="bell-ring" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-sm font-bold text-rose-900 dark:text-rose-100">Alarm Jadwal Kirim Hari Ini!</h3>
+            <p id="alarmBannerDesc" class="text-xs text-rose-700 dark:text-rose-300 mt-0.5"></p>
+          </div>
+        </div>
+        <div id="alarmBannerActions" class="flex flex-wrap gap-2"></div>
+      </div>
+    </section>
+
+    <!-- Main Dynamic View Container -->
+    <section id="viewContainer" class="min-h-[420px]"></section>
+  </main>
+
+  <!-- Publication Detail Modal -->
+  <div id="pubModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="pubModalTitle">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-xl w-full border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden animate-modal">
+      <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-start justify-between gap-3">
+        <div class="space-y-1 min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span id="pubModalNo" class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">#1</span>
+            <span id="pubModalKlasifikasi" class="px-2 py-0.5 rounded-md text-[11px] font-bold">ARC</span>
+          </div>
+          <h2 id="pubModalTitle" class="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-snug"></h2>
+        </div>
+        <button type="button" id="btnClosePubModal" class="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition shrink-0" aria-label="Tutup">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4 max-h-[75vh] overflow-y-auto custom-scrollbar">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-700/60">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Tim Kerja</p>
+            <p id="pubModalTim" class="font-medium text-slate-800 dark:text-slate-200 mt-1 text-xs sm:text-sm"></p>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-700/60">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Penanggung Jawab (PIC)</p>
+            <p id="pubModalPic" class="font-medium text-slate-800 dark:text-slate-200 mt-1 text-xs sm:text-sm"></p>
+            <p id="pubModalPicUnggah" class="text-xs text-slate-500 dark:text-slate-400 mt-1"></p>
+          </div>
+        </div>
+
+        <div>
+          <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2.5">Linimasa Tahapan (Klik tanggal untuk lompat ke bulan)</p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5" id="pubModalTimeline"></div>
+        </div>
+      </div>
+
+      <div class="px-5 py-3.5 bg-slate-50 dark:bg-slate-800/40 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2 flex-wrap">
+        <button type="button" id="btnDownloadIcs" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white transition shadow-sm">
+          <i data-lucide="calendar-plus" class="w-4 h-4"></i>
+          <span>Unduh Jadwal (.ics)</span>
+        </button>
+        <button type="button" id="btnClosePubModalFooter" class="px-4 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition">
+          Tutup
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Day Events Modal -->
+  <div id="dayModal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="dayModalTitle">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-xl w-full border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden animate-modal">
+      <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3">
+        <div>
+          <p class="text-xs font-semibold text-blue-600 dark:text-blue-400 uppercase tracking-wider">Agenda Harian</p>
+          <h2 id="dayModalTitle" class="text-base sm:text-lg font-bold text-slate-900 dark:text-white mt-0.5"></h2>
+        </div>
+        <button type="button" id="btnCloseDayModal" class="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition" aria-label="Tutup">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="dayModalBody" class="p-5 space-y-3 max-h-[70vh] overflow-y-auto custom-scrollbar"></div>
+    </div>
+  </div>
+
+  <!-- Reminder Action Modal (WA / Email BPS / Gmail) -->
+  <div id="reminderModal" class="fixed inset-0 z-[60] hidden items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="reminderModalTitle">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-lg w-full border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden animate-modal">
+      <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-start justify-between gap-3">
+        <div>
+          <p class="text-[11px] font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400" id="reminderRoleLabel">Reminder PIC</p>
+          <h2 id="reminderModalTitle" class="text-base sm:text-lg font-bold text-slate-900 dark:text-white mt-0.5"></h2>
+        </div>
+        <button type="button" id="btnCloseReminderModal" class="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition" aria-label="Tutup">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-3.5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label for="reminderPhone" class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">No. WhatsApp (opsional)</label>
+            <input type="text" id="reminderPhone" placeholder="Contoh: 6281234567890" class="w-full px-3 py-2 text-xs rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500/40" />
+          </div>
+          <div>
+            <label for="reminderEmail" class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Email Tujuan (opsional)</label>
+            <input type="email" id="reminderEmail" placeholder="nama@bps.go.id / @gmail.com" class="w-full px-3 py-2 text-xs rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500/40" />
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label for="reminderMessage" class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Pesan Reminder</label>
+            <button type="button" id="btnCopyReminder" class="text-[11px] font-semibold text-blue-600 dark:text-blue-400 hover:underline">Salin Pesan</button>
+          </div>
+          <textarea id="reminderMessage" rows="6" class="w-full p-3 text-xs leading-relaxed rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500/40 custom-scrollbar"></textarea>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
+          <button type="button" id="btnSendWa" class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition shadow-sm">
+            <i data-lucide="message-circle" class="w-4 h-4"></i>
+            <span>Kirim WA</span>
+          </button>
+          <button type="button" id="btnSendBpsEmail" class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white transition shadow-sm">
+            <i data-lucide="mail" class="w-4 h-4"></i>
+            <span>Kirim Email BPS</span>
+          </button>
+          <button type="button" id="btnSendGmail" class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white transition shadow-sm">
+            <i data-lucide="send" class="w-4 h-4"></i>
+            <span>Kirim Gmail</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold shadow-lg">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 dark:text-emerald-600"></i>
+    <span id="toastMsg"></span>
+  </div>
+
+  <script>
+    let PUBLICATIONS = [{"no": 1, "judul": "Booklet Keadaan Angkatan Kerja Provinsi Jawa Barat November 2026", "klasifikasi": "NON-ARC", "tim": "Statistik Kependudukan, Ketenagakerjaan, dan Statistik Ketahanan Sosial", "tanggal_kirim": "2027-02-21", "tanggal_unggah": "2027-02-23", "tanggal_rilis": "2027-02-26", "pic": "Solihin", "pic_unggah": ""}, {"no": 2, "judul": "Analisis Hasil Survei Kebutuhan Data BPS 2026 Provinsi Jawa Barat", "klasifikasi": "ARC", "tim": "Diseminasi dan Layanan Statistik", "tanggal_kirim": "2027-01-24", "tanggal_unggah": "2027-01-26", "tanggal_rilis": "2027-01-29", "pic": "Tim DLS", "pic_unggah": "Mira"}, {"no": 3, "judul": "Provinsi Jawa Barat Dalam Angka 2027", "klasifikasi": "ARC", "tim": "Diseminasi dan Layanan Statistik", "tanggal_kirim": "2027-02-21", "tanggal_unggah": "2027-02-23", "tanggal_rilis": "2027-02-26", "pic": "Tim", "pic_unggah": "Reni"}, {"no": 4, "judul": "Kemiskinan Kabupaten/Kota di Provinsi Jawa Barat 2021-2026", "klasifikasi": "ARC", "tim": "Statistik Kependudukan, Ketenagakerjaan, dan Statistik Ketahanan Sosial", "tanggal_kirim": "2027-02-17", "tanggal_unggah": "2027-02-19", "tanggal_rilis": "2027-02-24", "pic": "Sulthan Hanifa & Yayat Hidayat", "pic_unggah": "Mira"}, {"no": 5, "judul": "Direktori Perusahaan Pertanian (DPP) Provinsi Jawa Barat 2026", "klasifikasi": "NON-ARC", "tim": "Statistik Sumber Daya Hayati", "tanggal_kirim": "2027-03-23", "tanggal_unggah": "2027-03-25", "tanggal_rilis": "2027-03-30", "pic": "Irfan S", "pic_unggah": ""}, {"no": 6, "judul": "Direktori Usaha Perusahaan Pertanian Lainnya Provinsi Jawa Barat 2026", "klasifikasi": "NON-ARC", "tim": "Statistik Sumber Daya Hayati", "tanggal_kirim": "2027-03-23", "tanggal_unggah": "2027-03-25", "tanggal_rilis": "2027-03-30", "pic": "Faras", "pic_unggah": ""}, {"no": 7, "judul": "Keadaan Angkatan Kerja di Provinsi Jawa Barat Agustus 2026", "klasifikasi": "ARC", "tim": "Statistik Kependudukan, Ketenagakerjaan, dan Statistik Ketahanan Sosial", "tanggal_kirim": "2027-03-10", "tanggal_unggah": "2027-03-12", "tanggal_rilis": "2027-03-17", "pic": "Rizky Amalia & Hartato", "pic_unggah": "Mira"}, {"no": 8, "judul": "Profil Pemuda Provinsi Jawa Barat 2026", "klasifikasi": "ARC", "tim": "Statistik Kesejahteraan Rakyat", "tanggal_kirim": "2027-03-21", "tanggal_unggah": "2027-03-23", "tanggal_rilis": "2027-03-29", "pic": "Charisma & Alam", "pic_unggah": "Mira"}, {"no": 9, "judul": "Produk Domestik Regional Bruto Provinsi Jawa Barat Menurut Lapangan Usaha 2022-2026", "klasifikasi": "ARC", "tim": "Neraca Regional", "tanggal_kirim": "2027-04-04", "tanggal_unggah": "2027-04-06", "tanggal_rilis": "2027-04-09", "pic": "Evi Octaviany", "pic_unggah": "Mira"}, {"no": 10, "judul": "Produk Domestik Regional Bruto Provinsi Jawa Barat Menurut Pengeluaran 2022-2026", "klasifikasi": "ARC", "tim": "Neraca Regional", "tanggal_kirim": "2027-04-04", "tanggal_unggah": "2027-04-06", "tanggal_rilis": "2027-04-09", "pic": "Siswanita", "pic_unggah": "Mira"}, {"no": 11, "judul": "Perkembangan Tingkat Inflasi di Provinsi Jawa Barat 2026", "klasifikasi": "NON-ARC", "tim": "Statistik Harga", "tanggal_kirim": "2027-04-18", "tanggal_unggah": "2027-04-20", "tanggal_rilis": "2027-04-23", "pic": "Riza Patwarani", "pic_unggah": ""}, {"no": 12, "judul": "Booklet Ketimpangan September 2026 Provinsi Jawa Barat", "klasifikasi": "NON-ARC", "tim": "Statistik Kependudukan, Ketenagakerjaan, dan Statistik Ketahanan Sosial", "tanggal_kirim": "2027-02-13", "tanggal_unggah": "2027-02-15", "tanggal_rilis": "2027-02-18", "pic": "Sulthan Hanifa", "pic_unggah": ""}, {"no": 13, "judul": "Booklet Kemiskinan September 2026 Provinsi Jawa Barat", "klasifikasi": "NON-ARC", "tim": "Statistik Kependudukan, Ketenagakerjaan, dan Statistik Ketahanan Sosial", "tanggal_kirim": "2027-02-13", "tanggal_unggah": "2027-02-15", "tanggal_rilis": "2027-02-18", "pic": "Raifa Mukti", "pic_unggah": ""}, {"no": 14, "judul": "Indeks Pembangunan Manusia Provinsi Jawa Barat 2026", "klasifikasi": "ARC", "tim": "Analisis Statistik Lintas Sektor", "tanggal_kirim": "2027-04-18", "tanggal_unggah": "2027-04-20", "tanggal_rilis": "2027-04-23", "pic": "Yayuf", "pic_unggah": "Mira"}, {"no": 15, "judul": "Pola Konsumsi Penduduk Provinsi Jawa Barat 2026", "klasifikasi": "ARC", "tim": "Statistik Kesejahteraan Rakyat", "tanggal_kirim": "2027-04-19", "tanggal_unggah": "2027-04-21", "tanggal_rilis": "2027-04-26", "pic": "Partinah & Desi", "pic_unggah": "Mira"}, {"no": 16, "judul": "Tinjauan Ekonomi Provinsi Jawa Barat 2026", "klasifikasi": "NON-ARC", "tim": "Analisis Statistik Lintas Sektor", "tanggal_kirim": "2027-07-03", "tanggal_unggah": "2027-07-05", "tanggal_rilis": "2027-07-08", "pic": "Ria", "pic_unggah": ""}, {"no": 17, "judul": "Statistik Nilai Tukar Petani Provinsi Jawa Barat 2026", "klasifikasi": "ARC", "tim": "Statistik Harga", "tanggal_kirim": "2027-05-18", "tanggal_unggah": "2027-05-20", "tanggal_rilis": "2027-05-25", "pic": "Anik Triani", "pic_unggah": "Mira"}, {"no": 18, "judul": "Profil Penduduk Lanjut Usia Provinsi Jawa Barat 2026", "klasifikasi": "ARC", "tim": "Statistik Kesejahteraan Rakyat", "tanggal_kirim": "2027-05-17", "tanggal_unggah": "2027-05-19", "tanggal_rilis": "2027-05-25", "pic": "Partinah & Charisma", "pic_unggah": "Mira"}, {"no": 19, "judul": "Booklet Keadaan Angkatan Kerja Provinsi Jawa Barat Februari 2027", "klasifikasi": "NON-ARC", "tim": "Statistik Kependudukan, Ketenagakerjaan, dan Statistik Ketahanan Sosial", "tanggal_kirim": "2027-05-24", "tanggal_unggah": "2027-05-26", "tanggal_rilis": "2027-05-31", "pic": "Solihin", "pic_unggah": ""}, {"no": 20, "judul": "Indeks Harga Konsumen Sepuluh Kabupaten/Kota di Provinsi Jawa Barat 2026", "klasifikasi": "ARC", "tim": "Statistik Harga", "tanggal_kirim": "2027-05-29", "tanggal_unggah": "2027-05-31", "tanggal_rilis": "2027-05-26", "pic": "Laura Intan F", "pic_unggah": "Mira"}, {"no": 21, "judul": "Pekerja Formal dan Informal Provinsi Jawa Barat 2026", "klasifikasi": "ARC", "tim": "Statistik Kependudukan, Ketenagakerjaan, dan Statistik Ketahanan Sosial", "tanggal_kirim": "2027-06-16", "tanggal_unggah": "2027-06-18", "tanggal_rilis": "2027-06-23", "pic": "Raifa Mukti & Solihin", "pic_unggah": "Mira"}, {"no": 22, "judul": "Master File Desa Provinsi Jawa Barat 2026 Semester 2", "klasifikasi": "ARC", "tim": "Metodologi dan Integrasi Data", "tanggal_kirim": "2027-06-23", "tanggal_unggah": "2027-06-25", "tanggal_rilis": "2027-06-30", "pic": "", "pic_unggah": "Mira"}, {"no": 23, "judul": "Laporan Eksekutif Keadaan Angkatan Kerja Provinsi Jawa Barat Februari 2027", "klasifikasi": "ARC", "tim": "Statistik Kependudukan, Ketenagakerjaan, dan Statistik Ketahanan Sosial", "tanggal_kirim": "2027-06-23", "tanggal_unggah": "2027-06-25", "tanggal_rilis": "2027-06-30", "pic": "Rizky Amalia", "pic_unggah": "Mira"}, {"no": 24, "judul": "Perkembangan Tingkat Kemiskinan Provinsi Jawa Barat September 2026", "klasifikasi": "NON-ARC", "tim": "Statistik Kependudukan, Ketenagakerjaan, dan Statistik Ketahanan Sosial", "tanggal_kirim": "2027-04-25", "tanggal_unggah": "2027-04-27", "tanggal_rilis": "2027-04-30", "pic": "Charisma & Alam", "pic_unggah": ""}, {"no": 25, "judul": "Statistik Keuangan Pemerintah Daerah Provinsi dan Kabupaten/Kota di Provinsi Jawa Barat 2027", "klasifikasi": "ARC", "tim": "Statistik Jasa", "tanggal_kirim": "2027-06-23", "tanggal_unggah": "2027-06-25", "tanggal_rilis": "2027-06-30", "pic": "Riza Patwarani", "pic_unggah": "Mira"}, {"no": 26, "judul": "Statistik Perumahan Provinsi Jawa Barat 2026", "klasifikasi": "ARC", "tim": "Statistik Kesejahteraan Rakyat", "tanggal_kirim": "2027-07-31", "tanggal_unggah": "2027-08-02", "tanggal_rilis": "2027-08-05", "pic": "Alam & Partinah", "pic_unggah": "Mira"}, {"no": 27, "judul": "Statistik Harga Konsumen Barang dan Jasa Sepuluh Kabupaten/Kota IHK Provinsi Jawa Barat 2026", "klasifikasi": "NON-ARC", "tim": "Statistik Harga", "tanggal_kirim": "2027-09-20", "tanggal_unggah": "2027-09-22", "tanggal_rilis": "2027-09-27", "pic": "Kurnia Dian", "pic_unggah": ""}, {"no": 28, "judul": "Indeks Pembangunan Manusia Kabupaten/Kota di Jawa Barat", "klasifikasi": "NON-ARC", "tim": "Analisis Statistik Lintas Sektor", "tanggal_kirim": "2027-05-23", "tanggal_unggah": "2027-05-25", "tanggal_rilis": "2027-05-28", "pic": "Riana", "pic_unggah": ""}, {"no": 29, "judul": "Perkembangan Tingkat Kemiskinan Provinsi Jawa Barat Maret 2027", "klasifikasi": "ARC", "tim": "Statistik Kependudukan, Ketenagakerjaan, dan Statistik Ketahanan Sosial", "tanggal_kirim": "2027-08-25", "tanggal_unggah": "2027-08-27", "tanggal_rilis": "2027-09-01", "pic": "Charisma & Alam", "pic_unggah": "Mira"}, {"no": 30, "judul": "Luas Panen dan Produksi Padi di Provinsi Jawa Barat 2026", "klasifikasi": "ARC", "tim": "Statistik Sumber Daya Hayati", "tanggal_kirim": "2027-08-29", "tanggal_unggah": "2027-08-31", "tanggal_rilis": "2027-09-03", "pic": "Faras", "pic_unggah": "Reni"}, {"no": 31, "judul": "Statistik Perdagangan Luar Negeri Provinsi Jawa Barat 2026", "klasifikasi": "ARC", "tim": "Statistik Distribusi", "tanggal_kirim": "2027-09-20", "tanggal_unggah": "2027-09-22", "tanggal_rilis": "2027-09-27", "pic": "Sri Utami", "pic_unggah": "Mira"}, {"no": 32, "judul": "Statistik Daerah Provinsi Jawa Barat 2027", "klasifikasi": "ARC", "tim": "Analisis Statistik Lintas Sektor", "tanggal_kirim": "2027-09-20", "tanggal_unggah": "2027-09-22", "tanggal_rilis": "2027-09-27", "pic": "Riana", "pic_unggah": "Reni"}, {"no": 33, "judul": "Keadaan Angkatan Kerja di Provinsi Jawa Barat Februari 2027", "klasifikasi": "ARC", "tim": "Statistik Kependudukan, Ketenagakerjaan, dan Statistik Ketahanan Sosial", "tanggal_kirim": "2027-09-20", "tanggal_unggah": "2027-09-22", "tanggal_rilis": "2027-09-27", "pic": "Rizky Amalia & Hartato", "pic_unggah": "Mira"}, {"no": 34, "judul": "Tingkat Penghunian Kamar Hotel di Provinsi Jawa Barat 2026", "klasifikasi": "ARC", "tim": "Statistik Jasa", "tanggal_kirim": "2027-03-24", "tanggal_unggah": "2027-03-26", "tanggal_rilis": "2027-03-31", "pic": "Ilham Rizky M", "pic_unggah": "Mira"}, {"no": 35, "judul": "Statistik Harga Produsen Perdesaan Provinsi Jawa Barat 2026", "klasifikasi": "NON-ARC", "tim": "Statistik Harga", "tanggal_kirim": "2027-10-11", "tanggal_unggah": "2027-10-13", "tanggal_rilis": "2027-10-18", "pic": "Katamso", "pic_unggah": ""}, {"no": 36, "judul": "Indikator Pekerjaan Layak Provinsi Jawa Barat 2026", "klasifikasi": "NON-ARC", "tim": "Statistik Kependudukan, Ketenagakerjaan, dan Statistik Ketahanan Sosial", "tanggal_kirim": "2027-09-19", "tanggal_unggah": "2027-09-21", "tanggal_rilis": "2027-09-24", "pic": "Hartato, Sulthan, Solihin, Alam", "pic_unggah": ""}, {"no": 37, "judul": "Booklet Keadaan Angkatan Kerja Provinsi Jawa Barat Mei 2027", "klasifikasi": "NON-ARC", "tim": "Statistik Kependudukan, Ketenagakerjaan, dan Statistik Ketahanan Sosial", "tanggal_kirim": "2026-12-30", "tanggal_unggah": "2027-01-01", "tanggal_rilis": "2027-01-01", "pic": "Solihin", "pic_unggah": ""}, {"no": 38, "judul": "Indikator Tujuan Pembangunan Berkelanjutan Provinsi Jawa Barat 2026", "klasifikasi": "NON-ARC", "tim": "Analisis Statistik Lintas Sektor", "tanggal_kirim": "2027-10-10", "tanggal_unggah": "2027-10-12", "tanggal_rilis": "2027-10-15", "pic": "Ria", "pic_unggah": ""}, {"no": 39, "judul": "Indeks Ketimpangan Gender Provinsi Jawa Barat 2026", "klasifikasi": "NON-ARC", "tim": "Analisis Statistik Lintas Sektor", "tanggal_kirim": "2027-03-24", "tanggal_unggah": "2027-03-26", "tanggal_rilis": "2027-03-31", "pic": "Yayuf", "pic_unggah": ""}, {"no": 40, "judul": "Indeks Pembangunan Gender Provinsi Jawa Barat 2026", "klasifikasi": "NON-ARC", "tim": "Analisis Statistik Lintas Sektor", "tanggal_kirim": "2027-08-08", "tanggal_unggah": "2027-08-10", "tanggal_rilis": "2027-08-13", "pic": "Yayuf", "pic_unggah": "Reni"}, {"no": 41, "judul": "Produksi Hortikultura Buah dan Sayur Tahunan Provinsi Jawa Barat 2026", "klasifikasi": "NON-ARC", "tim": "Statistik Sumber Daya Hayati", "tanggal_kirim": "2027-01-28", "tanggal_unggah": "2027-01-30", "tanggal_rilis": "2027-11-30", "pic": "", "pic_unggah": ""}, {"no": 42, "judul": "Produksi Hortikultura Tanaman Biofarmaka Provinsi Jawa Barat 2026", "klasifikasi": "NON-ARC", "tim": "Statistik Sumber Daya Hayati", "tanggal_kirim": "2026-12-30", "tanggal_unggah": "2027-01-01", "tanggal_rilis": "2027-11-30", "pic": "", "pic_unggah": ""}, {"no": 43, "judul": "Produksi Hortikultura Tanaman Hias Provinsi Jawa Barat 2026", "klasifikasi": "NON-ARC", "tim": "Statistik Sumber Daya Hayati", "tanggal_kirim": "2026-12-30", "tanggal_unggah": "2027-01-01", "tanggal_rilis": "2027-11-30", "pic": "", "pic_unggah": ""}, {"no": 44, "judul": "Produksi Hortikultura Sayur dan Buah Semusim Provinsi Jawa Barat 2026", "klasifikasi": "NON-ARC", "tim": "Statistik Sumber Daya Hayati", "tanggal_kirim": "2026-12-30", "tanggal_unggah": "2027-01-01", "tanggal_rilis": "2027-11-30", "pic": "", "pic_unggah": ""}, {"no": 45, "judul": "Potret Demokrasi Provinsi Jawa Barat 2026", "klasifikasi": "NON-ARC", "tim": "Statistik Kependudukan, Ketenagakerjaan, dan Statistik Ketahanan Sosial", "tanggal_kirim": "2027-10-10", "tanggal_unggah": "2027-10-12", "tanggal_rilis": "2027-10-15", "pic": "Sulthan Hanifa", "pic_unggah": ""}, {"no": 46, "judul": "Statistik Politik dan Keamanan Provinsi Jawa Barat 2026", "klasifikasi": "ARC", "tim": "Statistik Kependudukan, Ketenagakerjaan, dan Statistik Ketahanan Sosial", "tanggal_kirim": "2027-10-24", "tanggal_unggah": "2027-10-26", "tanggal_rilis": "2027-10-29", "pic": "Raifa Mukti", "pic_unggah": "Reni"}, {"no": 47, "judul": "Statistik Ekspor Provinsi Jawa Barat menurut Komoditi 2026", "klasifikasi": "NON-ARC", "tim": "Statistik Distribusi", "tanggal_kirim": "2027-12-08", "tanggal_unggah": "2027-12-10", "tanggal_rilis": "2027-12-15", "pic": "Sri Utami", "pic_unggah": ""}, {"no": 48, "judul": "Statistik Impor Provinsi Jawa Barat menurut Komoditi 2026", "klasifikasi": "NON-ARC", "tim": "Statistik Distribusi", "tanggal_kirim": "2027-12-08", "tanggal_unggah": "2027-12-10", "tanggal_rilis": "2027-12-15", "pic": "Azif Rifa'i", "pic_unggah": ""}, {"no": 49, "judul": "Booklet Kemiskinan Maret 2027 Provinsi Jawa Barat", "klasifikasi": "NON-ARC", "tim": "Statistik Kependudukan, Ketenagakerjaan, dan Statistik Ketahanan Sosial", "tanggal_kirim": "2027-08-24", "tanggal_unggah": "2027-08-26", "tanggal_rilis": "2027-08-31", "pic": "Raifa Mukti", "pic_unggah": ""}, {"no": 50, "judul": "Booklet Ketimpangan Maret 2027 Provinsi Jawa Barat", "klasifikasi": "NON-ARC", "tim": "Statistik Kependudukan, Ketenagakerjaan, dan Statistik Ketahanan Sosial", "tanggal_kirim": "2027-08-24", "tanggal_unggah": "2027-08-26", "tanggal_rilis": "2027-08-31", "pic": "Sulthan Hanifa", "pic_unggah": ""}, {"no": 51, "judul": "Booklet Keadaan Angkatan Kerja Provinsi Jawa Barat Agustus 2027", "klasifikasi": "NON-ARC", "tim": "Statistik Kependudukan, Ketenagakerjaan, dan Statistik Ketahanan Sosial", "tanggal_kirim": "2027-08-24", "tanggal_unggah": "2027-08-26", "tanggal_rilis": "2027-08-31", "pic": "Solihin", "pic_unggah": ""}, {"no": 52, "judul": "Katalog Publikasi BPS Provinsi Jawa Barat 2027", "klasifikasi": "NON-ARC", "tim": "Diseminasi dan Layanan Statistik", "tanggal_kirim": "2027-11-29", "tanggal_unggah": "2027-12-01", "tanggal_rilis": "2027-12-06", "pic": "", "pic_unggah": ""}, {"no": 53, "judul": "Profil Mobilitas Tenaga Kerja Hasil Sakernas 2026", "klasifikasi": "NON-ARC", "tim": "Statistik Kependudukan, Ketenagakerjaan, dan Statistik Ketahanan Sosial", "tanggal_kirim": "2026-12-30", "tanggal_unggah": "2027-01-01", "tanggal_rilis": "2027-01-01", "pic": "Hartato & Solihin", "pic_unggah": ""}, {"no": 54, "judul": "Statistik Kesejahteraan Rakyat Provinsi Jawa Barat 2027", "klasifikasi": "ARC", "tim": "Statistik Kesejahteraan Rakyat", "tanggal_kirim": "2027-11-29", "tanggal_unggah": "2027-12-01", "tanggal_rilis": "2027-12-06", "pic": "Alam & Mima", "pic_unggah": "Reni"}, {"no": 55, "judul": "Statistik Harga Konsumen Perdesaan Provinsi Jawa Barat 2026", "klasifikasi": "NON-ARC", "tim": "Statistik Harga", "tanggal_kirim": "2027-10-11", "tanggal_unggah": "2027-10-13", "tanggal_rilis": "2027-10-18", "pic": "Anik Triani", "pic_unggah": ""}, {"no": 56, "judul": "Laporan Eksekutif Keadaan Angkatan Kerja Provinsi Jawa Barat Agustus 2027", "klasifikasi": "ARC", "tim": "Statistik Kependudukan, Ketenagakerjaan, dan Statistik Ketahanan Sosial", "tanggal_kirim": "2027-12-07", "tanggal_unggah": "2027-12-09", "tanggal_rilis": "2027-12-14", "pic": "Rizky Amalia", "pic_unggah": "Reni"}, {"no": 57, "judul": "Analisis Isu Terkini Provinsi Jawa Barat 2027", "klasifikasi": "ARC", "tim": "Analisis Statistik Lintas Sektor", "tanggal_kirim": "2027-12-12", "tanggal_unggah": "2027-12-14", "tanggal_rilis": "2027-12-17", "pic": "Yayuf", "pic_unggah": "Reni"}, {"no": 58, "judul": "Master File Desa Provinsi Jawa Barat 2027 Semester 1", "klasifikasi": "ARC", "tim": "Metodologi dan Integrasi Data", "tanggal_kirim": "2027-12-25", "tanggal_unggah": "2027-12-27", "tanggal_rilis": "2027-12-30", "pic": "", "pic_unggah": "Reni"}, {"no": 59, "judul": "Direktori Hotel dan Akomodasi Lainnya 2027", "klasifikasi": "NON-ARC", "tim": "Statistik Jasa", "tanggal_kirim": "2027-09-25", "tanggal_unggah": "2027-09-27", "tanggal_rilis": "2027-09-30", "pic": "Ilham Rizky M", "pic_unggah": ""}, {"no": 60, "judul": "Statistik Transportasi Provinsi Jawa Barat 2026", "klasifikasi": "NON-ARC", "tim": "Statistik Jasa", "tanggal_kirim": "2027-12-21", "tanggal_unggah": "2027-12-23", "tanggal_rilis": "2027-12-28", "pic": "Yanto Setianto", "pic_unggah": ""}, {"no": 61, "judul": "Provinsi Jawa Barat Dalam Infografis 2027", "klasifikasi": "NON-ARC", "tim": "Diseminasi dan Layanan Statistik", "tanggal_kirim": "2027-12-25", "tanggal_unggah": "2027-12-27", "tanggal_rilis": "2027-12-30", "pic": "", "pic_unggah": ""}, {"no": 62, "judul": "Indikator Strategis Provinsi Jawa Barat di Peringkat Nasional 2026", "klasifikasi": "NON-ARC", "tim": "Diseminasi dan Layanan Statistik", "tanggal_kirim": "2027-12-25", "tanggal_unggah": "2027-12-27", "tanggal_rilis": "2027-12-30", "pic": "", "pic_unggah": ""}, {"no": 63, "judul": "Direktori Perusahaan Industri Manufaktur Jawa Barat 2027", "klasifikasi": "NON-ARC", "tim": "Statistik Industri", "tanggal_kirim": "2027-12-08", "tanggal_unggah": "2027-12-10", "tanggal_rilis": "2027-12-15", "pic": "Ferenda Kusdwinuryanto Saputro S.ST.", "pic_unggah": ""}, {"no": 64, "judul": "Statistik Pemotongan Ternak Provinsi Jawa Barat 2026", "klasifikasi": "NON-ARC", "tim": "Statistik Sumber Daya Hayati", "tanggal_kirim": "2026-12-30", "tanggal_unggah": "2027-01-01", "tanggal_rilis": "2027-12-29", "pic": "R. Anita K", "pic_unggah": ""}, {"no": 65, "judul": "Statistik Industri Manufaktur Provinsi Jawa barat Tahun 2025", "klasifikasi": "NON-ARC", "tim": "Statistik Industri", "tanggal_kirim": "2027-12-08", "tanggal_unggah": "2027-12-10", "tanggal_rilis": "2027-12-15", "pic": "Akhmad Iskandar Zulkarnain S.ST.", "pic_unggah": ""}, {"no": 66, "judul": "Perkembangan Indeks Produksi Industri Manufaktur Provinsi Jawa Barat 2022-2025", "klasifikasi": "NON-ARC", "tim": "Statistik Industri", "tanggal_kirim": "2027-12-08", "tanggal_unggah": "2027-12-10", "tanggal_rilis": "2027-12-15", "pic": "Akhmad Iskandar Zulkarnain S.ST.", "pic_unggah": ""}, {"no": 67, "judul": "Profil Industri Mikro dan Kecil Provinsi Jawa Barat 2026", "klasifikasi": "NON-ARC", "tim": "Statistik Industri", "tanggal_kirim": "2027-12-08", "tanggal_unggah": "2027-12-10", "tanggal_rilis": "2027-12-15", "pic": "Kintan Ayu Rizqi S.Tr.Stat.", "pic_unggah": ""}, {"no": 68, "judul": "Statistik Pertambangan Bahan Galian Provinsi Jawa Barat 2026", "klasifikasi": "NON-ARC", "tim": "Statistik Sumber Daya Mineral dan Konstruksi", "tanggal_kirim": "2027-12-25", "tanggal_unggah": "2027-12-27", "tanggal_rilis": "2027-12-30", "pic": "Ganang Widagdo", "pic_unggah": ""}, {"no": 69, "judul": "Indikator Kesejahteraan Rakyat Provinsi Jawa Barat 2027", "klasifikasi": "NON-ARC", "tim": "Analisis Statistik Lintas Sektor", "tanggal_kirim": "2027-12-26", "tanggal_unggah": "2027-12-28", "tanggal_rilis": "2027-12-31", "pic": "Riana", "pic_unggah": ""}, {"no": 70, "judul": "Statistik Air Bersih Provinsi Jawa Barat 2026", "klasifikasi": "ARC", "tim": "Statistik Sumber Daya Mineral dan Konstruksi", "tanggal_kirim": "2027-12-25", "tanggal_unggah": "2027-12-27", "tanggal_rilis": "2027-12-30", "pic": "Zulkarnain", "pic_unggah": "Reni"}, {"no": 71, "judul": "Direktori Perusahaan Pertambangan Energi Provinsi Jawa Barat 2027", "klasifikasi": "ARC", "tim": "Statistik Sumber Daya Mineral dan Konstruksi", "tanggal_kirim": "2027-12-25", "tanggal_unggah": "2027-12-27", "tanggal_rilis": "2027-12-30", "pic": "Rikiansyah", "pic_unggah": "Reni"}, {"no": 72, "judul": "Konstruksi Dalam Angka Provinsi Jawa Barat 2027", "klasifikasi": "ARC", "tim": "Statistik Sumber Daya Mineral dan Konstruksi", "tanggal_kirim": "2027-12-25", "tanggal_unggah": "2027-12-27", "tanggal_rilis": "2027-12-30", "pic": "Haiban Hajjid", "pic_unggah": "Reni"}, {"no": 73, "judul": "Direktori Perusahaan Konstruksi Provinsi Jawa Barat 2027", "klasifikasi": "ARC", "tim": "Statistik Sumber Daya Mineral dan Konstruksi", "tanggal_kirim": "2027-12-25", "tanggal_unggah": "2027-12-27", "tanggal_rilis": "2027-12-30", "pic": "Kintan Ayu Rizqi", "pic_unggah": "Reni"}, {"no": 74, "judul": "Statistik Hotel dan Akomodasi Lainnya Jawa Barat 2026", "klasifikasi": "NON-ARC", "tim": "Statistik Jasa", "tanggal_kirim": "2027-12-26", "tanggal_unggah": "2027-12-28", "tanggal_rilis": "2027-12-31", "pic": "Ilham Rizky M", "pic_unggah": ""}, {"no": 75, "judul": "Statistik Potensi Desa Provinsi Jawa Barat 2027", "klasifikasi": "NON-ARC", "tim": "Statistik Kependudukan, Ketenagakerjaan, dan Statistik Ketahanan Sosial", "tanggal_kirim": "2027-12-12", "tanggal_unggah": "2027-12-14", "tanggal_rilis": "2027-12-17", "pic": "Sulthan Hanifa & Charisma", "pic_unggah": ""}, {"no": 76, "judul": "Statistik Pendidikan Provinsi Jawa Barat 2026", "klasifikasi": "NON-ARC", "tim": "Statistik Kesejahteraan Rakyat", "tanggal_kirim": "2027-10-24", "tanggal_unggah": "2027-10-26", "tanggal_rilis": "2027-10-29", "pic": "Charisma & Desi", "pic_unggah": ""}];
+
+    const HOLIDAYS_ID = {"2026-01-01": "Tahun Baru 2026 Masehi", "2026-01-16": "Isra Mikraj Nabi Muhammad SAW", "2026-02-16": "Cuti Bersama Tahun Baru Imlek 2577", "2026-02-17": "Tahun Baru Imlek 2577 Kongzili", "2026-03-18": "Cuti Bersama Hari Suci Nyepi", "2026-03-19": "Hari Suci Nyepi (Tahun Baru Saka 1948)", "2026-03-20": "Cuti Bersama Idulfitri 1447 H", "2026-03-21": "Idulfitri 1447 H", "2026-03-22": "Idulfitri 1447 H", "2026-03-23": "Cuti Bersama Idulfitri 1447 H", "2026-03-24": "Cuti Bersama Idulfitri 1447 H", "2026-04-03": "Wafat Yesus Kristus", "2026-04-05": "Kebangkitan Yesus Kristus (Paskah)", "2026-05-01": "Hari Buruh Internasional", "2026-05-14": "Kenaikan Yesus Kristus", "2026-05-15": "Cuti Bersama Kenaikan Yesus Kristus", "2026-05-27": "Iduladha 1447 H", "2026-05-28": "Cuti Bersama Iduladha 1447 H", "2026-05-31": "Hari Raya Waisak 2570 BE", "2026-06-01": "Hari Lahir Pancasila", "2026-06-16": "1 Muharam Tahun Baru Islam 1448 H", "2026-08-17": "Proklamasi Kemerdekaan RI", "2026-08-25": "Maulid Nabi Muhammad SAW", "2026-12-24": "Cuti Bersama Natal", "2026-12-25": "Kelahiran Yesus Kristus (Natal)", "2027-01-01": "Tahun Baru 2027 Masehi", "2027-01-05": "Isra Mikraj Nabi Muhammad SAW", "2027-02-05": "Cuti Bersama Tahun Baru Imlek 2578", "2027-02-06": "Tahun Baru Imlek 2578 Kongzili", "2027-03-08": "Hari Suci Nyepi (Tahun Baru Saka 1949)", "2027-03-09": "Cuti Bersama Idulfitri 1448 H", "2027-03-10": "Idulfitri 1448 H", "2027-03-11": "Idulfitri 1448 H", "2027-03-12": "Cuti Bersama Idulfitri 1448 H", "2027-03-15": "Cuti Bersama Idulfitri 1448 H", "2027-03-25": "Cuti Bersama Wafat Yesus Kristus", "2027-03-26": "Wafat Yesus Kristus", "2027-03-28": "Kebangkitan Yesus Kristus (Paskah)", "2027-05-01": "Hari Buruh Internasional", "2027-05-06": "Kenaikan Yesus Kristus", "2027-05-17": "Iduladha 1448 H", "2027-05-18": "Cuti Bersama Iduladha 1448 H", "2027-05-19": "Cuti Bersama Hari Raya Waisak 2571 BE", "2027-05-20": "Hari Raya Waisak 2571 BE", "2027-06-01": "Hari Lahir Pancasila", "2027-06-06": "1 Muharam Tahun Baru Islam 1449 H", "2027-08-15": "Maulid Nabi Muhammad SAW", "2027-08-17": "Proklamasi Kemerdekaan RI", "2027-12-24": "Cuti Bersama Natal", "2027-12-25": "Kelahiran Yesus Kristus (Natal)", "2027-12-26": "Isra Mikraj Nabi Muhammad SAW"};
+
+    function subtractWorkingDays(iso, days) {
+      if (!iso) return '';
+      const [y, m, d] = iso.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      let remaining = days;
+      while (remaining > 0) {
+        dt.setDate(dt.getDate() - 1);
+        const dow = dt.getDay();
+        const curIso = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+        if (dow !== 0 && dow !== 6 && !HOLIDAYS_ID[curIso]) remaining--;
+      }
+      return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+    }
+
+    const SHEET_CSV_URL = 'https://docs.google.com/spreadsheets/d/181RoISMl1hmYBuOQnr4UoNHrLH1FKZuGxeJ947SNspE/gviz/tq?tqx=out:csv&sheet=2027';
+
+    function recalculatePublications(list) {
+      return list.map(p => {
+        const item = { ...p };
+        if (item.tanggal_rilis) {
+          item.tanggal_unggah = subtractWorkingDays(item.tanggal_rilis, 3);
+          item.tanggal_kirim = subtractWorkingDays(item.tanggal_unggah, 3);
+        }
+        return item;
+      });
+    }
+
+    PUBLICATIONS = recalculatePublications(PUBLICATIONS);
+
+    function parseCsvRows(text) {
+      const rows = [];
+      let row = [];
+      let cell = '';
+      let inQuotes = false;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        const next = text[i + 1];
+        if (inQuotes) {
+          if (ch === '"' && next === '"') {
+            cell += '"';
+            i++;
+          } else if (ch === '"') {
+            inQuotes = false;
+          } else {
+            cell += ch;
+          }
+        } else {
+          if (ch === '"') {
+            inQuotes = true;
+          } else if (ch === ',') {
+            row.push(cell.trim());
+            cell = '';
+          } else if (ch === '\r' || ch === '\n') {
+            if (ch === '\r' && next === '\n') i++;
+            row.push(cell.trim());
+            if (row.some(c => c !== '')) rows.push(row);
+            row = [];
+            cell = '';
+          } else {
+            cell += ch;
+          }
+        }
+      }
+      if (cell.length > 0 || row.length > 0) {
+        row.push(cell.trim());
+        if (row.some(c => c !== '')) rows.push(row);
+      }
+      return rows;
+    }
+
+    function normalizeSheetDate(raw) {
+      if (!raw) return '';
+      const str = String(raw).trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(str)) return str;
+      const slash = str.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+      if (slash) {
+        const a = Number(slash[1]);
+        const b = Number(slash[2]);
+        const y = Number(slash[3]);
+        // Google Sheets gviz/tq outputs M/D/YYYY
+        const m = a <= 12 ? a : b;
+        const d = a <= 12 ? b : a;
+        return `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+      }
+      return '';
+    }
+
+    function applyParsedCsv(csvText, sourceLabel) {
+      const rows = parseCsvRows(csvText);
+      if (rows.length < 2) throw new Error('Data CSV kosong');
+      const headers = rows[0].map(h => h.toLowerCase().trim());
+      const idx = (name) => headers.indexOf(name);
+      const iNo = idx('no');
+      const iJudul = idx('judul');
+      const iKlas = idx('klasifikasi');
+      const iTim = idx('tim');
+      const iKirim = idx('tanggal_kirim');
+      const iUnggah = idx('tanggal_unggah');
+      const iRilis = idx('tanggal_rilis');
+      const iPic = idx('pic');
+      const iPicUnggah = idx('pic_unggah');
+
+      if (iJudul === -1 || iRilis === -1) {
+        throw new Error('Kolom judul atau tanggal_rilis tidak ditemukan');
+      }
+
+      const parsed = [];
+      for (let r = 1; r < rows.length; r++) {
+        const cols = rows[r];
+        const judul = cols[iJudul] || '';
+        if (!judul) continue;
+        parsed.push({
+          no: iNo !== -1 && cols[iNo] ? Number(cols[iNo]) || r : r,
+          judul,
+          klasifikasi: iKlas !== -1 ? (cols[iKlas] || 'NON-ARC').toUpperCase() : 'NON-ARC',
+          tim: iTim !== -1 ? (cols[iTim] || '') : '',
+          tanggal_kirim: iKirim !== -1 ? normalizeSheetDate(cols[iKirim]) : '',
+          tanggal_unggah: iUnggah !== -1 ? normalizeSheetDate(cols[iUnggah]) : '',
+          tanggal_rilis: normalizeSheetDate(cols[iRilis]),
+          pic: iPic !== -1 ? (cols[iPic] || '') : '',
+          pic_unggah: iPicUnggah !== -1 ? (cols[iPicUnggah] || '') : ''
+        });
+      }
+      if (!parsed.length) throw new Error('Tidak ada baris publikasi valid');
+      PUBLICATIONS = recalculatePublications(parsed);
+      populateTeamFilter();
+      render();
+      setSyncBadge('synced', `${sourceLabel} (${PUBLICATIONS.length})`);
+    }
+
+    function setSyncBadge(status, label) {
+      const badge = document.getElementById('syncStatusBadge');
+      if (!badge) return;
+      if (status === 'syncing') {
+        badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300';
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse"></span><span>${escapeHtml(label)}</span>`;
+      } else if (status === 'synced') {
+        badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300';
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span><span>${escapeHtml(label)}</span>`;
+      } else {
+        badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300';
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span><span>${escapeHtml(label)}</span>`;
+      }
+    }
+
+    async function syncFromGoogleSheet(isManual = false) {
+      const icon = document.getElementById('syncIcon');
+      if (icon) icon.classList.add('animate-spin');
+      setSyncBadge('syncing', 'Menyinkronkan...');
+      try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 7000);
+        const res = await fetch(SHEET_CSV_URL, { signal: controller.signal, cache: 'no-store' });
+        clearTimeout(timer);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const text = await res.text();
+        if (text.trim().startsWith('<')) throw new Error('Spreadsheet belum publik');
+        applyParsedCsv(text, 'Tersinkronisasi Live');
+        if (isManual) showToast(`Berhasil menyinkronkan ${PUBLICATIONS.length} publikasi dari Google Sheets`);
+      } catch (err) {
+        setSyncBadge('fallback', 'Data Bawaan (Offline/Privat)');
+        if (isManual) {
+          showToast('Gagal sinkron otomatis (pastikan akses link publik), memakai data bawaan');
+        }
+      } finally {
+        if (icon) icon.classList.remove('animate-spin');
+      }
+    }
+
+    function getLocalTodayIso() {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    }
+    const TODAY_STR = getLocalTodayIso();
+    const MONTH_NAMES_ID = [
+      'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+      'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+    ];
+    const DAY_NAMES_SHORT = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
+    const DAY_NAMES_FULL = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+
+    const MONTHS_RANGE = [
+      { year: 2026, month: 11, label: 'Desember 2026' },
+      ...MONTH_NAMES_ID.map((name, idx) => ({ year: 2027, month: idx, label: `${name} 2027` }))
+    ];
+
+    const STAGE_META = {
+      kirim: {
+        label: 'Kirim',
+        fullLabel: 'Tanggal Kirim (H-3 Hari Kerja)',
+        pillClass: 'bg-amber-50 text-amber-800 border-amber-200/90 hover:bg-amber-100 dark:bg-amber-950/50 dark:text-amber-200 dark:border-amber-800/70 dark:hover:bg-amber-900/60',
+        dotClass: 'bg-amber-500',
+        badgeClass: 'bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-200',
+        ringClass: 'border-amber-300 dark:border-amber-700 bg-amber-50/70 dark:bg-amber-950/30'
+      },
+      unggah: {
+        label: 'Unggah',
+        fullLabel: 'Tanggal Unggah (H-3 Hari Kerja)',
+        pillClass: 'bg-blue-50 text-blue-800 border-blue-200/90 hover:bg-blue-100 dark:bg-blue-950/50 dark:text-blue-200 dark:border-blue-800/70 dark:hover:bg-blue-900/60',
+        dotClass: 'bg-blue-600',
+        badgeClass: 'bg-blue-100 text-blue-800 dark:bg-blue-900/60 dark:text-blue-200',
+        ringClass: 'border-blue-300 dark:border-blue-700 bg-blue-50/70 dark:bg-blue-950/30'
+      },
+      rilis: {
+        label: 'Rilis',
+        fullLabel: 'Tanggal Rilis',
+        pillClass: 'bg-emerald-50 text-emerald-800 border-emerald-200/90 hover:bg-emerald-100 dark:bg-emerald-950/50 dark:text-emerald-200 dark:border-emerald-800/70 dark:hover:bg-emerald-900/60',
+        dotClass: 'bg-emerald-600',
+        badgeClass: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-200',
+        ringClass: 'border-emerald-300 dark:border-emerald-700 bg-emerald-50/70 dark:bg-emerald-950/30'
+      }
+    };
+
+    const state = {
+      viewMode: 'month',
+      currentYear: 2027,
+      currentMonth: 0, // Januari 2027
+      search: '',
+      stages: { kirim: true, unggah: true, rilis: true },
+      klasifikasi: 'ALL',
+      tim: 'ALL',
+      picUnggah: 'ALL',
+      darkMode: false,
+      selectedPubId: null,
+      selectedDate: null
+    };
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatDateId(iso) {
+      if (!iso) return '—';
+      const [y, m, d] = iso.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      return `${DAY_NAMES_FULL[dt.getDay()]}, ${d} ${MONTH_NAMES_ID[m - 1]} ${y}`;
+    }
+
+    function formatShortDateId(iso) {
+      if (!iso) return '—';
+      const [y, m, d] = iso.split('-').map(Number);
+      return `${d} ${MONTH_NAMES_ID[m - 1].slice(0, 3)} ${y}`;
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toastMsg');
+      toastMsg.textContent = msg;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 2600);
+    }
+
+    function initTheme() {
+      try {
+        const saved = localStorage.getItem('bps_cal_theme');
+        if (saved === 'dark') state.darkMode = true;
+      } catch (_) {}
+      applyTheme();
+    }
+
+    function applyTheme() {
+      const root = document.documentElement;
+      const iconMoon = document.getElementById('iconMoon');
+      const iconSun = document.getElementById('iconSun');
+      if (state.darkMode) {
+        root.classList.add('dark');
+        iconMoon.classList.add('hidden');
+        iconSun.classList.remove('hidden');
+      } else {
+        root.classList.remove('dark');
+        iconMoon.classList.remove('hidden');
+        iconSun.classList.add('hidden');
+      }
+      try {
+        localStorage.setItem('bps_cal_theme', state.darkMode ? 'dark' : 'light');
+      } catch (_) {}
+    }
+
+    function populateTeamFilter() {
+      const select = document.getElementById('filterTim');
+      const prevVal = select.value;
+      select.innerHTML = '<option value="ALL">Semua Tim Kerja</option>';
+      const teams = [...new Set(PUBLICATIONS.map(p => p.tim).filter(Boolean))].sort();
+      teams.forEach(team => {
+        const opt = document.createElement('option');
+        opt.value = team;
+        opt.textContent = team;
+        select.appendChild(opt);
+      });
+      if ([...select.options].some(o => o.value === prevVal)) select.value = prevVal;
+    }
+
+    function getFilteredPublications() {
+      const q = state.search.trim().toLowerCase();
+      return PUBLICATIONS.filter(p => {
+        if (state.klasifikasi !== 'ALL' && p.klasifikasi !== state.klasifikasi) return false;
+        if (state.tim !== 'ALL' && p.tim !== state.tim) return false;
+        if (state.picUnggah === 'NONE' && p.pic_unggah !== '') return false;
+        if (state.picUnggah !== 'ALL' && state.picUnggah !== 'NONE' && p.pic_unggah !== state.picUnggah) return false;
+        if (q) {
+          const hay = `${p.no} ${p.judul} ${p.tim} ${p.pic} ${p.pic_unggah} ${p.klasifikasi}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function getFilteredEvents(filteredPubs) {
+      const events = [];
+      filteredPubs.forEach(p => {
+        if (state.stages.kirim && p.tanggal_kirim) {
+          events.push({ date: p.tanggal_kirim, stage: 'kirim', pub: p });
+        }
+        if (state.stages.unggah && p.tanggal_unggah) {
+          events.push({ date: p.tanggal_unggah, stage: 'unggah', pub: p });
+        }
+        if (state.stages.rilis && p.tanggal_rilis) {
+          events.push({ date: p.tanggal_rilis, stage: 'rilis', pub: p });
+        }
+      });
+      const stageOrder = { kirim: 0, unggah: 1, rilis: 2 };
+      events.sort((a, b) => {
+        if (a.date !== b.date) return a.date.localeCompare(b.date);
+        if (stageOrder[a.stage] !== stageOrder[b.stage]) return stageOrder[a.stage] - stageOrder[b.stage];
+        return a.pub.no - b.pub.no;
+      });
+      return events;
+    }
+
+    function updateKPIs(filteredPubs, events) {
+      const [ty, tm, td] = TODAY_STR.split('-').map(Number);
+      const todayDt = new Date(ty, tm - 1, td);
+      const dowMon = (todayDt.getDay() + 6) % 7;
+      const weekStartDt = new Date(ty, tm - 1, td - dowMon);
+      const weekEndDt = new Date(ty, tm - 1, td - dowMon + 6);
+      const toIso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      const weekStartIso = toIso(weekStartDt);
+      const weekEndIso = toIso(weekEndDt);
+      const monthPrefix = TODAY_STR.slice(0, 7);
+
+      const todayEvents = events.filter(ev => ev.date === TODAY_STR);
+      const weekEvents = events.filter(ev => ev.date >= weekStartIso && ev.date <= weekEndIso);
+      const monthEvents = events.filter(ev => ev.date.startsWith(monthPrefix));
+
+      document.getElementById('kpiToday').textContent = todayEvents.length;
+      document.getElementById('kpiTodaySub').textContent = `${formatShortDateId(TODAY_STR)} • ${todayEvents.length ? 'jadwal aktif' : 'tidak ada jadwal'}`;
+
+      document.getElementById('kpiWeek').textContent = weekEvents.length;
+      document.getElementById('kpiWeekSub').textContent = `${weekStartDt.getDate()} ${MONTH_NAMES_ID[weekStartDt.getMonth()].slice(0, 3)} – ${formatShortDateId(weekEndIso)}`;
+
+      document.getElementById('kpiMonth').textContent = monthEvents.length;
+      document.getElementById('kpiMonthSub').textContent = `${MONTH_NAMES_ID[tm - 1]} ${ty} • ${monthEvents.length} jadwal`;
+
+      const arcCount = filteredPubs.filter(p => p.klasifikasi === 'ARC').length;
+      const nonArcCount = filteredPubs.filter(p => p.klasifikasi === 'NON-ARC').length;
+      document.getElementById('kpiArcSplit').textContent = `${arcCount} / ${nonArcCount}`;
+    }
+
+    function updateControlsUI() {
+      document.querySelectorAll('.view-btn').forEach(btn => {
+        const active = btn.dataset.view === state.viewMode;
+        btn.className = `view-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 ${
+          active
+            ? 'bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-sm'
+            : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+        }`;
+      });
+
+      document.querySelectorAll('.stage-chip').forEach(chip => {
+        const stage = chip.dataset.stage;
+        const active = state.stages[stage];
+        const activeStyles = {
+          kirim: 'bg-amber-50 border-amber-300 text-amber-800 dark:bg-amber-950/60 dark:border-amber-700 dark:text-amber-200',
+          unggah: 'bg-blue-50 border-blue-300 text-blue-800 dark:bg-blue-950/60 dark:border-blue-700 dark:text-blue-200',
+          rilis: 'bg-emerald-50 border-emerald-300 text-emerald-800 dark:bg-emerald-950/60 dark:border-emerald-700 dark:text-emerald-200'
+        };
+        chip.className = `stage-chip inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition cursor-pointer ${
+          active
+            ? activeStyles[stage]
+            : 'bg-slate-50 border-slate-200 text-slate-400 dark:bg-slate-800/50 dark:border-slate-700 dark:text-slate-500 opacity-75'
+        }`;
+      });
+
+      const hasFilter = state.search.trim() !== '' || state.klasifikasi !== 'ALL' || state.tim !== 'ALL' || state.picUnggah !== 'ALL' || !state.stages.kirim || !state.stages.unggah || !state.stages.rilis;
+      document.getElementById('btnResetFilters').classList.toggle('hidden', !hasFilter);
+      document.getElementById('btnClearSearch').classList.toggle('hidden', state.search.trim() === '');
+    }
+
+    function render() {
+      updateControlsUI();
+      const filteredPubs = getFilteredPublications();
+      const events = getFilteredEvents(filteredPubs);
+      updateKPIs(filteredPubs, events);
+
+      const container = document.getElementById('viewContainer');
+      if (state.viewMode === 'month') {
+        renderMonthView(container, events);
+      } else if (state.viewMode === 'year') {
+        renderYearView(container, events);
+      } else {
+        renderAgendaView(container, events);
+      }
+
+      updateAlarmState();
+      if (window.lucide) {
+        lucide.createIcons();
+      }
+    }
+
+    function renderMonthView(container, events) {
+      const year = state.currentYear;
+      const month = state.currentMonth;
+      const eventsByDate = {};
+      let monthEventCount = 0;
+
+      events.forEach(ev => {
+        if (!eventsByDate[ev.date]) eventsByDate[ev.date] = [];
+        eventsByDate[ev.date].push(ev);
+        const [ey, em] = ev.date.split('-').map(Number);
+        if (ey === year && em - 1 === month) monthEventCount++;
+      });
+
+      const firstDay = new Date(year, month, 1);
+      const startDow = (firstDay.getDay() + 6) % 7; // Monday = 0
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const prevMonthDays = new Date(year, month, 0).getDate();
+
+      const currentIdx = MONTHS_RANGE.findIndex(m => m.year === year && m.month === month);
+      const canPrev = currentIdx > 0;
+      const canNext = currentIdx < MONTHS_RANGE.length - 1;
+
+      const monthOptions = MONTHS_RANGE.map((m, idx) =>
+        `<option value="${idx}" ${idx === currentIdx ? 'selected' : ''}>${m.label}</option>`
+      ).join('');
+
+      let cellsHtml = '';
+      const totalCells = Math.ceil((startDow + daysInMonth) / 7) * 7;
+
+      for (let i = 0; i < totalCells; i++) {
+        let cellYear = year, cellMonth = month, cellDay = 0, isOtherMonth = false;
+        if (i < startDow) {
+          cellDay = prevMonthDays - startDow + i + 1;
+          cellMonth = month - 1;
+          if (cellMonth < 0) { cellMonth = 11; cellYear--; }
+          isOtherMonth = true;
+        } else if (i >= startDow + daysInMonth) {
+          cellDay = i - (startDow + daysInMonth) + 1;
+          cellMonth = month + 1;
+          if (cellMonth > 11) { cellMonth = 0; cellYear++; }
+          isOtherMonth = true;
+        } else {
+          cellDay = i - startDow + 1;
+        }
+
+        const iso = `${cellYear}-${String(cellMonth + 1).padStart(2, '0')}-${String(cellDay).padStart(2, '0')}`;
+        const dayEvents = eventsByDate[iso] || [];
+        const isToday = iso === TODAY_STR;
+        const isWeekend = (i % 7 === 5 || i % 7 === 6);
+        const holidayName = HOLIDAYS_ID[iso] || '';
+
+        const maxVisible = 3;
+        const visibleEvents = dayEvents.slice(0, maxVisible);
+        const overflow = dayEvents.length - maxVisible;
+
+        const pillsHtml = visibleEvents.map(ev => {
+          const meta = STAGE_META[ev.stage];
+          return `
+            <button type="button" data-pub-id="${ev.pub.no}" data-stage="${ev.stage}" class="pub-pill w-full text-left px-1.5 py-1 rounded-lg border text-[11px] leading-tight font-medium truncate transition flex items-center gap-1 ${meta.pillClass}" title="[${meta.label}] ${escapeHtml(ev.pub.judul)}">
+              <span class="w-1.5 h-1.5 rounded-full shrink-0 ${meta.dotClass}"></span>
+              <span class="truncate">${escapeHtml(ev.pub.judul)}</span>
+            </button>
+          `;
+        }).join('');
+
+        const dotsMobileHtml = dayEvents.length > 0 ? `
+          <div class="flex sm:hidden flex-wrap gap-1 mt-1">
+            ${dayEvents.slice(0, 6).map(ev => `<span class="w-1.5 h-1.5 rounded-full ${STAGE_META[ev.stage].dotClass}"></span>`).join('')}
+            ${dayEvents.length > 6 ? `<span class="text-[9px] font-bold text-slate-500">+</span>` : ''}
+          </div>
+        ` : '';
+
+        const overflowHtml = overflow > 0 ? `
+          <button type="button" data-date="${iso}" class="day-more-btn w-full text-left px-1.5 py-0.5 rounded-md text-[10px] font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+            +${overflow} lainnya
+          </button>
+        ` : '';
+
+        cellsHtml += `
+          <div data-date="${iso}" class="day-cell group relative min-h-[74px] sm:min-h-[124px] p-1.5 sm:p-2 border-b border-r border-slate-200/70 dark:border-slate-800 transition cursor-pointer ${
+            isOtherMonth
+              ? 'bg-slate-50/70 dark:bg-slate-950/50 text-slate-400 dark:text-slate-600'
+              : isWeekend
+                ? 'bg-slate-50/40 dark:bg-slate-900/60 hover:bg-blue-50/30 dark:hover:bg-slate-800/50'
+                : 'bg-white dark:bg-slate-900 hover:bg-blue-50/30 dark:hover:bg-slate-800/50'
+          }">
+            <div class="flex items-center justify-between gap-1 mb-1">
+              <span class="inline-flex items-center justify-center w-6 h-6 rounded-full text-xs font-semibold ${
+                isToday
+                  ? 'bg-blue-600 text-white shadow-sm'
+                  : isOtherMonth
+                    ? 'text-slate-400 dark:text-slate-600'
+                    : (isWeekend || holidayName)
+                      ? 'text-rose-500 dark:text-rose-400'
+                      : 'text-slate-700 dark:text-slate-200'
+              }">${cellDay}</span>
+              <div class="flex items-center gap-1 min-w-0">
+                ${holidayName ? `<span class="hidden sm:inline-block max-w-[80px] truncate text-[9px] font-semibold px-1.5 py-0.5 rounded bg-rose-50 text-rose-600 dark:bg-rose-950/60 dark:text-rose-300" title="${escapeHtml(holidayName)}">${escapeHtml(holidayName)}</span>` : ''}
+                ${dayEvents.length > 0 ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${dayEvents.length}</span>` : ''}
+              </div>
+            </div>
+            <div class="hidden sm:block space-y-1">
+              ${pillsHtml}
+              ${overflowHtml}
+            </div>
+            ${dotsMobileHtml}
+          </div>
+        `;
+      }
+
+      container.innerHTML = `
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
+          <!-- Month Nav Bar -->
+          <div class="px-4 sm:px-5 py-3.5 border-b border-slate-200/80 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+              <button type="button" id="btnPrevMonth" ${!canPrev ? 'disabled' : ''} class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed transition" aria-label="Bulan Sebelumnya">
+                <i data-lucide="chevron-left" class="w-4 h-4"></i>
+              </button>
+              <select id="selectMonthRange" class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/40">
+                ${monthOptions}
+              </select>
+              <button type="button" id="btnNextMonth" ${!canNext ? 'disabled' : ''} class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed transition" aria-label="Bulan Berikutnya">
+                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+              </button>
+            </div>
+
+            <div class="flex items-center gap-2.5 flex-wrap">
+              <span class="text-xs font-medium text-slate-500 dark:text-slate-400">
+                <strong class="text-slate-800 dark:text-slate-200">${monthEventCount}</strong> jadwal pada bulan ini
+              </span>
+              <button type="button" id="btnJumpToday" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 hover:bg-blue-100 dark:hover:bg-blue-900/60 transition">
+                Hari Ini (6 Des 2026)
+              </button>
+            </div>
+          </div>
+
+          <!-- Weekday Header -->
+          <div class="grid grid-cols-7 border-b border-slate-200/80 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/50">
+            ${DAY_NAMES_SHORT.map((d, idx) => `
+              <div class="py-2.5 text-center text-[11px] font-bold uppercase tracking-wider ${idx >= 5 ? 'text-rose-500 dark:text-rose-400' : 'text-slate-500 dark:text-slate-400'}">
+                ${d}
+              </div>
+            `).join('')}
+          </div>
+
+          <!-- Calendar Grid -->
+          <div class="grid grid-cols-7 border-l border-slate-200/70 dark:border-slate-800">
+            ${cellsHtml}
+          </div>
+        </div>
+        <p class="text-[11px] text-slate-400 dark:text-slate-500 mt-2.5 text-center sm:hidden">
+          Ketuk tanggal pada kalender untuk melihat rincian publikasi hari tersebut.
+        </p>
+      `;
+
+      document.getElementById('btnPrevMonth').addEventListener('click', () => {
+        if (currentIdx > 0) {
+          state.currentYear = MONTHS_RANGE[currentIdx - 1].year;
+          state.currentMonth = MONTHS_RANGE[currentIdx - 1].month;
+          render();
+        }
+      });
+      document.getElementById('btnNextMonth').addEventListener('click', () => {
+        if (currentIdx < MONTHS_RANGE.length - 1) {
+          state.currentYear = MONTHS_RANGE[currentIdx + 1].year;
+          state.currentMonth = MONTHS_RANGE[currentIdx + 1].month;
+          render();
+        }
+      });
+      document.getElementById('selectMonthRange').addEventListener('change', (e) => {
+        const picked = MONTHS_RANGE[Number(e.target.value)];
+        if (picked) {
+          state.currentYear = picked.year;
+          state.currentMonth = picked.month;
+          render();
+        }
+      });
+      document.getElementById('btnJumpToday').addEventListener('click', () => {
+        state.currentYear = 2026;
+        state.currentMonth = 11;
+        render();
+      });
+
+      container.querySelectorAll('.pub-pill').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (btn.dataset.stage === 'kirim') {
+            acknowledgeKirimAlarm(Number(btn.dataset.pubId));
+          }
+          openPubModal(Number(btn.dataset.pubId));
+        });
+      });
+      container.querySelectorAll('.day-more-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          openDayModal(btn.dataset.date, events);
+        });
+      });
+      container.querySelectorAll('.day-cell').forEach(cell => {
+        cell.addEventListener('click', () => {
+          const dt = cell.dataset.date;
+          if ((eventsByDate[dt] || []).length > 0) {
+            openDayModal(dt, events);
+          }
+        });
+      });
+    }
+
+    function renderYearView(container, events) {
+      const eventsByDate = {};
+      events.forEach(ev => {
+        if (!eventsByDate[ev.date]) eventsByDate[ev.date] = [];
+        eventsByDate[ev.date].push(ev);
+      });
+
+      const cardsHtml = MONTHS_RANGE.map(m => {
+        const firstDay = new Date(m.year, m.month, 1);
+        const startDow = (firstDay.getDay() + 6) % 7;
+        const daysInMonth = new Date(m.year, m.month + 1, 0).getDate();
+
+        let kirimCnt = 0, unggahCnt = 0, rilisCnt = 0;
+        let miniCells = '';
+        for (let b = 0; b < startDow; b++) {
+          miniCells += `<div class="h-6"></div>`;
+        }
+        for (let d = 1; d <= daysInMonth; d++) {
+          const iso = `${m.year}-${String(m.month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+          const list = eventsByDate[iso] || [];
+          list.forEach(ev => {
+            if (ev.stage === 'kirim') kirimCnt++;
+            if (ev.stage === 'unggah') unggahCnt++;
+            if (ev.stage === 'rilis') rilisCnt++;
+          });
+
+          const count = list.length;
+          let heatClass = 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800';
+          if (count >= 5) heatClass = 'bg-blue-600 text-white font-bold';
+          else if (count >= 3) heatClass = 'bg-blue-200 text-blue-900 dark:bg-blue-800/80 dark:text-blue-100 font-semibold';
+          else if (count >= 1) heatClass = 'bg-blue-50 text-blue-700 dark:bg-blue-950/70 dark:text-blue-300 font-semibold';
+
+          if (iso === TODAY_STR) heatClass += ' ring-2 ring-rose-500';
+
+          miniCells += `
+            <div class="h-6 rounded-md flex items-center justify-center text-[10px] ${heatClass}" title="${d} ${m.label}: ${count} jadwal">
+              ${d}
+            </div>
+          `;
+        }
+
+        const totalMonth = kirimCnt + unggahCnt + rilisCnt;
+        return `
+          <button type="button" data-year="${m.year}" data-month="${m.month}" class="year-month-card text-left bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm hover:border-blue-400 dark:hover:border-blue-600 hover:shadow-md transition group">
+            <div class="flex items-center justify-between mb-2.5">
+              <h3 class="text-sm font-bold text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition">${m.label}</h3>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${totalMonth}</span>
+            </div>
+            <div class="grid grid-cols-7 gap-0.5 text-center text-[9px] font-bold text-slate-400 mb-1">
+              ${DAY_NAMES_SHORT.map(dn => `<span>${dn[0]}</span>`).join('')}
+            </div>
+            <div class="grid grid-cols-7 gap-0.5 mb-3">
+              ${miniCells}
+            </div>
+            <div class="flex items-center gap-2 text-[10px] font-semibold pt-2 border-t border-slate-100 dark:border-slate-800">
+              <span class="text-amber-600 dark:text-amber-400">Kirim: ${kirimCnt}</span>
+              <span class="text-slate-300 dark:text-slate-700">•</span>
+              <span class="text-blue-600 dark:text-blue-400">Unggah: ${unggahCnt}</span>
+              <span class="text-slate-300 dark:text-slate-700">•</span>
+              <span class="text-emerald-600 dark:text-emerald-400">Rilis: ${rilisCnt}</span>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+          ${cardsHtml}
+        </div>
+      `;
+
+      container.querySelectorAll('.year-month-card').forEach(card => {
+        card.addEventListener('click', () => {
+          state.currentYear = Number(card.dataset.year);
+          state.currentMonth = Number(card.dataset.month);
+          state.viewMode = 'month';
+          render();
+        });
+      });
+    }
+
+    function renderAgendaView(container, events) {
+      if (events.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-10 border border-slate-200/80 dark:border-slate-800 text-center">
+            <div class="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-400 flex items-center justify-center mx-auto mb-3">
+              <i data-lucide="calendar-x" class="w-6 h-6"></i>
+            </div>
+            <h3 class="text-sm font-bold text-slate-800 dark:text-slate-200">Tidak ada jadwal yang cocok</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Coba ubah kata kunci pencarian atau aktifkan kembali filter tahap jadwal.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const grouped = {};
+      events.forEach(ev => {
+        const monthKey = ev.date.slice(0, 7);
+        if (!grouped[monthKey]) grouped[monthKey] = {};
+        if (!grouped[monthKey][ev.date]) grouped[monthKey][ev.date] = [];
+        grouped[monthKey][ev.date].push(ev);
+      });
+
+      const sectionsHtml = Object.keys(grouped).sort().map(monthKey => {
+        const [my, mm] = monthKey.split('-').map(Number);
+        const monthLabel = `${MONTH_NAMES_ID[mm - 1]} ${my}`;
+        const datesMap = grouped[monthKey];
+
+        const daysHtml = Object.keys(datesMap).sort().map(iso => {
+          const dayList = datesMap[iso];
+          const itemsHtml = dayList.map(ev => {
+            const meta = STAGE_META[ev.stage];
+            const arcBadge = ev.pub.klasifikasi === 'ARC'
+              ? 'bg-violet-100 text-violet-800 dark:bg-violet-900/50 dark:text-violet-200'
+              : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300';
+            return `
+              <button type="button" data-pub-id="${ev.pub.no}" class="agenda-item w-full text-left p-3 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-blue-400 dark:hover:border-blue-600 hover:shadow-sm transition flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div class="min-w-0 space-y-1">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${meta.badgeClass}">${meta.label}</span>
+                    <span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${arcBadge}">${ev.pub.klasifikasi}</span>
+                    <span class="text-[11px] font-semibold text-slate-400">#${ev.pub.no}</span>
+                  </div>
+                  <p class="text-sm font-semibold text-slate-900 dark:text-white leading-snug">${escapeHtml(ev.pub.judul)}</p>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 truncate">${escapeHtml(ev.pub.tim)}</p>
+                </div>
+                <div class="text-left sm:text-right shrink-0 text-xs text-slate-500 dark:text-slate-400">
+                  <p class="font-medium text-slate-700 dark:text-slate-300">${escapeHtml(ev.pub.pic || 'PIC belum diisi')}</p>
+                  ${ev.pub.pic_unggah ? `<p class="text-[11px]">Unggah: ${escapeHtml(ev.pub.pic_unggah)}</p>` : ''}
+                </div>
+              </button>
+            `;
+          }).join('');
+
+          return `
+            <div class="space-y-2">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-bold text-slate-700 dark:text-slate-200">${formatDateId(iso)}</span>
+                <span class="text-[11px] px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 font-semibold">${dayList.length}</span>
+              </div>
+              <div class="space-y-2 pl-0 sm:pl-3 border-l-0 sm:border-l-2 border-slate-200 dark:border-slate-800">
+                ${itemsHtml}
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
+            <div class="px-5 py-3 bg-slate-50/90 dark:bg-slate-800/60 border-b border-slate-200/80 dark:border-slate-800 flex items-center justify-between">
+              <h3 class="text-sm font-bold text-slate-900 dark:text-white">${monthLabel}</h3>
+              <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">${Object.values(datesMap).reduce((s, a) => s + a.length, 0)} jadwal</span>
+            </div>
+            <div class="p-4 sm:p-5 space-y-5">
+              ${daysHtml}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.innerHTML = `<div class="space-y-4">${sectionsHtml}</div>`;
+
+      container.querySelectorAll('.agenda-item').forEach(btn => {
+        btn.addEventListener('click', () => openPubModal(Number(btn.dataset.pubId)));
+      });
+    }
+
+    function openPubModal(pubNo) {
+      const pub = PUBLICATIONS.find(p => p.no === pubNo);
+      if (!pub) return;
+      state.selectedPubId = pubNo;
+
+      document.getElementById('pubModalNo').textContent = `No. ${pub.no}`;
+      const klasEl = document.getElementById('pubModalKlasifikasi');
+      klasEl.textContent = pub.klasifikasi;
+      klasEl.className = `px-2 py-0.5 rounded-md text-[11px] font-bold ${
+        pub.klasifikasi === 'ARC'
+          ? 'bg-violet-100 text-violet-800 dark:bg-violet-900/60 dark:text-violet-200'
+          : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300'
+      }`;
+
+      document.getElementById('pubModalTitle').textContent = pub.judul;
+      document.getElementById('pubModalTim').textContent = pub.tim || '—';
+      const picEl = document.getElementById('pubModalPic');
+      if (pub.pic) {
+        picEl.innerHTML = `<button type="button" id="btnOpenPicReminder" class="inline-flex items-center gap-1.5 text-left font-semibold text-blue-600 dark:text-blue-400 hover:underline focus:outline-none"><span>${escapeHtml(pub.pic)}</span><i data-lucide="bell" class="w-3.5 h-3.5"></i></button>`;
+        document.getElementById('btnOpenPicReminder').addEventListener('click', () => openReminderModal(pub, 'PIC', pub.pic));
+      } else {
+        picEl.textContent = 'Belum ditentukan';
+      }
+
+      const picUnggahEl = document.getElementById('pubModalPicUnggah');
+      if (pub.pic_unggah) {
+        picUnggahEl.innerHTML = `PIC Unggah: <button type="button" id="btnOpenPicUnggahReminder" class="inline-flex items-center gap-1 font-semibold text-blue-600 dark:text-blue-400 hover:underline focus:outline-none"><span>${escapeHtml(pub.pic_unggah)}</span><i data-lucide="bell" class="w-3 h-3"></i></button>`;
+        document.getElementById('btnOpenPicUnggahReminder').addEventListener('click', () => openReminderModal(pub, 'PIC Unggah', pub.pic_unggah));
+      } else {
+        picUnggahEl.textContent = 'PIC Unggah: —';
+      }
+
+      const stages = [
+        { key: 'kirim', date: pub.tanggal_kirim },
+        { key: 'unggah', date: pub.tanggal_unggah },
+        { key: 'rilis', date: pub.tanggal_rilis }
+      ];
+
+      const timelineEl = document.getElementById('pubModalTimeline');
+      timelineEl.innerHTML = stages.map(s => {
+        const meta = STAGE_META[s.key];
+        return `
+          <button type="button" data-jump-date="${s.date}" data-stage="${s.key}" class="jump-date-btn text-left p-3 rounded-xl border ${meta.ringClass} hover:shadow-sm transition">
+            <div class="flex items-center gap-1.5 mb-1">
+              <span class="w-2 h-2 rounded-full ${meta.dotClass}"></span>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">${meta.fullLabel}</span>
+            </div>
+            <p class="text-sm font-bold text-slate-900 dark:text-white">${formatShortDateId(s.date)}</p>
+          </button>
+        `;
+      }).join('');
+
+      timelineEl.querySelectorAll('.jump-date-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const iso = btn.dataset.jumpDate;
+          if (btn.dataset.stage === 'kirim') {
+            acknowledgeKirimAlarm(pub.no);
+          }
+          if (!iso) return;
+          const [y, m] = iso.split('-').map(Number);
+          state.currentYear = y;
+          state.currentMonth = m - 1;
+          state.viewMode = 'month';
+          closePubModal();
+          render();
+        });
+      });
+
+      const modal = document.getElementById('pubModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closePubModal() {
+      state.selectedPubId = null;
+      const modal = document.getElementById('pubModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function openDayModal(isoDate, events) {
+      state.selectedDate = isoDate;
+      const list = events.filter(ev => ev.date === isoDate);
+      document.getElementById('dayModalTitle').textContent = `${formatDateId(isoDate)} (${list.length} jadwal)`;
+
+      const body = document.getElementById('dayModalBody');
+      if (list.length === 0) {
+        body.innerHTML = `<p class="text-sm text-slate-500">Tidak ada jadwal pada tanggal ini.</p>`;
+      } else {
+        body.innerHTML = list.map(ev => {
+          const meta = STAGE_META[ev.stage];
+          return `
+            <button type="button" data-pub-id="${ev.pub.no}" class="day-modal-item w-full text-left p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-blue-400 dark:hover:border-blue-600 bg-slate-50/60 dark:bg-slate-800/40 transition space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5">
+                  <span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${meta.badgeClass}">${meta.fullLabel}</span>
+                  <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-200/70 dark:bg-slate-700 text-slate-700 dark:text-slate-200">${ev.pub.klasifikasi}</span>
+                </div>
+                <span class="text-[11px] font-semibold text-slate-400">#${ev.pub.no}</span>
+              </div>
+              <p class="text-sm font-bold text-slate-900 dark:text-white leading-snug">${escapeHtml(ev.pub.judul)}</p>
+              <p class="text-xs text-slate-500 dark:text-slate-400">${escapeHtml(ev.pub.tim)} • PIC: ${escapeHtml(ev.pub.pic || '—')}</p>
+            </button>
+          `;
+        }).join('');
+
+        body.querySelectorAll('.day-modal-item').forEach(btn => {
+          btn.addEventListener('click', () => {
+            closeDayModal();
+            openPubModal(Number(btn.dataset.pubId));
+          });
+        });
+      }
+
+      const modal = document.getElementById('dayModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeDayModal() {
+      state.selectedDate = null;
+      const modal = document.getElementById('dayModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function exportFilteredCsv() {
+      const rows = getFilteredPublications();
+      const headers = ['no', 'judul', 'klasifikasi', 'tim', 'tanggal_kirim', 'tanggal_unggah', 'tanggal_rilis', 'pic', 'pic_unggah'];
+      const csvLines = [headers.join(',')];
+      rows.forEach(r => {
+        const line = headers.map(h => `"${String(r[h] ?? '').replace(/"/g, '""')}"`).join(',');
+        csvLines.push(line);
+      });
+      const blob = new Blob(['\uFEFF' + csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'kalender_publikasi_2027_terfilter.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`Berhasil mengekspor ${rows.length} publikasi ke CSV`);
+    }
+
+    function exportAllFilteredIcs() {
+      const pubs = getFilteredPublications();
+      const lines = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//BPS Provinsi Jawa Barat//Kalender Publikasi 2027//ID',
+        'CALSCALE:GREGORIAN',
+        'METHOD:PUBLISH',
+        'X-WR-CALNAME:Publikasi BPS Jawa Barat 2027'
+      ];
+      let count = 0;
+      pubs.forEach(pub => {
+        const events = [
+          { stage: 'Kirim', date: pub.tanggal_kirim },
+          { stage: 'Unggah', date: pub.tanggal_unggah },
+          { stage: 'Rilis', date: pub.tanggal_rilis }
+        ].filter(e => e.date);
+        events.forEach(ev => {
+          const dtStart = ev.date.replace(/-/g, '');
+          const [y, m, d] = ev.date.split('-').map(Number);
+          const nextDt = new Date(y, m - 1, d + 1);
+          const dtEnd = `${nextDt.getFullYear()}${String(nextDt.getMonth() + 1).padStart(2, '0')}${String(nextDt.getDate()).padStart(2, '0')}`;
+          lines.push(
+            'BEGIN:VEVENT',
+            `UID:bps-jabar-2027-${pub.no}-${ev.stage.toLowerCase()}@bps.go.id`,
+            `DTSTART;VALUE=DATE:${dtStart}`,
+            `DTEND;VALUE=DATE:${dtEnd}`,
+            `SUMMARY:[${ev.stage}] ${pub.judul}`,
+            `DESCRIPTION:Klasifikasi: ${pub.klasifikasi}\\nTim: ${pub.tim}\\nPIC: ${pub.pic || '-'}\\nPIC Unggah: ${pub.pic_unggah || '-'}`,
+            'END:VEVENT'
+          );
+          count++;
+        });
+      });
+      lines.push('END:VCALENDAR');
+      const blob = new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'kalender_publikasi_2027.ics';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`Berhasil mengekspor ${count} jadwal ke file .ics`);
+    }
+
+    function downloadPubIcs() {
+      const pub = PUBLICATIONS.find(p => p.no === state.selectedPubId);
+      if (!pub) return;
+      const events = [
+        { stage: 'Kirim', date: pub.tanggal_kirim },
+        { stage: 'Unggah', date: pub.tanggal_unggah },
+        { stage: 'Rilis', date: pub.tanggal_rilis }
+      ].filter(e => e.date);
+
+      const lines = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//BPS Provinsi Jawa Barat//Kalender Publikasi 2027//ID'
+      ];
+      events.forEach(ev => {
+        const dt = ev.date.replace(/-/g, '');
+        lines.push(
+          'BEGIN:VEVENT',
+          `UID:bps-jabar-2027-${pub.no}-${ev.stage.toLowerCase()}@bps.go.id`,
+          `DTSTART;VALUE=DATE:${dt}`,
+          `SUMMARY:[${ev.stage}] ${pub.judul}`,
+          `DESCRIPTION:Klasifikasi: ${pub.klasifikasi}\\nTim: ${pub.tim}\\nPIC: ${pub.pic || '-'}\\nPIC Unggah: ${pub.pic_unggah || '-'}`,
+          'END:VEVENT'
+        );
+      });
+      lines.push('END:VCALENDAR');
+
+      const blob = new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `publikasi_${pub.no}_2027.ics`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('File kalender (.ics) berhasil diunduh');
+    }
+
+    const acknowledgedKirimIds = new Set();
+    window._alarmCtx = null;
+    window._alarmInterval = null;
+    window._alarmActive = false;
+
+    function ensureAudioContext() {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return null;
+      if (!window._alarmCtx) {
+        window._alarmCtx = new AudioCtx();
+      }
+      if (window._alarmCtx.state === 'suspended') {
+        window._alarmCtx.resume().catch(() => {});
+      }
+      return window._alarmCtx;
+    }
+
+    function playAlarmBeep() {
+      const ctx = ensureAudioContext();
+      if (!ctx || ctx.state !== 'running') return;
+      const now = ctx.currentTime;
+      [0, 0.22].forEach((offset, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(idx === 0 ? 880 : 1046.5, now + offset);
+        gain.gain.setValueAtTime(0.001, now + offset);
+        gain.gain.exponentialRampToValueAtTime(0.18, now + offset + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.18);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + offset);
+        osc.stop(now + offset + 0.19);
+      });
+    }
+
+    function startAlarmLoop() {
+      window._alarmActive = true;
+      if (window._alarmInterval) return;
+      playAlarmBeep();
+      window._alarmInterval = setInterval(() => {
+        if (window._alarmActive) playAlarmBeep();
+      }, 1400);
+    }
+
+    function stopAlarmLoop() {
+      window._alarmActive = false;
+      if (window._alarmInterval) {
+        clearInterval(window._alarmInterval);
+        window._alarmInterval = null;
+      }
+    }
+
+    function acknowledgeKirimAlarm(pubNo) {
+      acknowledgedKirimIds.add(pubNo);
+      updateAlarmState();
+    }
+
+    function updateAlarmState() {
+      const todayIso = getLocalTodayIso();
+      const pendingToday = PUBLICATIONS.filter(p => p.tanggal_kirim === todayIso && !acknowledgedKirimIds.has(p.no));
+      const banner = document.getElementById('alarmBanner');
+      const desc = document.getElementById('alarmBannerDesc');
+      const actions = document.getElementById('alarmBannerActions');
+      if (!banner || !desc || !actions) return;
+
+      if (pendingToday.length > 0) {
+        banner.classList.remove('hidden');
+        desc.textContent = `${pendingToday.length} publikasi dijadwalkan kirim hari ini (${formatShortDateId(todayIso)}). Klik Tanggal Kirim di bawah atau pada kalender untuk menghentikan alarm.`;
+        actions.innerHTML = pendingToday.map(p => `
+          <button type="button" data-ack-pub="${p.no}" class="alarm-ack-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 transition">
+            Tanggal Kirim: #${p.no} (${formatShortDateId(p.tanggal_kirim)})
+          </button>
+        `).join('');
+        actions.querySelectorAll('.alarm-ack-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const no = Number(btn.dataset.ackPub);
+            acknowledgeKirimAlarm(no);
+            openPubModal(no);
+          });
+        });
+        startAlarmLoop();
+      } else {
+        banner.classList.add('hidden');
+        stopAlarmLoop();
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Pesan reminder disalin');
+      } catch (_) {}
+      document.body.removeChild(ta);
+    }
+
+    function openReminderModal(pub, role, personName) {
+      document.getElementById('reminderRoleLabel').textContent = `Reminder ${role}`;
+      document.getElementById('reminderModalTitle').textContent = personName;
+      window._currentReminderSubject = `[Reminder Publikasi BPS Jabar] ${pub.judul}`;
+      const msg = [
+        `Yth. Bapak/Ibu ${personName},`,
+        ``,
+        `Mengingatkan jadwal publikasi BPS Provinsi Jawa Barat berikut:`,
+        `• Judul: ${pub.judul} (No. ${pub.no} • ${pub.klasifikasi})`,
+        `• Tim Kerja: ${pub.tim || '-'}`,
+        `• Tanggal Kirim (H-3 Hari Kerja): ${formatDateId(pub.tanggal_kirim)}`,
+        `• Tanggal Unggah (H-3 Hari Kerja): ${formatDateId(pub.tanggal_unggah)}`,
+        `• Tanggal Rilis: ${formatDateId(pub.tanggal_rilis)}`,
+        ``,
+        `Mohon bantuannya agar proses pengiriman/unggah dapat berjalan tepat waktu. Terima kasih.`
+      ].join('\n');
+      document.getElementById('reminderMessage').value = msg;
+      const modal = document.getElementById('reminderModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeReminderModal() {
+      const modal = document.getElementById('reminderModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function bindEvents() {
+      document.querySelectorAll('.view-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.viewMode = btn.dataset.view;
+          render();
+        });
+      });
+
+      document.querySelectorAll('.stage-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          const s = chip.dataset.stage;
+          state.stages[s] = !state.stages[s];
+          render();
+        });
+      });
+
+      const searchInput = document.getElementById('searchInput');
+      searchInput.addEventListener('input', (e) => {
+        state.search = e.target.value;
+        render();
+      });
+
+      document.getElementById('btnClearSearch').addEventListener('click', () => {
+        state.search = '';
+        searchInput.value = '';
+        render();
+      });
+
+      document.getElementById('filterKlasifikasi').addEventListener('change', (e) => {
+        state.klasifikasi = e.target.value;
+        render();
+      });
+      document.getElementById('filterTim').addEventListener('change', (e) => {
+        state.tim = e.target.value;
+        render();
+      });
+      document.getElementById('filterPicUnggah').addEventListener('change', (e) => {
+        state.picUnggah = e.target.value;
+        render();
+      });
+
+      document.getElementById('btnResetFilters').addEventListener('click', () => {
+        state.search = '';
+        searchInput.value = '';
+        state.klasifikasi = 'ALL';
+        document.getElementById('filterKlasifikasi').value = 'ALL';
+        state.tim = 'ALL';
+        document.getElementById('filterTim').value = 'ALL';
+        state.picUnggah = 'ALL';
+        document.getElementById('filterPicUnggah').value = 'ALL';
+        state.stages = { kirim: true, unggah: true, rilis: true };
+        render();
+      });
+
+      document.getElementById('btnThemeToggle').addEventListener('click', () => {
+        state.darkMode = !state.darkMode;
+        applyTheme();
+      });
+
+      document.getElementById('btnExportCsv').addEventListener('click', exportFilteredCsv);
+      document.getElementById('btnExportAllIcs').addEventListener('click', exportAllFilteredIcs);
+      document.getElementById('btnSyncSheet').addEventListener('click', () => syncFromGoogleSheet(true));
+      document.getElementById('inputImportCsv').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            applyParsedCsv(String(reader.result || ''), 'Impor CSV');
+            showToast(`Berhasil mengimpor ${PUBLICATIONS.length} publikasi`);
+          } catch (err) {
+            showToast('Format CSV tidak sesuai kolom spreadsheet');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+      document.getElementById('btnDownloadIcs').addEventListener('click', downloadPubIcs);
+
+      document.getElementById('btnClosePubModal').addEventListener('click', closePubModal);
+      document.getElementById('btnClosePubModalFooter').addEventListener('click', closePubModal);
+      document.getElementById('pubModal').addEventListener('click', (e) => {
+        if (e.target.id === 'pubModal') closePubModal();
+      });
+
+      document.getElementById('btnCloseDayModal').addEventListener('click', closeDayModal);
+      document.getElementById('dayModal').addEventListener('click', (e) => {
+        if (e.target.id === 'dayModal') closeDayModal();
+      });
+
+      document.getElementById('btnCloseReminderModal').addEventListener('click', closeReminderModal);
+      document.getElementById('reminderModal').addEventListener('click', (e) => {
+        if (e.target.id === 'reminderModal') closeReminderModal();
+      });
+      document.getElementById('btnCopyReminder').addEventListener('click', () => {
+        const txt = document.getElementById('reminderMessage').value;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).then(() => showToast('Pesan reminder disalin')).catch(() => fallbackCopy(txt));
+        } else {
+          fallbackCopy(txt);
+        }
+      });
+      document.getElementById('btnSendWa').addEventListener('click', () => {
+        const phone = document.getElementById('reminderPhone').value.replace(/[^0-9]/g, '');
+        const msg = encodeURIComponent(document.getElementById('reminderMessage').value);
+        const url = phone ? `https://wa.me/${phone}?text=${msg}` : `https://wa.me/?text=${msg}`;
+        window.open(url, '_blank', 'noopener,noreferrer');
+      });
+      document.getElementById('btnSendBpsEmail').addEventListener('click', () => {
+        const to = encodeURIComponent(document.getElementById('reminderEmail').value.trim());
+        const subj = encodeURIComponent(window._currentReminderSubject || 'Reminder Jadwal Publikasi BPS Jawa Barat 2027');
+        const body = encodeURIComponent(document.getElementById('reminderMessage').value);
+        window.location.href = `mailto:${to}?subject=${subj}&body=${body}`;
+      });
+      document.getElementById('btnSendGmail').addEventListener('click', () => {
+        const to = encodeURIComponent(document.getElementById('reminderEmail').value.trim());
+        const subj = encodeURIComponent(window._currentReminderSubject || 'Reminder Jadwal Publikasi BPS Jawa Barat 2027');
+        const body = encodeURIComponent(document.getElementById('reminderMessage').value);
+        window.open(`https://mail.google.com/mail/?view=cm&fs=1&to=${to}&su=${subj}&body=${body}`, '_blank', 'noopener,noreferrer');
+      });
+
+      const unlockAudio = () => {
+        if (window._alarmActive) {
+          ensureAudioContext();
+        }
+      };
+      document.addEventListener('pointerdown', unlockAudio);
+      document.addEventListener('keydown', unlockAudio);
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeReminderModal();
+          closePubModal();
+          closeDayModal();
+        }
+      });
+    }
+
+    initTheme();
+    populateTeamFilter();
+    bindEvents();
+    render();
+    syncFromGoogleSheet(false);
+  </script>
+</body>
+</html>
