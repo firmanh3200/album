@@ -1,0 +1,1570 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pojok Statistik</title>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            bpsBlue: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              600: '#155e9c',
+              700: '#0f4c81',
+              800: '#0a365c',
+              900: '#072540',
+            },
+            bpsOrange: {
+              500: '#f97316',
+              600: '#ea580c',
+            },
+            bpsGreen: {
+              500: '#10b981',
+              600: '#059669',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Custom scrollbar & subtle animations */
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    .tab-btn-active {
+      background-color: #0f4c81;
+      color: #ffffff;
+      border-color: #0f4c81;
+      box-shadow: 0 4px 12px rgba(15, 76, 129, 0.25);
+    }
+    .dark .tab-btn-active {
+      background-color: #f97316;
+      color: #ffffff;
+      border-color: #f97316;
+      box-shadow: 0 4px 14px rgba(249, 115, 22, 0.35);
+    }
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-panel {
+      animation: fadeSlideUp 0.28s ease-out forwards;
+    }
+    /* Desktop Dropdown Hover & Active Support */
+    @media (min-width: 1280px) {
+      .nav-dropdown:hover .nav-dropdown-menu,
+      .nav-dropdown:focus-within .nav-dropdown-menu,
+      .nav-dropdown.is-open .nav-dropdown-menu {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0);
+        pointer-events: auto;
+      }
+    }
+    .nav-dropdown.is-open .nav-dropdown-menu {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+    .nav-dropdown.is-open .dropdown-chevron {
+      transform: rotate(180deg);
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 antialiased">
+
+  <!-- ==================== 1. STICKY HEADER ==================== -->
+  <header class="sticky top-0 z-50 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 gap-2">
+        <!-- Brand & Badge -->
+        <a href="#top" class="flex items-center gap-2.5 group focus:outline-none shrink-0">
+          <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-bpsBlue-700 dark:bg-bpsBlue-600 flex items-center justify-center text-white font-extrabold shadow-sm relative overflow-hidden">
+            <span class="text-sm tracking-tighter">PS</span>
+            <span class="absolute bottom-0 inset-x-0 h-1.5 bg-bpsOrange-500"></span>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-base sm:text-lg text-bpsBlue-700 dark:text-white tracking-tight">Pojok Statistik</span>
+              <span class="hidden 2xl:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-bpsOrange-500/15 text-bpsOrange-600 dark:text-orange-400 border border-bpsOrange-500/30">
+                BPS × Perguruan Tinggi
+              </span>
+            </div>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 hidden xl:block">Etalase Literasi, Edukasi &amp; Pelayanan Data Kampus</p>
+          </div>
+        </a>
+
+        <!-- Desktop Navigation (Section Anchors + 4 External Dropdown Menus) -->
+        <nav aria-label="Navigasi Utama" class="hidden xl:flex items-center gap-0.5 text-[13px] font-medium">
+          <a href="#eksplorasi-5w1h" class="px-2.5 py-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-bpsBlue-700 dark:hover:text-white transition">5W+1H</a>
+          <a href="#layanan-agen" class="px-2.5 py-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-bpsBlue-700 dark:hover:text-white transition">Layanan</a>
+          <a href="#panduan-pnbp0" class="px-2.5 py-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-bpsBlue-700 dark:hover:text-white transition">PNBP Rp0</a>
+          <a href="#simulator" class="px-2.5 py-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-bpsBlue-700 dark:hover:text-white transition">Simulasi</a>
+          <a href="#kuis" class="px-2.5 py-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-bpsBlue-700 dark:hover:text-white transition">Kuis</a>
+
+          <span class="h-4 w-px bg-slate-200 dark:bg-slate-700 mx-1" aria-hidden="true"></span>
+
+          <!-- Dropdown 1: P S V -->
+          <div class="nav-dropdown relative">
+            <button type="button" aria-expanded="false" aria-haspopup="true"
+              class="nav-dropdown-trigger inline-flex items-center gap-1 px-2.5 py-2 rounded-lg text-slate-700 dark:text-slate-200 hover:bg-bpsBlue-50 dark:hover:bg-slate-800 hover:text-bpsBlue-700 dark:hover:text-orange-400 font-semibold transition">
+              <span>P S V</span>
+              <svg class="dropdown-chevron w-3.5 h-3.5 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
+              </svg>
+            </button>
+            <div class="nav-dropdown-menu opacity-0 invisible pointer-events-none translate-y-1.5 transition-all duration-200 absolute right-0 mt-1.5 w-60 max-h-[75vh] overflow-y-auto rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-xl py-2 z-50">
+              <div class="px-3.5 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 border-b border-slate-100 dark:border-slate-800 mb-1">
+                Pojok Statistik Virtual (Buku Tamu)
+              </div>
+              <a href="https://perpustakaan.bps.go.id/digilib/guestbook/dev?l=pojok_ipb" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between px-3.5 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-bpsBlue-50 dark:hover:bg-slate-800 hover:text-bpsBlue-700 dark:hover:text-orange-400 transition">
+                <span>I P B</span><span aria-hidden="true" class="text-[11px] opacity-70">↗</span>
+              </a>
+              <a href="https://perpustakaan.bps.go.id/digilib/guestbook/dev?l=pojok_itb" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between px-3.5 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-bpsBlue-50 dark:hover:bg-slate-800 hover:text-bpsBlue-700 dark:hover:text-orange-400 transition">
+                <span>I T B</span><span aria-hidden="true" class="text-[11px] opacity-70">↗</span>
+              </a>
+              <a href="https://perpustakaan.bps.go.id/digilib/guestbook/dev?l=pojok_ui" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between px-3.5 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-bpsBlue-50 dark:hover:bg-slate-800 hover:text-bpsBlue-700 dark:hover:text-orange-400 transition">
+                <span>U I</span><span aria-hidden="true" class="text-[11px] opacity-70">↗</span>
+              </a>
+              <a href="https://perpustakaan.bps.go.id/digilib/guestbook/dev?l=pojok_unisba" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between px-3.5 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-bpsBlue-50 dark:hover:bg-slate-800 hover:text-bpsBlue-700 dark:hover:text-orange-400 transition">
+                <span>Unisba</span><span aria-hidden="true" class="text-[11px] opacity-70">↗</span>
+              </a>
+              <a href="https://perpustakaan.bps.go.id/digilib/guestbook/dev?l=pojok_unpad" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between px-3.5 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-bpsBlue-50 dark:hover:bg-slate-800 hover:text-bpsBlue-700 dark:hover:text-orange-400 transition">
+                <span>UNPAD</span><span aria-hidden="true" class="text-[11px] opacity-70">↗</span>
+              </a>
+              <a href="https://perpustakaan.bps.go.id/digilib/guestbook/dev?l=pojok_unpar" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between px-3.5 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-bpsBlue-50 dark:hover:bg-slate-800 hover:text-bpsBlue-700 dark:hover:text-orange-400 transition">
+                <span>UNPAR</span><span aria-hidden="true" class="text-[11px] opacity-70">↗</span>
+              </a>
+              <a href="https://perpustakaan.bps.go.id/digilib/guestbook/dev?l=pojok_unsika" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between px-3.5 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-bpsBlue-50 dark:hover:bg-slate-800 hover:text-bpsBlue-700 dark:hover:text-orange-400 transition">
+                <span>Unsika</span><span aria-hidden="true" class="text-[11px] opacity-70">↗</span>
+              </a>
+              <a href="https://perpustakaan.bps.go.id/digilib/guestbook/dev?l=pojok_unsil" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between px-3.5 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-bpsBlue-50 dark:hover:bg-slate-800 hover:text-bpsBlue-700 dark:hover:text-orange-400 transition">
+                <span>UNSIL</span><span aria-hidden="true" class="text-[11px] opacity-70">↗</span>
+              </a>
+              <a href="https://perpustakaan.bps.go.id/digilib/guestbook/dev?l=pojok_upb_bekasi" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between px-3.5 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-bpsBlue-50 dark:hover:bg-slate-800 hover:text-bpsBlue-700 dark:hover:text-orange-400 transition">
+                <span>UPB Bekasi</span><span aria-hidden="true" class="text-[11px] opacity-70">↗</span>
+              </a>
+              <a href="https://perpustakaan.bps.go.id/digilib/guestbook/dev?l=pojok_unwir" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between px-3.5 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-bpsBlue-50 dark:hover:bg-slate-800 hover:text-bpsBlue-700 dark:hover:text-orange-400 transition">
+                <span>UNWIR Indramayu</span><span aria-hidden="true" class="text-[11px] opacity-70">↗</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Dropdown 2: Literasi -->
+          <div class="nav-dropdown relative">
+            <button type="button" aria-expanded="false" aria-haspopup="true"
+              class="nav-dropdown-trigger inline-flex items-center gap-1 px-2.5 py-2 rounded-lg text-slate-700 dark:text-slate-200 hover:bg-bpsBlue-50 dark:hover:bg-slate-800 hover:text-bpsBlue-700 dark:hover:text-orange-400 font-semibold transition">
+              <span>Literasi</span>
+              <svg class="dropdown-chevron w-3.5 h-3.5 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
+              </svg>
+            </button>
+            <div class="nav-dropdown-menu opacity-0 invisible pointer-events-none translate-y-1.5 transition-all duration-200 absolute right-0 mt-1.5 w-60 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-xl py-2 z-50">
+              <div class="px-3.5 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 border-b border-slate-100 dark:border-slate-800 mb-1">
+                Materi &amp; Instrumen Literasi
+              </div>
+              <a href="https://firmanh3200.github.io/album/potik/rencana-kerja.html" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between px-3.5 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-bpsBlue-50 dark:hover:bg-slate-800 hover:text-bpsBlue-700 dark:hover:text-orange-400 transition">
+                <span>Program</span><span aria-hidden="true" class="text-[11px] opacity-70">↗</span>
+              </a>
+              <a href="https://firmanh3200.github.io/album/potik/lke.html" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between px-3.5 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-bpsBlue-50 dark:hover:bg-slate-800 hover:text-bpsBlue-700 dark:hover:text-orange-400 transition">
+                <span>Lembar Kerja</span><span aria-hidden="true" class="text-[11px] opacity-70">↗</span>
+              </a>
+              <a href="https://firmanh3200.github.io/album/potik/panduan-infografis.html" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between px-3.5 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-bpsBlue-50 dark:hover:bg-slate-800 hover:text-bpsBlue-700 dark:hover:text-orange-400 transition">
+                <span>Infografis</span><span aria-hidden="true" class="text-[11px] opacity-70">↗</span>
+              </a>
+              <a href="https://firmanh3200.github.io/album/dls/studio-infografis.html" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between px-3.5 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-bpsBlue-50 dark:hover:bg-slate-800 hover:text-bpsBlue-700 dark:hover:text-orange-400 transition">
+                <span>Studio Infografis</span><span aria-hidden="true" class="text-[11px] opacity-70">↗</span>
+              </a>
+              <a href="https://firmanh3200.github.io/album/potik/panduan-videografis.html" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between px-3.5 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-bpsBlue-50 dark:hover:bg-slate-800 hover:text-bpsBlue-700 dark:hover:text-orange-400 transition">
+                <span>Videografis</span><span aria-hidden="true" class="text-[11px] opacity-70">↗</span>
+              </a>
+              <a href="https://firmanh3200.github.io/album/potik/indikator-makror.html" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between px-3.5 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-bpsBlue-50 dark:hover:bg-slate-800 hover:text-bpsBlue-700 dark:hover:text-orange-400 transition">
+                <span>Indikator Makro</span><span aria-hidden="true" class="text-[11px] opacity-70">↗</span>
+              </a>
+              <a href="https://firmanh3200.github.io/album/potik/statistik.html" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between px-3.5 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-bpsBlue-50 dark:hover:bg-slate-800 hover:text-bpsBlue-700 dark:hover:text-orange-400 transition">
+                <span>Statistika</span><span aria-hidden="true" class="text-[11px] opacity-70">↗</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Dropdown 3: Promosi -->
+          <div class="nav-dropdown relative">
+            <button type="button" aria-expanded="false" aria-haspopup="true"
+              class="nav-dropdown-trigger inline-flex items-center gap-1 px-2.5 py-2 rounded-lg text-slate-700 dark:text-slate-200 hover:bg-bpsBlue-50 dark:hover:bg-slate-800 hover:text-bpsBlue-700 dark:hover:text-orange-400 font-semibold transition">
+              <span>Promosi</span>
+              <svg class="dropdown-chevron w-3.5 h-3.5 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
+              </svg>
+            </button>
+            <div class="nav-dropdown-menu opacity-0 invisible pointer-events-none translate-y-1.5 transition-all duration-200 absolute right-0 mt-1.5 w-64 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-xl py-2 z-50">
+              <div class="px-3.5 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 border-b border-slate-100 dark:border-slate-800 mb-1">
+                Layanan &amp; Portal Data Resmi
+              </div>
+              <a href="https://firmanh3200.github.io/linglung/lings/sop-pst-2026.html" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between px-3.5 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-bpsBlue-50 dark:hover:bg-slate-800 hover:text-bpsBlue-700 dark:hover:text-orange-400 transition">
+                <span>Pelayanan Statistik Terpadu</span><span aria-hidden="true" class="text-[11px] opacity-70">↗</span>
+              </a>
+              <a href="https://www.bps.go.id/" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between px-3.5 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-bpsBlue-50 dark:hover:bg-slate-800 hover:text-bpsBlue-700 dark:hover:text-orange-400 transition">
+                <span>Website BPS</span><span aria-hidden="true" class="text-[11px] opacity-70">↗</span>
+              </a>
+              <a href="https://jabar.bps.go.id/" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between px-3.5 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-bpsBlue-50 dark:hover:bg-slate-800 hover:text-bpsBlue-700 dark:hover:text-orange-400 transition">
+                <span>BPS Jabar</span><span aria-hidden="true" class="text-[11px] opacity-70">↗</span>
+              </a>
+              <a href="https://firmanh3200.github.io/album/pss/" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between px-3.5 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-bpsBlue-50 dark:hover:bg-slate-800 hover:text-bpsBlue-700 dark:hover:text-orange-400 transition">
+                <span>Open Data Jabar</span><span aria-hidden="true" class="text-[11px] opacity-70">↗</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Dropdown 4: Kolaborasi -->
+          <div class="nav-dropdown relative">
+            <button type="button" aria-expanded="false" aria-haspopup="true"
+              class="nav-dropdown-trigger inline-flex items-center gap-1 px-2.5 py-2 rounded-lg text-slate-700 dark:text-slate-200 hover:bg-bpsBlue-50 dark:hover:bg-slate-800 hover:text-bpsBlue-700 dark:hover:text-orange-400 font-semibold transition">
+              <span>Kolaborasi</span>
+              <svg class="dropdown-chevron w-3.5 h-3.5 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
+              </svg>
+            </button>
+            <div class="nav-dropdown-menu opacity-0 invisible pointer-events-none translate-y-1.5 transition-all duration-200 absolute right-0 mt-1.5 w-72 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-xl py-2 z-50">
+              <div class="px-3.5 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 border-b border-slate-100 dark:border-slate-800 mb-1">
+                Program Sinergi &amp; Pembinaan
+              </div>
+              <a href="https://firmanh3200.github.io/album/pss/" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between gap-2 px-3.5 py-2.5 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-bpsBlue-50 dark:hover:bg-slate-800 hover:text-bpsBlue-700 dark:hover:text-orange-400 transition">
+                <span>Pembinaan Statistik Sektoral Statistika</span><span aria-hidden="true" class="text-[11px] opacity-70 shrink-0">↗</span>
+              </a>
+              <a href="https://firmanh3200.github.io/album/destik/" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between gap-2 px-3.5 py-2.5 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-bpsBlue-50 dark:hover:bg-slate-800 hover:text-bpsBlue-700 dark:hover:text-orange-400 transition">
+                <span>Pembinaan Desa Cantik Statistika</span><span aria-hidden="true" class="text-[11px] opacity-70 shrink-0">↗</span>
+              </a>
+            </div>
+          </div>
+        </nav>
+
+        <!-- Actions: Dark Mode Toggle & Mobile Menu Button -->
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="themeToggle" type="button" aria-label="Ubah Tema Terang atau Gelap"
+            class="inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:border-bpsBlue-700 dark:hover:border-bpsOrange-500 transition">
+            <!-- Sun Icon (shown in dark mode) -->
+            <svg id="iconSun" class="w-4 h-4 text-amber-400 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+            </svg>
+            <!-- Moon Icon (shown in light mode) -->
+            <svg id="iconMoon" class="w-4 h-4 text-bpsBlue-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+            <span id="themeLabel" class="hidden sm:inline">Mode Gelap</span>
+          </button>
+
+          <button id="mobileMenuBtn" type="button" aria-label="Buka Navigasi" aria-expanded="false"
+            class="xl:hidden p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile & Tablet Dropdown Drawer (Scrollable, with Collapsible Accordions for 4 Dropdown Menus) -->
+      <div id="mobileMenu" class="hidden xl:hidden pb-4 pt-3 border-t border-slate-200 dark:border-slate-800 max-h-[82vh] overflow-y-auto space-y-3">
+        <!-- Quick Page Anchors -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs sm:text-sm font-medium">
+          <a href="#eksplorasi-5w1h" class="mobile-nav-link px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 text-slate-800 dark:text-slate-200">1. Kerangka 5W+1H</a>
+          <a href="#layanan-agen" class="mobile-nav-link px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 text-slate-800 dark:text-slate-200">2. Layanan &amp; Agen</a>
+          <a href="#panduan-pnbp0" class="mobile-nav-link px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 text-slate-800 dark:text-slate-200">3. Panduan PNBP Rp0</a>
+          <a href="#simulator" class="mobile-nav-link px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 text-slate-800 dark:text-slate-200">4. Simulasi Alur</a>
+          <a href="#kuis" class="mobile-nav-link px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 text-slate-800 dark:text-slate-200">5. Kuis Literasi</a>
+          <a href="#referensi" class="mobile-nav-link px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 text-slate-800 dark:text-slate-200">6. Referensi Resmi</a>
+        </div>
+
+        <!-- Collapsible External Submenus -->
+        <div class="space-y-2 pt-1 border-t border-slate-200 dark:border-slate-800">
+          <!-- Mobile Accordion 1: P S V -->
+          <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 overflow-hidden">
+            <button type="button" aria-expanded="false"
+              class="mobile-accordion-btn w-full flex items-center justify-between px-3.5 py-2.5 text-left text-sm font-bold text-bpsBlue-700 dark:text-blue-300">
+              <span>P S V (Pojok Statistik Virtual)</span>
+              <svg class="mobile-accordion-icon w-4 h-4 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
+              </svg>
+            </button>
+            <div class="mobile-accordion-panel hidden px-2 pb-2 grid grid-cols-1 sm:grid-cols-2 gap-1">
+              <a href="https://perpustakaan.bps.go.id/digilib/guestbook/dev?l=pojok_ipb" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800"><span>I P B</span><span>↗</span></a>
+              <a href="https://perpustakaan.bps.go.id/digilib/guestbook/dev?l=pojok_itb" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800"><span>I T B</span><span>↗</span></a>
+              <a href="https://perpustakaan.bps.go.id/digilib/guestbook/dev?l=pojok_ui" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800"><span>U I</span><span>↗</span></a>
+              <a href="https://perpustakaan.bps.go.id/digilib/guestbook/dev?l=pojok_unisba" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800"><span>Unisba</span><span>↗</span></a>
+              <a href="https://perpustakaan.bps.go.id/digilib/guestbook/dev?l=pojok_unpad" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800"><span>UNPAD</span><span>↗</span></a>
+              <a href="https://perpustakaan.bps.go.id/digilib/guestbook/dev?l=pojok_unpar" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800"><span>UNPAR</span><span>↗</span></a>
+              <a href="https://perpustakaan.bps.go.id/digilib/guestbook/dev?l=pojok_unsika" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800"><span>Unsika</span><span>↗</span></a>
+              <a href="https://perpustakaan.bps.go.id/digilib/guestbook/dev?l=pojok_unsil" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800"><span>UNSIL</span><span>↗</span></a>
+              <a href="https://perpustakaan.bps.go.id/digilib/guestbook/dev?l=pojok_upb_bekasi" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800"><span>UPB Bekasi</span><span>↗</span></a>
+              <a href="https://perpustakaan.bps.go.id/digilib/guestbook/dev?l=pojok_unwir" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800"><span>UNWIR Indramayu</span><span>↗</span></a>
+            </div>
+          </div>
+
+          <!-- Mobile Accordion 2: Literasi -->
+          <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 overflow-hidden">
+            <button type="button" aria-expanded="false"
+              class="mobile-accordion-btn w-full flex items-center justify-between px-3.5 py-2.5 text-left text-sm font-bold text-bpsOrange-600 dark:text-orange-400">
+              <span>Literasi</span>
+              <svg class="mobile-accordion-icon w-4 h-4 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
+              </svg>
+            </button>
+            <div class="mobile-accordion-panel hidden px-2 pb-2 grid grid-cols-1 sm:grid-cols-2 gap-1">
+              <a href="https://firmanh3200.github.io/album/potik/rencana-kerja.html" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800"><span>Program</span><span>↗</span></a>
+              <a href="https://firmanh3200.github.io/album/potik/lke.html" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800"><span>Lembar Kerja</span><span>↗</span></a>
+              <a href="https://firmanh3200.github.io/album/potik/panduan-infografis.html" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800"><span>Infografis</span><span>↗</span></a>
+              <a href="https://firmanh3200.github.io/album/dls/studio-infografis.html" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800"><span>Studio Infografis</span><span>↗</span></a>
+              <a href="https://firmanh3200.github.io/album/potik/panduan-videografis.html" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800"><span>Videografis</span><span>↗</span></a>
+              <a href="https://firmanh3200.github.io/album/potik/indikator-makror.html" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800"><span>Indikator Makro</span><span>↗</span></a>
+              <a href="https://firmanh3200.github.io/album/potik/statistik.html" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800"><span>Statistika</span><span>↗</span></a>
+            </div>
+          </div>
+
+          <!-- Mobile Accordion 3: Promosi -->
+          <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 overflow-hidden">
+            <button type="button" aria-expanded="false"
+              class="mobile-accordion-btn w-full flex items-center justify-between px-3.5 py-2.5 text-left text-sm font-bold text-bpsGreen-600 dark:text-emerald-400">
+              <span>Promosi</span>
+              <svg class="mobile-accordion-icon w-4 h-4 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
+              </svg>
+            </button>
+            <div class="mobile-accordion-panel hidden px-2 pb-2 grid grid-cols-1 sm:grid-cols-2 gap-1">
+              <a href="https://firmanh3200.github.io/linglung/lings/sop-pst-2026.html" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800"><span>Pelayanan Statistik Terpadu</span><span>↗</span></a>
+              <a href="https://www.bps.go.id/" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800"><span>Website BPS</span><span>↗</span></a>
+              <a href="https://jabar.bps.go.id/" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800"><span>BPS Jabar</span><span>↗</span></a>
+              <a href="https://firmanh3200.github.io/album/pss/" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800"><span>Open Data Jabar</span><span>↗</span></a>
+            </div>
+          </div>
+
+          <!-- Mobile Accordion 4: Kolaborasi -->
+          <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 overflow-hidden">
+            <button type="button" aria-expanded="false"
+              class="mobile-accordion-btn w-full flex items-center justify-between px-3.5 py-2.5 text-left text-sm font-bold text-bpsBlue-700 dark:text-blue-300">
+              <span>Kolaborasi</span>
+              <svg class="mobile-accordion-icon w-4 h-4 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
+              </svg>
+            </button>
+            <div class="mobile-accordion-panel hidden px-2 pb-2 grid grid-cols-1 gap-1">
+              <a href="https://firmanh3200.github.io/album/pss/" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800"><span>Pembinaan Statistik Sektoral Statistika</span><span>↗</span></a>
+              <a href="https://firmanh3200.github.io/album/destik/" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800"><span>Pembinaan Desa Cantik Statistika</span><span>↗</span></a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-14">
+
+    <!-- ==================== 2. HERO & EXECUTIVE SUMMARY (KPI CARDS) ==================== -->
+    <section class="space-y-8">
+      <div class="rounded-3xl bg-gradient-to-br from-bpsBlue-700 via-bpsBlue-800 to-bpsBlue-900 text-white p-6 sm:p-10 lg:p-12 shadow-xl relative overflow-hidden">
+        <!-- Decorative Geometric Data Accents -->
+        <div class="absolute -right-12 -top-12 w-64 h-64 rounded-full bg-bpsOrange-500/20 blur-2xl pointer-events-none"></div>
+        <div class="absolute right-12 bottom-0 w-48 h-48 rounded-full bg-bpsGreen-500/20 blur-2xl pointer-events-none"></div>
+
+        <div class="relative z-10 max-w-4xl space-y-5">
+          <div class="inline-flex flex-wrap items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/20 text-xs sm:text-sm font-medium backdrop-blur-sm">
+            <span class="w-2 h-2 rounded-full bg-bpsGreen-500"></span>
+            <span>Pelayanan Statistik Terpadu (PST)</span>
+          </div>
+
+          <h1 class="text-2xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight">
+            Memahami <span class="text-bpsOrange-500">Pojok Statistik</span> Secara Utuh Melalui Pendekatan <span class="underline decoration-bpsGreen-500 decoration-4 underline-offset-4">5W+1H</span>
+          </h1>
+
+          <p class="text-sm sm:text-base lg:text-lg text-blue-100 leading-relaxed max-w-3xl">
+            Pojok Statistik adalah wahana layanan kolaborasi strategis antara <strong>Badan Pusat Statistik (BPS)</strong> dan <strong>Perguruan Tinggi</strong> di lingkungan kampus. Berfungsi sebagai etalase diseminasi data resmi, pusat edukasi dan literasi statistik, ruang konsultasi metodologi riset, serta inkubator pemberdayaan <em>Agen Statistik</em> mahasiswa untuk mendukung Tri Dharma Perguruan Tinggi.
+          </p>
+
+          <div class="pt-2 flex flex-wrap items-center gap-3">
+            <a href="#eksplorasi-5w1h" class="px-5 py-3 rounded-xl bg-bpsOrange-500 hover:bg-bpsOrange-600 text-white font-semibold text-sm shadow-lg shadow-orange-600/25 transition">
+              Jelajahi Kerangka 5W+1H
+            </a>
+            <a href="#simulator" class="px-5 py-3 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/25 font-semibold text-sm transition">
+              Simulasi Layanan Kampus
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 Interactive KPI / Executive Summary Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+        <!-- Card 1 -->
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-bpsBlue-50 dark:bg-bpsBlue-900/50 text-bpsBlue-700 dark:text-blue-300">LANDASAN HUKUM</span>
+              <span class="text-bpsBlue-700 dark:text-blue-400 font-bold text-lg">01</span>
+            </div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">Regulasi Nasional &amp; SDI</h2>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+              Berpijak pada mandat pembinaan statistik nasional dan tata kelola data terpadu lintas instansi serta akademisi.
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 text-[11px] font-medium text-slate-500 dark:text-slate-400">
+            Sitasi: <a href="https://pojokstatistik.bps.go.id" target="_blank" rel="noopener noreferrer" class="text-bpsGreen-600 dark:text-emerald-400 font-semibold underline decoration-dotted underline-offset-2 hover:opacity-80">Portal pojokstatistik.bps.go.id ↗</a>
+          </div>
+        </div>
+
+        <!-- Card 2 -->
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-orange-50 dark:bg-orange-950/60 text-bpsOrange-600 dark:text-orange-400">PILAR OPERASIONAL</span>
+              <span class="text-bpsOrange-500 font-bold text-lg">02</span>
+            </div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">5 Layanan Utama Terpadu</h2>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+              Mencakup layanan promosi statistik, edukasi statistik, konsultasi statistik, penyediaan data, dan rekomendasi kegiatan.
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 text-[11px] font-medium text-slate-500 dark:text-slate-400">
+            Sitasi: <span class="text-bpsOrange-600 dark:text-orange-400 font-semibold">Pedoman Pojok Statistik BPS RI</span>
+          </div>
+        </div>
+
+        <!-- Card 3 -->
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-50 dark:bg-emerald-950/60 text-bpsGreen-600 dark:text-emerald-400">PENGGERAK KAMPUS</span>
+              <span class="text-bpsGreen-500 font-bold text-lg">03</span>
+            </div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">Agen Statistik Mahasiswa</h2>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+              Mahasiswa terpilih yang dilatih dan dibina langsung oleh statistisi BPS sebagai duta literasi dan petugas layanan garda depan.
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 text-[11px] font-medium text-slate-500 dark:text-slate-400">
+            Sitasi: <span class="text-bpsGreen-600 dark:text-emerald-400 font-semibold">Portal pojokstatistik.bps.go.id</span>
+          </div>
+        </div>
+
+        <!-- Card 4 -->
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-bpsBlue-50 dark:bg-bpsBlue-900/50 text-bpsBlue-700 dark:text-blue-300">PENERIMA MANFAAT</span>
+              <span class="text-bpsBlue-700 dark:text-blue-400 font-bold text-lg">04</span>
+            </div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">Civitas &amp; Masyarakat</h2>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+              Melayani kebutuhan riset skripsi/tesis/disertasi mahasiswa, penelitian dosen, pengabdian masyarakat, hingga publik umum.
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 text-[11px] font-medium text-slate-500 dark:text-slate-400">
+            Sitasi: <span class="text-bpsBlue-700 dark:text-blue-400 font-semibold">Standar Pelayanan Statistik Terpadu (PST)</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. EKSPLORASI INTERAKTIF 5W+1H ==================== -->
+    <section id="eksplorasi-5w1h" class="scroll-mt-24 space-y-6">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-bpsOrange-600 dark:text-orange-400">Kerangka Analisis Komprehensif</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-1">Bedah Tuntas Pojok Statistik (5W + 1H)</h2>
+          <p class="text-sm text-slate-600 dark:text-slate-400 mt-1 max-w-2xl">
+            Pilih setiap dimensi pertanyaan di bawah ini atau tampilkan seluruh ringkasan untuk memahami konsep, urgensi, aktor, siklus waktu, sebaran lokasi, dan tata kelola layanan.
+          </p>
+        </div>
+
+        <button id="toggleAll5w1h" type="button"
+          class="self-start md:self-auto px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border border-bpsBlue-700/30 dark:border-slate-700 bg-white dark:bg-slate-900 text-bpsBlue-700 dark:text-blue-300 hover:bg-bpsBlue-50 dark:hover:bg-slate-800 transition">
+          Tampilkan Semua (Mode Ringkasan Penuh)
+        </button>
+      </div>
+
+      <!-- Tab Buttons -->
+      <div id="tabs5w1h" class="grid grid-cols-3 sm:grid-cols-6 gap-2 sm:gap-3" role="tablist">
+        <button type="button" data-tab="what" class="tab-5w1h tab-btn-active px-3 py-3 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 font-bold text-xs sm:text-sm transition flex flex-col items-center gap-0.5">
+          <span class="text-[11px] opacity-80">APA</span>
+          <span>WHAT</span>
+        </button>
+        <button type="button" data-tab="why" class="tab-5w1h px-3 py-3 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:border-bpsBlue-600 font-bold text-xs sm:text-sm transition flex flex-col items-center gap-0.5">
+          <span class="text-[11px] opacity-75">MENGAPA</span>
+          <span>WHY</span>
+        </button>
+        <button type="button" data-tab="who" class="tab-5w1h px-3 py-3 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:border-bpsBlue-600 font-bold text-xs sm:text-sm transition flex flex-col items-center gap-0.5">
+          <span class="text-[11px] opacity-75">SIAPA</span>
+          <span>WHO</span>
+        </button>
+        <button type="button" data-tab="when" class="tab-5w1h px-3 py-3 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:border-bpsBlue-600 font-bold text-xs sm:text-sm transition flex flex-col items-center gap-0.5">
+          <span class="text-[11px] opacity-75">KAPAN</span>
+          <span>WHEN</span>
+        </button>
+        <button type="button" data-tab="where" class="tab-5w1h px-3 py-3 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:border-bpsBlue-600 font-bold text-xs sm:text-sm transition flex flex-col items-center gap-0.5">
+          <span class="text-[11px] opacity-75">DI MANA</span>
+          <span>WHERE</span>
+        </button>
+        <button type="button" data-tab="how" class="tab-5w1h px-3 py-3 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:border-bpsBlue-600 font-bold text-xs sm:text-sm transition flex flex-col items-center gap-0.5">
+          <span class="text-[11px] opacity-75">BAGAIMANA</span>
+          <span>HOW</span>
+        </button>
+      </div>
+
+      <!-- Content Container for 5W+1H -->
+      <div id="content5w1h" class="space-y-6">
+        <!-- WHAT PANEL -->
+        <article data-panel="what" class="panel-5w1h animate-panel rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
+            <div class="flex items-center gap-3">
+              <span class="w-11 h-11 rounded-2xl bg-bpsBlue-700 text-white font-extrabold flex items-center justify-center text-sm">W1</span>
+              <div>
+                <h3 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">WHAT — Apa Itu Pojok Statistik?</h3>
+                <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Definisi resmi, ruang lingkup fungsi, dan keterkaitannya dengan PST BPS</p>
+              </div>
+            </div>
+            <span class="px-3 py-1 rounded-full text-xs font-semibold bg-bpsBlue-50 dark:bg-bpsBlue-900/40 text-bpsBlue-700 dark:text-blue-300">Definisi &amp; Konsep Dasar</span>
+          </div>
+
+          <p class="text-sm sm:text-base text-slate-700 dark:text-slate-300 leading-relaxed">
+            <strong>Pojok Statistik</strong> adalah layanan kolaborasi antara <strong>Badan Pusat Statistik (BPS)</strong> dan <strong>Perguruan Tinggi</strong> yang hadir di lingkungan kampus sebagai media edukasi, promosi, konsultasi, dan diseminasi data statistik bagi civitas akademika maupun masyarakat umum. Program ini menjadi perpanjangan tangan pelayanan publik BPS agar akses terhadap data resmi (<em>official statistics</em>) serta pemahaman metodologi statistik semakin dekat dengan dunia pendidikan tinggi.
+          </p>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="rounded-2xl bg-slate-50 dark:bg-slate-800/60 p-5 border border-slate-200/80 dark:border-slate-700/80 space-y-2">
+              <h4 class="font-bold text-bpsBlue-700 dark:text-blue-300 text-sm sm:text-base">Keterhubungan dengan PST BPS</h4>
+              <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                <strong>Pelayanan Statistik Terpadu (PST)</strong> adalah unit pelayanan resmi BPS di kantor BPS Pusat, Provinsi, dan Kabupaten/Kota (serta daring melalui <a href="https://pst.bps.go.id" target="_blank" rel="noopener noreferrer" class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-700 text-xs font-mono font-semibold text-bpsBlue-700 dark:text-blue-300 underline hover:opacity-80">pst.bps.go.id ↗</a>). Pojok Statistik mengadopsi standar mutu PST tersebut ke dalam lingkungan kampus melalui pendampingan oleh statistisi BPS dan Agen Statistik mahasiswa.
+              </p>
+            </div>
+            <div class="rounded-2xl bg-slate-50 dark:bg-slate-800/60 p-5 border border-slate-200/80 dark:border-slate-700/80 space-y-2">
+              <h4 class="font-bold text-bpsOrange-600 dark:text-orange-400 text-sm sm:text-base">Integrasi Portal pojokstatistik.bps.go.id</h4>
+              <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                Seluruh aktivitas Pojok Statistik—mulai dari katalog publikasi, jadwal edukasi/seminar, pemesanan layanan konsultasi, profil Agen Statistik, hingga pencatatan kinerja layanan—terdokumentasi secara terpusat di portal resmi <a href="https://pojokstatistik.bps.go.id" target="_blank" rel="noopener noreferrer" class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-700 text-xs font-mono font-semibold text-bpsOrange-600 dark:text-orange-300 underline hover:opacity-80">pojokstatistik.bps.go.id ↗</a>.
+              </p>
+            </div>
+          </div>
+        </article>
+
+        <!-- WHY PANEL -->
+        <article data-panel="why" class="panel-5w1h hidden animate-panel rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
+            <div class="flex items-center gap-3">
+              <span class="w-11 h-11 rounded-2xl bg-bpsOrange-500 text-white font-extrabold flex items-center justify-center text-sm">W2</span>
+              <div>
+                <h3 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">WHY — Mengapa Pojok Statistik Dibentuk?</h3>
+                <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Urgensi strategis bagi akademisi, tata kelola data, dan pembangunan nasional</p>
+              </div>
+            </div>
+            <span class="px-3 py-1 rounded-full text-xs font-semibold bg-orange-50 dark:bg-orange-950/60 text-bpsOrange-600 dark:text-orange-400">Tujuan &amp; Urgensi</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 space-y-2">
+              <div class="text-xs font-bold text-bpsBlue-700 dark:text-blue-400">01. PENINGKATAN LITERASI STATISTIK</div>
+              <h4 class="font-bold text-slate-900 dark:text-white text-base">Memahami Konsep, Definisi &amp; Metodologi</h4>
+              <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                Mencegah kesalahan interpretasi indikator strategis (seperti kemiskinan, tingkat pengangguran terbuka, inflasi, dan PDRB) di kalangan mahasiswa, dosen, dan peneliti melalui pemahaman metadata resmi.
+              </p>
+            </div>
+            <div class="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 space-y-2">
+              <div class="text-xs font-bold text-bpsOrange-600 dark:text-orange-400">02. OPTIMALISASI RISET &amp; TRI DHARMA</div>
+              <h4 class="font-bold text-slate-900 dark:text-white text-base">Dukungan Skripsi, Tesis, Disertasi &amp; Jurnal</h4>
+              <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                Mempermudah civitas akademika mengakses tabel dinamis, publikasi, dan metadata untuk penelitian ilmiah serta kegiatan Kuliah Kerja Nyata (KKN) dan pengabdian masyarakat berbasis bukti (<em>evidence-based</em>).
+              </p>
+            </div>
+            <div class="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 space-y-2">
+              <div class="text-xs font-bold text-bpsGreen-600 dark:text-emerald-400">03. DISEMINASI INDIKATOR STRATEGIS</div>
+              <h4 class="font-bold text-slate-900 dark:text-white text-base">Memperluas Jangkauan Rilis Data Resmi</h4>
+              <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                Menjadikan kampus sebagai simpul diseminasi informasi statistik nasional dan daerah sehingga publikasi BPS terserap optimal dalam diskursus akademik dan kebijakan publik.
+              </p>
+            </div>
+            <div class="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 space-y-2">
+              <div class="text-xs font-bold text-bpsBlue-700 dark:text-blue-400">04. EKOSISTEM SATU DATA INDONESIA (SDI)</div>
+              <h4 class="font-bold text-slate-900 dark:text-white text-base">Sinergi Pembinaan Statistik &amp; EPSS</h4>
+              <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                Memperkuat jejaring pembinaan statistik sektoral dan mendukung Evaluasi Penyelenggaraan Statistik Sektoral (EPSS), di mana perguruan tinggi turut berperan sebagai mitra tim penilai eksternal maupun agen literasi data.
+              </p>
+            </div>
+          </div>
+        </article>
+
+        <!-- WHO PANEL -->
+        <article data-panel="who" class="panel-5w1h hidden animate-panel rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
+            <div class="flex items-center gap-3">
+              <span class="w-11 h-11 rounded-2xl bg-bpsGreen-600 text-white font-extrabold flex items-center justify-center text-sm">W3</span>
+              <div>
+                <h3 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">WHO — Siapa Saja Aktor yang Terlibat?</h3>
+                <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Empat pilar pemangku kepentingan dalam ekosistem Pojok Statistik</p>
+              </div>
+            </div>
+            <span class="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-bpsGreen-600 dark:text-emerald-400">Ekosistem &amp; Peran</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="p-5 rounded-2xl border-l-4 border-bpsBlue-700 bg-slate-50 dark:bg-slate-800/60 space-y-2">
+              <h4 class="font-bold text-slate-900 dark:text-white text-base">1. Badan Pusat Statistik (Pusat, Provinsi &amp; Kab/Kota)</h4>
+              <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                Berperan sebagai <strong>pembina teknis, narasumber, dan penyedia sumber daya data</strong>. Statistisi dan Pranata Komputer BPS memberikan pelatihan rutin kepada Agen Statistik, menyediakan publikasi/infografis, serta menangani konsultasi metodologi tingkat lanjut.
+              </p>
+            </div>
+            <div class="p-5 rounded-2xl border-l-4 border-bpsOrange-500 bg-slate-50 dark:bg-slate-800/60 space-y-2">
+              <h4 class="font-bold text-slate-900 dark:text-white text-base">2. Pimpinan Perguruan Tinggi &amp; Pengelola Unit Kampus</h4>
+              <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                Rektorat, Dekanat Fakultas (Ekonomi/MIPA/Statistika/Sains Data), atau Kepala Perpustakaan Pusat berperan sebagai <strong>fasilitator infrastruktur</strong> (ruang fisik, perangkat komputer/internet, dukungan administrasi) serta penanggung jawab kerja sama (MoU/PKS).
+              </p>
+            </div>
+            <div class="p-5 rounded-2xl border-l-4 border-bpsGreen-500 bg-slate-50 dark:bg-slate-800/60 space-y-2">
+              <h4 class="font-bold text-slate-900 dark:text-white text-base">3. Agen Statistik (Mahasiswa Terlatih)</h4>
+              <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                Mahasiswa aktif dari berbagai disiplin ilmu yang direkrut dan dikukuhkan untuk menjadi <strong>petugas layanan garda depan dan duta literasi statistik</strong>. Mereka membantu pencarian data di portal BPS, menyelenggarakan kelas edukasi sebaya, dan mengelola konten promosi.
+              </p>
+            </div>
+            <div class="p-5 rounded-2xl border-l-4 border-slate-500 bg-slate-50 dark:bg-slate-800/60 space-y-2">
+              <h4 class="font-bold text-slate-900 dark:text-white text-base">4. Pengguna Layanan (Civitas Akademika &amp; Publik)</h4>
+              <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                Meliputi mahasiswa S1/S2/S3, dosen, peneliti pusat studi, organisasi kemahasiswaan (BEM/Himpunan), perangkat daerah sekitar kampus, serta masyarakat umum yang membutuhkan rujukan data statistik resmi.
+              </p>
+            </div>
+          </div>
+        </article>
+
+        <!-- WHEN PANEL -->
+        <article data-panel="when" class="panel-5w1h hidden animate-panel rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
+            <div class="flex items-center gap-3">
+              <span class="w-11 h-11 rounded-2xl bg-bpsBlue-700 text-white font-extrabold flex items-center justify-center text-sm">W4</span>
+              <div>
+                <h3 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">WHEN — Kapan Beroperasi &amp; Bagaimana Siklusnya?</h3>
+                <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Tonggak sejarah inisiasi, jam layanan, dan kalender siklus tahunan</p>
+              </div>
+            </div>
+            <span class="px-3 py-1 rounded-full text-xs font-semibold bg-bpsBlue-50 dark:bg-bpsBlue-900/40 text-bpsBlue-700 dark:text-blue-300">Linimasa &amp; Jadwal</span>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+            <div class="p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-2">
+              <span class="inline-block px-2.5 py-0.5 rounded-md text-xs font-bold bg-bpsBlue-700 text-white">2021 – Sekarang</span>
+              <h4 class="font-bold text-slate-900 dark:text-white text-base">Inisiasi &amp; Ekspansi Nasional</h4>
+              <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                Setelah rintisan awal pada 2021, BPS meluncurkan Pojok Statistik secara masif di puluhan perguruan tinggi negeri dan swasta sejak <strong>2022</strong> dan terus memperluas jejaringnya ke ratusan kampus di seluruh provinsi di Indonesia.
+              </p>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-2">
+              <span class="inline-block px-2.5 py-0.5 rounded-md text-xs font-bold bg-bpsOrange-500 text-white">Senin – Jumat (Hybrid)</span>
+              <h4 class="font-bold text-slate-900 dark:text-white text-base">Jam Operasional Layanan</h4>
+              <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                Layanan tatap muka di gerai kampus mengikuti <strong>jam operasional akademik kampus</strong> (umumnya pukul 08.00–16.00 waktu setempat sesuai jadwal piket Agen Statistik), sedangkan akses katalog dan pengajuan konsultasi daring tersedia <strong>24/7</strong> melalui portal resmi.
+              </p>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-2">
+              <span class="inline-block px-2.5 py-0.5 rounded-md text-xs font-bold bg-bpsGreen-600 text-white">Siklus Tahunan</span>
+              <h4 class="font-bold text-slate-900 dark:text-white text-base">Kalender Kegiatan Rutin</h4>
+              <ul class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 space-y-1.5 list-disc list-inside">
+                <li><strong>Triwulan I:</strong> Rekrutmen, pembekalan teknis &amp; pengukuhan Agen Statistik baru.</li>
+                <li><strong>Triwulan II–III:</strong> Webinar literasi data, pelatihan olah data, &amp; diseminasi rilis BRS/Sensus.</li>
+                <li><strong>Triwulan IV:</strong> Monitoring, evaluasi kinerja, &amp; apresiasi Pojok Statistik terbaik nasional.</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <!-- WHERE PANEL -->
+        <article data-panel="where" class="panel-5w1h hidden animate-panel rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
+            <div class="flex items-center gap-3">
+              <span class="w-11 h-11 rounded-2xl bg-bpsOrange-500 text-white font-extrabold flex items-center justify-center text-sm">W5</span>
+              <div>
+                <h3 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">WHERE — Di Mana Lokasinya &amp; Kanal Aksesnya?</h3>
+                <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Penempatan strategis ruang fisik kampus dan ekosistem kanal virtual</p>
+              </div>
+            </div>
+            <span class="px-3 py-1 rounded-full text-xs font-semibold bg-orange-50 dark:bg-orange-950/60 text-bpsOrange-600 dark:text-orange-400">Lokasi Fisik &amp; Virtual</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div class="p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-3">
+              <h4 class="font-bold text-bpsBlue-700 dark:text-blue-300 text-base">1. Titik Lokasi Fisik Strategis di Kampus</h4>
+              <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                Ditempatkan pada zona dengan mobilitas mahasiswa dan dosen tertinggi agar mudah dijangkau lintas program studi:
+              </p>
+              <ul class="text-xs sm:text-sm text-slate-700 dark:text-slate-200 space-y-1.5">
+                <li class="flex items-start gap-2"><span class="text-bpsOrange-500 font-bold">•</span> <span><strong>Perpustakaan Pusat Universitas:</strong> Pusat referensi karya ilmiah dan ruang baca mahasiswa.</span></li>
+                <li class="flex items-start gap-2"><span class="text-bpsOrange-500 font-bold">•</span> <span><strong>Gedung Rektorat / Pusat Layanan Terpadu Kampus:</strong> Dekat dengan pusat administrasi akademik.</span></li>
+                <li class="flex items-start gap-2"><span class="text-bpsOrange-500 font-bold">•</span> <span><strong>Fakultas Ekonomi &amp; Bisnis / FMIPA / Statistika &amp; Sains Data:</strong> Basis laboratorium analisis kuantitatif.</span></li>
+              </ul>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-3">
+              <h4 class="font-bold text-bpsGreen-600 dark:text-emerald-400 text-base">2. Kanal Virtual &amp; Ekosistem Digital Terintegrasi</h4>
+              <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                Menjangkau pengguna di luar jam tatap muka maupun kampus cabang melalui jaringan digital:
+              </p>
+              <ul class="text-xs sm:text-sm text-slate-700 dark:text-slate-200 space-y-1.5">
+                <li class="flex items-start gap-2"><span class="text-bpsGreen-500 font-bold">•</span> <span><strong>Portal Nasional:</strong> <a href="https://pojokstatistik.bps.go.id" target="_blank" rel="noopener noreferrer" class="text-xs font-mono font-semibold bg-slate-200 dark:bg-slate-700 text-bpsBlue-700 dark:text-blue-300 px-1.5 py-0.5 rounded underline hover:opacity-80">pojokstatistik.bps.go.id ↗</a> untuk pemesanan layanan &amp; materi literasi.</span></li>
+                <li class="flex items-start gap-2"><span class="text-bpsGreen-500 font-bold">•</span> <span><strong>Portal Data, Regional &amp; PST Utama:</strong> <a href="https://www.bps.go.id" target="_blank" rel="noopener noreferrer" class="text-xs font-mono font-semibold bg-slate-200 dark:bg-slate-700 text-bpsBlue-700 dark:text-blue-300 px-1.5 py-0.5 rounded underline hover:opacity-80">bps.go.id ↗</a>, <a href="https://jabar.bps.go.id" target="_blank" rel="noopener noreferrer" class="text-xs font-mono font-semibold bg-slate-200 dark:bg-slate-700 text-bpsBlue-700 dark:text-blue-300 px-1.5 py-0.5 rounded underline hover:opacity-80">jabar.bps.go.id ↗</a> &amp; <a href="https://pst.bps.go.id" target="_blank" rel="noopener noreferrer" class="text-xs font-mono font-semibold bg-slate-200 dark:bg-slate-700 text-bpsBlue-700 dark:text-blue-300 px-1.5 py-0.5 rounded underline hover:opacity-80">pst.bps.go.id ↗</a>.</span></li>
+                <li class="flex items-start gap-2"><span class="text-bpsGreen-500 font-bold">•</span> <span><strong>Metadata &amp; Hub Data:</strong> <a href="https://sirusa.bps.go.id" target="_blank" rel="noopener noreferrer" class="text-xs font-mono font-semibold bg-slate-200 dark:bg-slate-700 text-bpsBlue-700 dark:text-blue-300 px-1.5 py-0.5 rounded underline hover:opacity-80">sirusa.bps.go.id ↗</a> &amp; <a href="https://indah.bps.go.id" target="_blank" rel="noopener noreferrer" class="text-xs font-mono font-semibold bg-slate-200 dark:bg-slate-700 text-bpsBlue-700 dark:text-blue-300 px-1.5 py-0.5 rounded underline hover:opacity-80">indah.bps.go.id ↗</a>.</span></li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <!-- HOW PANEL -->
+        <article data-panel="how" class="panel-5w1h hidden animate-panel rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
+            <div class="flex items-center gap-3">
+              <span class="w-11 h-11 rounded-2xl bg-bpsGreen-600 text-white font-extrabold flex items-center justify-center text-sm">1H</span>
+              <div>
+                <h3 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">HOW — Bagaimana Mekanisme Layanan &amp; Tata Kelolanya?</h3>
+                <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Alur operasional terstandar dari permintaan pengguna hingga pelaporan kinerja</p>
+              </div>
+            </div>
+            <span class="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-bpsGreen-600 dark:text-emerald-400">Alur &amp; Tata Kelola</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-2">
+              <span class="w-8 h-8 rounded-xl bg-bpsBlue-700 text-white font-bold text-xs flex items-center justify-center">1</span>
+              <h4 class="font-bold text-slate-900 dark:text-white text-sm sm:text-base">Permintaan &amp; Konsultasi Statistik</h4>
+              <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                Pengguna datang ke gerai kampus atau mengisi formulir di <a href="https://pojokstatistik.bps.go.id" target="_blank" rel="noopener noreferrer" class="text-xs font-mono font-semibold text-bpsBlue-700 dark:text-blue-300 underline hover:opacity-80">pojokstatistik.bps.go.id ↗</a>. Agen Statistik melakukan triase kebutuhan data atau menjadwalkan konsultasi metodologi bersama statistisi BPS.
+              </p>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-2">
+              <span class="w-8 h-8 rounded-xl bg-bpsOrange-500 text-white font-bold text-xs flex items-center justify-center">2</span>
+              <h4 class="font-bold text-slate-900 dark:text-white text-sm sm:text-base">Edukasi &amp; Literasi Metadata</h4>
+              <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                Penyelenggaraan klinik olah data (SPSS, R, Python) serta pemahaman standar metadata statistik (<strong>MS-Keg</strong> Kegiatan, <strong>MS-Var</strong> Variabel, <strong>MS-Ind</strong> Indikator) merujuk sistem SIRuSa BPS.
+              </p>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-2">
+              <span class="w-8 h-8 rounded-xl bg-bpsGreen-600 text-white font-bold text-xs flex items-center justify-center">3</span>
+              <h4 class="font-bold text-slate-900 dark:text-white text-sm sm:text-base">Promosi &amp; Diseminasi Publikasi</h4>
+              <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                Produksi konten infografis, bedah publikasi daerah/nasional, sosialisasi Tabel Dinamis BPS, serta diseminasi Berita Resmi Statistik (BRS) secara berkala di lingkungan kampus.
+              </p>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-2">
+              <span class="w-8 h-8 rounded-xl bg-slate-700 text-white font-bold text-xs flex items-center justify-center">4</span>
+              <h4 class="font-bold text-slate-900 dark:text-white text-sm sm:text-base">Pembinaan &amp; Pelaporan Kinerja</h4>
+              <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                BPS melakukan supervisi rutin terhadap Agen Statistik, sementara setiap aktivitas layanan, jumlah pengunjung, dan survei kepuasan dilaporkan secara digital pada portal Pojok Statistik.
+              </p>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ==================== 4. KATALOG 5 LAYANAN UTAMA & PERAN AGEN ==================== -->
+    <section id="layanan-agen" class="scroll-mt-24 space-y-6">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-bpsGreen-600 dark:text-emerald-400">Standar Layanan &amp; SDM Kampus</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-1">Katalog 5 Layanan Utama Pojok Statistik</h2>
+          <p class="text-sm text-slate-600 dark:text-slate-400 mt-1 max-w-2xl">
+            Cari dan filter jenis layanan yang tersedia di Pojok Statistik beserta keluaran (<em>output</em>) dan peran pendampingan Agen Statistik maupun Statistisi BPS.
+          </p>
+        </div>
+
+        <!-- Search & Filter -->
+        <div class="flex flex-col sm:flex-row gap-2.5 w-full md:w-auto">
+          <input id="serviceSearch" type="text" placeholder="Cari layanan, contoh: metadata, skripsi..."
+            class="px-3.5 py-2.5 rounded-xl text-sm bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-bpsBlue-700 w-full sm:w-64" />
+          <select id="serviceFilter" aria-label="Filter Pelaksana Layanan"
+            class="px-3.5 py-2.5 rounded-xl text-sm bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-bpsBlue-700">
+            <option value="all">Semua Pelaksana</option>
+            <option value="Agen Statistik">Garda Depan: Agen Statistik</option>
+            <option value="Statistisi BPS">Pendampingan: Statistisi BPS</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Services Cards Grid -->
+      <div id="servicesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- ==================== 4B. PANDUAN PRAKTIS PENGAJUAN PNBP NOL RUPIAH (Rp0) ==================== -->
+    <section id="panduan-pnbp0" class="scroll-mt-24 space-y-6">
+      <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 sm:p-8 lg:p-10 shadow-sm space-y-8">
+        <!-- Section Header -->
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-6">
+          <div class="space-y-2 max-w-3xl">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 dark:bg-emerald-950/70 text-bpsGreen-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
+              <span>Fasilitas Akademik &amp; Penelitian • PP No. 13 Tahun 2024 &amp; Perban BPS No. 2 Tahun 2025</span>
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">
+              Panduan Pengajuan Layanan Data Mikro / Publikasi Bertarif <span class="text-bpsGreen-600 dark:text-emerald-400">Rp0 (PNBP Nol Rupiah)</span>
+            </h2>
+            <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+              Mahasiswa, dosen, dan peneliti yang membutuhkan <strong>data mikro survei/sensus</strong> (seperti Susenas, Sakernas, Survei Industri, atau Podes) maupun produk statistik bertarif PNBP untuk kepentingan pendidikan dan penelitian non-komersial berhak memperoleh fasilitas tarif <strong>Rp0,00</strong> melalui Pelayanan Statistik Terpadu (PST) BPS.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap gap-2.5 shrink-0">
+            <a href="https://pst.bps.go.id" target="_blank" rel="noopener noreferrer"
+              class="inline-flex items-center gap-2 px-4 py-3 rounded-xl bg-bpsGreen-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow-sm transition">
+              <span>Ajukan di Portal PST BPS</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+            <a href="https://silastik.bps.go.id" target="_blank" rel="noopener noreferrer"
+              class="inline-flex items-center gap-2 px-4 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 font-semibold text-xs sm:text-sm border border-slate-200 dark:border-slate-700 transition">
+              <span>Katalog Data Mikro (SILASTIK)</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- 3 Kriteria Penerima Manfaat Rp0 -->
+        <div class="space-y-3">
+          <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">1. Siapa yang Berhak Mengajukan Tarif Rp0?</h3>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-1.5">
+              <span class="inline-block px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-bpsBlue-700 text-white">KATEGORI A • MAHASISWA</span>
+              <h4 class="font-bold text-sm sm:text-base text-slate-900 dark:text-white">Tugas Akhir Akademik</h4>
+              <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                Mahasiswa D3, D4/S1, S2, dan S3 di dalam maupun luar negeri yang menyusun <strong>Tugas Akhir, Skripsi, Tesis, atau Disertasi</strong> dengan surat pengantar resmi dari pimpinan fakultas/program studi.
+              </p>
+            </div>
+            <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-1.5">
+              <span class="inline-block px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-bpsOrange-500 text-white">KATEGORI B • PENELITI &amp; DOSEN</span>
+              <h4 class="font-bold text-sm sm:text-base text-slate-900 dark:text-white">Riset Non-Komersial</h4>
+              <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                Dosen atau peneliti lembaga riset/perguruan tinggi yang melaksanakan penelitian ilmiah murni (tidak dibiayai pihak komersial/swasta berorientasi profit) dibuktikan surat tugas lembaga.
+              </p>
+            </div>
+            <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-1.5">
+              <span class="inline-block px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-bpsGreen-600 text-white">KATEGORI C • INSTANSI &amp; SOSIAL</span>
+              <h4 class="font-bold text-sm sm:text-base text-slate-900 dark:text-white">Pemerintah &amp; Bencana/Sosial</h4>
+              <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                Kementerian/Lembaga/Pemda dalam rangka perencanaan pembangunan, kegiatan kemanusiaan/penanggulangan bencana, serta perwakilan negara sahabat atas dasar asas timbal balik.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5 Langkah Implementasi Mudah -->
+        <div class="space-y-3">
+          <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">2. Alur Langkah Pengajuan PNBP Rp0 (Dari Nol Hingga Unduh Data)</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
+            <div class="p-4 rounded-2xl bg-bpsBlue-50/70 dark:bg-slate-800/70 border border-bpsBlue-100 dark:border-slate-700 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="w-7 h-7 rounded-lg bg-bpsBlue-700 text-white font-extrabold text-xs flex items-center justify-center">1</span>
+                <span class="text-[11px] font-semibold text-bpsBlue-700 dark:text-blue-300">Konsultasi Awal</span>
+              </div>
+              <h4 class="font-bold text-sm text-slate-900 dark:text-white">Cek Variabel &amp; Kuesioner</h4>
+              <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                Datangi <strong>Pojok Statistik</strong> kampus atau cek <a href="https://sirusa.bps.go.id" target="_blank" rel="noopener noreferrer" class="underline font-mono text-bpsBlue-700 dark:text-blue-300">sirusa.bps.go.id</a> untuk memastikan variabel penelitian tersedia pada tahun survei yang dipilih.
+              </p>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-bpsBlue-50/70 dark:bg-slate-800/70 border border-bpsBlue-100 dark:border-slate-700 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="w-7 h-7 rounded-lg bg-bpsBlue-700 text-white font-extrabold text-xs flex items-center justify-center">2</span>
+                <span class="text-[11px] font-semibold text-bpsBlue-700 dark:text-blue-300">Siapkan Berkas</span>
+              </div>
+              <h4 class="font-bold text-sm text-slate-900 dark:text-white">Lengkapi Dokumen PDF</h4>
+              <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                Siapkan scan KTM/KTP, Surat Pengantar bertanda tangan Dekan/Kaprodi, Proposal Penelitian yang telah disetujui pembimbing, dan Surat Pernyataan tidak menyebarluaskan data mentah.
+              </p>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-bpsBlue-50/70 dark:bg-slate-800/70 border border-bpsBlue-100 dark:border-slate-700 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="w-7 h-7 rounded-lg bg-bpsOrange-500 text-white font-extrabold text-xs flex items-center justify-center">3</span>
+                <span class="text-[11px] font-semibold text-bpsOrange-600 dark:text-orange-400">Registrasi Daring</span>
+              </div>
+              <h4 class="font-bold text-sm text-slate-900 dark:text-white">Ajukan di Portal PST</h4>
+              <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                Buat akun di <a href="https://pst.bps.go.id" target="_blank" rel="noopener noreferrer" class="underline font-mono text-bpsBlue-700 dark:text-blue-300">pst.bps.go.id</a>, pilih jenis layanan <em>Data Mikro</em>, pilih opsi tarif <strong>Rp0 (Nol Rupiah)</strong>, lalu unggah seluruh berkas persyaratan.
+              </p>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-bpsBlue-50/70 dark:bg-slate-800/70 border border-bpsBlue-100 dark:border-slate-700 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="w-7 h-7 rounded-lg bg-bpsOrange-500 text-white font-extrabold text-xs flex items-center justify-center">4</span>
+                <span class="text-[11px] font-semibold text-bpsOrange-600 dark:text-orange-400">Verifikasi BPS</span>
+              </div>
+              <h4 class="font-bold text-sm text-slate-900 dark:text-white">Proses Validasi (1–5 Hari)</h4>
+              <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                Petugas PST BPS memverifikasi kelengkapan dokumen dan cakupan variabel. Pantau status tiket permohonan secara berkala melalui dasbor akun PST Anda.
+              </p>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-emerald-50/80 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="w-7 h-7 rounded-lg bg-bpsGreen-600 text-white font-extrabold text-xs flex items-center justify-center">5</span>
+                <span class="text-[11px] font-semibold text-bpsGreen-600 dark:text-emerald-400">Selesai &amp; Kewajiban</span>
+              </div>
+              <h4 class="font-bold text-sm text-slate-900 dark:text-white">Unduh Data &amp; Kirim Hasil</h4>
+              <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                Unduh file data mikro beserta layout variabel pada akun PST, isi Survei Kebutuhan Data (SKD), dan unggah salinan hasil skripsi/riset setelah selesai sebagai bentuk pertanggungjawaban.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive Checklist + Copyable Letter Template -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 pt-2">
+          <!-- Left: Interactive Document Readiness Checklist -->
+          <div class="lg:col-span-5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 p-5 sm:p-6 flex flex-col justify-between space-y-5">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="text-base font-bold text-slate-900 dark:text-white">3. Ceklis Kesiapan Berkas Anda</h3>
+                <span id="pnbpCheckBadge" class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-bpsBlue-100 dark:bg-bpsBlue-900/60 text-bpsBlue-700 dark:text-blue-300">0 / 5 Siap</span>
+              </div>
+              <p class="text-xs text-slate-500 dark:text-slate-400">
+                Centang dokumen di bawah ini sebelum mengunggah permohonan ke <a href="https://pst.bps.go.id" target="_blank" rel="noopener noreferrer" class="underline font-mono text-bpsBlue-700 dark:text-blue-300">pst.bps.go.id</a> agar tidak tertolak saat verifikasi:
+              </p>
+
+              <div id="pnbpChecklist" class="space-y-2.5 pt-1">
+                <label class="flex items-start gap-3 p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 cursor-pointer hover:border-bpsBlue-600 transition">
+                  <input type="checkbox" class="pnbp-check mt-0.5 w-4 h-4 rounded text-bpsGreen-600 focus:ring-bpsGreen-500" />
+                  <span class="text-xs sm:text-sm text-slate-700 dark:text-slate-200">
+                    <strong>Kartu Identitas Aktif:</strong> Scan KTM (Mahasiswa) atau NIDN/Kartu Pegawai (Dosen/Peneliti) + KTP.
+                  </span>
+                </label>
+
+                <label class="flex items-start gap-3 p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 cursor-pointer hover:border-bpsBlue-600 transition">
+                  <input type="checkbox" class="pnbp-check mt-0.5 w-4 h-4 rounded text-bpsGreen-600 focus:ring-bpsGreen-500" />
+                  <span class="text-xs sm:text-sm text-slate-700 dark:text-slate-200">
+                    <strong>Surat Pengantar Resmi Kampus:</strong> Ditandatangani Dekan/Wakil Dekan/Kaprodi/Kepala LPPM (berkop surat &amp; berstempel/TTE).
+                  </span>
+                </label>
+
+                <label class="flex items-start gap-3 p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 cursor-pointer hover:border-bpsBlue-600 transition">
+                  <input type="checkbox" class="pnbp-check mt-0.5 w-4 h-4 rounded text-bpsGreen-600 focus:ring-bpsGreen-500" />
+                  <span class="text-xs sm:text-sm text-slate-700 dark:text-slate-200">
+                    <strong>Proposal Penelitian:</strong> Memuat latar belakang, tujuan riset, metode analisis, dan daftar variabel/blok kuesioner yang diminta.
+                  </span>
+                </label>
+
+                <label class="flex items-start gap-3 p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 cursor-pointer hover:border-bpsBlue-600 transition">
+                  <input type="checkbox" class="pnbp-check mt-0.5 w-4 h-4 rounded text-bpsGreen-600 focus:ring-bpsGreen-500" />
+                  <span class="text-xs sm:text-sm text-slate-700 dark:text-slate-200">
+                    <strong>Lembar Pengesahan Pembimbing:</strong> Bukti persetujuan dosen pembimbing tugas akhir / ketua tim peneliti.
+                  </span>
+                </label>
+
+                <label class="flex items-start gap-3 p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 cursor-pointer hover:border-bpsBlue-600 transition">
+                  <input type="checkbox" class="pnbp-check mt-0.5 w-4 h-4 rounded text-bpsGreen-600 focus:ring-bpsGreen-500" />
+                  <span class="text-xs sm:text-sm text-slate-700 dark:text-slate-200">
+                    <strong>Surat Pernyataan Penggunaan Data:</strong> Komitmen tidak memperjualbelikan/menyebarkan data mentah &amp; bersedia menyerahkan hasil riset ke BPS.
+                  </span>
+                </label>
+              </div>
+            </div>
+        <!-- Interactive Checklist for Document Readiness -->
+        <div class="pt-2">
+          <div class="rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 p-5 sm:p-6 flex flex-col justify-between space-y-5">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="text-base font-bold text-slate-900 dark:text-white">3. Ceklis Kesiapan Berkas Anda</h3>
+                <span id="pnbpCheckBadge" class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-bpsBlue-100 dark:bg-bpsBlue-900/60 text-bpsBlue-700 dark:text-blue-300">0 / 5 Siap</span>
+              </div>
+              <p class="text-xs text-slate-500 dark:text-slate-400">
+                Centang dokumen di bawah ini sebelum mengunggah permohonan ke <a href="https://pst.bps.go.id" target="_blank" rel="noopener noreferrer" class="underline font-mono text-bpsBlue-700 dark:text-blue-300">pst.bps.go.id</a> (untuk format/draf surat pengantar, silakan konsultasikan langsung dengan petugas PST BPS):
+              </p>
+
+              <div id="pnbpChecklist" class="grid grid-cols-1 md:grid-cols-2 gap-2.5 pt-1">
+                <label class="flex items-start gap-3 p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 cursor-pointer hover:border-bpsBlue-600 transition">
+                  <input type="checkbox" class="pnbp-check mt-0.5 w-4 h-4 rounded text-bpsGreen-600 focus:ring-bpsGreen-500" />
+                  <span class="text-xs sm:text-sm text-slate-700 dark:text-slate-200">
+                    <strong>Kartu Identitas Aktif:</strong> Scan KTM (Mahasiswa) atau NIDN/Kartu Pegawai (Dosen/Peneliti) + KTP.
+                  </span>
+                </label>
+
+                <label class="flex items-start gap-3 p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 cursor-pointer hover:border-bpsBlue-600 transition">
+                  <input type="checkbox" class="pnbp-check mt-0.5 w-4 h-4 rounded text-bpsGreen-600 focus:ring-bpsGreen-500" />
+                  <span class="text-xs sm:text-sm text-slate-700 dark:text-slate-200">
+                    <strong>Surat Pengantar Resmi Kampus:</strong> Ditandatangani Dekan/Wakil Dekan/Kaprodi/Kepala LPPM (berkop surat &amp; berstempel/TTE).
+                  </span>
+                </label>
+
+                <label class="flex items-start gap-3 p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 cursor-pointer hover:border-bpsBlue-600 transition">
+                  <input type="checkbox" class="pnbp-check mt-0.5 w-4 h-4 rounded text-bpsGreen-600 focus:ring-bpsGreen-500" />
+                  <span class="text-xs sm:text-sm text-slate-700 dark:text-slate-200">
+                    <strong>Proposal Penelitian:</strong> Memuat latar belakang, tujuan riset, metode analisis, dan daftar variabel/blok kuesioner yang diminta.
+                  </span>
+                </label>
+
+                <label class="flex items-start gap-3 p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 cursor-pointer hover:border-bpsBlue-600 transition">
+                  <input type="checkbox" class="pnbp-check mt-0.5 w-4 h-4 rounded text-bpsGreen-600 focus:ring-bpsGreen-500" />
+                  <span class="text-xs sm:text-sm text-slate-700 dark:text-slate-200">
+                    <strong>Lembar Pengesahan Pembimbing:</strong> Bukti persetujuan dosen pembimbing tugas akhir / ketua tim peneliti.
+                  </span>
+                </label>
+
+                <label class="md:col-span-2 flex items-start gap-3 p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 cursor-pointer hover:border-bpsBlue-600 transition">
+                  <input type="checkbox" class="pnbp-check mt-0.5 w-4 h-4 rounded text-bpsGreen-600 focus:ring-bpsGreen-500" />
+                  <span class="text-xs sm:text-sm text-slate-700 dark:text-slate-200">
+                    <strong>Surat Pernyataan Penggunaan Data:</strong> Komitmen tidak memperjualbelikan/menyebarkan data mentah &amp; bersedia menyerahkan hasil riset ke BPS.
+                  </span>
+                </label>
+              </div>
+            </div>
+
+            <div id="pnbpCheckStatus" class="p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/70 text-xs text-amber-900 dark:text-amber-200">
+              Lengkapi seluruh 5 dokumen di atas dalam format PDF (ukuran file optimal) sebelum melakukan pengajuan daring. Butuh arahan format dokumen? Hubungi petugas PST melalui tombol WhatsApp di pojok kanan bawah.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. SIMULATOR PEMILIH LAYANAN & REKOMENDASI RUJUKAN BPS ==================== -->
+    <section id="simulator" class="scroll-mt-24 space-y-6">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-wider text-bpsOrange-600 dark:text-orange-400">Panduan Interaktif Pengguna</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-1">Simulator Pemilih Layanan &amp; Rujukan Portal BPS</h2>
+        <p class="text-sm text-slate-600 dark:text-slate-400 mt-1 max-w-2xl">
+          Tentukan profil Anda dan jenis kebutuhan statistik untuk memperoleh alur langkah resmi, kanal digital rujukan BPS, serta estimasi waktu layanan.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Input Form -->
+        <div class="lg:col-span-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-5">
+          <div class="space-y-2">
+            <label for="simProfile" class="block text-sm font-bold text-slate-800 dark:text-slate-200">1. Pilih Profil Pengguna</label>
+            <select id="simProfile" class="w-full px-4 py-3 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-100 focus:ring-2 focus:ring-bpsBlue-700 focus:outline-none">
+              <option value="mahasiswa">Mahasiswa (Skripsi / Tesis / Disertasi / KKN)</option>
+              <option value="dosen">Dosen / Peneliti Pusat Studi</option>
+              <option value="panitia">Panitia Acara / BEM / Himpunan Mahasiswa</option>
+              <option value="umum">Masyarakat Umum / Perangkat Daerah Sekitar Kampus</option>
+            </select>
+          </div>
+
+          <div class="space-y-2">
+            <label for="simNeed" class="block text-sm font-bold text-slate-800 dark:text-slate-200">2. Pilih Kebutuhan Layanan Utama</label>
+            <select id="simNeed" class="w-full px-4 py-3 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-100 focus:ring-2 focus:ring-bpsBlue-700 focus:outline-none">
+              <option value="data">Cari Data Mikro / Tabel Dinamis / Publikasi BPS</option>
+              <option value="konsultasi">Konsultasi Metode Analisis &amp; Interpretasi Indikator</option>
+              <option value="literasi">Permintaan Narasumber / Kuliah Umum / Klinik Literasi</option>
+              <option value="metadata">Metadata Statistik (MS-Keg / MS-Var / MS-Ind) &amp; Rekomendasi</option>
+            </select>
+          </div>
+
+          <button id="runSimulatorBtn" type="button"
+            class="w-full py-3.5 px-5 rounded-xl bg-bpsBlue-700 hover:bg-bpsBlue-800 text-white font-bold text-sm shadow-md transition">
+            Tampilkan Panduan &amp; Rujukan Resmi
+          </button>
+        </div>
+
+        <!-- Output Recommendation -->
+        <div id="simulatorResult" class="lg:col-span-7 rounded-3xl bg-gradient-to-br from-slate-900 to-bpsBlue-900 text-white p-6 sm:p-8 shadow-lg flex flex-col justify-between space-y-6">
+          <!-- Populated dynamically by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 7. KUIS INTERAKTIF LITERASI POJOK STATISTIK ==================== -->
+    <section id="kuis" class="scroll-mt-24 space-y-6">
+      <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-bpsGreen-600 dark:text-emerald-400">Evaluasi Mandiri</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-1">Kuis Literasi Pojok Statistik (5 Soal)</h2>
+            <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">Uji pemahaman Anda mengenai tata kelola, aktor, regulasi, dan layanan Pojok Statistik BPS.</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="px-4 py-2 rounded-2xl bg-bpsBlue-50 dark:bg-bpsBlue-900/40 border border-bpsBlue-200 dark:border-bpsBlue-800 text-center">
+              <span class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400">SKOR SAAT INI</span>
+              <span id="quizScoreDisplay" class="text-lg font-extrabold text-bpsBlue-700 dark:text-blue-300">0 / 5</span>
+            </div>
+            <button id="resetQuizBtn" type="button"
+              class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
+              Ulangi Kuis
+            </button>
+          </div>
+        </div>
+
+        <div id="quizContainer" class="space-y-5"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 8. DAFTAR SUMBER & REFERENSI RESMI TERVERIFIKASI ==================== -->
+    <section id="referensi" class="scroll-mt-24 space-y-6">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-wider text-bpsBlue-700 dark:text-blue-400">Akuntabilitas &amp; Rujukan Hukum</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-1">Sumber &amp; Referensi Resmi Terverifikasi</h2>
+        <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">Seluruh materi pada halaman ini dirangkum dari peraturan perundang-undangan serta pedoman dan portal resmi Badan Pusat Statistik RI.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2">
+          <span class="text-xs font-bold text-bpsBlue-700 dark:text-blue-400">DASAR HUKUM UTAMA</span>
+          <h3 class="font-bold text-slate-900 dark:text-white text-sm sm:text-base">UU No. 16 Tahun 1997 tentang Statistik</h3>
+          <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+            Mengatur penyelenggaraan statistik dasar, sektoral, dan khusus, serta mandat pembinaan statistik dan kerja sama kelembagaan oleh Badan Pusat Statistik.
+          </p>
+        </div>
+
+        <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2">
+          <span class="text-xs font-bold text-bpsBlue-700 dark:text-blue-400">PERATURAN PELAKSANA</span>
+          <h3 class="font-bold text-slate-900 dark:text-white text-sm sm:text-base">PP No. 51 Tahun 1999 tentang Penyelenggaraan Statistik</h3>
+          <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+            Menjabarkan mekanisme koordinasi, pemberitahuan rancangan survei, serta standar penyebarluasan hasil kegiatan statistik kepada masyarakat.
+          </p>
+        </div>
+
+        <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2">
+          <span class="text-xs font-bold text-bpsOrange-600 dark:text-orange-400">TATA KELOLA DATA NASIONAL</span>
+          <h3 class="font-bold text-slate-900 dark:text-white text-sm sm:text-base">Perpres No. 39 Tahun 2019 tentang Satu Data Indonesia</h3>
+          <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+            Menetapkan prinsip standar data, metadata baku, interoperabilitas, dan kode referensi dalam ekosistem data pemerintah dan mitra pembangunan.
+          </p>
+        </div>
+
+        <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2">
+          <span class="text-xs font-bold text-bpsGreen-600 dark:text-emerald-400">PEDOMAN TEKNIS BPS</span>
+          <h3 class="font-bold text-slate-900 dark:text-white text-sm sm:text-base">Pedoman Penyelenggaraan Pojok Statistik BPS RI</h3>
+          <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+            Acuan pembentukan gerai kolaborasi BPS dan Perguruan Tinggi, tata kelola 5 layanan utama, rekrutmen Agen Statistik, serta indikator monitoring evaluasi.
+          </p>
+        </div>
+
+        <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2">
+          <span class="text-xs font-bold text-bpsGreen-600 dark:text-emerald-400">PORTAL LAYANAN KAMPUS</span>
+          <h3 class="font-bold text-slate-900 dark:text-white text-sm sm:text-base">Portal Pojok Statistik (<a href="https://pojokstatistik.bps.go.id" target="_blank" rel="noopener noreferrer" class="underline hover:opacity-80">pojokstatistik.bps.go.id ↗</a>)</h3>
+          <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+            Platform resmi manajemen layanan Pojok Statistik (<a href="https://pojokstatistik.bps.go.id" target="_blank" rel="noopener noreferrer" class="font-mono text-bpsBlue-700 dark:text-blue-300 underline">pojokstatistik.bps.go.id</a>), jadwal kelas literasi, konsultasi statistik, dan direktori Perguruan Tinggi mitra di Indonesia.
+          </p>
+        </div>
+
+        <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2">
+          <span class="text-xs font-bold text-bpsOrange-600 dark:text-orange-400">STANDAR PELAYANAN PUBLIK</span>
+          <h3 class="font-bold text-slate-900 dark:text-white text-sm sm:text-base">Portal PST, SIRuSa &amp; INDAH BPS</h3>
+          <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+            Gerbang utama layanan data mikro di <a href="https://pst.bps.go.id" target="_blank" rel="noopener noreferrer" class="font-mono text-bpsBlue-700 dark:text-blue-300 underline">pst.bps.go.id</a>, portal utama <a href="https://www.bps.go.id" target="_blank" rel="noopener noreferrer" class="font-mono text-bpsBlue-700 dark:text-blue-300 underline">bps.go.id</a> &amp; <a href="https://jabar.bps.go.id" target="_blank" rel="noopener noreferrer" class="font-mono text-bpsBlue-700 dark:text-blue-300 underline">jabar.bps.go.id</a>, rujukan metadata <a href="https://sirusa.bps.go.id" target="_blank" rel="noopener noreferrer" class="font-mono text-bpsBlue-700 dark:text-blue-300 underline">sirusa.bps.go.id</a>, serta hub data <a href="https://indah.bps.go.id" target="_blank" rel="noopener noreferrer" class="font-mono text-bpsBlue-700 dark:text-blue-300 underline">indah.bps.go.id</a>.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+      <div class="flex items-center gap-2.5">
+        <span class="w-3 h-3 rounded-full bg-bpsBlue-700"></span>
+        <span class="w-3 h-3 rounded-full bg-bpsOrange-500"></span>
+        <span class="w-3 h-3 rounded-full bg-bpsGreen-500"></span>
+        <span class="font-semibold text-slate-700 dark:text-slate-200">Portal Informasi Pojok Statistik (5W+1H)</span>
+      </div>
+      <p class="text-center sm:text-right">
+        Disusun untuk literasi statistik civitas akademika &amp; masyarakat berdasarkan regulasi dan pedoman resmi BPS RI.
+      </p>
+    </div>
+  </footer>
+
+  <!-- ==================== FLOATING WHATSAPP BUTTON ==================== -->
+  <a href="https://wa.me/6285179928832?text=Halo%20Petugas%20PST%20%2F%20Pojok%20Statistik%2C%20saya%20ingin%20berkonsultasi%20mengenai%20layanan%20data%20statistik."
+     target="_blank"
+     rel="noopener noreferrer"
+     aria-label="Hubungi Petugas PST via WhatsApp"
+     title="Konsultasi Petugas PST via WhatsApp"
+     class="fixed bottom-5 right-5 z-50 group inline-flex items-center gap-2.5 rounded-full bg-[#25D366] hover:bg-[#1ebe5d] text-white p-3.5 sm:px-4 sm:py-3 shadow-lg shadow-emerald-600/30 hover:shadow-xl hover:scale-105 focus:outline-none focus:ring-4 focus:ring-emerald-400/50 transition-all duration-200">
+    <svg class="w-6 h-6 fill-current shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.15 1.6 5.95L0 24l6.33-1.66a11.86 11.86 0 0 0 5.73 1.46h.01c6.55 0 11.89-5.34 11.89-11.9 0-3.18-1.24-6.17-3.44-8.42zM12.07 21.8h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.76.98 1-3.66-.24-.38a9.84 9.84 0 0 1-1.51-5.25c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.13 1.03 7 2.9a9.83 9.83 0 0 1 2.89 7c0 5.45-4.44 9.89-9.88 9.89zm5.43-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.25-.46-2.38-1.47-.88-.78-1.47-1.75-1.65-2.05-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.22 3.08.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35z"/>
+    </svg>
+    <span class="hidden sm:inline text-xs sm:text-sm font-bold tracking-tight">Tanya Petugas PST</span>
+  </a>
+
+  <!-- ==================== JAVASCRIPT LOGIC ==================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* ----------------------------------------------------------------
+         4B. INTERACTIVE CHECKLIST FOR PNBP NOL RUPIAH
+      ---------------------------------------------------------------- */
+      const pnbpCheckboxes = document.querySelectorAll('.pnbp-check');
+      const pnbpCheckBadge = document.getElementById('pnbpCheckBadge');
+      const pnbpCheckStatus = document.getElementById('pnbpCheckStatus');
+
+      function updatePnbpChecklist() {
+        const total = pnbpCheckboxes.length;
+        const checkedCount = Array.from(pnbpCheckboxes).filter(cb => cb.checked).length;
+        pnbpCheckBadge.textContent = `${checkedCount} / ${total} Siap`;
+
+        if (checkedCount === total) {
+          pnbpCheckBadge.className = 'px-2.5 py-1 rounded-full text-xs font-extrabold bg-emerald-100 dark:bg-emerald-900/60 text-bpsGreen-600 dark:text-emerald-300';
+          pnbpCheckStatus.className = 'p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-xs text-emerald-900 dark:text-emerald-200 font-medium';
+          pnbpCheckStatus.innerHTML = 'Semua 5 dokumen telah siap! Anda dapat langsung mengajukan permohonan tarif Rp0 melalui <a href="https://pst.bps.go.id" target="_blank" rel="noopener noreferrer" class="underline font-bold">pst.bps.go.id ↗</a>.';
+        } else {
+          pnbpCheckBadge.className = 'px-2.5 py-1 rounded-full text-xs font-extrabold bg-bpsBlue-100 dark:bg-bpsBlue-900/60 text-bpsBlue-700 dark:text-blue-300';
+          pnbpCheckStatus.className = 'p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/70 text-xs text-amber-900 dark:text-amber-200';
+          pnbpCheckStatus.textContent = `Tersisa ${total - checkedCount} dokumen lagi. Pastikan seluruh berkas berformat PDF yang jelas dan terbaca sebelum diunggah.`;
+        }
+      }
+
+      pnbpCheckboxes.forEach(cb => cb.addEventListener('change', updatePnbpChecklist));
+
+      /* ----------------------------------------------------------------
+         5. SIMULATOR PEMILIH LAYANAN & REKOMENDASI RUJUKAN BPS
+      ---------------------------------------------------------------- */
+      const simProfile = document.getElementById('simProfile');
+      const simNeed = document.getElementById('simNeed');
+      const runSimulatorBtn = document.getElementById('runSimulatorBtn');
+      const simulatorResult = document.getElementById('simulatorResult');
+
+      const recommendationsMap = {
+        data: {
+          title: 'Rujukan Akses Tabel Dinamis, Publikasi & Data Mikro',
+          channels: [
+            { label: 'pojokstatistik.bps.go.id', url: 'https://pojokstatistik.bps.go.id' },
+            { label: 'bps.go.id', url: 'https://www.bps.go.id' },
+            { label: 'jabar.bps.go.id', url: 'https://jabar.bps.go.id' },
+            { label: 'pst.bps.go.id', url: 'https://pst.bps.go.id' }
+          ],
+          estimate: 'Layanan Mandiri / Agen Statistik: 15–30 Menit | Data Mikro PST: 1–5 Hari Kerja',
+          steps: [
+            'Kunjungi gerai Pojok Statistik kampus atau buka portal https://www.bps.go.id maupun https://jabar.bps.go.id untuk menelusuri menu Publikasi dan Tabel Dinamis.',
+            'Minta pendampingan Agen Statistik untuk memverifikasi cakupan wilayah, periode seri waktu, serta satuan indikator.',
+            'Jika membutuhkan data mikro (raw data survei seperti Susenas/Sakernas) untuk skripsi/tesis/riset, ajukan permohonan resmi melalui https://pst.bps.go.id dengan melampirkan surat pengantar kampus dan proposal penelitian.'
+          ]
+        },
+        konsultasi: {
+          title: 'Konsultasi Metodologi Penelitian & Interpretasi Indikator',
+          channels: [
+            { label: 'pojokstatistik.bps.go.id (Menu Konsultasi)', url: 'https://pojokstatistik.bps.go.id' },
+            { label: 'pst.bps.go.id', url: 'https://pst.bps.go.id' }
+          ],
+          estimate: 'Penjadwalan: 1–2 Hari Kerja | Durasi Sesi: 30–60 Menit',
+          steps: [
+            'Siapkan ringkasan topik penelitian, variabel yang digunakan, dan pertanyaan spesifik terkait konsep/metode statistik.',
+            'Daftarkan jadwal konsultasi melalui Agen Statistik di gerai kampus atau formulir daring https://pojokstatistik.bps.go.id.',
+            'Ikuti sesi konsultasi bersama Statistisi BPS untuk memastikan ketepatan interpretasi indikator dan validitas metode analisis.'
+          ]
+        },
+        literasi: {
+          title: 'Permintaan Narasumber, Kuliah Umum & Klinik Literasi Data',
+          channels: [
+            { label: 'pojokstatistik.bps.go.id', url: 'https://pojokstatistik.bps.go.id' },
+            { label: 'jabar.bps.go.id', url: 'https://jabar.bps.go.id' }
+          ],
+          estimate: 'Koordinasi Jadwal: 5–10 Hari Kerja Sebelum Acara',
+          steps: [
+            'Koordinasikan tema kegiatan (misal: Bedah Indikator Makro, Workshop Olah Data R/Python, atau Sosialisasi Sensus) dengan pengelola Pojok Statistik kampus.',
+            'Sampaikan surat permohonan narasumber resmi dari Fakultas/BEM/Himpunan kepada Kepala BPS setempat.',
+            'Agen Statistik membantu publikasi acara dan pendataan peserta di portal https://pojokstatistik.bps.go.id.'
+          ]
+        },
+        metadata: {
+          title: 'Penelusuran Metadata Baku (MS-Keg/Var/Ind) & Rekomendasi Survei',
+          channels: [
+            { label: 'sirusa.bps.go.id', url: 'https://sirusa.bps.go.id' },
+            { label: 'indah.bps.go.id', url: 'https://indah.bps.go.id' },
+            { label: 'romantik.bps.go.id', url: 'https://romantik.bps.go.id' },
+            { label: 'pojokstatistik.bps.go.id', url: 'https://pojokstatistik.bps.go.id' }
+          ],
+          estimate: 'Penelusuran SIRuSa: Real-time | Konsultasi Rekomendasi: 1–3 Hari Kerja',
+          steps: [
+            'Gunakan Sistem Informasi Rujukan Statistik (https://sirusa.bps.go.id) dan Indonesia Data Hub (https://indah.bps.go.id) untuk memeriksa konsep, definisi, dan metadata baku indikator.',
+            'Konsultasikan rancangan kuesioner dan variabel penelitian dengan Statistisi BPS agar selaras dengan standar Satu Data Indonesia.',
+            'Untuk instansi pemerintah/mitra penyelenggara survei sektoral, gunakan layanan https://romantik.bps.go.id untuk pengajuan rekomendasi kegiatan statistik.'
+          ]
+        }
+      };
+
+      const profileNotes = {
+        mahasiswa: 'Tip Mahasiswa: Sertakan surat keterangan mahasiswa aktif/surat pengantar tugas akhir bila mengajukan pembebasan tarif layanan data mikro (tarif Rp0 sesuai ketentuan PNBP BPS untuk pendidikan) di https://pst.bps.go.id.',
+        dosen: 'Tip Dosen/Peneliti: Manfaatkan API Data BPS (https://webapi.bps.go.id) atau dataset longitudinal pada https://indah.bps.go.id untuk mempercepat pembaruan data riset dan publikasi jurnal bereputasi.',
+        panitia: 'Tip Panitia Acara: Libatkan Agen Statistik kampus sebagai moderator atau tim publikasi bersama agar acara tercatat dalam portofolio literasi kampus di https://pojokstatistik.bps.go.id.',
+        umum: 'Tip Masyarakat/Pemda: Anda dapat berkonsultasi langsung di Pojok Statistik kampus terdekat maupun melalui layanan PST BPS Kabupaten/Kota setempat di https://pst.bps.go.id.'
+      };
+
+      function renderSimulator() {
+        const prof = simProfile.value;
+        const need = simNeed.value;
+        const rec = recommendationsMap[need];
+
+        const channelsHtml = rec.channels.map(ch => `
+          <a href="${ch.url}" target="_blank" rel="noopener noreferrer"
+            class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-400/15 border border-emerald-400/30 font-mono text-xs text-emerald-300 font-bold hover:bg-emerald-400/25 underline decoration-dotted underline-offset-2 transition">
+            ${ch.label} ↗
+          </a>
+        `).join('');
+
+        simulatorResult.innerHTML = `
+          <div class="space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="px-3 py-1 rounded-full text-xs font-bold bg-bpsOrange-500 text-white">Rekomendasi Alur Resmi</span>
+              <span class="text-xs text-blue-200 font-medium">${rec.estimate}</span>
+            </div>
+
+            <h3 class="text-xl sm:text-2xl font-extrabold text-white">${rec.title}</h3>
+
+            <div class="p-3.5 rounded-2xl bg-white/10 border border-white/15 text-xs sm:text-sm space-y-2">
+              <span class="text-blue-200 font-semibold block">Kanal &amp; Portal Rujukan (Klik untuk Membuka Tab Baru):</span>
+              <div class="flex flex-wrap gap-2">${channelsHtml}</div>
+            </div>
+
+            <div class="space-y-2.5">
+              <p class="text-xs font-bold uppercase tracking-wider text-blue-200">Langkah-Langkah yang Disarankan:</p>
+              <ol class="space-y-2 text-xs sm:text-sm text-blue-50">
+                ${rec.steps.map((step, i) => `
+                  <li class="flex items-start gap-2.5">
+                    <span class="w-5 h-5 rounded-full bg-bpsGreen-500 text-slate-950 font-extrabold text-xs flex items-center justify-center shrink-0 mt-0.5">${i + 1}</span>
+                    <span>${step}</span>
+                  </li>
+                `).join('')}
+              </ol>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-bpsOrange-500/20 border border-bpsOrange-500/40 text-xs sm:text-sm text-orange-100">
+            ${profileNotes[prof]}
+          </div>
+        `;
+        if (typeof enhanceContentLinks === 'function') {
+          enhanceContentLinks(simulatorResult);
+        }
+      }
+
+      runSimulatorBtn.addEventListener('click', renderSimulator);
+      simProfile.addEventListener('change', renderSimulator);
+      simNeed.addEventListener('change', renderSimulator);
+      renderSimulator();
+
+      /* ----------------------------------------------------------------
+         7. KUIS INTERAKTIF 5 PERTANYAAN
+      ---------------------------------------------------------------- */
+      const quizQuestions = [
+        {
+          q: '1. Siapakah mahasiswa terlatih yang direkrut dan dibina oleh BPS untuk menjadi duta literasi sekaligus petugas garda depan di Pojok Statistik?',
+          options: [
+            'Enumerator Sensus Mandiri',
+            'Agen Statistik',
+            'Koordinator Wali Data',
+            'Auditor Statistik Sektoral'
+          ],
+          answer: 1,
+          explanation: 'Agen Statistik adalah mahasiswa aktif terpilih yang dilatih dan dikukuhkan untuk membantu layanan konsultasi awal, promosi data, dan edukasi statistik di kampus.'
+        },
+        {
+          q: '2. Portal digital resmi yang mengintegrasikan katalog layanan, jadwal edukasi, dan pelaporan aktivitas Pojok Statistik di seluruh Indonesia adalah...',
+          options: [
+            'pojokstatistik.bps.go.id',
+            'sensus.bps.go.id',
+            'ksp.go.id',
+            'dikti.kemdikbud.go.id'
+          ],
+          answer: 0,
+          explanation: 'Seluruh ekosistem Pojok Statistik terhubung melalui portal resmi pojokstatistik.bps.go.id yang bersinergi dengan layanan PST BPS.'
+        },
+        {
+          q: '3. Manakah regulasi nasional yang menjadi landasan penyelenggaraan statistik di Indonesia dan mandat pembinaan oleh BPS?',
+          options: [
+            'UU No. 20 Tahun 2003',
+            'UU No. 16 Tahun 1997',
+            'UU No. 14 Tahun 2008',
+            'UU No. 11 Tahun 2020'
+          ],
+          answer: 1,
+          explanation: 'UU No. 16 Tahun 1997 tentang Statistik merupakan undang-undang pokok yang mengatur penyelenggaraan dan pembinaan statistik nasional oleh BPS.'
+        },
+        {
+          q: '4. Dalam standar metadata Satu Data Indonesia (Perpres No. 39 Tahun 2019) dan sistem SIRuSa BPS, komponen metadata meliputi...',
+          options: [
+            'MS-Keg (Kegiatan), MS-Var (Variabel), dan MS-Ind (Indikator)',
+            'MS-Excel, MS-Word, dan MS-PowerPoint',
+            'KBLI, KBJI, dan MFD',
+            'BRS, ARC, dan ARC-GIS'
+          ],
+          answer: 0,
+          explanation: 'Metadata statistik baku terdiri atas Metadata Kegiatan (MS-Keg), Metadata Variabel (MS-Var), dan Metadata Indikator (MS-Ind) yang dapat dirujuk pada sirusa.bps.go.id.'
+        },
+        {
+          q: '5. Berikut ini yang BUKAN termasuk dalam 5 layanan utama Pojok Statistik adalah...',
+          options: [
+            'Layanan Promosi Statistik',
+            'Layanan Edukasi Statistik',
+            'Layanan Konsultasi Statistik',
+            'Layanan Penerbitan Ijazah & Transkrip Akademik'
+          ],
+          answer: 3,
+          explanation: 'Pojok Statistik berfokus pada promosi, edukasi, konsultasi, penyediaan/rujukan data, dan metadata statistik—bukan administrasi akademik seperti penerbitan ijazah.'
+        }
+      ];
+
+      const quizContainer = document.getElementById('quizContainer');
+      const quizScoreDisplay = document.getElementById('quizScoreDisplay');
+      const resetQuizBtn = document.getElementById('resetQuizBtn');
+      let userAnswers = new Array(quizQuestions.length).fill(null);
+
+      function renderQuiz() {
+        const score = userAnswers.reduce((acc, val, idx) => (val === quizQuestions[idx].answer ? acc + 1 : acc), 0);
+        quizScoreDisplay.textContent = `${score} / ${quizQuestions.length}`;
+
+        quizContainer.innerHTML = quizQuestions.map((item, qIdx) => {
+          const selected = userAnswers[qIdx];
+          const isAnswered = selected !== null;
+
+          return `
+            <div class="p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-3">
+              <p class="font-bold text-sm sm:text-base text-slate-900 dark:text-white">${item.q}</p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                ${item.options.map((opt, oIdx) => {
+                  let btnStyle = 'bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-bpsBlue-700';
+                  if (isAnswered) {
+                    if (oIdx === item.answer) {
+                      btnStyle = 'bg-emerald-50 dark:bg-emerald-950/70 border-bpsGreen-500 text-emerald-800 dark:text-emerald-300 font-bold';
+                    } else if (oIdx === selected) {
+                      btnStyle = 'bg-red-50 dark:bg-red-950/70 border-red-500 text-red-800 dark:text-red-300 font-semibold';
+                    } else {
+                      btnStyle = 'bg-white/60 dark:bg-slate-900/60 border-slate-200 dark:border-slate-800 text-slate-400';
+                    }
+                  }
+
+                  return `
+                    <button type="button" data-q="${qIdx}" data-o="${oIdx}" ${isAnswered ? 'disabled' : ''}
+                      class="quiz-opt-btn text-left px-4 py-3 rounded-xl border text-xs sm:text-sm transition ${btnStyle}">
+                      <span class="font-bold mr-1.5">${String.fromCharCode(65 + oIdx)}.</span> ${opt}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+              ${isAnswered ? `
+                <div class="p-3.5 rounded-xl text-xs sm:text-sm ${selected === item.answer ? 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-200 border border-emerald-500/30' : 'bg-amber-500/15 text-amber-900 dark:text-amber-200 border border-amber-500/30'}">
+                  <strong>${selected === item.answer ? 'Tepat!' : 'Kurang Tepat.'}</strong> ${item.explanation}
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }).join('');
+
+        document.querySelectorAll('.quiz-opt-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const qIndex = parseInt(btn.dataset.q, 10);
+            const oIndex = parseInt(btn.dataset.o, 10);
+            if (userAnswers[qIndex] === null) {
+              userAnswers[qIndex] = oIndex;
+              renderQuiz();
+            }
+          });
+        });
+      }
+
+      resetQuizBtn.addEventListener('click', () => {
+        userAnswers = new Array(quizQuestions.length).fill(null);
+        renderQuiz();
+        enhanceContentLinks(quizContainer);
+      });
+
+      renderQuiz();
+
+      /* ----------------------------------------------------------------
+         8. AUTO-LINKIFY RAW URLS & ENFORCE TARGET="_BLANK" ON ALL LINKS
+      ---------------------------------------------------------------- */
+      function enhanceContentLinks(rootEl = document.body) {
+        // 1. Pastikan semua tag <a> eksternal memiliki target="_blank" dan rel="noopener noreferrer"
+        rootEl.querySelectorAll('a[href]').forEach(anchor => {
+          const href = anchor.getAttribute('href') || '';
+          if (href && !href.startsWith('#') && !href.startsWith('javascript:')) {
+            anchor.setAttribute('target', '_blank');
+            anchor.setAttribute('rel', 'noopener noreferrer');
+          }
+        });
+
+        // 2. Pindai text node untuk mengonversi teks URL mentah (https://... atau domain *.bps.go.id / *.ac.id / *.go.id)
+        const urlRegex = /(https?:\/\/[^\s<>"')]+|(?:[a-zA-Z0-9-]+\.)+(?:bps\.go\.id|ac\.id|go\.id)(?:\/[^\s<>"')]*)?)/g;
+        const walker = document.createTreeWalker(rootEl, NodeFilter.SHOW_TEXT, {
+          acceptNode(node) {
+            if (!node.parentElement) return NodeFilter.FILTER_REJECT;
+            const tag = node.parentElement.tagName;
+            if (['A', 'SCRIPT', 'STYLE', 'TEXTAREA', 'INPUT', 'SELECT', 'OPTION'].includes(tag)) {
+              return NodeFilter.FILTER_REJECT;
+            }
+            if (node.parentElement.closest('a')) {
+              return NodeFilter.FILTER_REJECT;
+            }
+            return urlRegex.test(node.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+          }
+        });
+
+        const textNodes = [];
+        let currentNode;
+        while ((currentNode = walker.nextNode())) {
+          textNodes.push(currentNode);
+        }
+
+        textNodes.forEach(textNode => {
+          const text = textNode.nodeValue;
+          urlRegex.lastIndex = 0;
+          let lastIndex = 0;
+          let match;
+          const fragment = document.createDocumentFragment();
+          const isDarkBg = Boolean(textNode.parentElement.closest('#simulatorResult'));
+
+          while ((match = urlRegex.exec(text)) !== null) {
+            let rawUrl = match[0];
+            let trailingPunct = '';
+            while (/[.,;:!?)]$/.test(rawUrl)) {
+              trailingPunct = rawUrl.slice(-1) + trailingPunct;
+              rawUrl = rawUrl.slice(0, -1);
+            }
+
+            if (match.index > lastIndex) {
+              fragment.appendChild(document.createTextNode(text.slice(lastIndex, match.index)));
+            }
+
+            const href = /^https?:\/\//i.test(rawUrl) ? rawUrl : `https://${rawUrl}`;
+            const linkEl = document.createElement('a');
+            linkEl.href = href;
+            linkEl.target = '_blank';
+            linkEl.rel = 'noopener noreferrer';
+            linkEl.textContent = `${rawUrl} ↗`;
+            linkEl.className = isDarkBg
+              ? 'font-mono font-semibold text-emerald-300 underline decoration-dotted underline-offset-2 hover:text-emerald-200 transition'
+              : 'font-mono font-semibold text-bpsBlue-700 dark:text-blue-300 underline decoration-dotted underline-offset-2 hover:text-bpsOrange-600 dark:hover:text-orange-400 transition';
+
+            fragment.appendChild(linkEl);
+            if (trailingPunct) {
+              fragment.appendChild(document.createTextNode(trailingPunct));
+            }
+            lastIndex = match.index + match[0].length;
+          }
+
+          if (lastIndex < text.length) {
+            fragment.appendChild(document.createTextNode(text.slice(lastIndex)));
+          }
+          textNode.parentNode.replaceChild(fragment, textNode);
+        });
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', () => enhanceContentLinks(document.body));
+      } else {
+        enhanceContentLinks(document.body);
+      }
+    })();
+  </script>
+</body>
+</html>
