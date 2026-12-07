@@ -1,0 +1,1335 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Pembinaan Statistik Sektoral — Provinsi Jawa Barat</title>
+  <meta name="description" content="Dashboard pemantauan Pembinaan Statistik Sektoral (PSS) dan Ekosistem Satu Data Provinsi Jawa Barat: 38 Perangkat Daerah, 3.255 Dataset Galura Jabar, dan 217 Laporan Metadata SIRuSa BPS." />
+
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              blue: '#0F4C81',
+              blueDark: '#0A355C',
+              emerald: '#0D9488',
+              orange: '#F97316',
+              orangeHover: '#EA580C',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+
+  <style>
+    /* CSS Custom Properties untuk Light & Dark Mode yang mulus */
+    :root {
+      --bg-page: #F4F7FA;
+      --bg-surface: #FFFFFF;
+      --bg-surface-muted: #F8FAFC;
+      --border-subtle: #E2E8F0;
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #64748B;
+      --accent-blue: #0F4C81;
+      --accent-emerald: #0D9488;
+      --accent-orange: #F97316;
+      --card-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.05), 0 2px 6px -1px rgba(15, 23, 42, 0.03);
+      --card-shadow-hover: 0 14px 28px -5px rgba(15, 76, 129, 0.14), 0 6px 12px -3px rgba(15, 23, 42, 0.06);
+    }
+
+    html.dark {
+      --bg-page: #0B1120;
+      --bg-surface: #131C31;
+      --bg-surface-muted: #1A253F;
+      --border-subtle: #24324D;
+      --text-primary: #F8FAFC;
+      --text-secondary: #CBD5E1;
+      --text-muted: #94A3B8;
+      --accent-blue: #38BDF8;
+      --accent-emerald: #2DD4BF;
+      --accent-orange: #FB923C;
+      --card-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.35);
+      --card-shadow-hover: 0 14px 28px -5px rgba(56, 189, 248, 0.16), 0 6px 12px -3px rgba(0, 0, 0, 0.45);
+    }
+
+    body {
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .surface-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--card-shadow);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 0.22s ease,
+                  background-color 0.25s ease;
+    }
+
+    .kpi-interactive:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--card-shadow-hover);
+    }
+
+    .kpi-interactive:active {
+      transform: translateY(-1px);
+    }
+
+    /* Pulse ring halus untuk CTA utama */
+    @keyframes subtleGlow {
+      0%, 100% { box-shadow: 0 4px 16px rgba(249, 115, 22, 0.32); }
+      50% { box-shadow: 0 6px 24px rgba(249, 115, 22, 0.52); }
+    }
+    .cta-glow {
+      animation: subtleGlow 3.2s infinite ease-in-out;
+    }
+  </style>
+  <!-- Inisialisasi Tema Awal: Default High-Contrast Light Mode, dengan dukungan lengkap Dark Mode -->
+  <script>
+    (function () {
+      try {
+        const savedTheme = localStorage.getItem('pss_jabar_theme');
+        if (savedTheme === 'dark') {
+          document.documentElement.classList.add('dark');
+        } else {
+          document.documentElement.classList.remove('dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-orange-500 selection:text-white">
+
+  <!-- ==================== 1. STICKY HEADER & NAVIGASI ==================== -->
+  <header class="sticky top-0 z-40 backdrop-blur-md bg-white/90 dark:bg-[#0B1120]/90 border-b border-slate-200 dark:border-slate-800 transition-colors">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+
+        <!-- Identitas Dashboard -->
+        <div class="flex items-center gap-3.5">
+          <!-- Lambang / Ikon Institusional BPS & Jabar -->
+          <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-[#0F4C81] via-[#1565A8] to-[#0D9488] flex items-center justify-center text-white shadow-md shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="font-display text-base sm:text-lg lg:text-xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight">
+                Dashboard Pembinaan Statistik Sektoral Jawa Barat
+              </h1>
+              <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-blue-50 text-[#0F4C81] border border-blue-200 dark:bg-sky-950/60 dark:text-sky-300 dark:border-sky-800">
+                Satu Data Jabar
+              </span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-0.5">
+              Ekosistem Satu Data &amp; Metadata Statistik Sektoral Provinsi Jawa Barat
+            </p>
+          </div>
+        </div>
+
+        <!-- Tombol Aksi Header: Toggle Dark/Light Mode + Pintasan Utama -->
+        <div class="flex items-center justify-between sm:justify-end gap-2.5 sm:gap-3">
+          <!-- Toggle Dark / Light Mode -->
+          <button id="themeToggleBtn"
+                  type="button"
+                  aria-label="Ubah Tema Tampilan"
+                  title="Ubah Tema Gelap / Terang"
+                  class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors focus:outline-none focus:ring-2 focus:ring-[#0F4C81]">
+            <!-- Ikon Matahari (Tampil saat Dark Mode) -->
+            <svg id="sunIcon" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 hidden dark:block text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+            </svg>
+            <!-- Ikon Bulan (Tampil saat Light Mode) -->
+            <svg id="moonIcon" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 block dark:hidden text-slate-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+            </svg>
+          </button>
+
+          <!-- Tombol Pintasan Utama: Identifikasi Kegiatan Statistik Sektoral -->
+          <a href="https://firmanh3200.github.io/album/pss/"
+             target="_blank"
+             rel="noopener noreferrer"
+             class="cta-glow inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-[#F97316] to-[#EA580C] hover:from-[#EA580C] hover:to-[#C2410C] transition-all transform hover:-translate-y-0.5 active:translate-y-0 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-orange-500">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+            </svg>
+            <span>Identifikasi Kegiatan Statistik Sektoral</span>
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 opacity-90 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+            </svg>
+          </a>
+        </div>
+
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== KONTEN UTAMA DASHBOARD ==================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
+
+    <!-- ==================== 2. KARTU METRIK UTAMA (6 KPI CARDS — GRID 3x2) ==================== -->
+    <section aria-labelledby="kpi-heading">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-4">
+        <div>
+          <h2 id="kpi-heading" class="font-display text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
+            Ringkasan Capaian Ekosistem Data, Metadata &amp; EPSS
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+            Grid 6 kartu interaktif — klik kartu untuk menyorot direktori OPD atau membuka portal resmi terkait di tab baru
+          </p>
+        </div>
+        <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800/70 self-start sm:self-auto">
+          <span>6 Indikator Utama • Grid 3×2</span>
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+
+        <!-- KARTU 1: 38 Perangkat Daerah (Scroll & Highlight Direktori 38 OPD) -->
+        <button type="button"
+                id="cardOpdTrigger"
+                onclick="focusDirectorySection()"
+                class="surface-card kpi-interactive text-left rounded-2xl p-5 flex flex-col justify-between group relative overflow-hidden border-t-4 border-t-[#0F4C81] focus:outline-none focus:ring-2 focus:ring-[#0F4C81]">
+          <div class="absolute top-0 right-0 w-24 h-24 bg-blue-500/5 dark:bg-sky-400/5 rounded-bl-full pointer-events-none"></div>
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <div class="w-10 h-10 rounded-xl bg-blue-50 dark:bg-sky-950/80 text-[#0F4C81] dark:text-sky-400 flex items-center justify-center border border-blue-100 dark:border-sky-800/60">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                </svg>
+              </div>
+              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-blue-50 text-[#0F4C81] dark:bg-sky-950 dark:text-sky-300 border border-blue-200/80 dark:border-sky-800 group-hover:bg-[#0F4C81] group-hover:text-white transition-colors">
+                Direktori OPD ↓
+              </span>
+            </div>
+            <div class="font-display text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+              <span class="counter" data-target="38">38</span>
+            </div>
+            <h3 class="font-display text-sm sm:text-base font-bold text-slate-800 dark:text-slate-100 mt-1">
+              Perangkat Daerah
+            </h3>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 leading-relaxed">
+            OPD Pemprov Jabar terdaftar di Galura; klik untuk melihat daftar lengkap 38 OPD di bawah.
+          </p>
+        </button>
+
+        <!-- KARTU 2: 3.255 Dataset (Link Resmi Galura Jabar) -->
+        <a href="https://galura.jabarprov.go.id/dataset?wilayah=10001&organization=bkd,bakesbangpol,bpbd,bapenda,bp2d,bpkad,bpsdm,banhub,bappeda,disbmpr,disesdm,dishut,diskanlut,disdukcapil_2,dinkes,dkpp,diskominfo,diskuk,dlh,disparbud,dpmdes,dp3akb,dispora,dpmptsp,disdik,dishub,disindag,disbun,dispusipda,disperkim,dinsos,dsda,distanhor,disnakertrans,inspektorat,satpolpp,setda,setwan"
+           target="_blank"
+           rel="noopener noreferrer"
+           class="surface-card kpi-interactive rounded-2xl p-5 flex flex-col justify-between group relative overflow-hidden border-t-4 border-t-[#0D9488]">
+          <div class="absolute top-0 right-0 w-24 h-24 bg-teal-500/5 dark:bg-teal-400/5 rounded-bl-full pointer-events-none"></div>
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <div class="w-10 h-10 rounded-xl bg-teal-50 dark:bg-teal-950/80 text-[#0D9488] dark:text-teal-400 flex items-center justify-center border border-teal-100 dark:border-teal-800/60">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4" />
+                </svg>
+              </div>
+              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-teal-50 text-[#0D9488] dark:bg-teal-950 dark:text-teal-300 border border-teal-200/80 dark:border-teal-800 group-hover:bg-[#0D9488] group-hover:text-white transition-colors">
+                Portal Galura Jabar ↗
+              </span>
+            </div>
+            <div class="font-display text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+              <span class="counter" data-target="3255">3.255</span>
+            </div>
+            <h3 class="font-display text-sm sm:text-base font-bold text-slate-800 dark:text-slate-100 mt-1 flex items-center gap-1.5">
+              <span>Dataset</span>
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-teal-600 dark:text-teal-400 opacity-75 group-hover:opacity-100" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+              </svg>
+            </h3>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 leading-relaxed">
+            Total dataset aktif lintas 38 OPD pada portal Galura Jawa Barat.
+          </p>
+        </a>
+
+        <!-- KARTU 3: 148 Laporan MS-Keg (Link Resmi SIRuSa BPS) -->
+        <a href="https://sirusa.bps.go.id/metadata/kegiatan?MetadataStatistikKegiatanSearch%5Bjudul_kegiatan%5D=jawa+barat"
+           target="_blank"
+           rel="noopener noreferrer"
+           class="surface-card kpi-interactive rounded-2xl p-5 flex flex-col justify-between group relative overflow-hidden border-t-4 border-t-indigo-600">
+          <div class="absolute top-0 right-0 w-24 h-24 bg-indigo-500/5 dark:bg-indigo-400/5 rounded-bl-full pointer-events-none"></div>
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <div class="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-950/80 text-indigo-700 dark:text-indigo-300 flex items-center justify-center border border-indigo-100 dark:border-indigo-800/60">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+              </div>
+              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300 border border-indigo-200/80 dark:border-indigo-800 group-hover:bg-indigo-600 group-hover:text-white transition-colors">
+                SIRuSa MS-Keg ↗
+              </span>
+            </div>
+            <div class="font-display text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+              <span class="counter" data-target="148">148</span>
+            </div>
+            <h3 class="font-display text-sm sm:text-base font-bold text-slate-800 dark:text-slate-100 mt-1 flex items-center gap-1.5">
+              <span>Laporan MS-Keg</span>
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400 opacity-75 group-hover:opacity-100" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+              </svg>
+            </h3>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 leading-relaxed">
+            Metadata Statistik Kegiatan Jabar terverifikasi pada SIRuSa BPS.
+          </p>
+        </a>
+
+        <!-- KARTU 4: 39 Laporan MS-Var (Link Resmi SIRuSa BPS) -->
+        <a href="https://sirusa.bps.go.id/metadata/variabel?MetadataStatistikVariabelSearch%5Bnama_variabel%5D=jawa+barat"
+           target="_blank"
+           rel="noopener noreferrer"
+           class="surface-card kpi-interactive rounded-2xl p-5 flex flex-col justify-between group relative overflow-hidden border-t-4 border-t-sky-500">
+          <div class="absolute top-0 right-0 w-24 h-24 bg-sky-500/5 dark:bg-sky-400/5 rounded-bl-full pointer-events-none"></div>
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <div class="w-10 h-10 rounded-xl bg-sky-50 dark:bg-sky-950/80 text-sky-700 dark:text-sky-300 flex items-center justify-center border border-sky-100 dark:border-sky-800/60">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
+                </svg>
+              </div>
+              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-sky-50 text-sky-700 dark:bg-sky-950 dark:text-sky-300 border border-sky-200/80 dark:border-sky-800 group-hover:bg-sky-600 group-hover:text-white transition-colors">
+                SIRuSa MS-Var ↗
+              </span>
+            </div>
+            <div class="font-display text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+              <span class="counter" data-target="39">39</span>
+            </div>
+            <h3 class="font-display text-sm sm:text-base font-bold text-slate-800 dark:text-slate-100 mt-1 flex items-center gap-1.5">
+              <span>Laporan MS-Var</span>
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-sky-600 dark:text-sky-400 opacity-75 group-hover:opacity-100" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+              </svg>
+            </h3>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 leading-relaxed">
+            Metadata Statistik Variabel Jabar terstandar pada SIRuSa BPS.
+          </p>
+        </a>
+
+        <!-- KARTU 5: 30 Laporan MS-Ind (Link Resmi SIRuSa BPS) -->
+        <a href="https://sirusa.bps.go.id/metadata/indikator?MetadataStatistikIndikatorSearch%5Bnama_indikator%5D=jawa+barat"
+           target="_blank"
+           rel="noopener noreferrer"
+           class="surface-card kpi-interactive rounded-2xl p-5 flex flex-col justify-between group relative overflow-hidden border-t-4 border-t-amber-500">
+          <div class="absolute top-0 right-0 w-24 h-24 bg-amber-500/5 dark:bg-amber-400/5 rounded-bl-full pointer-events-none"></div>
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <div class="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-950/80 text-amber-700 dark:text-amber-300 flex items-center justify-center border border-amber-100 dark:border-amber-800/60">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+                </svg>
+              </div>
+              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 dark:bg-amber-950 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800 group-hover:bg-amber-600 group-hover:text-white transition-colors">
+                SIRuSa MS-Ind ↗
+              </span>
+            </div>
+            <div class="font-display text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+              <span class="counter" data-target="30">30</span>
+            </div>
+            <h3 class="font-display text-sm sm:text-base font-bold text-slate-800 dark:text-slate-100 mt-1 flex items-center gap-1.5">
+              <span>Laporan MS-Ind</span>
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 opacity-75 group-hover:opacity-100" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+              </svg>
+            </h3>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 leading-relaxed">
+            Metadata Statistik Indikator Jabar terpublikasi di SIRuSa BPS.
+          </p>
+        </a>
+
+        <!-- KARTU 6 (BARU): 3,28 Indeks Pembangunan Statistik (EPSS 2026) — Predikat: Baik -->
+        <a href="https://api-pelita.kemendagri.go.id/uploads/foto/1795017051090.pdf"
+           target="_blank"
+           rel="noopener noreferrer"
+           title="Histori IPS Pemprov Jabar — 2023: 2,82 (Baik) | 2024: 3,07 (Baik) | 2026: 3,28 (Baik). Klik untuk membuka Dokumen Resmi Keputusan Kepala BPS."
+           class="surface-card kpi-interactive rounded-2xl p-5 flex flex-col justify-between group relative overflow-hidden border-t-4 border-t-emerald-600 bg-gradient-to-br from-white via-white to-emerald-50/40 dark:from-[#131C31] dark:via-[#131C31] dark:to-emerald-950/20">
+          <div class="absolute top-0 right-0 w-28 h-28 bg-emerald-500/10 dark:bg-emerald-400/10 rounded-bl-full pointer-events-none"></div>
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <div class="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300 flex items-center justify-center border border-emerald-200 dark:border-emerald-800/70">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" />
+                </svg>
+              </div>
+              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 border border-emerald-300/80 dark:border-emerald-700 group-hover:bg-emerald-600 group-hover:text-white transition-colors">
+                Predikat: Baik ↗
+              </span>
+            </div>
+
+            <div class="flex items-baseline gap-2.5">
+              <div class="font-display text-3xl sm:text-4xl font-extrabold text-emerald-700 dark:text-emerald-400 tracking-tight">
+                <span class="decimal-counter" data-target="3.28">3,28</span>
+              </div>
+              <span class="inline-flex items-center gap-0.5 text-[11px] font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/80 px-2 py-0.5 rounded-md border border-emerald-200 dark:border-emerald-800">
+                ▲ +0,21 pts
+              </span>
+            </div>
+
+            <h3 class="font-display text-sm sm:text-base font-bold text-slate-800 dark:text-slate-100 mt-1 flex items-center gap-1.5">
+              <span>Indeks Pembangunan Statistik (EPSS 2026)</span>
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 opacity-75 group-hover:opacity-100 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+              </svg>
+            </h3>
+          </div>
+
+          <div class="mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-800 space-y-1.5">
+            <p class="text-xs text-slate-600 dark:text-slate-300 font-medium leading-snug">
+              Kepka BPS No. 1009 Tahun 2026 <span class="text-slate-500 dark:text-slate-400 font-normal">(Naik dari 3,07 di 2024 &amp; 2,82 di 2023)</span>
+            </p>
+            <div class="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/70 px-2.5 py-1 rounded-lg">
+              <span>2023: <strong class="text-slate-700 dark:text-slate-200">2,82</strong></span>
+              <span>•</span>
+              <span>2024: <strong class="text-slate-700 dark:text-slate-200">3,07</strong></span>
+              <span>•</span>
+              <span>2026: <strong class="text-emerald-700 dark:text-emerald-400">3,28</strong></span>
+            </div>
+          </div>
+        </a>
+
+      </div>
+    </section>
+
+    <!-- ==================== 3. VISUALISASI INTERAKTIF (3 CHARTS) ==================== -->
+    <section aria-labelledby="charts-heading" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+      <!-- Grafik 1: Tren Capaian Indeks Pembangunan Statistik (IPS) EPSS Pemprov Jabar 2023–2026 -->
+      <div class="surface-card rounded-2xl p-5 sm:p-6 lg:col-span-4 flex flex-col justify-between">
+        <div>
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="inline-block text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 mb-1">
+                Evaluasi Penyelenggaraan Statistik Sektoral
+              </span>
+              <h3 class="font-display text-base sm:text-lg font-bold text-slate-900 dark:text-white">
+                Tren Nilai IPS Pemprov Jabar (2023–2026)
+              </h3>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 shrink-0">
+              3,28 (Baik)
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+            Peningkatan konsisten kualitas penyelenggaraan statistik sektoral Pemerintah Provinsi Jawa Barat (+0,46 poin sejak 2023).
+          </p>
+        </div>
+
+        <div class="relative my-4 h-56 sm:h-60">
+          <canvas id="epssTrendChart"></canvas>
+        </div>
+
+        <div class="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-1.5">
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-slate-500 dark:text-slate-400">2023: <strong>2,82</strong> → 2024: <strong>3,07</strong> → 2026: <strong class="text-emerald-700 dark:text-emerald-400">3,28</strong></span>
+            <a href="https://api-pelita.kemendagri.go.id/uploads/foto/1795017051090.pdf" target="_blank" rel="noopener noreferrer" class="font-semibold text-emerald-700 dark:text-emerald-400 hover:underline">
+              Dokumen EPSS ↗
+            </a>
+          </div>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-tight">
+            <strong>Sumber:</strong> Keputusan Kepala BPS No. 741/2023, No. 605/2024, dan No. 1009 Tahun 2026 tentang Hasil EPSS.
+          </p>
+        </div>
+      </div>
+
+      <!-- Grafik 2: Komposisi Laporan Metadata Statistik Jawa Barat di SIRuSa BPS -->
+      <div class="surface-card rounded-2xl p-5 sm:p-6 lg:col-span-4 flex flex-col justify-between">
+        <div>
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="inline-block text-[11px] font-bold uppercase tracking-wider text-[#0F4C81] dark:text-sky-400 mb-1">
+                SIRuSa BPS • Total 217 Laporan
+              </span>
+              <h3 id="charts-heading" class="font-display text-base sm:text-lg font-bold text-slate-900 dark:text-white">
+                Komposisi Metadata Statistik
+              </h3>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 shrink-0">
+              1 : 15 Dataset
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+            Proporsi MS-Keg (148), MS-Var (39), dan MS-Ind (30) terhadap 3.255 Dataset Galura Jabar.
+          </p>
+        </div>
+
+        <div class="relative my-4 h-52 sm:h-56 flex items-center justify-center">
+          <canvas id="metadataChart"></canvas>
+          <!-- Center Label Doughnut -->
+          <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+            <span class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">217</span>
+            <span class="text-[11px] font-medium text-slate-500 dark:text-slate-400">Total Laporan</span>
+          </div>
+        </div>
+
+        <!-- Ringkasan Persentase & Sitasi Sumber -->
+        <div class="space-y-2 pt-3 border-t border-slate-100 dark:border-slate-800">
+          <div class="grid grid-cols-3 gap-1.5 text-center">
+            <a href="https://sirusa.bps.go.id/metadata/kegiatan?MetadataStatistikKegiatanSearch%5Bjudul_kegiatan%5D=jawa+barat" target="_blank" rel="noopener noreferrer"
+               class="p-1.5 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/40 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition">
+              <div class="text-[11px] font-bold text-indigo-700 dark:text-indigo-300">MS-Keg</div>
+              <div class="font-display text-xs font-extrabold text-slate-900 dark:text-white">148 <span class="text-[10px] font-normal text-slate-500">(68,2%)</span></div>
+            </a>
+            <a href="https://sirusa.bps.go.id/metadata/variabel?MetadataStatistikVariabelSearch%5Bnama_variabel%5D=jawa+barat" target="_blank" rel="noopener noreferrer"
+               class="p-1.5 rounded-xl bg-sky-50/70 dark:bg-sky-950/40 hover:bg-sky-100 dark:hover:bg-sky-900/50 transition">
+              <div class="text-[11px] font-bold text-sky-700 dark:text-sky-300">MS-Var</div>
+              <div class="font-display text-xs font-extrabold text-slate-900 dark:text-white">39 <span class="text-[10px] font-normal text-slate-500">(18,0%)</span></div>
+            </a>
+            <a href="https://sirusa.bps.go.id/metadata/indikator?MetadataStatistikIndikatorSearch%5Bnama_indikator%5D=jawa+barat" target="_blank" rel="noopener noreferrer"
+               class="p-1.5 rounded-xl bg-amber-50/70 dark:bg-amber-950/40 hover:bg-amber-100 dark:hover:bg-amber-900/50 transition">
+              <div class="text-[11px] font-bold text-amber-700 dark:text-amber-300">MS-Ind</div>
+              <div class="font-display text-xs font-extrabold text-slate-900 dark:text-white">30 <span class="text-[10px] font-normal text-slate-500">(13,8%)</span></div>
+            </a>
+          </div>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">
+            <strong>Sumber:</strong> SIRuSa BPS (<a href="https://sirusa.bps.go.id/" target="_blank" rel="noopener noreferrer" class="underline hover:text-[#0F4C81]">sirusa.bps.go.id</a>).
+          </p>
+        </div>
+      </div>
+
+      <!-- Grafik 3: Klasifikasi Rumpun 38 Perangkat Daerah Provinsi Jawa Barat -->
+      <div class="surface-card rounded-2xl p-5 sm:p-6 lg:col-span-4 flex flex-col justify-between">
+        <div>
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <span class="inline-block text-[11px] font-bold uppercase tracking-wider text-[#0D9488] dark:text-teal-400 mb-1">
+                Galura Jawa Barat • 38 OPD
+              </span>
+              <h3 class="font-display text-base sm:text-lg font-bold text-slate-900 dark:text-white">
+                Klasifikasi Rumpun 38 OPD
+              </h3>
+            </div>
+            <button type="button" onclick="resetRumpunFilter()"
+                    class="text-[11px] font-semibold text-[#0F4C81] dark:text-sky-400 hover:underline">
+              Filter tabel ↓
+            </button>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+            Klik salah satu batang untuk memfilter direktori 38 OPD berdasarkan rumpun urusan.
+          </p>
+        </div>
+
+        <div class="relative my-4 h-56 sm:h-60">
+          <canvas id="rumpunChart"></canvas>
+        </div>
+
+        <div class="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-1">
+          <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+            <span>Rata-rata: <strong class="text-slate-800 dark:text-slate-200">~85,7 Dataset/OPD</strong></span>
+            <a href="https://galura.jabarprov.go.id/dataset?wilayah=10001&organization=bkd,bakesbangpol,bpbd,bapenda,bp2d,bpkad,bpsdm,banhub,bappeda,disbmpr,disesdm,dishut,diskanlut,disdukcapil_2,dinkes,dkpp,diskominfo,diskuk,dlh,disparbud,dpmdes,dp3akb,dispora,dpmptsp,disdik,dishub,disindag,disbun,dispusipda,disperkim,dinsos,dsda,distanhor,disnakertrans,inspektorat,satpolpp,setda,setwan"
+               target="_blank" rel="noopener noreferrer"
+               class="font-semibold text-[#0D9488] dark:text-teal-400 hover:underline">
+              3.255 Dataset ↗
+            </a>
+          </div>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">
+            <strong>Sumber:</strong> Portal Satu Data Jawa Barat (<a href="https://galura.jabarprov.go.id/" target="_blank" rel="noopener noreferrer" class="underline hover:text-[#0D9488]">galura.jabarprov.go.id</a>).
+          </p>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ==================== 4. DIREKTORI INTERAKTIF 38 PERANGKAT DAERAH ==================== -->
+    <section id="direktori-opd" aria-labelledby="directory-heading" class="surface-card rounded-2xl p-5 sm:p-6 scroll-mt-24">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-slate-200 dark:border-slate-800">
+        <div>
+          <div class="flex items-center gap-2">
+            <h2 id="directory-heading" class="font-display text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
+              Direktori 38 Perangkat Daerah Provinsi Jawa Barat
+            </h2>
+            <span id="filteredBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-100 text-[#0F4C81] dark:bg-sky-950 dark:text-sky-300">
+              38 OPD
+            </span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
+            Daftar resmi perangkat daerah beserta kode slug organisasi pada portal Galura Jabar. Klik tombol <strong>Lihat Dataset</strong> untuk membuka katalog masing-masing OPD.
+          </p>
+        </div>
+
+        <!-- Kontrol Pencarian, Filter Rumpun & Jumlah Baris -->
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+          <!-- Input Pencarian -->
+          <div class="relative min-w-[220px]">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+            <input type="text"
+                   id="searchOpdInput"
+                   placeholder="Cari nama OPD atau slug..."
+                   aria-label="Cari nama perangkat daerah atau slug"
+                   class="w-full pl-9 pr-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/90 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0F4C81]" />
+          </div>
+
+          <!-- Filter Rumpun OPD -->
+          <select id="rumpunFilterSelect"
+                  aria-label="Filter berdasarkan rumpun perangkat daerah"
+                  class="px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/90 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-[#0F4C81]">
+            <option value="ALL">Semua Rumpun (38 OPD)</option>
+            <option value="Sekretariat & Pengawasan">Sekretariat &amp; Pengawasan (4)</option>
+            <option value="Badan Daerah">Badan Daerah (8)</option>
+            <option value="Perekonomian & Infrastruktur">Perekonomian &amp; Infrastruktur (10)</option>
+            <option value="Sosial, Pendidikan & Kesehatan">Sosial, Pendidikan &amp; Kesehatan (10)</option>
+            <option value="Lingkungan & Sumber Daya Alam">Lingkungan &amp; Sumber Daya Alam (6)</option>
+          </select>
+
+          <!-- Kontrol Jumlah Baris per Halaman -->
+          <div class="flex items-center gap-1.5">
+            <label for="rowsPerPageSelect" class="text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">Tampil:</label>
+            <select id="rowsPerPageSelect"
+                    aria-label="Jumlah baris per halaman"
+                    class="px-2.5 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/90 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-[#0F4C81]">
+              <option value="1">1</option>
+              <option value="5" selected>5</option>
+              <option value="10">10</option>
+              <option value="20">20</option>
+              <option value="ALL">Semua (38)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tampilan Desktop / Tablet (Tabel Horizontal) -->
+      <div class="hidden md:block overflow-x-auto mt-4">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="border-b border-slate-200 dark:border-slate-800 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 bg-slate-50/70 dark:bg-slate-800/50">
+              <th class="py-3 px-4 rounded-tl-xl w-14">No</th>
+              <th class="py-3 px-4 w-36">Kode Slug</th>
+              <th class="py-3 px-4">Nama Resmi Perangkat Daerah</th>
+              <th class="py-3 px-4 w-64">Rumpun / Kategori</th>
+              <th class="py-3 px-4 rounded-tr-xl text-right w-44">Katalog Galura</th>
+            </tr>
+          </thead>
+          <tbody id="opdTableBody" class="divide-y divide-slate-100 dark:divide-slate-800/80 text-sm">
+            <!-- Diisi dinamis oleh JavaScript -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Tampilan Mobile (Kartu Vertikal Rapi) -->
+      <div id="opdMobileCards" class="md:hidden grid grid-cols-1 gap-3 mt-4">
+        <!-- Diisi dinamis oleh JavaScript -->
+      </div>
+
+      <!-- State Kosong jika pencarian tidak ditemukan -->
+      <div id="emptyStateBox" class="hidden py-10 text-center">
+        <p class="text-sm font-semibold text-slate-700 dark:text-slate-300">Perangkat daerah tidak ditemukan.</p>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Coba kata kunci lain atau atur ulang filter rumpun OPD.</p>
+        <button type="button" onclick="resetRumpunFilter()"
+                class="mt-3 px-4 py-2 rounded-xl text-xs font-semibold bg-[#0F4C81] text-white hover:bg-[#0A355C] transition">
+          Reset Filter
+        </button>
+      </div>
+
+      <!-- Footer Paginasi Direktori -->
+      <div class="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-600 dark:text-slate-400">
+        <div id="paginationInfo">
+          Menampilkan 1–5 dari 38 Perangkat Daerah
+        </div>
+        <div class="flex items-center gap-1.5" id="paginationControls">
+          <button type="button" id="prevPageBtn"
+                  class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-40 disabled:pointer-events-none font-medium transition">
+            ← Sebelumnya
+          </button>
+          <span id="pageIndicator" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 font-semibold text-slate-800 dark:text-slate-200">
+            Hal 1 / 8
+          </span>
+          <button type="button" id="nextPageBtn"
+                  class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-40 disabled:pointer-events-none font-medium transition">
+            Berikutnya →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. INFORMASI & ALUR KERJA (5W+1H & REGULASI) ==================== -->
+    <section id="informasi-regulasi" aria-labelledby="info-heading" class="space-y-6 scroll-mt-24">
+      <div class="surface-card rounded-2xl p-5 sm:p-7">
+        <div class="max-w-3xl">
+          <span class="inline-block text-[11px] font-bold uppercase tracking-wider text-[#0F4C81] dark:text-sky-400 mb-1">
+            Kerangka Tata Kelola Statistik Sektoral
+          </span>
+          <h2 id="info-heading" class="font-display text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
+            Sinergi Satu Data Jawa Barat (Galura) &amp; Metadata Statistik BPS (SIRuSa)
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1.5 leading-relaxed">
+            Pembinaan Statistik Sektoral (PSS) oleh BPS Provinsi Jawa Barat bertujuan mewujudkan data statistik sektoral yang akurat, mutakhir, terpadu, dan dapat dipertanggungjawabkan sesuai amanat <strong>Peraturan Presiden No. 39 Tahun 2019</strong> tentang Satu Data Indonesia dan <strong>Peraturan BPS No. 5 Tahun 2020</strong> tentang Petunjuk Teknis Metadata Statistik.
+          </p>
+        </div>
+
+        <!-- 3 Pilar Alur Kerja (5W+1H Ringkas) -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80">
+            <div class="flex items-center gap-2.5 mb-2">
+              <span class="w-7 h-7 rounded-lg bg-[#0F4C81] text-white font-display font-bold text-xs flex items-center justify-center">1</span>
+              <h3 class="font-display font-bold text-sm text-slate-900 dark:text-white">Identifikasi Kegiatan (What &amp; Who)</h3>
+            </div>
+            <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+              Setiap dari <strong>38 Perangkat Daerah</strong> selaku Produsen Data mengidentifikasi seluruh kegiatan pengumpulan data statistik sektoral (survei maupun kompilasi produk administrasi) agar selaras dengan daftar data prioritas daerah.
+            </p>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80">
+            <div class="flex items-center gap-2.5 mb-2">
+              <span class="w-7 h-7 rounded-lg bg-[#0D9488] text-white font-display font-bold text-xs flex items-center justify-center">2</span>
+              <h3 class="font-display font-bold text-sm text-slate-900 dark:text-white">Standarisasi Metadata SIRuSa (How)</h3>
+            </div>
+            <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+              Kegiatan yang teridentifikasi dilaporkan ke <strong>SIRuSa BPS</strong> dalam 3 instrumen baku: <strong>MS-Keg (148 laporan)</strong> untuk metodologi kegiatan, <strong>MS-Var (39 laporan)</strong> untuk definisi variabel, dan <strong>MS-Ind (30 laporan)</strong> untuk rumus penghitungan indikator.
+            </p>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80">
+            <div class="flex items-center gap-2.5 mb-2">
+              <span class="w-7 h-7 rounded-lg bg-amber-500 text-white font-display font-bold text-xs flex items-center justify-center">3</span>
+              <h3 class="font-display font-bold text-sm text-slate-900 dark:text-white">Diseminasi Terpadu Galura (Where)</h3>
+            </div>
+            <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+              Dataset yang telah terverifikasi Walidata (Diskominfo Jabar) dipublikasikan pada portal <strong>Galura Jawa Barat (3.255 Dataset)</strong> sehingga mudah diakses, dibagi-pakaikan, dan dimanfaatkan untuk perencanaan pembangunan.
+            </p>
+          </div>
+        </div>
+
+        <!-- Banner CTA Sekunder: Identifikasi Kegiatan Statistik Sektoral -->
+        <div class="mt-6 p-5 sm:p-6 rounded-2xl bg-gradient-to-r from-[#0F4C81] via-[#135D9E] to-[#0D9488] text-white flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-md">
+          <div class="space-y-1 max-w-2xl">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white/15 text-white backdrop-blur-sm">
+              Instrumen Pembinaan Statistik Sektoral
+            </span>
+            <h3 class="font-display text-base sm:text-lg font-extrabold">
+              Lakukan Pemetaan &amp; Identifikasi Kegiatan Statistik Sektoral OPD Anda
+            </h3>
+            <p class="text-xs sm:text-sm text-blue-100 leading-relaxed">
+              Gunakan aplikasi pintasan identifikasi untuk mendata kegiatan statistik sektoral, memeriksa kelengkapan rekomendasi statistik (Romantik), serta menyiapkan pelaporan MS-Keg, MS-Var, dan MS-Ind.
+            </p>
+          </div>
+          <div class="shrink-0">
+            <a href="https://firmanh3200.github.io/album/pss/"
+               target="_blank"
+               rel="noopener noreferrer"
+               class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-xs sm:text-sm font-bold text-white bg-[#F97316] hover:bg-[#EA580C] shadow-lg transition-all transform hover:-translate-y-0.5">
+              <span>Identifikasi Kegiatan Statistik Sektoral</span>
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+              </svg>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== FOOTER & ATRIBUSI SUMBER RESMI ==================== -->
+  <footer class="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0B1120] mt-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
+        <div class="space-y-1">
+          <p class="font-semibold text-slate-700 dark:text-slate-300">
+            Dashboard Pembinaan Statistik Sektoral (PSS) — Provinsi Jawa Barat
+          </p>
+          <p>
+            Sumber Data Resmi:
+            <a href="https://galura.jabarprov.go.id/" target="_blank" rel="noopener noreferrer" class="text-[#0D9488] dark:text-teal-400 hover:underline font-medium">Portal Satu Data Jabar / Galura (galura.jabarprov.go.id)</a>,
+            <a href="https://sirusa.bps.go.id/" target="_blank" rel="noopener noreferrer" class="text-[#0F4C81] dark:text-sky-400 hover:underline font-medium">SIRuSa BPS (sirusa.bps.go.id)</a>, dan
+            <a href="https://api-pelita.kemendagri.go.id/uploads/foto/1795017051090.pdf" target="_blank" rel="noopener noreferrer" class="text-emerald-700 dark:text-emerald-400 hover:underline font-medium">Keputusan Kepala BPS Nomor 1009 Tahun 2026 tentang Hasil Evaluasi Penyelenggaraan Statistik Sektoral Tahun 2026</a>.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-3 shrink-0">
+          <a href="https://firmanh3200.github.io/album/pss/" target="_blank" rel="noopener noreferrer" class="text-orange-600 dark:text-orange-400 font-semibold hover:underline">
+            Pintasan Identifikasi PSS ↗
+          </a>
+          <span>•</span>
+          <span>BPS Provinsi Jawa Barat &amp; Pemprov Jawa Barat</span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== JAVASCRIPT INTERAKTIF ==================== -->
+  <script>
+    // 1. DATA RESMI 38 PERANGKAT DAERAH PROVINSI JAWA BARAT (SESUAI SLUG URL GALURA JABAR)
+    const OPD_LIST = [
+      { slug: 'bkd', name: 'Badan Kepegawaian Daerah', rumpun: 'Badan Daerah' },
+      { slug: 'bakesbangpol', name: 'Badan Kesatuan Bangsa dan Politik', rumpun: 'Badan Daerah' },
+      { slug: 'bpbd', name: 'Badan Penanggulangan Bencana Daerah', rumpun: 'Badan Daerah' },
+      { slug: 'bapenda', name: 'Badan Pendapatan Daerah', rumpun: 'Badan Daerah' },
+      { slug: 'bp2d', name: 'Badan Penelitian dan Pengembangan Daerah', rumpun: 'Badan Daerah' },
+      { slug: 'bpkad', name: 'Badan Pengelolaan Keuangan dan Aset Daerah', rumpun: 'Badan Daerah' },
+      { slug: 'bpsdm', name: 'Badan Pengembangan Sumber Daya Manusia', rumpun: 'Badan Daerah' },
+      { slug: 'banhub', name: 'Badan Penghubung', rumpun: 'Badan Daerah' },
+      { slug: 'bappeda', name: 'Badan Perencanaan Pembangunan Daerah', rumpun: 'Badan Daerah' },
+      { slug: 'disbmpr', name: 'Dinas Bina Marga dan Penataan Ruang', rumpun: 'Perekonomian & Infrastruktur' },
+      { slug: 'disesdm', name: 'Dinas Energi dan Sumber Daya Mineral', rumpun: 'Lingkungan & Sumber Daya Alam' },
+      { slug: 'dishut', name: 'Dinas Kehutanan', rumpun: 'Lingkungan & Sumber Daya Alam' },
+      { slug: 'diskanlut', name: 'Dinas Kelautan dan Perikanan', rumpun: 'Lingkungan & Sumber Daya Alam' },
+      { slug: 'disdukcapil_2', name: 'Dinas Kependudukan dan Pencatatan Sipil', rumpun: 'Sosial, Pendidikan & Kesehatan' },
+      { slug: 'dinkes', name: 'Dinas Kesehatan', rumpun: 'Sosial, Pendidikan & Kesehatan' },
+      { slug: 'dkpp', name: 'Dinas Ketahanan Pangan dan Peternakan', rumpun: 'Lingkungan & Sumber Daya Alam' },
+      { slug: 'diskominfo', name: 'Dinas Komunikasi dan Informatika', rumpun: 'Perekonomian & Infrastruktur' },
+      { slug: 'diskuk', name: 'Dinas Koperasi dan Usaha Kecil', rumpun: 'Perekonomian & Infrastruktur' },
+      { slug: 'dlh', name: 'Dinas Lingkungan Hidup', rumpun: 'Lingkungan & Sumber Daya Alam' },
+      { slug: 'disparbud', name: 'Dinas Pariwisata dan Kebudayaan', rumpun: 'Perekonomian & Infrastruktur' },
+      { slug: 'dpmdes', name: 'Dinas Pemberdayaan Masyarakat dan Desa', rumpun: 'Sosial, Pendidikan & Kesehatan' },
+      { slug: 'dp3akb', name: 'Dinas Pemberdayaan Perempuan, Perlindungan Anak dan Keluarga Berencana', rumpun: 'Sosial, Pendidikan & Kesehatan' },
+      { slug: 'dispora', name: 'Dinas Pemuda dan Olahraga', rumpun: 'Sosial, Pendidikan & Kesehatan' },
+      { slug: 'dpmptsp', name: 'Dinas Penanaman Modal dan Pelayanan Terpadu Satu Pintu', rumpun: 'Perekonomian & Infrastruktur' },
+      { slug: 'disdik', name: 'Dinas Pendidikan', rumpun: 'Sosial, Pendidikan & Kesehatan' },
+      { slug: 'dishub', name: 'Dinas Perhubungan', rumpun: 'Perekonomian & Infrastruktur' },
+      { slug: 'disindag', name: 'Dinas Perindustrian dan Perdagangan', rumpun: 'Perekonomian & Infrastruktur' },
+      { slug: 'disbun', name: 'Dinas Perkebunan', rumpun: 'Lingkungan & Sumber Daya Alam' },
+      { slug: 'dispusipda', name: 'Dinas Perpustakaan dan Kearsipan Daerah', rumpun: 'Sosial, Pendidikan & Kesehatan' },
+      { slug: 'disperkim', name: 'Dinas Perumahan dan Permukiman', rumpun: 'Perekonomian & Infrastruktur' },
+      { slug: 'dinsos', name: 'Dinas Sosial', rumpun: 'Sosial, Pendidikan & Kesehatan' },
+      { slug: 'dsda', name: 'Dinas Sumber Daya Air', rumpun: 'Perekonomian & Infrastruktur' },
+      { slug: 'distanhor', name: 'Dinas Tanaman Pangan dan Hortikultura', rumpun: 'Perekonomian & Infrastruktur' },
+      { slug: 'disnakertrans', name: 'Dinas Tenaga Kerja dan Transmigrasi', rumpun: 'Sosial, Pendidikan & Kesehatan' },
+      { slug: 'inspektorat', name: 'Inspektorat Daerah', rumpun: 'Sekretariat & Pengawasan' },
+      { slug: 'satpolpp', name: 'Satuan Polisi Pamong Praja', rumpun: 'Sosial, Pendidikan & Kesehatan' },
+      { slug: 'setda', name: 'Sekretariat Daerah', rumpun: 'Sekretariat & Pengawasan' },
+      { slug: 'setwan', name: 'Sekretariat DPRD', rumpun: 'Sekretariat & Pengawasan' }
+    ];
+
+    // Perbarui teks option dropdown agar presisi dengan hitungan aktual
+    (function syncDropdownCounts() {
+      const sel = document.getElementById('rumpunFilterSelect');
+      if (!sel) return;
+      const counts = OPD_LIST.reduce((acc, item) => {
+        acc[item.rumpun] = (acc[item.rumpun] || 0) + 1;
+        return acc;
+      }, {});
+      Array.from(sel.options).forEach(opt => {
+        if (opt.value !== 'ALL' && counts[opt.value] !== undefined) {
+          opt.textContent = `${opt.value} (${counts[opt.value]})`;
+        }
+      });
+    })();
+
+    // State Paginasi & Filter Direktori
+    let currentPage = 1;
+    let rowsPerPage = window.innerWidth <= 640 ? 1 : 5;
+    let searchQuery = '';
+    let selectedRumpun = 'ALL';
+
+    const rowsSelectEl = document.getElementById('rowsPerPageSelect');
+    if (rowsSelectEl) {
+      rowsSelectEl.value = String(rowsPerPage);
+    }
+
+    // 2. ANIMASI COUNTER ANGKA KPI (BILANGAN BULAT & DESIMAL IPS 3,28)
+    function animateCounters() {
+      const counters = document.querySelectorAll('.counter');
+      counters.forEach(counter => {
+        const target = parseInt(counter.getAttribute('data-target'), 10);
+        const duration = 1100;
+        const startTime = performance.now();
+
+        function update(currentTime) {
+          const elapsed = currentTime - startTime;
+          const progress = Math.min(elapsed / duration, 1);
+          const ease = 1 - Math.pow(1 - progress, 3);
+          const currentVal = Math.round(ease * target);
+          counter.textContent = currentVal.toLocaleString('id-ID');
+          if (progress < 1) {
+            requestAnimationFrame(update);
+          } else {
+            counter.textContent = target.toLocaleString('id-ID');
+          }
+        }
+        requestAnimationFrame(update);
+      });
+
+      const decimalCounters = document.querySelectorAll('.decimal-counter');
+      decimalCounters.forEach(counter => {
+        const target = parseFloat(counter.getAttribute('data-target'));
+        const duration = 1200;
+        const startTime = performance.now();
+
+        function updateDec(currentTime) {
+          const elapsed = currentTime - startTime;
+          const progress = Math.min(elapsed / duration, 1);
+          const ease = 1 - Math.pow(1 - progress, 3);
+          const currentVal = (ease * target).toFixed(2).replace('.', ',');
+          counter.textContent = currentVal;
+          if (progress < 1) {
+            requestAnimationFrame(updateDec);
+          } else {
+            counter.textContent = target.toFixed(2).replace('.', ',');
+          }
+        }
+        requestAnimationFrame(updateDec);
+      });
+    }
+
+    // 3. WARNA BADGE RUMPUN
+    function getRumpunBadgeClass(rumpun) {
+      switch (rumpun) {
+        case 'Badan Daerah':
+          return 'bg-blue-50 text-[#0F4C81] border-blue-200 dark:bg-sky-950/70 dark:text-sky-300 dark:border-sky-800';
+        case 'Sekretariat & Pengawasan':
+          return 'bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-950/70 dark:text-purple-300 dark:border-purple-800';
+        case 'Perekonomian & Infrastruktur':
+          return 'bg-teal-50 text-[#0D9488] border-teal-200 dark:bg-teal-950/70 dark:text-teal-300 dark:border-teal-800';
+        case 'Sosial, Pendidikan & Kesehatan':
+          return 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/70 dark:text-amber-300 dark:border-amber-800';
+        case 'Lingkungan & Sumber Daya Alam':
+          return 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/70 dark:text-emerald-300 dark:border-emerald-800';
+        default:
+          return 'bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700';
+      }
+    }
+
+    // 4. RENDER DIREKTORI 38 PERANGKAT DAERAH (TABEL DESKTOP + KARTU MOBILE)
+    function renderOpdDirectory() {
+      const filtered = OPD_LIST.filter(opd => {
+        const matchesRumpun = selectedRumpun === 'ALL' || opd.rumpun === selectedRumpun;
+        const q = searchQuery.trim().toLowerCase();
+        const matchesSearch = !q ||
+          opd.name.toLowerCase().includes(q) ||
+          opd.slug.toLowerCase().includes(q) ||
+          opd.rumpun.toLowerCase().includes(q);
+        return matchesRumpun && matchesSearch;
+      });
+
+      const totalItems = filtered.length;
+      document.getElementById('filteredBadge').textContent = `${totalItems} OPD`;
+
+      const tableBody = document.getElementById('opdTableBody');
+      const mobileCards = document.getElementById('opdMobileCards');
+      const emptyBox = document.getElementById('emptyStateBox');
+      const paginationInfo = document.getElementById('paginationInfo');
+      const pageIndicator = document.getElementById('pageIndicator');
+      const prevBtn = document.getElementById('prevPageBtn');
+      const nextBtn = document.getElementById('nextPageBtn');
+
+      if (totalItems === 0) {
+        tableBody.innerHTML = '';
+        mobileCards.innerHTML = '';
+        emptyBox.classList.remove('hidden');
+        paginationInfo.textContent = 'Menampilkan 0 Perangkat Daerah';
+        pageIndicator.textContent = 'Hal 0 / 0';
+        prevBtn.disabled = true;
+        nextBtn.disabled = true;
+        return;
+      }
+
+      emptyBox.classList.add('hidden');
+
+      const perPage = rowsPerPage === 'ALL' ? totalItems : parseInt(rowsPerPage, 10);
+      const totalPages = Math.max(1, Math.ceil(totalItems / perPage));
+      if (currentPage > totalPages) currentPage = totalPages;
+
+      const startIdx = (currentPage - 1) * perPage;
+      const endIdx = Math.min(startIdx + perPage, totalItems);
+      const pageItems = filtered.slice(startIdx, endIdx);
+
+      // Render Desktop Table Rows
+      tableBody.innerHTML = pageItems.map((opd, idx) => {
+        const globalNo = startIdx + idx + 1;
+        const galuraUrl = `https://galura.jabarprov.go.id/dataset?wilayah=10001&organization=${encodeURIComponent(opd.slug)}`;
+        const badgeCls = getRumpunBadgeClass(opd.rumpun);
+
+        return `
+          <tr class="hover:bg-slate-50/90 dark:hover:bg-slate-800/40 transition-colors">
+            <td class="py-3.5 px-4 font-semibold text-slate-500 dark:text-slate-400">${globalNo}</td>
+            <td class="py-3.5 px-4">
+              <code class="px-2 py-1 rounded-md text-xs font-mono font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700">
+                ${opd.slug}
+              </code>
+            </td>
+            <td class="py-3.5 px-4 font-semibold text-slate-900 dark:text-white">
+              ${opd.name}
+            </td>
+            <td class="py-3.5 px-4">
+              <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium border ${badgeCls}">
+                ${opd.rumpun}
+              </span>
+            </td>
+            <td class="py-3.5 px-4 text-right">
+              <a href="${galuraUrl}"
+                 target="_blank"
+                 rel="noopener noreferrer"
+                 class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#0F4C81]/10 hover:bg-[#0F4C81] text-[#0F4C81] hover:text-white dark:bg-sky-950 dark:hover:bg-sky-600 dark:text-sky-300 dark:hover:text-white border border-blue-200/80 dark:border-sky-800 transition-colors">
+                <span>Lihat Dataset</span>
+                <span aria-hidden="true">↗</span>
+              </a>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      // Render Mobile Cards
+      mobileCards.innerHTML = pageItems.map((opd, idx) => {
+        const globalNo = startIdx + idx + 1;
+        const galuraUrl = `https://galura.jabarprov.go.id/dataset?wilayah=10001&organization=${encodeURIComponent(opd.slug)}`;
+        const badgeCls = getRumpunBadgeClass(opd.rumpun);
+
+        return `
+          <div class="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-slate-500 dark:text-slate-400">#${globalNo} • <code class="font-mono text-slate-700 dark:text-slate-300">${opd.slug}</code></span>
+              <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium border ${badgeCls}">
+                ${opd.rumpun}
+              </span>
+            </div>
+            <h4 class="font-display font-bold text-sm text-slate-900 dark:text-white leading-snug">
+              ${opd.name}
+            </h4>
+            <div class="pt-1">
+              <a href="${galuraUrl}"
+                 target="_blank"
+                 rel="noopener noreferrer"
+                 class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-[#0F4C81] text-white hover:bg-[#0A355C] transition-colors">
+                <span>Buka Dataset ${opd.slug.toUpperCase()} di Galura</span>
+                <span aria-hidden="true">↗</span>
+              </a>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      paginationInfo.textContent = `Menampilkan ${startIdx + 1}–${endIdx} dari ${totalItems} Perangkat Daerah`;
+      pageIndicator.textContent = `Hal ${currentPage} / ${totalPages}`;
+      prevBtn.disabled = currentPage <= 1;
+      nextBtn.disabled = currentPage >= totalPages;
+    }
+
+    // Helper Fokus & Filter Direktori
+    function focusDirectorySection() {
+      const section = document.getElementById('direktori-opd');
+      if (section) {
+        section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        section.classList.add('ring-2', 'ring-[#0F4C81]');
+        setTimeout(() => section.classList.remove('ring-2', 'ring-[#0F4C81]'), 1600);
+      }
+    }
+
+    function filterByRumpun(rumpunName) {
+      selectedRumpun = rumpunName;
+      currentPage = 1;
+      const sel = document.getElementById('rumpunFilterSelect');
+      if (sel) sel.value = rumpunName;
+      renderOpdDirectory();
+      focusDirectorySection();
+    }
+
+    function resetRumpunFilter() {
+      selectedRumpun = 'ALL';
+      searchQuery = '';
+      currentPage = 1;
+      const sel = document.getElementById('rumpunFilterSelect');
+      const inp = document.getElementById('searchOpdInput');
+      if (sel) sel.value = 'ALL';
+      if (inp) inp.value = '';
+      renderOpdDirectory();
+    }
+
+    // Event Listeners Direktori
+    document.getElementById('searchOpdInput').addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      currentPage = 1;
+      renderOpdDirectory();
+    });
+
+    document.getElementById('rumpunFilterSelect').addEventListener('change', (e) => {
+      selectedRumpun = e.target.value;
+      currentPage = 1;
+      renderOpdDirectory();
+    });
+
+    document.getElementById('rowsPerPageSelect').addEventListener('change', (e) => {
+      rowsPerPage = e.target.value;
+      currentPage = 1;
+      renderOpdDirectory();
+    });
+
+    document.getElementById('prevPageBtn').addEventListener('click', () => {
+      if (currentPage > 1) {
+        currentPage--;
+        renderOpdDirectory();
+      }
+    });
+
+    document.getElementById('nextPageBtn').addEventListener('click', () => {
+      currentPage++;
+      renderOpdDirectory();
+    });
+
+    // 5. CHART.JS VISUALISASI RESPONSIF TERHADAP DARK/LIGHT MODE
+    let epssTrendChartInstance = null;
+    let metadataChartInstance = null;
+    let rumpunChartInstance = null;
+
+    function isDarkMode() {
+      return document.documentElement.classList.contains('dark');
+    }
+
+    function renderCharts() {
+      const dark = isDarkMode();
+      const textColor = dark ? '#CBD5E1' : '#334155';
+      const gridColor = dark ? 'rgba(148, 163, 184, 0.12)' : 'rgba(15, 23, 42, 0.06)';
+      const borderColor = dark ? '#131C31' : '#FFFFFF';
+
+      // Grafik 1: Tren Capaian Indeks Pembangunan Statistik (IPS) EPSS Pemprov Jabar 2023–2026
+      const ctxEpss = document.getElementById('epssTrendChart').getContext('2d');
+      if (epssTrendChartInstance) epssTrendChartInstance.destroy();
+
+      epssTrendChartInstance = new Chart(ctxEpss, {
+        type: 'line',
+        data: {
+          labels: ['2023 (Kepka 741)', '2024 (Kepka 605)', '2026 (Kepka 1009)'],
+          datasets: [{
+            label: 'Nilai IPS Pemprov Jabar',
+            data: [2.82, 3.07, 3.28],
+            borderColor: dark ? '#34D399' : '#059669',
+            backgroundColor: dark ? 'rgba(52, 211, 153, 0.16)' : 'rgba(5, 150, 105, 0.14)',
+            borderWidth: 3,
+            fill: true,
+            tension: 0.32,
+            pointRadius: 6,
+            pointHoverRadius: 8,
+            pointBackgroundColor: [
+              dark ? '#38BDF8' : '#0F4C81',
+              dark ? '#2DD4BF' : '#0D9488',
+              dark ? '#34D399' : '#059669'
+            ],
+            pointBorderColor: borderColor,
+            pointBorderWidth: 2.5
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: {
+              min: 2.4,
+              max: 3.6,
+              ticks: {
+                stepSize: 0.3,
+                color: textColor,
+                font: { size: 11, family: 'Inter' },
+                callback: (val) => Number(val).toFixed(2).replace('.', ',')
+              },
+              grid: { color: gridColor }
+            },
+            x: {
+              ticks: {
+                color: textColor,
+                font: { size: 11, weight: '600', family: 'Inter' }
+              },
+              grid: { display: false }
+            }
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: dark ? '#0F172A' : '#1E293B',
+              padding: 12,
+              cornerRadius: 10,
+              callbacks: {
+                label: function (ctx) {
+                  const valStr = Number(ctx.raw).toFixed(2).replace('.', ',');
+                  return ` Nilai IPS: ${valStr} (Predikat: Baik)`;
+                },
+                afterLabel: function (ctx) {
+                  const notes = [
+                    'Kepka BPS No. 741 Tahun 2023',
+                    'Kepka BPS No. 605 Tahun 2024 (+0,25)',
+                    'Kepka BPS No. 1009 Tahun 2026 (+0,21)'
+                  ];
+                  return ` ${notes[ctx.dataIndex] || ''}`;
+                }
+              }
+            }
+          }
+        }
+      });
+
+      // Grafik 2: Doughnut Komposisi Laporan Metadata SIRuSa BPS
+      const ctxMeta = document.getElementById('metadataChart').getContext('2d');
+      if (metadataChartInstance) metadataChartInstance.destroy();
+
+      metadataChartInstance = new Chart(ctxMeta, {
+        type: 'doughnut',
+        data: {
+          labels: ['MS-Keg (Kegiatan)', 'MS-Var (Variabel)', 'MS-Ind (Indikator)'],
+          datasets: [{
+            data: [148, 39, 30],
+            backgroundColor: [
+              dark ? '#6366F1' : '#0F4C81',
+              dark ? '#38BDF8' : '#0284C7',
+              dark ? '#FBBF24' : '#F59E0B'
+            ],
+            borderColor: borderColor,
+            borderWidth: 3,
+            hoverOffset: 8
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '68%',
+          plugins: {
+            legend: {
+              display: false
+            },
+            tooltip: {
+              backgroundColor: dark ? '#0F172A' : '#1E293B',
+              titleColor: '#F8FAFC',
+              bodyColor: '#E2E8F0',
+              padding: 12,
+              cornerRadius: 10,
+              callbacks: {
+                label: function (ctx) {
+                  const val = ctx.raw;
+                  const pct = ((val / 217) * 100).toFixed(1).replace('.', ',');
+                  return ` ${ctx.label}: ${val} laporan (${pct}%)`;
+                }
+              }
+            }
+          }
+        }
+      });
+
+      // Grafik 2: Horizontal Bar Klasifikasi Rumpun 38 OPD
+      const rumpunLabels = [
+        'Perekonomian & Infrastruktur',
+        'Sosial, Pendidikan & Kesehatan',
+        'Badan Daerah',
+        'Lingkungan & Sumber Daya Alam',
+        'Sekretariat & Pengawasan'
+      ];
+      const rumpunCounts = [10, 10, 9, 6, 3];
+
+      const ctxRumpun = document.getElementById('rumpunChart').getContext('2d');
+      if (rumpunChartInstance) rumpunChartInstance.destroy();
+
+      rumpunChartInstance = new Chart(ctxRumpun, {
+        type: 'bar',
+        data: {
+          labels: rumpunLabels,
+          datasets: [{
+            label: 'Jumlah Perangkat Daerah',
+            data: rumpunCounts,
+            backgroundColor: [
+              dark ? '#2DD4BF' : '#0D9488',
+              dark ? '#38BDF8' : '#0F4C81',
+              dark ? '#818CF8' : '#2563EB',
+              dark ? '#34D399' : '#059669',
+              dark ? '#A78BFA' : '#7C3AED'
+            ],
+            borderRadius: 8,
+            barThickness: 24
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          onClick: (event, elements) => {
+            if (elements && elements.length > 0) {
+              const idx = elements[0].index;
+              const chosenRumpun = rumpunLabels[idx];
+              filterByRumpun(chosenRumpun);
+            }
+          },
+          onHover: (event, elements) => {
+            event.native.target.style.cursor = elements.length ? 'pointer' : 'default';
+          },
+          scales: {
+            x: {
+              beginAtZero: true,
+              max: 12,
+              ticks: {
+                stepSize: 2,
+                color: textColor,
+                font: { size: 11, family: 'Inter' }
+              },
+              grid: {
+                color: gridColor
+              }
+            },
+            y: {
+              ticks: {
+                color: textColor,
+                font: { size: 11.5, weight: '600', family: 'Inter' }
+              },
+              grid: {
+                display: false
+              }
+            }
+          },
+          plugins: {
+            legend: {
+              display: false
+            },
+            tooltip: {
+              backgroundColor: dark ? '#0F172A' : '#1E293B',
+              padding: 12,
+              cornerRadius: 10,
+              callbacks: {
+                label: function (ctx) {
+                  const val = ctx.raw;
+                  const pct = ((val / 38) * 100).toFixed(1).replace('.', ',');
+                  return ` ${val} Perangkat Daerah (${pct}% dari 38 OPD)`;
+                },
+                afterLabel: function () {
+                  return ' Klik untuk memfilter daftar OPD';
+                }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    // 6. DARK / LIGHT MODE TOGGLE HANDLER
+    const themeToggleBtn = document.getElementById('themeToggleBtn');
+    if (themeToggleBtn) {
+      themeToggleBtn.addEventListener('click', () => {
+        const htmlEl = document.documentElement;
+        const willBeDark = !htmlEl.classList.contains('dark');
+        htmlEl.classList.toggle('dark', willBeDark);
+        try {
+          localStorage.setItem('pss_jabar_theme', willBeDark ? 'dark' : 'light');
+        } catch (e) {}
+        renderCharts();
+      });
+    }
+
+    // Inisialisasi saat halaman siap
+    window.addEventListener('DOMContentLoaded', () => {
+      animateCounters();
+      renderOpdDirectory();
+      renderCharts();
+    });
+  </script>
+</body>
+</html>
