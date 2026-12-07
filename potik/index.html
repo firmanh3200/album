@@ -1202,6 +1202,253 @@
       'use strict';
 
       /* ----------------------------------------------------------------
+         1. THEME MANAGEMENT (LIGHT / DARK MODE)
+      ---------------------------------------------------------------- */
+      const htmlEl = document.documentElement;
+      const themeToggle = document.getElementById('themeToggle');
+      const iconSun = document.getElementById('iconSun');
+      const iconMoon = document.getElementById('iconMoon');
+      const themeLabel = document.getElementById('themeLabel');
+
+      function applyTheme(theme) {
+        const isDark = theme === 'dark';
+        htmlEl.classList.toggle('dark', isDark);
+        if (iconSun) iconSun.classList.toggle('hidden', !isDark);
+        if (iconMoon) iconMoon.classList.toggle('hidden', isDark);
+        if (themeLabel) themeLabel.textContent = isDark ? 'Mode Terang' : 'Mode Gelap';
+      }
+
+      const savedTheme = localStorage.getItem('ps-theme');
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      applyTheme(savedTheme || (prefersDark ? 'dark' : 'light'));
+
+      if (themeToggle) {
+        themeToggle.addEventListener('click', () => {
+          const nextTheme = htmlEl.classList.contains('dark') ? 'light' : 'dark';
+          localStorage.setItem('ps-theme', nextTheme);
+          applyTheme(nextTheme);
+        });
+      }
+
+      /* ----------------------------------------------------------------
+         2. MOBILE HAMBURGER MENU & DESKTOP/MOBILE DROPDOWNS
+      ---------------------------------------------------------------- */
+      const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+      const mobileMenu = document.getElementById('mobileMenu');
+
+      if (mobileMenuBtn && mobileMenu) {
+        mobileMenuBtn.addEventListener('click', () => {
+          const isHidden = mobileMenu.classList.toggle('hidden');
+          mobileMenuBtn.setAttribute('aria-expanded', String(!isHidden));
+        });
+      }
+
+      document.querySelectorAll('.mobile-nav-link').forEach(link => {
+        link.addEventListener('click', () => {
+          if (mobileMenu) mobileMenu.classList.add('hidden');
+          if (mobileMenuBtn) mobileMenuBtn.setAttribute('aria-expanded', 'false');
+        });
+      });
+
+      document.querySelectorAll('.mobile-accordion-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const panel = btn.nextElementSibling;
+          const icon = btn.querySelector('.mobile-accordion-icon');
+          if (!panel) return;
+          const isExpanded = btn.getAttribute('aria-expanded') === 'true';
+          btn.setAttribute('aria-expanded', String(!isExpanded));
+          panel.classList.toggle('hidden', isExpanded);
+          if (icon) icon.classList.toggle('rotate-180', !isExpanded);
+        });
+      });
+
+      const navDropdowns = document.querySelectorAll('.nav-dropdown');
+      navDropdowns.forEach(dropdown => {
+        const trigger = dropdown.querySelector('.nav-dropdown-trigger');
+        if (!trigger) return;
+        trigger.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const willOpen = !dropdown.classList.contains('is-open');
+          navDropdowns.forEach(d => {
+            d.classList.remove('is-open');
+            const t = d.querySelector('.nav-dropdown-trigger');
+            if (t) t.setAttribute('aria-expanded', 'false');
+          });
+          if (willOpen) {
+            dropdown.classList.add('is-open');
+            trigger.setAttribute('aria-expanded', 'true');
+          }
+        });
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('.nav-dropdown')) {
+          navDropdowns.forEach(d => {
+            d.classList.remove('is-open');
+            const t = d.querySelector('.nav-dropdown-trigger');
+            if (t) t.setAttribute('aria-expanded', 'false');
+          });
+        }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          navDropdowns.forEach(d => {
+            d.classList.remove('is-open');
+            const t = d.querySelector('.nav-dropdown-trigger');
+            if (t) t.setAttribute('aria-expanded', 'false');
+          });
+          if (mobileMenu && !mobileMenu.classList.contains('hidden')) {
+            mobileMenu.classList.add('hidden');
+            if (mobileMenuBtn) mobileMenuBtn.setAttribute('aria-expanded', 'false');
+          }
+        }
+      });
+
+      /* ----------------------------------------------------------------
+         3. INTERACTIVE 5W+1H TABS & FULL SUMMARY TOGGLE
+      ---------------------------------------------------------------- */
+      const tabButtons = document.querySelectorAll('.tab-5w1h');
+      const panels5w1h = document.querySelectorAll('.panel-5w1h');
+      const toggleAllBtn = document.getElementById('toggleAll5w1h');
+      let activeTab = 'what';
+      let showAllMode = false;
+
+      function update5w1hView() {
+        tabButtons.forEach(btn => {
+          const isMatch = !showAllMode && btn.dataset.tab === activeTab;
+          btn.classList.toggle('tab-btn-active', isMatch);
+          btn.setAttribute('aria-selected', String(isMatch));
+        });
+
+        panels5w1h.forEach(panel => {
+          const shouldShow = showAllMode || panel.dataset.panel === activeTab;
+          panel.classList.toggle('hidden', !shouldShow);
+        });
+
+        if (toggleAllBtn) {
+          toggleAllBtn.textContent = showAllMode
+            ? 'Kembali ke Mode Tab Interaktif'
+            : 'Tampilkan Semua (Mode Ringkasan Penuh)';
+        }
+      }
+
+      tabButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          showAllMode = false;
+          activeTab = btn.dataset.tab;
+          update5w1hView();
+        });
+      });
+
+      if (toggleAllBtn) {
+        toggleAllBtn.addEventListener('click', () => {
+          showAllMode = !showAllMode;
+          update5w1hView();
+        });
+      }
+
+      update5w1hView();
+
+      /* ----------------------------------------------------------------
+         4. KATALOG 5 LAYANAN UTAMA POJOK STATISTIK
+      ---------------------------------------------------------------- */
+      const servicesData = [
+        {
+          code: '01',
+          title: 'Layanan Promosi Statistik',
+          executor: 'Agen Statistik',
+          badgeColor: 'bg-bpsBlue-50 dark:bg-bpsBlue-900/40 text-bpsBlue-700 dark:text-blue-300',
+          desc: 'Diseminasi publikasi strategis BPS, infografis tematik, Berita Resmi Statistik (BRS), dan pengenalan produk layanan digital BPS di lingkungan kampus.',
+          output: 'Infografis kampus, pameran data, sosialisasi tabel dinamis & rilis indikator.'
+        },
+        {
+          code: '02',
+          title: 'Layanan Edukasi Statistik',
+          executor: 'Statistisi BPS',
+          badgeColor: 'bg-orange-50 dark:bg-orange-950/60 text-bpsOrange-600 dark:text-orange-400',
+          desc: 'Penyelenggaraan kuliah umum, webinar literasi data, pelatihan pengolahan data statistik (R, Python, SPSS), serta klinik penulisan karya ilmiah berbasis data.',
+          output: 'Kelas literasi berkala, modul edukasi, dan peningkatan kapasitas analisis mahasiswa.'
+        },
+        {
+          code: '03',
+          title: 'Layanan Konsultasi Statistik',
+          executor: 'Statistisi BPS',
+          badgeColor: 'bg-emerald-50 dark:bg-emerald-950/60 text-bpsGreen-600 dark:text-emerald-400',
+          desc: 'Pendampingan metodologi survei, teknik penarikan sampel, pemilihan metode analisis kuantitatif, serta interpretasi indikator makro sosial-ekonomi.',
+          output: 'Sesi konsultasi tatap muka/daring terjadwal bersama Statistisi Ahli BPS.'
+        },
+        {
+          code: '04',
+          title: 'Layanan Penyediaan & Rujukan Data',
+          executor: 'Agen Statistik',
+          badgeColor: 'bg-bpsBlue-50 dark:bg-bpsBlue-900/40 text-bpsBlue-700 dark:text-blue-300',
+          desc: 'Bantuan penelusuran tabel statistik pada portal bps.go.id, jabar.bps.go.id, dan pendampingan prosedur permohonan data mikro (termasuk skema PNBP Rp0) di pst.bps.go.id.',
+          output: 'Tabel statistik terverifikasi, publikasi PDF/Excel, dan rujukan tiket layanan PST.'
+        },
+        {
+          code: '05',
+          title: 'Layanan Metadata & Rekomendasi Statistik',
+          executor: 'Statistisi BPS',
+          badgeColor: 'bg-orange-50 dark:bg-orange-950/60 text-bpsOrange-600 dark:text-orange-400',
+          desc: 'Rujukan konsep, definisi, klasifikasi (KBLI/KBJI), standar metadata baku (MS-Keg, MS-Var, MS-Ind) di SIRuSa, serta informasi rekomendasi kegiatan statistik.',
+          output: 'Dokumen metadata baku sesuai prinsip Satu Data Indonesia (Perpres 39/2019).'
+        }
+      ];
+
+      const servicesGrid = document.getElementById('servicesGrid');
+      const serviceSearch = document.getElementById('serviceSearch');
+      const serviceFilter = document.getElementById('serviceFilter');
+
+      function renderServices() {
+        if (!servicesGrid) return;
+        const keyword = (serviceSearch ? serviceSearch.value : '').trim().toLowerCase();
+        const roleFilter = serviceFilter ? serviceFilter.value : 'all';
+
+        const filtered = servicesData.filter(item => {
+          const matchesRole = roleFilter === 'all' || item.executor === roleFilter;
+          const matchesText = !keyword ||
+            item.title.toLowerCase().includes(keyword) ||
+            item.desc.toLowerCase().includes(keyword) ||
+            item.output.toLowerCase().includes(keyword);
+          return matchesRole && matchesText;
+        });
+
+        if (filtered.length === 0) {
+          servicesGrid.innerHTML = `
+            <div class="col-span-full p-8 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-center text-sm text-slate-500 dark:text-slate-400">
+              Tidak ditemukan layanan yang sesuai dengan kata kunci atau filter yang dipilih.
+            </div>
+          `;
+          return;
+        }
+
+        servicesGrid.innerHTML = filtered.map(srv => `
+          <article class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm hover:shadow-md transition flex flex-col justify-between space-y-4">
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold ${srv.badgeColor}">${srv.executor}</span>
+                <span class="text-xs font-extrabold text-slate-400 dark:text-slate-500">LAYANAN ${srv.code}</span>
+              </div>
+              <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">${srv.title}</h3>
+              <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">${srv.desc}</p>
+            </div>
+            <div class="pt-3 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400">
+              <strong class="text-slate-700 dark:text-slate-200">Keluaran:</strong> ${srv.output}
+            </div>
+          </article>
+        `).join('');
+
+        if (typeof enhanceContentLinks === 'function') {
+          enhanceContentLinks(servicesGrid);
+        }
+      }
+
+      if (serviceSearch) serviceSearch.addEventListener('input', renderServices);
+      if (serviceFilter) serviceFilter.addEventListener('change', renderServices);
+      renderServices();
+
+      /* ----------------------------------------------------------------
          4B. INTERACTIVE CHECKLIST FOR PNBP NOL RUPIAH
       ---------------------------------------------------------------- */
       const pnbpCheckboxes = document.querySelectorAll('.pnbp-check');
