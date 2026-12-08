@@ -162,9 +162,14 @@
           </div>
 
           <div class="flex items-center gap-1.5 sm:gap-2">
+            <button onclick="openReportModal()" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white dark:bg-emerald-500 dark:hover:bg-emerald-400 dark:text-slate-950 shadow-sm transition whitespace-nowrap">
+              <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+              <span>Laporan WBBM</span>
+            </button>
+
             <button onclick="openLegalModal()" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-medium bg-blue-50 hover:bg-blue-100 text-blue-700 dark:bg-blue-950/60 dark:hover:bg-blue-900/60 dark:text-blue-300 border border-blue-200 dark:border-blue-800 transition whitespace-nowrap">
               <i data-lucide="book-open-check" class="w-3.5 h-3.5"></i>
-              <span>Dasar Hukum</span>
+              <span class="hidden md:inline">Dasar Hukum</span>
             </button>
 
             <button onclick="window.print()" title="Cetak / Simpan PDF" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition whitespace-nowrap">
@@ -251,7 +256,7 @@
             Menjaga Keberlanjutan Budaya Integritas &amp; Kualitas Pelayanan Prima
           </h2>
           <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
-            Berdasarkan <strong>Bab V PermenPANRB No. 90 Tahun 2021</strong>, unit kerja berpredikat <strong>WBBM</strong> wajib menjaga konsistensi pemenuhan 6 Area Perubahan, mempertahankan nilai Survei Persepsi Kualitas Pelayanan (<strong>SPKP</strong>) &amp; Survei Persepsi Anti Korupsi (<strong>SPAK</strong>) minimal <strong>3,60 (skala 4,00)</strong>, menindaklanjuti 100% rekomendasi LHP BPK/APIP, serta melaporkan pemeliharaan predikat secara berkala kepada TPI dan TPN KemenPANRB.
+            Berdasarkan <strong>Bab V PermenPANRB No. 90 Tahun 2021</strong>, unit kerja berpredikat <strong>WBBM</strong> wajib menjaga konsistensi pemenuhan 6 Area Perubahan, mempertahankan nilai Indeks Pelayanan Publik (<strong>IPP</strong>) &amp; Indeks Persepsi Anti Korupsi (<strong>IPAK</strong>) minimal <strong>3,60 (skala 4,00)</strong>, menindaklanjuti 100% rekomendasi LHP BPK/APIP, serta melaporkan pemeliharaan predikat secara berkala kepada TPI dan TPN KemenPANRB.
           </p>
         </div>
 
@@ -647,78 +652,185 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- JAVASCRIPT APPLICATION LOGIC                                          -->
+  <!-- MODAL 3: TEMPLATE LAPORAN TAHUNAN PEMELIHARAAN PREDIKAT WBBM          -->
+  <!-- ===================================================================== -->
+  <div id="reportModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-4 bg-slate-950/70 backdrop-blur-sm">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-6xl w-full border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
+      <!-- Modal Header -->
+      <div class="px-5 py-3.5 bg-gradient-to-r from-brand-navy via-blue-900 to-emerald-900 text-white flex items-center justify-between gap-3 shrink-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center shrink-0">
+            <i data-lucide="file-spreadsheet" class="w-5 h-5 text-amber-300"></i>
+          </div>
+          <div class="min-w-0">
+            <h3 class="font-display font-bold text-base sm:text-lg truncate">
+              Template Laporan Tahunan Pemeliharaan Predikat WBBM
+            </h3>
+            <p class="text-xs text-blue-200 truncate">
+              Standar Pelaporan Keberlanjutan ke TPI &amp; TPN (PermenPANRB No. 90 Tahun 2021 Bab V)
+            </p>
+          </div>
+        </div>
+        <button onclick="closeReportModal()" class="p-1.5 rounded-xl text-blue-200 hover:text-white hover:bg-white/10 transition shrink-0">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Toast Feedback Banner -->
+      <div id="reportToast" class="hidden px-5 py-2.5 bg-emerald-600 text-white text-xs font-medium flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2">
+          <i data-lucide="check-circle-2" class="w-4 h-4 shrink-0"></i>
+          <span id="reportToastText">Dokumen berhasil disiapkan.</span>
+        </div>
+        <button onclick="hideReportToast()" class="text-white/80 hover:text-white">
+          <i data-lucide="x" class="w-3.5 h-3.5"></i>
+        </button>
+      </div>
+
+      <!-- Modal Body: Split Form & Live Document Preview -->
+      <div class="flex-1 overflow-y-auto grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-slate-200 dark:divide-slate-800">
+        
+        <!-- Left Panel: Parameter Input Form (5 cols) -->
+        <div class="lg:col-span-5 p-4 sm:p-5 space-y-4 bg-slate-50/70 dark:bg-slate-900/60 overflow-y-auto">
+          <div class="flex items-center justify-between">
+            <h4 class="font-display font-bold text-sm text-slate-900 dark:text-white flex items-center gap-1.5">
+              <i data-lucide="sliders-horizontal" class="w-4 h-4 text-blue-600 dark:text-amber-400"></i>
+              Data Identitas &amp; Capaian Unit Kerja
+            </h4>
+            <span class="text-[11px] text-slate-500 dark:text-slate-400">Otomatis sinkron ke pratinjau</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">Tahun Pelaporan</label>
+              <select id="repYear" onchange="updateReportPreview()" class="w-full px-2.5 py-1.5 text-xs rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100">
+                <option value="2026">Tahun 2026</option>
+                <option value="2027">Tahun 2027</option>
+                <option value="2028">Tahun 2028</option>
+                <option value="2029">Tahun 2029</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">Tahun Perolehan WBBM</label>
+              <input type="text" id="repAwardYear" value="2025" oninput="updateReportPreview()" class="w-full px-2.5 py-1.5 text-xs rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">Nama Instansi / Kementerian / Lembaga / Pemda</label>
+            <input type="text" id="repMinistry" value="Kementerian / Lembaga / Pemerintah Daerah [Isi Nama Instansi]" oninput="updateReportPreview()" class="w-full px-2.5 py-1.5 text-xs rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100" />
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">Nama Unit Kerja Berpredikat WBBM</label>
+            <input type="text" id="repUnitName" value="Unit Kerja Pelayanan Terpadu [Isi Nama Unit Kerja]" oninput="updateReportPreview()" class="w-full px-2.5 py-1.5 text-xs rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100" />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">Nama Kepala Unit Kerja</label>
+              <input type="text" id="repHeadName" value="[Nama Kepala Unit Kerja, Gelar]" oninput="updateReportPreview()" class="w-full px-2.5 py-1.5 text-xs rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">NIP Kepala Unit Kerja</label>
+              <input type="text" id="repHeadNip" value="19780101 200312 1 001" oninput="updateReportPreview()" class="w-full px-2.5 py-1.5 text-xs rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">Kota &amp; Tanggal Laporan</label>
+              <input type="text" id="repCityDate" value="Jakarta, 22 Desember 2026" oninput="updateReportPreview()" class="w-full px-2.5 py-1.5 text-xs rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">Predikat SAKIP &amp; TLHP</label>
+              <input type="text" id="repSakip" value="Predikat A / TLHP 100%" oninput="updateReportPreview()" class="w-full px-2.5 py-1.5 text-xs rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100" />
+            </div>
+          </div>
+
+          <!-- Mandatory Survey & Compliance Scores -->
+          <div class="p-3 rounded-xl bg-white dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 space-y-2.5">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-blue-700 dark:text-amber-400">
+              Capaian Indikator Hasil WBBM (Syarat Wajib)
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <div>
+                <label class="block text-[10px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Skor SPKP (&ge;3,60)</label>
+                <input type="text" id="repSpkp" value="3,84" oninput="updateReportPreview()" class="w-full px-2 py-1 text-xs font-bold rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-emerald-700 dark:text-emerald-400" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Skor SPAK (&ge;3,60)</label>
+                <input type="text" id="repSpak" value="3,89" oninput="updateReportPreview()" class="w-full px-2 py-1 text-xs font-bold rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-emerald-700 dark:text-emerald-400" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-semibold text-slate-500 dark:text-slate-400 mb-1">LHKPN (100%)</label>
+                <input type="text" id="repLhkpn" value="100%" oninput="updateReportPreview()" class="w-full px-2 py-1 text-xs font-bold rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-blue-700 dark:text-blue-400" />
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">Inovasi Unggulan &amp; Replikasi WBBM Tahun Berjalan</label>
+            <textarea id="repInnovation" rows="2" oninput="updateReportPreview()" class="w-full px-2.5 py-1.5 text-xs rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100">Layanan Digital Terpadu Satu Pintu (Fast-Track Integritas) yang telah direplikasi oleh 4 unit kerja percontohan lainnya.</textarea>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">Tautan Repositori Eviden Digital (Google Drive / PMPZI)</label>
+            <input type="text" id="repDriveLink" value="https://drive.google.com/drive/folders/eviden-pemeliharaan-wbbm" oninput="updateReportPreview()" class="w-full px-2.5 py-1.5 text-xs rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100" />
+          </div>
+        </div>
+
+        <!-- Right Panel: Standard Formal Document Preview (7 cols) -->
+        <div class="lg:col-span-7 p-4 sm:p-6 bg-slate-200/70 dark:bg-slate-950 overflow-y-auto">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+              Pratinjau Dokumen Standar (Ukuran Kertas A4 • Siap Google Docs)
+            </span>
+            <span class="text-[11px] px-2 py-0.5 rounded bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-300 dark:border-slate-700">
+              A4 (210 &times; 297 mm) • Times New Roman
+            </span>
+          </div>
+
+          <!-- Paper Sheet Container (Proporsi A4) -->
+          <div id="reportDocumentPreview" class="bg-white text-slate-900 rounded-sm shadow-lg border border-slate-300 p-8 sm:p-12 mx-auto w-full max-w-[210mm] min-h-[297mm] text-[13px] leading-relaxed font-serif">
+            <!-- Rendered dynamically by updateReportPreview() -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal Footer: Google Docs Export Actions -->
+      <div class="px-5 py-3.5 bg-slate-50 dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3 shrink-0">
+        <div class="text-[11px] text-slate-500 dark:text-slate-400 max-w-md">
+          <strong>Tips Google Docs A4:</strong> Klik <em>"Generate &amp; Buka Google Docs"</em> untuk menyalin format dokumen &amp; membuka tab Google Docs baru (tinggal tekan <strong>Ctrl+V</strong>), atau unduh file <strong>.doc</strong> berformat halaman <strong>A4</strong>.
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="copyFormattedReport()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-200 hover:bg-slate-300 text-slate-800 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-200 transition">
+            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+            <span>Salin Dokumen</span>
+          </button>
+
+          <button onclick="downloadWordForGoogleDocs()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-blue-700 hover:bg-blue-800 text-white shadow-sm transition">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+            <span>Unduh .DOC A4 (Google Docs)</span>
+          </button>
+
+          <button onclick="generateAndOpenGoogleDocs()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-md transition">
+            <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+            <span>Generate &amp; Buka Google Docs</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT LOGIC: DATA, STATE, RENDERING & EXPORT                     -->
   <!-- ===================================================================== -->
   <script>
     // -----------------------------------------------------------------------
-    // 1. MASTER METADATA: KATEGORI 6 AREA PERUBAHAN, EVALUASI & NAMA BULAN
+    // 1. KONSTANTA & REFERENSI 6 AREA PERUBAHAN + EVALUASI KEBERLANJUTAN
     // -----------------------------------------------------------------------
-    const CATEGORIES = {
-      ALL: {
-        id: 'ALL',
-        short: 'Semua Area',
-        label: 'Semua Area Perubahan',
-        dotColor: 'bg-slate-600 dark:bg-slate-300',
-        badgeClass: 'bg-slate-900 text-white dark:bg-amber-500 dark:text-slate-950 border-slate-900 dark:border-amber-500',
-        pillClass: 'bg-slate-100 text-slate-800 border-slate-300 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-700'
-      },
-      AREA1: {
-        id: 'AREA1',
-        short: '1. Manajemen Perubahan',
-        label: 'Area 1: Manajemen Perubahan',
-        dotColor: 'bg-blue-600',
-        badgeClass: 'bg-blue-100 text-blue-800 border-blue-300 dark:bg-blue-950/70 dark:text-blue-300 dark:border-blue-800',
-        pillClass: 'bg-blue-50 text-blue-900 border-blue-200 dark:bg-blue-950/60 dark:text-blue-200 dark:border-blue-800/80'
-      },
-      AREA2: {
-        id: 'AREA2',
-        short: '2. Penataan Tatalaksana',
-        label: 'Area 2: Penataan Tatalaksana',
-        dotColor: 'bg-cyan-600',
-        badgeClass: 'bg-cyan-100 text-cyan-800 border-cyan-300 dark:bg-cyan-950/70 dark:text-cyan-300 dark:border-cyan-800',
-        pillClass: 'bg-cyan-50 text-cyan-900 border-cyan-200 dark:bg-cyan-950/60 dark:text-cyan-200 dark:border-cyan-800/80'
-      },
-      AREA3: {
-        id: 'AREA3',
-        short: '3. Manajemen SDM',
-        label: 'Area 3: Penataan Sistem Manajemen SDM',
-        dotColor: 'bg-indigo-600',
-        badgeClass: 'bg-indigo-100 text-indigo-800 border-indigo-300 dark:bg-indigo-950/70 dark:text-indigo-300 dark:border-indigo-800',
-        pillClass: 'bg-indigo-50 text-indigo-900 border-indigo-200 dark:bg-indigo-950/60 dark:text-indigo-200 dark:border-indigo-800/80'
-      },
-      AREA4: {
-        id: 'AREA4',
-        short: '4. Akuntabilitas',
-        label: 'Area 4: Penguatan Akuntabilitas Kinerja',
-        dotColor: 'bg-purple-600',
-        badgeClass: 'bg-purple-100 text-purple-800 border-purple-300 dark:bg-purple-950/70 dark:text-purple-300 dark:border-purple-800',
-        pillClass: 'bg-purple-50 text-purple-900 border-purple-200 dark:bg-purple-950/60 dark:text-purple-200 dark:border-purple-800/80'
-      },
-      AREA5: {
-        id: 'AREA5',
-        short: '5. Pengawasan',
-        label: 'Area 5: Penguatan Pengawasan',
-        dotColor: 'bg-rose-600',
-        badgeClass: 'bg-rose-100 text-rose-800 border-rose-300 dark:bg-rose-950/70 dark:text-rose-300 dark:border-rose-800',
-        pillClass: 'bg-rose-50 text-rose-900 border-rose-200 dark:bg-rose-950/60 dark:text-rose-200 dark:border-rose-800/80'
-      },
-      AREA6: {
-        id: 'AREA6',
-        short: '6. Pelayanan Publik',
-        label: 'Area 6: Peningkatan Kualitas Pelayanan Publik',
-        dotColor: 'bg-emerald-600',
-        badgeClass: 'bg-emerald-100 text-emerald-800 border-emerald-300 dark:bg-emerald-950/70 dark:text-emerald-300 dark:border-emerald-800',
-        pillClass: 'bg-emerald-50 text-emerald-900 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-200 dark:border-emerald-800/80'
-      },
-      EVAL: {
-        id: 'EVAL',
-        short: 'Survei & Evaluasi WBBM',
-        label: 'Survei SPKP/SPAK & Evaluasi Keberlanjutan WBBM',
-        dotColor: 'bg-amber-500',
-        badgeClass: 'bg-amber-100 text-amber-800 border-amber-300 dark:bg-amber-950/70 dark:text-amber-300 dark:border-amber-800',
-        pillClass: 'bg-amber-50 text-amber-900 border-amber-200 dark:bg-amber-950/60 dark:text-amber-200 dark:border-amber-800/80'
-      }
-    };
+    const RENSTRA_YEARS = [2026, 2027, 2028, 2029];
 
     const MONTH_NAMES = [
       'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
@@ -730,1796 +842,346 @@
       'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'
     ];
 
+    const CATEGORIES = {
+      ALL: {
+        id: 'ALL',
+        label: 'Semua Area Perubahan & Evaluasi (100%)',
+        short: 'Semua Area',
+        dotColor: 'bg-blue-600',
+        badgeClass: 'bg-blue-100 text-blue-800 dark:bg-blue-900/50 dark:text-blue-300',
+        pillClass: 'bg-blue-50 text-blue-900 border-blue-200 dark:bg-blue-950/60 dark:text-blue-200 dark:border-blue-800'
+      },
+      AREA1: {
+        id: 'AREA1',
+        label: 'Area 1: Manajemen Perubahan',
+        short: 'Area 1 • Manajemen Perubahan',
+        dotColor: 'bg-blue-600',
+        badgeClass: 'bg-blue-100 text-blue-800 dark:bg-blue-900/50 dark:text-blue-300',
+        pillClass: 'bg-blue-50 text-blue-900 border-blue-200 dark:bg-blue-950/60 dark:text-blue-200 dark:border-blue-800'
+      },
+      AREA2: {
+        id: 'AREA2',
+        label: 'Area 2: Penataan Tatalaksana',
+        short: 'Area 2 • Tatalaksana',
+        dotColor: 'bg-cyan-600',
+        badgeClass: 'bg-cyan-100 text-cyan-800 dark:bg-cyan-900/50 dark:text-cyan-300',
+        pillClass: 'bg-cyan-50 text-cyan-900 border-cyan-200 dark:bg-cyan-950/60 dark:text-cyan-200 dark:border-cyan-800'
+      },
+      AREA3: {
+        id: 'AREA3',
+        label: 'Area 3: Penataan Sistem Manajemen SDM',
+        short: 'Area 3 • Manajemen SDM',
+        dotColor: 'bg-indigo-600',
+        badgeClass: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900/50 dark:text-indigo-300',
+        pillClass: 'bg-indigo-50 text-indigo-900 border-indigo-200 dark:bg-indigo-950/60 dark:text-indigo-200 dark:border-indigo-800'
+      },
+      AREA4: {
+        id: 'AREA4',
+        label: 'Area 4: Penguatan Akuntabilitas Kinerja',
+        short: 'Area 4 • Akuntabilitas',
+        dotColor: 'bg-purple-600',
+        badgeClass: 'bg-purple-100 text-purple-800 dark:bg-purple-900/50 dark:text-purple-300',
+        pillClass: 'bg-purple-50 text-purple-900 border-purple-200 dark:bg-purple-950/60 dark:text-purple-200 dark:border-purple-800'
+      },
+      AREA5: {
+        id: 'AREA5',
+        label: 'Area 5: Penguatan Pengawasan',
+        short: 'Area 5 • Pengawasan',
+        dotColor: 'bg-rose-600',
+        badgeClass: 'bg-rose-100 text-rose-800 dark:bg-rose-900/50 dark:text-rose-300',
+        pillClass: 'bg-rose-50 text-rose-900 border-rose-200 dark:bg-rose-950/60 dark:text-rose-200 dark:border-rose-800'
+      },
+      AREA6: {
+        id: 'AREA6',
+        label: 'Area 6: Peningkatan Kualitas Pelayanan Publik',
+        short: 'Area 6 • Pelayanan Publik',
+        dotColor: 'bg-emerald-600',
+        badgeClass: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300',
+        pillClass: 'bg-emerald-50 text-emerald-900 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-200 dark:border-emerald-800'
+      },
+      EVAL: {
+        id: 'EVAL',
+        label: 'Evaluasi Keberlanjutan & Pelaporan TPI/TPN',
+        short: 'Evaluasi TPI/TPN',
+        dotColor: 'bg-amber-500',
+        badgeClass: 'bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300',
+        pillClass: 'bg-amber-50 text-amber-900 border-amber-200 dark:bg-amber-950/60 dark:text-amber-200 dark:border-amber-800'
+      }
+    };
+
     // -----------------------------------------------------------------------
-    // 2. DATA KEGIATAN PEMELIHARAAN WBBM TAHUN 2026 & 2027 (AKURAT & VALID)
+    // 2. GENERATOR DATA KEGIATAN PEMELIHARAAN WBBM (SIKLUS RENSTRA 2026-2029)
     // -----------------------------------------------------------------------
-    const EVENTS_DATA = [
-      // =====================================================================
-      // TAHUN 2026 (1 JAN 2026 = KAMIS | 31 DES 2026 = KAMIS | 365 HARI)
-      // =====================================================================
-      // JANUARI 2026
-      {
-        id: 'wbbm-2026-01',
-        year: 2026,
-        date: '2026-01-12',
-        title: 'Pembaruan SK Tim Kerja ZI/WBBM & Penandatanganan Pakta Integritas 2026',
-        category: 'AREA1',
-        pic: 'Ketua Tim ZI & Sekretaris Unit Kerja',
-        regulation: 'PermenPANRB No. 90 Tahun 2021 Lampiran I (Komponen Pengungkit: Manajemen Perubahan - Penyusunan Tim Kerja)',
-        description: 'Penetapan SK Tim Kerja Pemeliharaan Zona Integritas Tahun 2026 dengan mekanisme seleksi yang jelas, disertai penandatanganan Pakta Integritas dan Komitmen Bersama seluruh jajaran.',
-        evidences: [
-          'SK Tim Kerja Pemeliharaan ZI/WBBM Tahun 2026',
-          'Dokumen Pakta Integritas & Komitmen Bersama seluruh pegawai 2026',
-          'Notula, daftar hadir, dan dokumentasi apel/rapat pencanangan komitmen'
-        ]
-      },
-      {
-        id: 'wbbm-2026-02',
-        year: 2026,
-        date: '2026-01-21',
-        title: 'Penetapan Perjanjian Kinerja (PK), IKU & Cascading Kinerja Tahun 2026',
-        category: 'AREA4',
-        pic: 'Pimpinan Unit Kerja & Tim Perencanaan/SAKIP',
-        regulation: 'PermenPANRB No. 90 Tahun 2021 (Penguatan Akuntabilitas Kinerja) & Perpres No. 29 Tahun 2014 tentang SAKIP',
-        description: 'Penyusunan Perjanjian Kinerja (PK) Tahun 2026 yang melibatkan pimpinan secara langsung sejak perencanaan, penetapan IKU berorientasi hasil, dan cascading hingga tingkat individu.',
-        evidences: [
-          'Dokumen Perjanjian Kinerja (PK) Tahun 2026 bertandatangan pimpinan',
-          'Pohon Kinerja & Matriks Cascading IKU hingga pelaksana',
-          'Notula keterlibatan langsung pimpinan dalam penyusunan PK & anggaran'
-        ]
-      },
-      {
-        id: 'wbbm-2026-03',
-        year: 2026,
-        date: '2026-01-28',
-        title: 'Penyusunan Rencana Aksi Pemeliharaan WBBM & Register Risiko SPIP 2026',
-        category: 'AREA1',
-        pic: 'Koordinator 6 Area Perubahan & Satgas SPIP',
-        regulation: 'PermenPANRB No. 90 Tahun 2021 Bab V & PP No. 60 Tahun 2008 tentang SPIP',
-        description: 'Penyusunan matriks rencana aksi tahunan pemeliharaan predikat WBBM Tahun 2026 beserta pemetaan Risk Register dan Rencana Tindak Pengendalian (RTP) pada proses bisnis utama.',
-        evidences: [
-          'Dokumen Rencana Aksi Pemeliharaan WBBM Tahun 2026',
-          'Dokumen Risk Register & Rencana Tindak Pengendalian (RTP) 2026',
-          'Bukti sosialisasi rencana aksi melalui rapat dinas dan media internal'
-        ]
-      },
-
-      // FEBRUARI 2026
-      {
-        id: 'wbbm-2026-04',
-        year: 2026,
-        date: '2026-02-11',
-        title: 'Reviu Peta Proses Bisnis & Pemutakhiran SOP Layanan Digital 2026',
-        category: 'AREA2',
-        pic: 'Koordinator Area 2 (Penataan Tatalaksana)',
-        regulation: 'PermenPANRB No. 90 Tahun 2021 (Penataan Tatalaksana - SOP Kegiatan Utama) & PermenPANRB No. 19 Tahun 2018',
-        description: 'Evaluasi kesesuaian SOP eksisting dengan peta proses bisnis terbaru serta penyederhanaan prosedur berbasis elektronik guna menjaga kecepatan dan kepastian layanan WBBM.',
-        evidences: [
-          'Laporan Reviu Peta Proses Bisnis & SOP Tahun 2026',
-          'Dokumen SOP terbaru yang telah disahkan pimpinan',
-          'Bukti implementasi SOP pada aplikasi layanan publik dan kantor'
-        ]
-      },
-      {
-        id: 'wbbm-2026-05',
-        year: 2026,
-        date: '2026-02-19',
-        title: 'Analisis Beban Kerja (ABK) & Perencanaan Pengembangan Kompetensi SDM',
-        category: 'AREA3',
-        pic: 'Koordinator Area 3 (Kepegawaian / SDM)',
-        regulation: 'PermenPANRB No. 90 Tahun 2021 (Penataan Sistem Manajemen SDM - Perencanaan & Pengembangan Pegawai)',
-        description: 'Pemutakhiran Analisis Jabatan (Anjab) dan Analisis Beban Kerja (ABK) tahun 2026 untuk memastikan distribusi pegawai proporsional dan merancang kebutuhan diklat/bimtek.',
-        evidences: [
-          'Dokumen Peta Jabatan & Perhitungan ABK Tahun 2026',
-          'Rencana Pengembangan Kompetensi Pegawai (HCDP) 2026',
-          'Laporan evaluasi mutasi/rotasi internal berbasis kompetensi'
-        ]
-      },
-      {
-        id: 'wbbm-2026-06',
-        year: 2026,
-        date: '2026-02-26',
-        title: 'Verifikasi Kepatuhan Pelaporan LHKPN & LHKASN 100% Tahun 2026',
-        category: 'AREA5',
-        pic: 'Koordinator Area 5 & Pengelola LHKPN Unit',
-        regulation: 'PermenPANRB No. 90 Tahun 2021 (Penguatan Pengawasan - Penyampaian LHKPN) & Peraturan KPK No. 2 Tahun 2020',
-        description: 'Pemantauan dan verifikasi bukti tanda terima pelaporan LHKPN bagi Wajib Lapor KPK serta pelaporan harta kekayaan/SPT Tahunan seluruh pegawai agar tetap 100% tepat waktu.',
-        evidences: [
-          'Rekapitulasi kepatuhan LHKPN 100% beserta Tanda Terima KPK',
-          'Rekapitulasi pelaporan pajak/harta kekayaan seluruh ASN 2026',
-          'Nota dinas laporan kepatuhan kepada Pimpinan Unit'
-        ]
-      },
-
-      // MARET 2026
-      {
-        id: 'wbbm-2026-07',
-        year: 2026,
-        date: '2026-03-10',
-        title: 'Publikasi Maklumat Pelayanan & Reviu Standar Pelayanan (SP) 2026',
-        category: 'AREA6',
-        pic: 'Koordinator Area 6 & Pengelola Layanan Publik',
-        regulation: 'PermenPANRB No. 90 Tahun 2021 (Peningkatan Kualitas Pelayanan Publik) & UU No. 25 Tahun 2009',
-        description: 'Pembaruan dan publikasi Maklumat Pelayanan serta reviu Standar Pelayanan (SP) yang memuat persyaratan, sistem/mekanisme, jangka waktu, biaya (Rp 0 / sesuai PNBP), dan produk layanan.',
-        evidences: [
-          'SK Penetapan Standar Pelayanan (SP) Tahun 2026',
-          'Maklumat Pelayanan terpasang di ruang layanan dan laman resmi',
-          'Dokumentasi sarana prasarana ramah kelompok rentan (disabilitas/lansia)'
-        ]
-      },
-      {
-        id: 'wbbm-2026-08',
-        year: 2026,
-        date: '2026-03-18',
-        title: 'Public Campaign Pengendalian Gratifikasi & Komitmen Anti Korupsi',
-        category: 'AREA5',
-        pic: 'Unit Pengendalian Gratifikasi (UPG) & Agen Perubahan',
-        regulation: 'PermenPANRB No. 90 Tahun 2021 (Penguatan Pengawasan - Pengendalian Gratifikasi)',
-        description: 'Kampanye publik terbuka pengendalian gratifikasi dan anti pungli melalui banner layanan, media sosial resmi, dan edukasi langsung kepada pengguna layanan.',
-        evidences: [
-          'Dokumentasi Public Campaign (poster, video pendek, unggahan media sosial)',
-          'Laporan Triwulan I Unit Pengendalian Gratifikasi (UPG) 2026',
-          'Pemetaan dan mitigasi titik rawan gratifikasi di unit kerja'
-        ]
-      },
-      {
-        id: 'wbbm-2026-09',
-        year: 2026,
-        date: '2026-03-30',
-        title: 'Survei SPKP & SPAK Triwulan I Tahun 2026 (Target Skor >= 3,60)',
-        category: 'EVAL',
-        pic: 'Tim Survei Layanan / Koordinator Area 6 & Area 5',
-        regulation: 'PermenPANRB No. 90 Tahun 2021 Bab V & PermenPANRB No. 14 Tahun 2017 (Ambang Batas WBBM >= 3,60)',
-        description: 'Pelaksanaan Survei Persepsi Kualitas Pelayanan (SPKP) dan Survei Persepsi Anti Korupsi (SPAK) Triwulan I 2026 kepada pengguna layanan serta penyusunan rencana tindak lanjut perbaikan.',
-        evidences: [
-          'Laporan Hasil Survei SPKP & SPAK Triwulan I 2026 (Skor >= 3,60)',
-          'Publikasi hasil survei di ruang layanan dan portal web unit',
-          'Matriks tindak lanjut perbaikan atas unsur penilaian terendah'
-        ]
-      },
-
-      // APRIL 2026
-      {
-        id: 'wbbm-2026-10',
-        year: 2026,
-        date: '2026-04-09',
-        title: 'Monev Rencana Aksi WBBM & Capaian Kinerja Triwulan I 2026',
-        category: 'AREA4',
-        pic: 'Pimpinan Unit, Ketua Tim ZI & Koordinator Area 4',
-        regulation: 'PermenPANRB No. 90 Tahun 2021 (Manajemen Perubahan & Penguatan Akuntabilitas Kinerja)',
-        description: 'Rapat evaluasi berkala yang dipimpin langsung Kepala Unit Kerja untuk mengukur realisasi IKU Triwulan I, efisiensi anggaran, dan progres pemenuhan rencana aksi WBBM.',
-        evidences: [
-          'Laporan Capaian Kinerja Triwulan I Tahun 2026',
-          'Laporan Monev Rencana Aksi Pemeliharaan WBBM Triwulan I',
-          'Notula rapat evaluasi berkala yang dipimpin langsung oleh pimpinan'
-        ]
-      },
-      {
-        id: 'wbbm-2026-11',
-        year: 2026,
-        date: '2026-04-23',
-        title: 'Penginputan & Unggah Eviden LKE PMPZI Semester I pada Aplikasi PMPZI/e-RB',
-        category: 'EVAL',
-        pic: 'Operator PMPZI & Seluruh Koordinator 6 Area',
-        regulation: 'PermenPANRB No. 90 Tahun 2021 (Instrumen Evaluasi Zona Integritas - Komponen Pengungkit & Hasil)',
-        description: 'Kompilasi, verifikasi kualitas dokumen, dan pengunggahan bukti dukung (eviden) 6 Area Perubahan ke dalam Lembar Kerja Evaluasi (LKE) pada sistem PMPZI/e-RB.',
-        evidences: [
-          'Tangkapan layar & rekap unggahan eviden LKE PMPZI Semester I 2026',
-          'Repositori digital eviden terstruktur per indikator LKE',
-          'Berita Acara verifikasi kelengkapan dokumen oleh Ketua Tim ZI'
-        ]
-      },
-
-      // MEI 2026
-      {
-        id: 'wbbm-2026-12',
-        year: 2026,
-        date: '2026-05-13',
-        title: 'Evaluasi Implementasi Sistem Merit, SDM & Budaya Kerja Anti Korupsi',
-        category: 'AREA3',
-        pic: 'Koordinator Area 3, Area 1 & Agen Perubahan',
-        regulation: 'PermenPANRB No. 90 Tahun 2021 (Penataan Sistem Manajemen SDM & Perubahan Budaya Kerja)',
-        description: 'Evaluasi penerapan pola mutasi internal berbasis kompetensi, pengukuran kinerja individu (SKP), internalisasi nilai BerAKHLAK, serta budaya kerja berintegritas anti korupsi.',
-        evidences: [
-          'Laporan Evaluasi Penerapan Sistem Merit & Manajemen SDM Semester I',
-          'Dokumentasi kegiatan internalisasi budaya kerja BerAKHLAK & anti korupsi',
-          'Laporan progres proyek perubahan Agen Perubahan Tahun 2026'
-        ]
-      },
-      {
-        id: 'wbbm-2026-13',
-        year: 2026,
-        date: '2026-05-26',
-        title: 'Audit Keterbukaan Informasi Publik (PPID) & Optimalisasi SPBE',
-        category: 'AREA2',
-        pic: 'Tim PPID Pelaksana & Pengelola TIK/SPBE',
-        regulation: 'PermenPANRB No. 90 Tahun 2021 (Penataan Tatalaksana - SPBE & Keterbukaan Informasi Publik) & UU No. 14 Tahun 2008',
-        description: 'Pemutakhiran Daftar Informasi Publik (DIP), uji aksesibilitas kanal layanan daring, serta evaluasi integrasi sistem informasi kinerja, kepegawaian, dan pelayanan publik.',
-        evidences: [
-          'SK & Daftar Informasi Publik (DIP) Tahun 2026 yang terpublikasi',
-          'Laporan Monev Layanan Informasi Publik (PPID) Semester I',
-          'Laporan pemanfaatan dan integrasi aplikasi SPBE layanan utama'
-        ]
-      },
-
-      // JUNI 2026
-      {
-        id: 'wbbm-2026-14',
-        year: 2026,
-        date: '2026-06-11',
-        title: 'Pemantauan & Tindak Lanjut LHP BPK & APIP hingga 100% Tuntas',
-        category: 'AREA5',
-        pic: 'Koordinator Area 5 & Pengelola Tindak Lanjut Pengawasan',
-        regulation: 'PermenPANRB No. 90 Tahun 2021 (Syarat Hasil WBBM: Penyelesaian Tindak Lanjut LHP BPK & APIP 100%)',
-        description: 'Rekonsiliasi status penyelesaian seluruh rekomendasi hasil pemeriksaan BPK dan APIP/Inspektorat untuk memastikan kepatuhan administratif dan keuangan 100%.',
-        evidences: [
-          'Matriks Status Tindak Lanjut LHP BPK & APIP (100% Tuntas)',
-          'Dokumen bukti penyelesaian rekomendasi LHP',
-          'Berita Acara Rekonsiliasi dengan Inspektorat/APIP'
-        ]
-      },
-      {
-        id: 'wbbm-2026-15',
-        year: 2026,
-        date: '2026-06-22',
-        title: 'Audit Internal / Evaluasi Mandiri Keberlanjutan WBBM oleh TPI Tahap I',
-        category: 'EVAL',
-        pic: 'Tim Penilai Internal (TPI / Inspektorat) & Tim Kerja ZI',
-        regulation: 'PermenPANRB No. 90 Tahun 2021 Pasal 28-30 (Pemantauan & Evaluasi Keberlanjutan oleh TPI)',
-        description: 'Pelaksanaan reviu dokumen LKE, uji petik standar layanan, dan evaluasi kepatuhan integritas oleh Tim Penilai Internal (TPI) sebagai penjaminan mutu predikat WBBM.',
-        evidences: [
-          'Laporan Hasil Evaluasi (LHE) Mandiri / TPI Tahap I Tahun 2026',
-          'Bahan paparan pimpinan & profil capaian pemeliharaan WBBM 2026',
-          'Matriks tindak lanjut perbaikan atas catatan TPI'
-        ]
-      },
-      {
-        id: 'wbbm-2026-16',
-        year: 2026,
-        date: '2026-06-29',
-        title: 'Survei SPKP & SPAK Triwulan II Tahun 2026 (Target Skor >= 3,60)',
-        category: 'EVAL',
-        pic: 'Tim Survei Layanan & Koordinator Area 6',
-        regulation: 'PermenPANRB No. 90 Tahun 2021 Bab V & PermenPANRB No. 14 Tahun 2017',
-        description: 'Pengukuran persepsi kualitas pelayanan dan persepsi anti korupsi Triwulan II Tahun 2026 beserta analisis perbandingan tren skor terhadap Triwulan I.',
-        evidences: [
-          'Laporan Hasil Survei SPKP & SPAK Triwulan II 2026 (Skor >= 3,60)',
-          'Infografis publikasi hasil survei Semester I 2026',
-          'Laporan tindak lanjut perbaikan layanan hasil survei Triwulan II'
-        ]
-      },
-
-      // JULI 2026
-      {
-        id: 'wbbm-2026-17',
-        year: 2026,
-        date: '2026-07-15',
-        title: 'Pengendalian Gratifikasi, Benturan Kepentingan & Monitoring UPG/WBS/LAPOR!',
-        category: 'AREA5',
-        pic: 'UPG, Pengelola WBS & Admin SP4N-LAPOR!',
-        regulation: 'PermenPANRB No. 90 Tahun 2021 (Penguatan Pengawasan & Pengelolaan Pengaduan Masyarakat)',
-        description: 'Evaluasi semesteran efektivitas Unit Pengendalian Gratifikasi (UPG), penanganan benturan kepentingan, operasional Whistle Blowing System (WBS), serta penyelesaian 100% aduan SP4N-LAPOR!.',
-        evidences: [
-          'Laporan Semester I UPG, Benturan Kepentingan & WBS',
-          'Rekapitulasi tindak lanjut pengaduan SP4N-LAPOR! (100% selesai sesuai SLA)',
-          'Publikasi rekapitulasi penanganan pengaduan kepada masyarakat'
-        ]
-      },
-      {
-        id: 'wbbm-2026-18',
-        year: 2026,
-        date: '2026-07-28',
-        title: 'Evaluasi Kinerja Semester I & Pelaporan Pemeliharaan WBBM Semester I',
-        category: 'AREA4',
-        pic: 'Pimpinan Unit Kerja & Koordinator Area 4',
-        regulation: 'PermenPANRB No. 90 Tahun 2021 Bab V & Perpres No. 29 Tahun 2014 tentang SAKIP',
-        description: 'Penyusunan laporan evaluasi capaian kinerja Semester I dan penyampaian laporan pemeliharaan keberlanjutan predikat WBBM Semester I 2026 kepada TPI.',
-        evidences: [
-          'Laporan Evaluasi Kinerja Semester I Tahun 2026',
-          'Laporan Pemeliharaan Predikat WBBM Semester I 2026',
-          'Bukti penyampaian laporan kepada TPI / pimpinan instansi'
-        ]
-      },
-
-      // AGUSTUS 2026
-      {
-        id: 'wbbm-2026-19',
-        year: 2026,
-        date: '2026-08-19',
-        title: 'Reviu & Pengembangan Inovasi Pelayanan Publik Berkelanjutan serta Replikasi',
-        category: 'AREA6',
-        pic: 'Koordinator Area 6, Agen Perubahan & Humas',
-        regulation: 'PermenPANRB No. 90 Tahun 2021 (Kriteria WBBM: Inovasi Berkelanjutan & Percontohan / Replikasi)',
-        description: 'Evaluasi dampak inovasi unggulan WBBM terhadap efisiensi layanan masyarakat, penyempurnaan fitur inovasi digital, serta fasilitasi replikasi/studi tiru oleh unit kerja lain.',
-        evidences: [
-          'Laporan Evaluasi Dampak & Pengembangan Inovasi Layanan 2026',
-          'Dokumentasi kegiatan benchmarking / replikasi inovasi oleh unit eksternal',
-          'Bukti publikasi inovasi layanan di portal instansi/media massa'
-        ]
-      },
-
-      // SEPTEMBER 2026
-      {
-        id: 'wbbm-2026-20',
-        year: 2026,
-        date: '2026-09-16',
-        title: 'Evaluasi Keberlanjutan Predikat WBBM oleh TPN KemenPANRB / Desk Evaluation',
-        category: 'EVAL',
-        pic: 'Pimpinan Unit, Tim Penilai Nasional (TPN), TPI & Tim ZI',
-        regulation: 'PermenPANRB No. 90 Tahun 2021 Bab V Pasal 30 (Evaluasi Keberlanjutan oleh TPN KemenPANRB)',
-        description: 'Pelaksanaan Desk Evaluation dan pemantauan berkelanjutan predikat WBBM oleh Tim Penilai Nasional (TPN) KemenPANRB meliputi verifikasi LKE, hasil survei, dan integritas unit.',
-        evidences: [
-          'Dokumen bahan paparan & video profil keberlanjutan WBBM 2026',
-          'Berita Acara / catatan hasil Desk Evaluation TPN KemenPANRB',
-          'Bukti pemenuhan data dukung tambahan yang diminta TPN'
-        ]
-      },
-      {
-        id: 'wbbm-2026-21',
-        year: 2026,
-        date: '2026-09-29',
-        title: 'Survei SPKP & SPAK Triwulan III Tahun 2026 (Target Skor >= 3,60)',
-        category: 'EVAL',
-        pic: 'Tim Survei Layanan & Koordinator Area 6',
-        regulation: 'PermenPANRB No. 90 Tahun 2021 Bab V & PermenPANRB No. 14 Tahun 2017',
-        description: 'Pelaksanaan Survei Persepsi Kualitas Pelayanan (SPKP) dan Survei Persepsi Anti Korupsi (SPAK) Triwulan III 2026 guna menjaga konsistensi kepuasan pengguna layanan.',
-        evidences: [
-          'Laporan Hasil Survei SPKP & SPAK Triwulan III 2026 (Skor >= 3,60)',
-          'Publikasi hasil survei Triwulan III pada kanal informasi resmi',
-          'Rencana aksi perbaikan cepat atas masukan responden'
-        ]
-      },
-
-      // OKTOBER 2026
-      {
-        id: 'wbbm-2026-22',
-        year: 2026,
-        date: '2026-10-15',
-        title: 'Tindak Lanjut Rekomendasi TPI & TPN serta Verifikasi Lapangan / Mystery Shopping',
-        category: 'EVAL',
-        pic: 'Seluruh Koordinator 6 Area & Pengawas Internal Layanan',
-        regulation: 'PermenPANRB No. 90 Tahun 2021 Bab V (Tindak Lanjut Hasil Evaluasi Keberlanjutan)',
-        description: 'Penyelesaian seluruh catatan rekomendasi hasil evaluasi TPI dan TPN disertai uji petik lapangan (mystery shopping) pada front office untuk memastikan standar layanan prima berjalan konsisten.',
-        evidences: [
-          'Matriks & bukti dukung tindak lanjut rekomendasi TPI dan TPN 2026',
-          'Laporan hasil observasi lapangan / mystery shopping petugas layanan',
-          'Dokumentasi pembenahan sarana prasarana dan budaya pelayanan'
-        ]
-      },
-      {
-        id: 'wbbm-2026-23',
-        year: 2026,
-        date: '2026-10-27',
-        title: 'Evaluasi Kinerja Triwulan III & Penegakan Disiplin Pegawai 2026',
-        category: 'AREA3',
-        pic: 'Koordinator Area 3 & Area 4',
-        regulation: 'PermenPANRB No. 90 Tahun 2021 (Manajemen SDM & Akuntabilitas Kinerja) & PP No. 94 Tahun 2021',
-        description: 'Evaluasi capaian kinerja Triwulan III, penilaian SKP berkala pegawai, pemberian apresiasi pegawai berintegritas, serta monitoring penegakan disiplin kerja.',
-        evidences: [
-          'Laporan Capaian Kinerja Triwulan III Tahun 2026',
-          'Rekapitulasi monitoring disiplin pegawai & pemberian reward 2026',
-          'Rencana percepatan target kinerja Triwulan IV'
-        ]
-      },
-
-      // NOVEMBER 2026
-      {
-        id: 'wbbm-2026-24',
-        year: 2026,
-        date: '2026-11-12',
-        title: 'Finalisasi Unggah Eviden LKE PMPZI Tahunan & Penyusunan Draf SAKIP/LKjIP',
-        category: 'AREA4',
-        pic: 'Operator PMPZI, Tim SAKIP & Koordinator 6 Area',
-        regulation: 'PermenPANRB No. 90 Tahun 2021 (Instrumen LKE PMPZI & Penguatan Akuntabilitas Kinerja)',
-        description: 'Penguncian dan verifikasi akhir seluruh eviden tahunan pada aplikasi PMPZI/e-RB serta kompilasi data capaian kinerja untuk penyusunan Laporan Kinerja Instansi Pemerintah (LKjIP) 2026.',
-        evidences: [
-          'Dokumen LKE PMPZI Tahunan 2026 terisi dan terverifikasi 100%',
-          'Draf Laporan Kinerja (LKjIP) Tahun 2026 berbasis outcome',
-          'Laporan evaluasi pemanfaatan anggaran berbasis kinerja'
-        ]
-      },
-      {
-        id: 'wbbm-2026-25',
-        year: 2026,
-        date: '2026-11-26',
-        title: 'Forum Konsultasi Publik (FKP) & Survei SPKP/SPAK Triwulan IV 2026',
-        category: 'AREA6',
-        pic: 'Koordinator Area 6, Tim Survei & Pemangku Kepentingan',
-        regulation: 'PermenPANRB No. 90 Tahun 2021 & PermenPANRB No. 16 Tahun 2017 tentang Pedoman FKP',
-        description: 'Penyelenggaraan Forum Konsultasi Publik (FKP) bersama pengguna layanan, akademisi, dan tokoh masyarakat sekaligus pengukuran SPKP & SPAK Triwulan IV 2026 (skor >= 3,60).',
-        evidences: [
-          'Berita Acara & Dokumentasi Forum Konsultasi Publik (FKP) 2026',
-          'Laporan Survei SPKP & SPAK Triwulan IV serta Rekap Tahunan 2026',
-          'Publikasi indeks kepuasan dan komitmen perbaikan layanan 2027'
-        ]
-      },
-
-      // DESEMBER 2026
-      {
-        id: 'wbbm-2026-26',
-        year: 2026,
-        date: '2026-12-10',
-        title: 'Evaluasi Akhir Tahun SPIP, Gratifikasi, WBS & Survei Budaya Kerja 2026',
-        category: 'AREA5',
-        pic: 'Koordinator Area 5, Area 1, UPG & Satgas SPIP',
-        regulation: 'PermenPANRB No. 90 Tahun 2021 (Penguatan Pengawasan & Manajemen Perubahan)',
-        description: 'Penyusunan laporan tahunan pengendalian gratifikasi, efektivitas SPIP, penanganan benturan kepentingan, serta survei internal budaya kerja integritas pegawai akhir tahun 2026.',
-        evidences: [
-          'Laporan Tahunan Pengendalian Gratifikasi (UPG) & WBS 2026',
-          'Laporan Evaluasi Efektivitas SPIP & Penanganan Risiko 2026',
-          'Laporan Hasil Survei Budaya Kerja Integritas Pegawai 2026'
-        ]
-      },
-      {
-        id: 'wbbm-2026-27',
-        year: 2026,
-        date: '2026-12-21',
-        title: 'Rapat Tinjauan Manajemen & Penyusunan Rencana Kerja Pemeliharaan WBBM 2027',
-        category: 'EVAL',
-        pic: 'Pimpinan Unit Kerja, Ketua Tim ZI & Seluruh Koordinator Area',
-        regulation: 'PermenPANRB No. 90 Tahun 2021 Bab V (Keberlanjutan Predikat WBBM & Perencanaan Tahunan)',
-        description: 'Rapat Tinjauan Manajemen akhir tahun untuk mengevaluasi seluruh capaian WBBM 2026, menetapkan Laporan Tahunan Pemeliharaan WBBM 2026, dan menyusun transisi Rencana Kerja 2027.',
-        evidences: [
-          'Laporan Tahunan Pemeliharaan Predikat WBBM Tahun 2026',
-          'Notula Rapat Tinjauan Manajemen akhir tahun bertandatangan pimpinan',
-          'Dokumen Rancangan Rencana Aksi Pemeliharaan WBBM Tahun 2027'
-        ]
-      },
-
-      // =====================================================================
-      // TAHUN 2027 (1 JAN 2027 = JUMAT | 31 DES 2027 = JUMAT | 365 HARI)
-      // =====================================================================
-      // JANUARI 2027
-      {
-        id: 'wbbm-2027-01',
-        year: 2027,
-        date: '2027-01-11',
-        title: 'Penetapan Tim Kerja Pemeliharaan ZI/WBBM & Pakta Integritas 2027',
-        category: 'AREA1',
-        pic: 'Ketua Tim ZI & Sekretaris Unit Kerja',
-        regulation: 'PermenPANRB No. 90 Tahun 2021 Lampiran I (Komponen Pengungkit: Manajemen Perubahan - Penyusunan Tim Kerja)',
-        description: 'Pembentukan dan pembaruan SK Tim Kerja Pembangunan/Pemeliharaan Zona Integritas Tahun 2027 serta penandatanganan Pakta Integritas dan Komitmen Bersama seluruh pimpinan dan pegawai.',
-        evidences: [
-          'SK Tim Kerja Pemeliharaan ZI/WBBM Tahun 2027',
-          'Dokumen Pakta Integritas & Komitmen Bersama bertandatangan seluruh pegawai',
-          'Notula, daftar hadir, dan dokumentasi pencanangan komitmen tahunan'
-        ]
-      },
-      {
-        id: 'wbbm-2027-02',
-        year: 2027,
-        date: '2027-01-20',
-        title: 'Penetapan Perjanjian Kinerja (PK), IKU & Cascading Kinerja 2027',
-        category: 'AREA4',
-        pic: 'Pimpinan Unit Kerja & Tim Perencanaan/Akuntabilitas',
-        regulation: 'PermenPANRB No. 90 Tahun 2021 (Penguatan Akuntabilitas Kinerja) & Perpres No. 29 Tahun 2014 tentang SAKIP',
-        description: 'Penyusunan dan penandatanganan Perjanjian Kinerja (PK) Tahun 2027 yang melibatkan pimpinan secara langsung, selaras dengan Renstra dan Pohon Kinerja hingga tingkat individu.',
-        evidences: [
-          'Dokumen Perjanjian Kinerja (PK) Tahun 2027',
-          'Matriks Cascading Kinerja / Penyelarasan IKU hingga pelaksana',
-          'Dokumentasi keterlibatan langsung pimpinan dalam penyusunan PK'
-        ]
-      },
-      {
-        id: 'wbbm-2027-03',
-        year: 2027,
-        date: '2027-01-27',
-        title: 'Penyusunan Rencana Aksi Pemeliharaan WBBM & Register Risiko SPIP 2027',
-        category: 'AREA1',
-        pic: 'Koordinator 6 Area Perubahan & Agen Perubahan',
-        regulation: 'PermenPANRB No. 90 Tahun 2021 Bab V & PP No. 60 Tahun 2008 tentang SPIP',
-        description: 'Penyusunan matriks rencana aksi tahunan pemeliharaan WBBM Tahun 2027 yang memuat target, jadwal, penanggung jawab, inovasi keberlanjutan, serta pembaruan Risk Register SPIP.',
-        evidences: [
-          'Dokumen Rencana Aksi Pemeliharaan WBBM 2027 yang disahkan pimpinan',
-          'Dokumen Risk Register & Rencana Tindak Pengendalian (RTP) 2027',
-          'Rencana Kerja Agen Perubahan Tahun 2027'
-        ]
-      },
-
-      // FEBRUARI 2027
-      {
-        id: 'wbbm-2027-04',
-        year: 2027,
-        date: '2027-02-10',
-        title: 'Reviu Peta Proses Bisnis & Pemutakhiran SOP Layanan Unggulan 2027',
-        category: 'AREA2',
-        pic: 'Koordinator Area 2 (Penataan Tatalaksana)',
-        regulation: 'PermenPANRB No. 90 Tahun 2021 (Penataan Tatalaksana - SOP Kegiatan Utama) & PermenPANRB No. 19 Tahun 2018',
-        description: 'Evaluasi kesesuaian SOP dengan Peta Proses Bisnis terkini serta pemutakhiran SOP inovasi layanan digital untuk memastikan efisiensi waktu dan kepastian prosedur bagi masyarakat.',
-        evidences: [
-          'Laporan Reviu Peta Proses Bisnis & SOP Tahun 2027',
-          'Dokumen SOP terbaru yang telah disahkan dan disosialisasikan',
-          'Bukti penerapan SOP digital di loket/aplikasi layanan'
-        ]
-      },
-      {
-        id: 'wbbm-2027-05',
-        year: 2027,
-        date: '2027-02-18',
-        title: 'Pemetaan Kebutuhan Pegawai (ABK) & Rencana Pengembangan Kompetensi',
-        category: 'AREA3',
-        pic: 'Koordinator Area 3 (Kepegawaian / SDM)',
-        regulation: 'PermenPANRB No. 90 Tahun 2021 (Penataan Sistem Manajemen SDM - Perencanaan & Pengembangan Pegawai)',
-        description: 'Analisis Jabatan (Anjab) dan Analisis Beban Kerja (ABK) sebagai dasar penempatan pegawai serta penyusunan rencana diklat/bimtek peningkatan kompetensi pelayanan prima dan integritas.',
-        evidences: [
-          'Dokumen Peta Jabatan & Hasil Perhitungan ABK 2027',
-          'Rencana Pengembangan Kompetensi Pegawai (HCDP)',
-          'Laporan evaluasi mutasi/rotasi internal berbasis kompetensi'
-        ]
-      },
-      {
-        id: 'wbbm-2027-06',
-        year: 2027,
-        date: '2027-02-25',
-        title: 'Verifikasi Kepatuhan Pelaporan LHKPN & LHKASN 100% Tahun 2027',
-        category: 'AREA5',
-        pic: 'Koordinator Area 5 & Unit Pengelola LHKPN',
-        regulation: 'PermenPANRB No. 90 Tahun 2021 (Penguatan Pengawasan - Penyampaian LHKPN) & Peraturan KPK No. 2 Tahun 2020',
-        description: 'Monitoring dan verifikasi bukti tanda terima pelaporan LHKPN (Wajib Lapor KPK) serta SPT Tahunan/LHKASN seluruh pegawai guna mempertahankan capaian kepatuhan 100%.',
-        evidences: [
-          'Rekapitulasi kepatuhan LHKPN 100% beserta Tanda Terima KPK',
-          'Rekapitulasi kepatuhan pelaporan pajak/harta kekayaan seluruh ASN',
-          'Laporan monitoring kepatuhan kepada Pimpinan Unit'
-        ]
-      },
-
-      // MARET 2027
-      {
-        id: 'wbbm-2027-07',
-        year: 2027,
-        date: '2027-03-09',
-        title: 'Public Campaign Pengendalian Gratifikasi & Tolak Pungli/Korupsi',
-        category: 'AREA5',
-        pic: 'Unit Pengendalian Gratifikasi (UPG) & Agen Perubahan',
-        regulation: 'PermenPANRB No. 90 Tahun 2021 (Penguatan Pengawasan - Pengendalian Gratifikasi)',
-        description: 'Kampanye publik terbuka melalui media sosial, banner area layanan, dan sosialisasi langsung kepada pengguna layanan mengenai komitmen nol gratifikasi, nol pungli, dan kanal pengaduan.',
-        evidences: [
-          'Dokumentasi Public Campaign (foto, tautan media sosial, video layanan)',
-          'Laporan Triwulan I Unit Pengendalian Gratifikasi (UPG)',
-          'Register pemantauan titik rawan gratifikasi'
-        ]
-      },
-      {
-        id: 'wbbm-2027-08',
-        year: 2027,
-        date: '2027-03-18',
-        title: 'Publikasi Maklumat Pelayanan, Reviu Standar Pelayanan & Sarana Rentan',
-        category: 'AREA6',
-        pic: 'Koordinator Area 6 & Pengelola Layanan Publik',
-        regulation: 'PermenPANRB No. 90 Tahun 2021 (Peningkatan Kualitas Pelayanan Publik) & UU No. 25 Tahun 2009',
-        description: 'Pembaruan Maklumat Pelayanan, reviu Standar Pelayanan (SP), serta audit sarana prasarana ramah kelompok rentan (disabilitas, lansia, ibu menyusui) di seluruh area layanan.',
-        evidences: [
-          'SK Penetapan Standar Pelayanan (SP) Tahun 2027',
-          'Maklumat Pelayanan terpublikasi di ruang layanan & website',
-          'Checklist & foto audit sarana prasarana ramah kelompok rentan'
-        ]
-      },
-      {
-        id: 'wbbm-2027-09',
-        year: 2027,
-        date: '2027-03-29',
-        title: 'Survei SPKP & SPAK Triwulan I Tahun 2027 (Target Skor >= 3,60)',
-        category: 'EVAL',
-        pic: 'Tim Survei Independen / Koordinator Area 6 & Area 5',
-        regulation: 'PermenPANRB No. 90 Tahun 2021 Bab V & PermenPANRB No. 14 Tahun 2017 (Ambang Batas WBBM >= 3,60)',
-        description: 'Pelaksanaan Survei Persepsi Kualitas Pelayanan (SPKP) dan Survei Persepsi Anti Korupsi (SPAK) Triwulan I kepada responden pengguna layanan serta penyusunan rencana tindak lanjut hasil survei.',
-        evidences: [
-          'Laporan Hasil Survei SPKP & SPAK Triwulan I 2027 (Skor >= 3,60)',
-          'Publikasi hasil survei di papan informasi & kanal digital resmi',
-          'Matriks Rencana Tindak Lanjut perbaikan atas unsur survei terendah'
-        ]
-      },
-
-      // APRIL 2027
-      {
-        id: 'wbbm-2027-10',
-        year: 2027,
-        date: '2027-04-08',
-        title: 'Monev Rencana Aksi WBBM & Laporan Kinerja Triwulan I 2027',
-        category: 'AREA4',
-        pic: 'Pimpinan Unit, Ketua Tim ZI & Koordinator Area 4',
-        regulation: 'PermenPANRB No. 90 Tahun 2021 (Manajemen Perubahan & Penguatan Akuntabilitas Kinerja)',
-        description: 'Rapat evaluasi berkala yang dipimpin langsung oleh Kepala Unit Kerja untuk mengukur capaian kinerja Triwulan I, serapan anggaran berbasis kinerja, serta progres rencana aksi WBBM.',
-        evidences: [
-          'Laporan Capaian Kinerja Triwulan I 2027',
-          'Laporan Monev Rencana Aksi Pemeliharaan WBBM Triwulan I',
-          'Notula rapat evaluasi berkala yang dipimpin langsung pimpinan'
-        ]
-      },
-      {
-        id: 'wbbm-2027-11',
-        year: 2027,
-        date: '2027-04-21',
-        title: 'Penginputan & Unggah Eviden LKE PMPZI Semester I pada Aplikasi PMPZI/e-RB',
-        category: 'EVAL',
-        pic: 'Operator PMPZI & Seluruh Koordinator 6 Area',
-        regulation: 'PermenPANRB No. 90 Tahun 2021 (Instrumen Evaluasi Zona Integritas - Komponen Pengungkit & Hasil)',
-        description: 'Pengisian dan pengunggahan bukti dukung (eviden) 6 Area Perubahan ke dalam Lembar Kerja Evaluasi (LKE) pada sistem PMPZI/e-RB untuk memastikan kelengkapan eviden Semester I.',
-        evidences: [
-          'Tangkapan layar & rekap unggahan eviden LKE PMPZI Semester I 2027',
-          'Repositori digital eviden terstruktur per indikator LKE',
-          'Berita Acara Reviu Mandiri Tim Kerja ZI'
-        ]
-      },
-
-      // MEI 2027
-      {
-        id: 'wbbm-2027-12',
-        year: 2027,
-        date: '2027-05-12',
-        title: 'Audit Internal Keterbukaan Informasi Publik (PPID) & SPBE',
-        category: 'AREA2',
-        pic: 'Tim PPID Pelaksana & Pranata Komputer / TIK',
-        regulation: 'PermenPANRB No. 90 Tahun 2021 (Penataan Tatalaksana - SPBE & Keterbukaan Informasi Publik) & UU No. 14 Tahun 2008',
-        description: 'Evaluasi pemutakhiran Daftar Informasi Publik (DIP), kecepatan respon permohonan informasi, serta integrasi sistem informasi manajemen kinerja, SDM, dan pelayanan publik.',
-        evidences: [
-          'SK & Daftar Informasi Publik (DIP) Tahun 2027 yang terunggah di website',
-          'Laporan Monitoring & Evaluasi Layanan Informasi Publik (PPID)',
-          'Laporan pemanfaatan dan integrasi aplikasi SPBE layanan utama'
-        ]
-      },
-      {
-        id: 'wbbm-2027-13',
-        year: 2027,
-        date: '2027-05-25',
-        title: 'Evaluasi Implementasi Sistem Merit, SDM & Budaya Kerja Anti Korupsi',
-        category: 'AREA3',
-        pic: 'Koordinator Area 3, Area 1 & Agen Perubahan',
-        regulation: 'PermenPANRB No. 90 Tahun 2021 (Penataan Sistem Manajemen SDM & Perubahan Budaya Kerja)',
-        description: 'Penilaian capaian SKP semesteran pegawai, evaluasi pola mutasi internal berbasis kompetensi, serta internalisasi budaya kerja BerAKHLAK dan integritas anti korupsi.',
-        evidences: [
-          'Laporan Evaluasi Penerapan Sistem Merit & SKP Semester I 2027',
-          'SK Pemberian Reward / Penghargaan Pegawai Berintegritas & Teladan',
-          'Dokumentasi internalisasi budaya kerja BerAKHLAK & proyek Agen Perubahan'
-        ]
-      },
-
-      // JUNI 2027
-      {
-        id: 'wbbm-2027-14',
-        year: 2027,
-        date: '2027-06-10',
-        title: 'Pemantauan & Tindak Lanjut LHP BPK & APIP hingga 100% Tuntas',
-        category: 'AREA5',
-        pic: 'Koordinator Area 5 & Pengelola Tindak Lanjut Pengawasan',
-        regulation: 'PermenPANRB No. 90 Tahun 2021 (Syarat Hasil WBBM: Tindak Lanjut Hasil Pemeriksaan Internal & Eksternal)',
-        description: 'Rekonsiliasi status penyelesaian seluruh rekomendasi Laporan Hasil Pemeriksaan (LHP) BPK maupun APIP/Inspektorat untuk memastikan kepatuhan 100% tanpa temuan berulang.',
-        evidences: [
-          'Matriks Status Tindak Lanjut LHP BPK & APIP (100% Sesuai Rekomendasi)',
-          'Dokumen bukti setor/administrasi penyelesaian rekomendasi LHP',
-          'Berita Acara Rekonsiliasi dengan Inspektorat/APIP'
-        ]
-      },
-      {
-        id: 'wbbm-2027-15',
-        year: 2027,
-        date: '2027-06-21',
-        title: 'Audit Internal / Evaluasi Mandiri Keberlanjutan WBBM oleh TPI Tahap I',
-        category: 'EVAL',
-        pic: 'Tim Penilai Internal (TPI / Inspektorat) & Tim Kerja ZI',
-        regulation: 'PermenPANRB No. 90 Tahun 2021 Pasal 28-30 (Evaluasi Keberlanjutan Predikat WBK/WBBM oleh TPI)',
-        description: 'Pelaksanaan reviu dokumen LKE, observasi lapangan standar layanan, dan wawancara uji petik oleh Tim Penilai Internal (TPI) guna memastikan konsistensi predikat WBBM.',
-        evidences: [
-          'Laporan Hasil Evaluasi (LHE) Keberlanjutan WBBM dari TPI Tahap I',
-          'Bahan paparan pimpinan & video profil pemeliharaan WBBM 2027',
-          'Rencana tindak lanjut atas catatan/rekomendasi TPI'
-        ]
-      },
-      {
-        id: 'wbbm-2027-16',
-        year: 2027,
-        date: '2027-06-28',
-        title: 'Survei SPKP & SPAK Triwulan II Tahun 2027 (Target Skor >= 3,60)',
-        category: 'EVAL',
-        pic: 'Tim Survei & Koordinator Area 6',
-        regulation: 'PermenPANRB No. 90 Tahun 2021 Bab V (Keberlanjutan Inovasi & Indeks Persepsi WBBM)',
-        description: 'Pengukuran SPKP & SPAK Triwulan II Tahun 2027 kepada pengguna layanan untuk memastikan indeks persepsi layanan dan anti korupsi tetap di atas ambang batas WBBM (>= 3,60).',
-        evidences: [
-          'Laporan Survei SPKP & SPAK Triwulan II 2027 (Skor >= 3,60)',
-          'Publikasi hasil survei Triwulan II di ruang layanan & kanal digital',
-          'Bukti tindak lanjut perbaikan layanan hasil survei Triwulan I & II'
-        ]
-      },
-
-      // JULI 2027
-      {
-        id: 'wbbm-2027-17',
-        year: 2027,
-        date: '2027-07-14',
-        title: 'Pengendalian Gratifikasi, Benturan Kepentingan & Monitoring UPG/WBS/LAPOR!',
-        category: 'AREA5',
-        pic: 'UPG, Pengelola WBS & Admin SP4N-LAPOR!',
-        regulation: 'PermenPANRB No. 90 Tahun 2021 (Penguatan Pengawasan & Pengelolaan Pengaduan)',
-        description: 'Rekonsiliasi penyelesaian seluruh pengaduan masyarakat melalui SP4N-LAPOR!, WBS, dan evaluasi semesteran Unit Pengendalian Gratifikasi (UPG) serta benturan kepentingan.',
-        evidences: [
-          'Laporan Semester I UPG, Benturan Kepentingan & WBS 2027',
-          'Laporan rekapitulasi & tindak lanjut SP4N-LAPOR! Semester I (100% tuntas)',
-          'Publikasi rekapitulasi tindak lanjut pengaduan kepada publik'
-        ]
-      },
-      {
-        id: 'wbbm-2027-18',
-        year: 2027,
-        date: '2027-07-26',
-        title: 'Evaluasi Kinerja Semester I & Pelaporan Pemeliharaan WBBM Semester I',
-        category: 'AREA4',
-        pic: 'Pimpinan Unit Kerja & Ketua Tim ZI',
-        regulation: 'PermenPANRB No. 90 Tahun 2021 Bab V (Pemantauan & Pelaporan Keberlanjutan ke TPI)',
-        description: 'Penyampaian Laporan Pemeliharaan Predikat WBBM Semester I Tahun 2027 kepada Tim Penilai Internal (TPI / Inspektorat) disertai evaluasi capaian IKU Semester I.',
-        evidences: [
-          'Laporan Pemeliharaan Predikat WBBM Semester I Tahun 2027',
-          'Surat pengantar penyampaian laporan ke Tim Penilai Internal (TPI)',
-          'Laporan Evaluasi Capaian Kinerja Semester I'
-        ]
-      },
-
-      // AGUSTUS 2027
-      {
-        id: 'wbbm-2027-19',
-        year: 2027,
-        date: '2027-08-18',
-        title: 'Reviu & Pengembangan Inovasi Pelayanan Publik Berkelanjutan serta Replikasi',
-        category: 'AREA6',
-        pic: 'Koordinator Area 6, Agen Perubahan & Humas',
-        regulation: 'PermenPANRB No. 90 Tahun 2021 (Kriteria WBBM: Menjadi Percontohan / Role Model & Replikasi Inovasi)',
-        description: 'Evaluasi dampak inovasi unggulan WBBM, pengembangan fitur layanan digital adaptif, serta fasilitasi studi tiru/replikasi inovasi bagi instansi atau unit kerja lain.',
-        evidences: [
-          'Laporan Evaluasi Dampak & Keberlanjutan Inovasi WBBM 2027',
-          'Dokumentasi kegiatan studi tiru / replikasi inovasi oleh unit lain',
-          'Publikasi dampak inovasi layanan WBBM di media massa/portal'
-        ]
-      },
-
-      // SEPTEMBER 2027
-      {
-        id: 'wbbm-2027-20',
-        year: 2027,
-        date: '2027-09-15',
-        title: 'Evaluasi Keberlanjutan Predikat WBBM oleh TPN KemenPANRB / Desk Evaluation',
-        category: 'EVAL',
-        pic: 'Pimpinan Unit, Tim Penilai Nasional (TPN), TPI & Tim ZI',
-        regulation: 'PermenPANRB No. 90 Tahun 2021 Bab V Pasal 30 (Evaluasi Keberlanjutan oleh TPN KemenPANRB)',
-        description: 'Pelaksanaan Desk Evaluation dan evaluasi keberlanjutan predikat WBBM oleh Tim Penilai Nasional (TPN) KemenPANRB mencakup verifikasi LKE, capaian survei, dan integritas.',
-        evidences: [
-          'Dokumen bahan paparan & video profil keberlanjutan WBBM 2027',
-          'Berita Acara / catatan hasil Desk Evaluation TPN KemenPANRB',
-          'Bukti pemenuhan data dukung tambahan untuk TPN'
-        ]
-      },
-      {
-        id: 'wbbm-2027-21',
-        year: 2027,
-        date: '2027-09-28',
-        title: 'Survei SPKP & SPAK Triwulan III Tahun 2027 (Target Skor >= 3,60)',
-        category: 'EVAL',
-        pic: 'Tim Survei & Pengawas Internal Layanan',
-        regulation: 'PermenPANRB No. 90 Tahun 2021 Bab V (Pemantauan Kualitas Layanan & Persepsi Anti Korupsi)',
-        description: 'Pelaksanaan survei SPKP & SPAK Triwulan III 2027 guna memastikan kualitas pelayanan prima dan persepsi anti korupsi tetap terjaga di atas standar WBBM.',
-        evidences: [
-          'Laporan Survei SPKP & SPAK Triwulan III 2027 (Skor >= 3,60)',
-          'Publikasi hasil survei Triwulan III di ruang layanan & website',
-          'Tindak lanjut perbaikan kecepatan & keramahan layanan'
-        ]
-      },
-
-      // OKTOBER 2027
-      {
-        id: 'wbbm-2027-22',
-        year: 2027,
-        date: '2027-10-14',
-        title: 'Tindak Lanjut Rekomendasi TPI & TPN serta Verifikasi Lapangan / Mystery Shopping',
-        category: 'EVAL',
-        pic: 'Seluruh Koordinator 6 Area & Pengawas Internal Layanan',
-        regulation: 'PermenPANRB No. 90 Tahun 2021 Bab V (Tindak Lanjut Hasil Evaluasi Keberlanjutan)',
-        description: 'Penyelesaian seluruh catatan rekomendasi hasil evaluasi TPI dan TPN disertai verifikasi lapangan/mystery shopping pada front office dan kanal layanan daring.',
-        evidences: [
-          'Matriks & bukti dukung tindak lanjut rekomendasi TPI dan TPN 2027',
-          'Laporan hasil observasi / mystery shopping petugas layanan',
-          'Dokumentasi peningkatan standar layanan hasil evaluasi'
-        ]
-      },
-      {
-        id: 'wbbm-2027-23',
-        year: 2027,
-        date: '2027-10-27',
-        title: 'Evaluasi Kinerja Triwulan III & Penegakan Disiplin Pegawai 2027',
-        category: 'AREA3',
-        pic: 'Koordinator Area 3 & Area 4',
-        regulation: 'PermenPANRB No. 90 Tahun 2021 (Manajemen SDM & Akuntabilitas Kinerja) & PP No. 94 Tahun 2021',
-        description: 'Evaluasi capaian kinerja hingga Triwulan III 2027, pengendalian deviasi target tahunan, serta monitoring penegakan aturan disiplin dan kode etik pegawai.',
-        evidences: [
-          'Laporan Capaian Kinerja Triwulan III 2027',
-          'Rekapitulasi monitoring disiplin pegawai & pemberian apresiasi 2027',
-          'Rencana percepatan pencapaian target kinerja Triwulan IV'
-        ]
-      },
-
-      // NOVEMBER 2027
-      {
-        id: 'wbbm-2027-24',
-        year: 2027,
-        date: '2027-11-11',
-        title: 'Finalisasi Unggah Eviden LKE PMPZI Tahunan & Penyusunan Draf SAKIP/LKjIP',
-        category: 'AREA4',
-        pic: 'Operator PMPZI, Tim SAKIP & Koordinator 6 Area',
-        regulation: 'PermenPANRB No. 90 Tahun 2021 (Instrumen LKE PMPZI & Penguatan Akuntabilitas Kinerja)',
-        description: 'Verifikasi final seluruh eviden tahunan pada aplikasi PMPZI/e-RB serta kompilasi data capaian kinerja untuk penyusunan Laporan Kinerja Instansi Pemerintah (LKjIP) 2027.',
-        evidences: [
-          'Dokumen LKE PMPZI Tahunan 2027 terisi dan terverifikasi 100%',
-          'Draf Laporan Kinerja (LKjIP) Tahun 2027 berbasis outcome',
-          'Laporan evaluasi efisiensi & efektivitas anggaran 2027'
-        ]
-      },
-      {
-        id: 'wbbm-2027-25',
-        year: 2027,
-        date: '2027-11-25',
-        title: 'Forum Konsultasi Publik (FKP) & Survei SPKP/SPAK Triwulan IV 2027',
-        category: 'AREA6',
-        pic: 'Koordinator Area 6, Tim Survei & Pemangku Kepentingan',
-        regulation: 'PermenPANRB No. 90 Tahun 2021 & PermenPANRB No. 16 Tahun 2017 tentang Pedoman FKP',
-        description: 'Penyelenggaraan Forum Konsultasi Publik (FKP) bersama perwakilan masyarakat pengguna layanan sekaligus pengukuran SPKP & SPAK Triwulan IV 2027 (skor >= 3,60).',
-        evidences: [
-          'Berita Acara & Dokumentasi Forum Konsultasi Publik (FKP) 2027',
-          'Laporan Survei SPKP & SPAK Triwulan IV & Rekap Tahunan 2027',
-          'Infografis capaian IKM/SPKP & SPAK Tahun 2027'
-        ]
-      },
-
-      // DESEMBER 2027
-      {
-        id: 'wbbm-2027-26',
-        year: 2027,
-        date: '2027-12-09',
-        title: 'Evaluasi Akhir Tahun SPIP, Gratifikasi, WBS & Survei Budaya Kerja 2027',
-        category: 'AREA5',
-        pic: 'Koordinator Area 5, Area 1, UPG & Satgas SPIP',
-        regulation: 'PermenPANRB No. 90 Tahun 2021 (Komponen Pengungkit: Penguatan Pengawasan & Manajemen Perubahan)',
-        description: 'Penyusunan laporan tahunan efektivitas pengendalian internal (SPIP), pelaporan UPG ke KPK/Inspektorat, serta survei budaya kerja integritas pegawai akhir tahun 2027.',
-        evidences: [
-          'Laporan Tahunan Pengendalian Gratifikasi (UPG) & WBS 2027',
-          'Laporan Evaluasi Efektivitas SPIP & Penanganan Risiko 2027',
-          'Laporan Hasil Survei Budaya Kerja & Integritas Pegawai 2027'
-        ]
-      },
-      {
-        id: 'wbbm-2027-27',
-        year: 2027,
-        date: '2027-12-20',
-        title: 'Rapat Tinjauan Manajemen & Penyusunan Rencana Kerja Pemeliharaan WBBM 2028',
-        category: 'EVAL',
-        pic: 'Pimpinan Unit Kerja, Ketua Tim ZI & Seluruh Koordinator Area',
-        regulation: 'PermenPANRB No. 90 Tahun 2021 Bab V (Pelaporan Keberlanjutan Predikat WBBM kepada KemenPANRB)',
-        description: 'Rapat Tinjauan Manajemen akhir tahun untuk finalisasi Laporan Tahunan Pemeliharaan Predikat WBBM Tahun 2027, pengarsipan LKE PMPZI final, serta transisi Rencana Kerja 2028.',
-        evidences: [
-          'Dokumen Laporan Tahunan Pemeliharaan Predikat WBBM 2027',
-          'Notula Rapat Tinjauan Manajemen akhir tahun bertandatangan pimpinan',
-          'Rancangan Rencana Aksi Pemeliharaan WBBM Tahun 2028'
-        ]
-      },
-
-      // =====================================================================
-      // TAHUN 2028 (TAHUN KABISAT: 1 JAN 2028 = SABTU | 29 FEB 2028 = SELASA | 366 HARI)
-      // =====================================================================
-      // JANUARI 2028
-      {
-        id: 'wbbm-2028-01',
-        year: 2028,
-        date: '2028-01-10',
-        title: 'Pembaruan SK Tim Kerja ZI/WBBM & Penandatanganan Pakta Integritas 2028',
-        category: 'AREA1',
-        pic: 'Ketua Tim ZI & Sekretaris Unit Kerja',
-        regulation: 'PermenPANRB No. 90 Tahun 2021 Lampiran I (Komponen Pengungkit: Manajemen Perubahan - Penyusunan Tim Kerja)',
-        description: 'Penetapan SK Tim Kerja Pemeliharaan Zona Integritas Tahun 2028 serta penandatanganan Pakta Integritas dan Komitmen Bersama seluruh jajaran pada pertengahan periode Renstra.',
-        evidences: [
-          'SK Tim Kerja Pemeliharaan ZI/WBBM Tahun 2028',
-          'Dokumen Pakta Integritas & Komitmen Bersama seluruh pegawai 2028',
-          'Notula, daftar hadir, dan dokumentasi pencanangan komitmen tahunan'
-        ]
-      },
-      {
-        id: 'wbbm-2028-02',
-        year: 2028,
-        date: '2028-01-19',
-        title: 'Penetapan Perjanjian Kinerja (PK), IKU & Cascading Kinerja Tahun 2028',
-        category: 'AREA4',
-        pic: 'Pimpinan Unit Kerja & Tim Perencanaan/SAKIP',
-        regulation: 'PermenPANRB No. 90 Tahun 2021 (Penguatan Akuntabilitas Kinerja) & Perpres No. 29 Tahun 2014 tentang SAKIP',
-        description: 'Penyusunan Perjanjian Kinerja (PK) Tahun 2028 yang melibatkan pimpinan secara langsung, selaras dengan target jangka menengah Renstra 2026–2029 hingga tingkat individu.',
-        evidences: [
-          'Dokumen Perjanjian Kinerja (PK) Tahun 2028 bertandatangan pimpinan',
-          'Pohon Kinerja & Matriks Cascading IKU hingga pelaksana',
-          'Notula keterlibatan langsung pimpinan dalam penyusunan PK & anggaran'
-        ]
-      },
-      {
-        id: 'wbbm-2028-03',
-        year: 2028,
-        date: '2028-01-27',
-        title: 'Penyusunan Rencana Aksi Pemeliharaan WBBM & Register Risiko SPIP 2028',
-        category: 'AREA1',
-        pic: 'Koordinator 6 Area Perubahan & Satgas SPIP',
-        regulation: 'PermenPANRB No. 90 Tahun 2021 Bab V & PP No. 60 Tahun 2008 tentang SPIP',
-        description: 'Penyusunan matriks rencana aksi tahunan pemeliharaan predikat WBBM Tahun 2028 beserta pembaruan Risk Register dan Rencana Tindak Pengendalian (RTP) pada layanan utama.',
-        evidences: [
-          'Dokumen Rencana Aksi Pemeliharaan WBBM Tahun 2028',
-          'Dokumen Risk Register & Rencana Tindak Pengendalian (RTP) 2028',
-          'Rencana Kerja Agen Perubahan Tahun 2028'
-        ]
-      },
-
-      // FEBRUARI 2028
-      {
-        id: 'wbbm-2028-04',
-        year: 2028,
-        date: '2028-02-09',
-        title: 'Reviu Peta Proses Bisnis & Pemutakhiran SOP Layanan Digital 2028',
-        category: 'AREA2',
-        pic: 'Koordinator Area 2 (Penataan Tatalaksana)',
-        regulation: 'PermenPANRB No. 90 Tahun 2021 (Penataan Tatalaksana - SOP Kegiatan Utama) & PermenPANRB No. 19 Tahun 2018',
-        description: 'Evaluasi kesesuaian SOP dengan Peta Proses Bisnis terkini serta pemutakhiran otomasi layanan berbasis elektronik untuk mempercepat waktu penyelesaian layanan WBBM.',
-        evidences: [
-          'Laporan Reviu Peta Proses Bisnis & SOP Tahun 2028',
-          'Dokumen SOP terbaru yang telah disahkan dan disosialisasikan',
-          'Bukti penerapan SOP digital terintegrasi di kanal layanan'
-        ]
-      },
-      {
-        id: 'wbbm-2028-05',
-        year: 2028,
-        date: '2028-02-17',
-        title: 'Pemetaan Kebutuhan Pegawai (ABK) & Pengembangan Kompetensi SDM 2028',
-        category: 'AREA3',
-        pic: 'Koordinator Area 3 (Kepegawaian / SDM)',
-        regulation: 'PermenPANRB No. 90 Tahun 2021 (Penataan Sistem Manajemen SDM - Perencanaan & Pengembangan Pegawai)',
-        description: 'Pemutakhiran Analisis Jabatan (Anjab) dan Analisis Beban Kerja (ABK) tahun 2028 untuk memastikan distribusi SDM proporsional dan menyusun rencana pengembangan kompetensi.',
-        evidences: [
-          'Dokumen Peta Jabatan & Hasil Perhitungan ABK Tahun 2028',
-          'Rencana Pengembangan Kompetensi Pegawai (HCDP) 2028',
-          'Laporan evaluasi mutasi/rotasi internal berbasis kompetensi'
-        ]
-      },
-      {
-        id: 'wbbm-2028-06',
-        year: 2028,
-        date: '2028-02-25',
-        title: 'Verifikasi Kepatuhan Pelaporan LHKPN & LHKASN 100% Tahun 2028',
-        category: 'AREA5',
-        pic: 'Koordinator Area 5 & Unit Pengelola LHKPN',
-        regulation: 'PermenPANRB No. 90 Tahun 2021 (Penguatan Pengawasan - Penyampaian LHKPN) & Peraturan KPK No. 2 Tahun 2020',
-        description: 'Monitoring dan verifikasi bukti tanda terima pelaporan LHKPN (Wajib Lapor KPK) serta SPT Tahunan/LHKASN seluruh pegawai guna mempertahankan capaian kepatuhan 100%.',
-        evidences: [
-          'Rekapitulasi kepatuhan LHKPN 100% beserta Tanda Terima KPK',
-          'Rekapitulasi pelaporan pajak/harta kekayaan seluruh ASN 2028',
-          'Nota dinas laporan kepatuhan kepada Pimpinan Unit'
-        ]
-      },
-
-      // MARET 2028
-      {
-        id: 'wbbm-2028-07',
-        year: 2028,
-        date: '2028-03-08',
-        title: 'Public Campaign Pengendalian Gratifikasi & Komitmen Anti Korupsi 2028',
-        category: 'AREA5',
-        pic: 'Unit Pengendalian Gratifikasi (UPG) & Agen Perubahan',
-        regulation: 'PermenPANRB No. 90 Tahun 2021 (Penguatan Pengawasan - Pengendalian Gratifikasi)',
-        description: 'Kampanye publik terbuka pengendalian gratifikasi dan tolak pungli melalui media digital, area layanan tatap muka, serta edukasi integritas kepada pemangku kepentingan.',
-        evidences: [
-          'Dokumentasi Public Campaign (poster, video layanan, media sosial)',
-          'Laporan Triwulan I Unit Pengendalian Gratifikasi (UPG) 2028',
-          'Pemetaan dan mitigasi titik rawan gratifikasi'
-        ]
-      },
-      {
-        id: 'wbbm-2028-08',
-        year: 2028,
-        date: '2028-03-16',
-        title: 'Publikasi Maklumat Pelayanan, Reviu Standar Pelayanan & Sarana Rentan',
-        category: 'AREA6',
-        pic: 'Koordinator Area 6 & Pengelola Layanan Publik',
-        regulation: 'PermenPANRB No. 90 Tahun 2021 (Peningkatan Kualitas Pelayanan Publik) & UU No. 25 Tahun 2009',
-        description: 'Pembaruan Maklumat Pelayanan, reviu Standar Pelayanan (SP), serta audit sarana prasarana ramah kelompok rentan (disabilitas, lansia, ibu menyusui) di seluruh area layanan.',
-        evidences: [
-          'SK Penetapan Standar Pelayanan (SP) Tahun 2028',
-          'Maklumat Pelayanan terpublikasi di ruang layanan & portal web',
-          'Checklist & dokumentasi sarana prasarana ramah kelompok rentan'
-        ]
-      },
-      {
-        id: 'wbbm-2028-09',
-        year: 2028,
-        date: '2028-03-29',
-        title: 'Survei SPKP & SPAK Triwulan I Tahun 2028 (Target Skor >= 3,60)',
-        category: 'EVAL',
-        pic: 'Tim Survei Independen / Koordinator Area 6 & Area 5',
-        regulation: 'PermenPANRB No. 90 Tahun 2021 Bab V & PermenPANRB No. 14 Tahun 2017 (Ambang Batas WBBM >= 3,60)',
-        description: 'Pelaksanaan Survei Persepsi Kualitas Pelayanan (SPKP) dan Survei Persepsi Anti Korupsi (SPAK) Triwulan I Tahun 2028 serta penyusunan rencana tindak lanjut hasil survei.',
-        evidences: [
-          'Laporan Hasil Survei SPKP & SPAK Triwulan I 2028 (Skor >= 3,60)',
-          'Publikasi hasil survei di ruang layanan dan kanal digital resmi',
-          'Matriks rencana tindak lanjut perbaikan atas unsur penilaian terendah'
-        ]
-      },
-
-      // APRIL 2028
-      {
-        id: 'wbbm-2028-10',
-        year: 2028,
-        date: '2028-04-11',
-        title: 'Monev Rencana Aksi WBBM & Laporan Kinerja Triwulan I 2028',
-        category: 'AREA4',
-        pic: 'Pimpinan Unit, Ketua Tim ZI & Koordinator Area 4',
-        regulation: 'PermenPANRB No. 90 Tahun 2021 (Manajemen Perubahan & Penguatan Akuntabilitas Kinerja)',
-        description: 'Rapat evaluasi berkala yang dipimpin langsung Kepala Unit Kerja untuk mengukur capaian IKU Triwulan I 2028, efisiensi anggaran, serta progres rencana aksi WBBM.',
-        evidences: [
-          'Laporan Capaian Kinerja Triwulan I Tahun 2028',
-          'Laporan Monev Rencana Aksi Pemeliharaan WBBM Triwulan I',
-          'Notula rapat evaluasi berkala yang dipimpin langsung pimpinan'
-        ]
-      },
-      {
-        id: 'wbbm-2028-11',
-        year: 2028,
-        date: '2028-04-24',
-        title: 'Penginputan & Unggah Eviden LKE PMPZI Semester I pada Aplikasi PMPZI/e-RB',
-        category: 'EVAL',
-        pic: 'Operator PMPZI & Seluruh Koordinator 6 Area',
-        regulation: 'PermenPANRB No. 90 Tahun 2021 (Instrumen Evaluasi Zona Integritas - Komponen Pengungkit & Hasil)',
-        description: 'Kompilasi, verifikasi kualitas dokumen, dan pengunggahan bukti dukung (eviden) 6 Area Perubahan ke dalam Lembar Kerja Evaluasi (LKE) pada sistem PMPZI/e-RB.',
-        evidences: [
-          'Tangkapan layar & rekap unggahan eviden LKE PMPZI Semester I 2028',
-          'Repositori digital eviden terstruktur per indikator LKE',
-          'Berita Acara Reviu Mandiri Tim Kerja ZI'
-        ]
-      },
-
-      // MEI 2028
-      {
-        id: 'wbbm-2028-12',
-        year: 2028,
-        date: '2028-05-11',
-        title: 'Audit Internal Keterbukaan Informasi Publik (PPID) & SPBE 2028',
-        category: 'AREA2',
-        pic: 'Tim PPID Pelaksana & Pengelola TIK/SPBE',
-        regulation: 'PermenPANRB No. 90 Tahun 2021 (Penataan Tatalaksana - SPBE & Keterbukaan Informasi Publik) & UU No. 14 Tahun 2008',
-        description: 'Pemutakhiran Daftar Informasi Publik (DIP), uji aksesibilitas kanal informasi daring, serta evaluasi integrasi sistem informasi manajemen dan pelayanan publik.',
-        evidences: [
-          'SK & Daftar Informasi Publik (DIP) Tahun 2028 yang terpublikasi',
-          'Laporan Monitoring & Evaluasi Layanan Informasi Publik (PPID)',
-          'Laporan pemanfaatan dan integrasi aplikasi SPBE layanan utama'
-        ]
-      },
-      {
-        id: 'wbbm-2028-13',
-        year: 2028,
-        date: '2028-05-23',
-        title: 'Evaluasi Implementasi Sistem Merit, SDM & Budaya Kerja BerAKHLAK 2028',
-        category: 'AREA3',
-        pic: 'Koordinator Area 3, Area 1 & Agen Perubahan',
-        regulation: 'PermenPANRB No. 90 Tahun 2021 (Penataan Sistem Manajemen SDM & Perubahan Budaya Kerja)',
-        description: 'Penilaian capaian SKP semesteran pegawai, evaluasi mutasi internal berbasis kompetensi, serta internalisasi budaya kerja BerAKHLAK dan integritas anti korupsi.',
-        evidences: [
-          'Laporan Evaluasi Penerapan Sistem Merit & SKP Semester I 2028',
-          'SK Pemberian Reward / Penghargaan Pegawai Berintegritas & Teladan',
-          'Dokumentasi internalisasi budaya kerja BerAKHLAK & proyek Agen Perubahan'
-        ]
-      },
-
-      // JUNI 2028
-      {
-        id: 'wbbm-2028-14',
-        year: 2028,
-        date: '2028-06-08',
-        title: 'Pemantauan & Tindak Lanjut LHP BPK & APIP hingga 100% Tuntas',
-        category: 'AREA5',
-        pic: 'Koordinator Area 5 & Pengelola Tindak Lanjut Pengawasan',
-        regulation: 'PermenPANRB No. 90 Tahun 2021 (Syarat Hasil WBBM: Tindak Lanjut Hasil Pemeriksaan Internal & Eksternal)',
-        description: 'Rekonsiliasi status penyelesaian seluruh rekomendasi Laporan Hasil Pemeriksaan (LHP) BPK dan APIP/Inspektorat untuk memastikan kepatuhan 100% tanpa temuan berulang.',
-        evidences: [
-          'Matriks Status Tindak Lanjut LHP BPK & APIP (100% Tuntas)',
-          'Dokumen bukti penyelesaian rekomendasi LHP',
-          'Berita Acara Rekonsiliasi dengan Inspektorat/APIP'
-        ]
-      },
-      {
-        id: 'wbbm-2028-15',
-        year: 2028,
-        date: '2028-06-20',
-        title: 'Audit Internal / Evaluasi Mandiri Keberlanjutan WBBM oleh TPI Tahap I',
-        category: 'EVAL',
-        pic: 'Tim Penilai Internal (TPI / Inspektorat) & Tim Kerja ZI',
-        regulation: 'PermenPANRB No. 90 Tahun 2021 Pasal 28-30 (Evaluasi Keberlanjutan Predikat WBK/WBBM oleh TPI)',
-        description: 'Pelaksanaan reviu dokumen LKE, observasi lapangan standar layanan, dan wawancara uji petik oleh Tim Penilai Internal (TPI) untuk menjaga mutu predikat WBBM.',
-        evidences: [
-          'Laporan Hasil Evaluasi (LHE) Keberlanjutan WBBM dari TPI Tahap I 2028',
-          'Bahan paparan pimpinan & profil pemeliharaan WBBM 2028',
-          'Rencana tindak lanjut atas catatan/rekomendasi TPI'
-        ]
-      },
-      {
-        id: 'wbbm-2028-16',
-        year: 2028,
-        date: '2028-06-28',
-        title: 'Survei SPKP & SPAK Triwulan II Tahun 2028 (Target Skor >= 3,60)',
-        category: 'EVAL',
-        pic: 'Tim Survei & Koordinator Area 6',
-        regulation: 'PermenPANRB No. 90 Tahun 2021 Bab V (Keberlanjutan Inovasi & Indeks Persepsi WBBM)',
-        description: 'Pengukuran SPKP & SPAK Triwulan II Tahun 2028 kepada pengguna layanan guna memastikan indeks persepsi layanan dan anti korupsi tetap di atas ambang batas WBBM (>= 3,60).',
-        evidences: [
-          'Laporan Survei SPKP & SPAK Triwulan II 2028 (Skor >= 3,60)',
-          'Infografis publikasi hasil survei Semester I 2028',
-          'Bukti tindak lanjut perbaikan layanan hasil survei Triwulan I & II'
-        ]
-      },
-
-      // JULI 2028
-      {
-        id: 'wbbm-2028-17',
-        year: 2028,
-        date: '2028-07-13',
-        title: 'Pengendalian Gratifikasi, Benturan Kepentingan & Monitoring UPG/WBS/LAPOR!',
-        category: 'AREA5',
-        pic: 'UPG, Pengelola WBS & Admin SP4N-LAPOR!',
-        regulation: 'PermenPANRB No. 90 Tahun 2021 (Penguatan Pengawasan & Pengelolaan Pengaduan)',
-        description: 'Rekonsiliasi penyelesaian seluruh pengaduan masyarakat melalui SP4N-LAPOR!, WBS, dan evaluasi semesteran Unit Pengendalian Gratifikasi (UPG) serta benturan kepentingan.',
-        evidences: [
-          'Laporan Semester I UPG, Benturan Kepentingan & WBS 2028',
-          'Laporan rekapitulasi & tindak lanjut SP4N-LAPOR! Semester I (100% tuntas)',
-          'Publikasi rekapitulasi tindak lanjut pengaduan kepada publik'
-        ]
-      },
-      {
-        id: 'wbbm-2028-18',
-        year: 2028,
-        date: '2028-07-26',
-        title: 'Evaluasi Kinerja Semester I & Pelaporan Pemeliharaan WBBM Semester I',
-        category: 'AREA4',
-        pic: 'Pimpinan Unit Kerja & Ketua Tim ZI',
-        regulation: 'PermenPANRB No. 90 Tahun 2021 Bab V (Pemantauan & Pelaporan Keberlanjutan ke TPI)',
-        description: 'Penyampaian Laporan Pemeliharaan Predikat WBBM Semester I Tahun 2028 kepada Tim Penilai Internal (TPI / Inspektorat) disertai evaluasi capaian IKU Semester I.',
-        evidences: [
-          'Laporan Pemeliharaan Predikat WBBM Semester I Tahun 2028',
-          'Surat pengantar penyampaian laporan ke Tim Penilai Internal (TPI)',
-          'Laporan Evaluasi Capaian Kinerja Semester I 2028'
-        ]
-      },
-
-      // AGUSTUS 2028
-      {
-        id: 'wbbm-2028-19',
-        year: 2028,
-        date: '2028-08-16',
-        title: 'Reviu & Pengembangan Inovasi Pelayanan Publik Berkelanjutan serta Replikasi',
-        category: 'AREA6',
-        pic: 'Koordinator Area 6, Agen Perubahan & Humas',
-        regulation: 'PermenPANRB No. 90 Tahun 2021 (Kriteria WBBM: Menjadi Percontohan / Role Model & Replikasi Inovasi)',
-        description: 'Evaluasi dampak inovasi unggulan WBBM, pengembangan fitur layanan digital adaptif, serta fasilitasi studi tiru/replikasi inovasi bagi instansi atau unit kerja lain.',
-        evidences: [
-          'Laporan Evaluasi Dampak & Keberlanjutan Inovasi WBBM 2028',
-          'Dokumentasi kegiatan studi tiru / replikasi inovasi oleh unit lain',
-          'Publikasi dampak inovasi layanan WBBM di media massa/portal'
-        ]
-      },
-
-      // SEPTEMBER 2028
-      {
-        id: 'wbbm-2028-20',
-        year: 2028,
-        date: '2028-09-14',
-        title: 'Evaluasi Keberlanjutan Predikat WBBM oleh TPN KemenPANRB / Desk Evaluation',
-        category: 'EVAL',
-        pic: 'Pimpinan Unit, Tim Penilai Nasional (TPN), TPI & Tim ZI',
-        regulation: 'PermenPANRB No. 90 Tahun 2021 Bab V Pasal 30 (Evaluasi Keberlanjutan oleh TPN KemenPANRB)',
-        description: 'Pelaksanaan Desk Evaluation dan evaluasi keberlanjutan predikat WBBM oleh Tim Penilai Nasional (TPN) KemenPANRB mencakup verifikasi LKE, capaian survei, dan integritas.',
-        evidences: [
-          'Dokumen bahan paparan & video profil keberlanjutan WBBM 2028',
-          'Berita Acara / catatan hasil Desk Evaluation TPN KemenPANRB',
-          'Bukti pemenuhan data dukung tambahan untuk TPN'
-        ]
-      },
-      {
-        id: 'wbbm-2028-21',
-        year: 2028,
-        date: '2028-09-27',
-        title: 'Survei SPKP & SPAK Triwulan III Tahun 2028 (Target Skor >= 3,60)',
-        category: 'EVAL',
-        pic: 'Tim Survei & Pengawas Internal Layanan',
-        regulation: 'PermenPANRB No. 90 Tahun 2021 Bab V (Pemantauan Kualitas Layanan & Persepsi Anti Korupsi)',
-        description: 'Pelaksanaan survei SPKP & SPAK Triwulan III 2028 guna memastikan kualitas pelayanan prima dan persepsi anti korupsi tetap terjaga di atas standar WBBM.',
-        evidences: [
-          'Laporan Survei SPKP & SPAK Triwulan III 2028 (Skor >= 3,60)',
-          'Publikasi hasil survei Triwulan III di ruang layanan & website',
-          'Tindak lanjut perbaikan kecepatan & keramahan layanan'
-        ]
-      },
-
-      // OKTOBER 2028
-      {
-        id: 'wbbm-2028-22',
-        year: 2028,
-        date: '2028-10-12',
-        title: 'Tindak Lanjut Rekomendasi TPI & TPN serta Verifikasi Lapangan / Mystery Shopping',
-        category: 'EVAL',
-        pic: 'Seluruh Koordinator 6 Area & Pengawas Internal Layanan',
-        regulation: 'PermenPANRB No. 90 Tahun 2021 Bab V (Tindak Lanjut Hasil Evaluasi Keberlanjutan)',
-        description: 'Penyelesaian seluruh catatan rekomendasi hasil evaluasi TPI dan TPN disertai verifikasi lapangan/mystery shopping pada front office dan kanal layanan daring.',
-        evidences: [
-          'Matriks & bukti dukung tindak lanjut rekomendasi TPI dan TPN 2028',
-          'Laporan hasil observasi / mystery shopping petugas layanan',
-          'Dokumentasi peningkatan standar layanan hasil evaluasi'
-        ]
-      },
-      {
-        id: 'wbbm-2028-23',
-        year: 2028,
-        date: '2028-10-25',
-        title: 'Evaluasi Kinerja Triwulan III & Penegakan Disiplin Pegawai 2028',
-        category: 'AREA3',
-        pic: 'Koordinator Area 3 & Area 4',
-        regulation: 'PermenPANRB No. 90 Tahun 2021 (Manajemen SDM & Akuntabilitas Kinerja) & PP No. 94 Tahun 2021',
-        description: 'Evaluasi capaian kinerja hingga Triwulan III 2028, pengendalian deviasi target tahunan, serta monitoring penegakan aturan disiplin dan kode etik pegawai.',
-        evidences: [
-          'Laporan Capaian Kinerja Triwulan III 2028',
-          'Rekapitulasi monitoring disiplin pegawai & pemberian apresiasi 2028',
-          'Rencana percepatan pencapaian target kinerja Triwulan IV'
-        ]
+    const ANNUAL_TEMPLATES = [
+      {
+        month: 1, day: 12, category: 'AREA1',
+        title: 'Pembaruan SK Tim Kerja ZI & Pakta Integritas Pemeliharaan WBBM',
+        description: 'Penetapan ulang Tim Kerja Pemeliharaan WBBM, penandatanganan Pakta Integritas seluruh pegawai, serta pencanangan komitmen keberlanjutan predikat WBBM.',
+        regulation: 'PermenPANRB No. 90 Tahun 2021 — Area 1 (Manajemen Perubahan) & Bab V Keberlanjutan WBBM.',
+        evidences: ['SK Tim Kerja Pemeliharaan WBBM', 'Dokumen Pakta Integritas 100% Pegawai', 'Notulensi & Dokumentasi Apel Komitmen'],
+        pic: 'Ketua Tim Kerja ZI & Koordinator Area 1'
       },
-
-      // NOVEMBER 2028
-      {
-        id: 'wbbm-2028-24',
-        year: 2028,
-        date: '2028-11-09',
-        title: 'Finalisasi Unggah Eviden LKE PMPZI Tahunan & Penyusunan Draf SAKIP/LKjIP',
-        category: 'AREA4',
-        pic: 'Operator PMPZI, Tim SAKIP & Koordinator 6 Area',
-        regulation: 'PermenPANRB No. 90 Tahun 2021 (Instrumen LKE PMPZI & Penguatan Akuntabilitas Kinerja)',
-        description: 'Verifikasi final seluruh eviden tahunan pada aplikasi PMPZI/e-RB serta kompilasi data capaian kinerja untuk penyusunan Laporan Kinerja Instansi Pemerintah (LKjIP) 2028.',
-        evidences: [
-          'Dokumen LKE PMPZI Tahunan 2028 terisi dan terverifikasi 100%',
-          'Draf Laporan Kinerja (LKjIP) Tahun 2028 berbasis outcome',
-          'Laporan evaluasi efisiensi & efektivitas anggaran 2028'
-        ]
-      },
-      {
-        id: 'wbbm-2028-25',
-        year: 2028,
-        date: '2028-11-23',
-        title: 'Forum Konsultasi Publik (FKP) & Survei SPKP/SPAK Triwulan IV 2028',
-        category: 'AREA6',
-        pic: 'Koordinator Area 6, Tim Survei & Pemangku Kepentingan',
-        regulation: 'PermenPANRB No. 90 Tahun 2021 & PermenPANRB No. 16 Tahun 2017 tentang Pedoman FKP',
-        description: 'Penyelenggaraan Forum Konsultasi Publik (FKP) bersama perwakilan masyarakat pengguna layanan sekaligus pengukuran SPKP & SPAK Triwulan IV 2028 (skor >= 3,60).',
-        evidences: [
-          'Berita Acara & Dokumentasi Forum Konsultasi Publik (FKP) 2028',
-          'Laporan Survei SPKP & SPAK Triwulan IV & Rekap Tahunan 2028',
-          'Infografis capaian IKM/SPKP & SPAK Tahun 2028'
-        ]
-      },
-
-      // DESEMBER 2028
-      {
-        id: 'wbbm-2028-26',
-        year: 2028,
-        date: '2028-12-07',
-        title: 'Evaluasi Akhir Tahun SPIP, Gratifikasi, WBS & Survei Budaya Kerja 2028',
-        category: 'AREA5',
-        pic: 'Koordinator Area 5, Area 1, UPG & Satgas SPIP',
-        regulation: 'PermenPANRB No. 90 Tahun 2021 (Komponen Pengungkit: Penguatan Pengawasan & Manajemen Perubahan)',
-        description: 'Penyusunan laporan tahunan efektivitas pengendalian internal (SPIP), pelaporan UPG ke KPK/Inspektorat, serta survei budaya kerja integritas pegawai akhir tahun 2028.',
-        evidences: [
-          'Laporan Tahunan Pengendalian Gratifikasi (UPG) & WBS 2028',
-          'Laporan Evaluasi Efektivitas SPIP & Penanganan Risiko 2028',
-          'Laporan Hasil Survei Budaya Kerja & Integritas Pegawai 2028'
-        ]
-      },
-      {
-        id: 'wbbm-2028-27',
-        year: 2028,
-        date: '2028-12-19',
-        title: 'Rapat Tinjauan Manajemen & Penyusunan Rencana Kerja Pemeliharaan WBBM 2029',
-        category: 'EVAL',
-        pic: 'Pimpinan Unit Kerja, Ketua Tim ZI & Seluruh Koordinator Area',
-        regulation: 'PermenPANRB No. 90 Tahun 2021 Bab V (Pelaporan Keberlanjutan Predikat WBBM kepada KemenPANRB)',
-        description: 'Rapat Tinjauan Manajemen akhir tahun untuk finalisasi Laporan Tahunan Pemeliharaan Predikat WBBM Tahun 2028, pengarsipan LKE PMPZI final, serta transisi Rencana Kerja 2029.',
-        evidences: [
-          'Dokumen Laporan Tahunan Pemeliharaan Predikat WBBM 2028',
-          'Notula Rapat Tinjauan Manajemen akhir tahun bertandatangan pimpinan',
-          'Rancangan Rencana Aksi Pemeliharaan WBBM Tahun 2029 (Tahun Akhir Renstra)'
-        ]
-      },
-
-      // =====================================================================
-      // TAHUN 2029 (TAHUN AKHIR RENSTRA: 1 JAN 2029 = SENIN | 31 DES 2029 = SENIN | 365 HARI)
-      // =====================================================================
-      // JANUARI 2029
-      {
-        id: 'wbbm-2029-01',
-        year: 2029,
-        date: '2029-01-09',
-        title: 'Penetapan SK Tim Kerja ZI/WBBM & Pakta Integritas 2029 (Tahun Akhir Renstra)',
-        category: 'AREA1',
-        pic: 'Ketua Tim ZI & Sekretaris Unit Kerja',
-        regulation: 'PermenPANRB No. 90 Tahun 2021 Lampiran I (Komponen Pengungkit: Manajemen Perubahan - Penyusunan Tim Kerja)',
-        description: 'Penetapan SK Tim Kerja Pemeliharaan Zona Integritas Tahun 2029 serta penandatanganan Pakta Integritas dan Komitmen Bersama seluruh jajaran memasuki tahun pamungkas Renstra 2026–2029.',
-        evidences: [
-          'SK Tim Kerja Pemeliharaan ZI/WBBM Tahun 2029',
-          'Dokumen Pakta Integritas & Komitmen Bersama seluruh pegawai 2029',
-          'Notula, daftar hadir, dan dokumentasi pencanangan komitmen tahunan'
-        ]
-      },
-      {
-        id: 'wbbm-2029-02',
-        year: 2029,
-        date: '2029-01-18',
-        title: 'Penetapan Perjanjian Kinerja (PK) 2029 & Penuntasan Target Akhir Renstra',
-        category: 'AREA4',
-        pic: 'Pimpinan Unit Kerja & Tim Perencanaan/SAKIP',
-        regulation: 'PermenPANRB No. 90 Tahun 2021 (Penguatan Akuntabilitas Kinerja) & Perpres No. 29 Tahun 2014 tentang SAKIP',
-        description: 'Penyusunan Perjanjian Kinerja (PK) Tahun 2029 yang melibatkan pimpinan secara langsung guna memastikan seluruh target akhir Renstra 2026–2029 terakomodasi hingga tingkat individu.',
-        evidences: [
-          'Dokumen Perjanjian Kinerja (PK) Tahun 2029 bertandatangan pimpinan',
-          'Pohon Kinerja & Matriks Cascading IKU hingga pelaksana',
-          'Matriks akselerasi pencapaian target akhir Renstra 2026–2029'
-        ]
-      },
-      {
-        id: 'wbbm-2029-03',
-        year: 2029,
-        date: '2029-01-26',
-        title: 'Penyusunan Rencana Aksi Pemeliharaan WBBM & Register Risiko SPIP 2029',
-        category: 'AREA1',
-        pic: 'Koordinator 6 Area Perubahan & Satgas SPIP',
-        regulation: 'PermenPANRB No. 90 Tahun 2021 Bab V & PP No. 60 Tahun 2008 tentang SPIP',
-        description: 'Penyusunan matriks rencana aksi pemeliharaan WBBM Tahun 2029 serta pemutakhiran Risk Register dan Rencana Tindak Pengendalian (RTP) untuk menjaga integritas layanan.',
-        evidences: [
-          'Dokumen Rencana Aksi Pemeliharaan WBBM Tahun 2029',
-          'Dokumen Risk Register & Rencana Tindak Pengendalian (RTP) 2029',
-          'Rencana Kerja Agen Perubahan Tahun 2029'
-        ]
-      },
-
-      // FEBRUARI 2029
-      {
-        id: 'wbbm-2029-04',
-        year: 2029,
-        date: '2029-02-08',
-        title: 'Reviu Peta Proses Bisnis & Pemutakhiran SOP Layanan Digital 2029',
-        category: 'AREA2',
-        pic: 'Koordinator Area 2 (Penataan Tatalaksana)',
-        regulation: 'PermenPANRB No. 90 Tahun 2021 (Penataan Tatalaksana - SOP Kegiatan Utama) & PermenPANRB No. 19 Tahun 2018',
-        description: 'Evaluasi kesesuaian SOP dengan Peta Proses Bisnis terkini serta penyempurnaan prosedur layanan berbasis digital untuk mempertahankan standar kualitas WBBM.',
-        evidences: [
-          'Laporan Reviu Peta Proses Bisnis & SOP Tahun 2029',
-          'Dokumen SOP terbaru yang telah disahkan dan disosialisasikan',
-          'Bukti penerapan SOP digital di loket dan aplikasi layanan'
-        ]
-      },
-      {
-        id: 'wbbm-2029-05',
-        year: 2029,
-        date: '2029-02-16',
-        title: 'Pemetaan Kebutuhan Pegawai (ABK) & Pengembangan Kompetensi SDM 2029',
-        category: 'AREA3',
-        pic: 'Koordinator Area 3 (Kepegawaian / SDM)',
-        regulation: 'PermenPANRB No. 90 Tahun 2021 (Penataan Sistem Manajemen SDM - Perencanaan & Pengembangan Pegawai)',
-        description: 'Pemutakhiran Analisis Jabatan (Anjab) dan Analisis Beban Kerja (ABK) tahun 2029 serta perencanaan peningkatan kapasitas kompetensi SDM pelayanan prima dan integritas.',
-        evidences: [
-          'Dokumen Peta Jabatan & Hasil Perhitungan ABK Tahun 2029',
-          'Rencana Pengembangan Kompetensi Pegawai (HCDP) 2029',
-          'Laporan evaluasi mutasi/rotasi internal berbasis kompetensi'
-        ]
-      },
-      {
-        id: 'wbbm-2029-06',
-        year: 2029,
-        date: '2029-02-26',
-        title: 'Verifikasi Kepatuhan Pelaporan LHKPN & LHKASN 100% Tahun 2029',
-        category: 'AREA5',
-        pic: 'Koordinator Area 5 & Unit Pengelola LHKPN',
-        regulation: 'PermenPANRB No. 90 Tahun 2021 (Penguatan Pengawasan - Penyampaian LHKPN) & Peraturan KPK No. 2 Tahun 2020',
-        description: 'Monitoring dan verifikasi bukti tanda terima pelaporan LHKPN (Wajib Lapor KPK) serta SPT Tahunan/LHKASN seluruh pegawai guna mempertahankan capaian kepatuhan 100%.',
-        evidences: [
-          'Rekapitulasi kepatuhan LHKPN 100% beserta Tanda Terima KPK',
-          'Rekapitulasi pelaporan pajak/harta kekayaan seluruh ASN 2029',
-          'Nota dinas laporan kepatuhan kepada Pimpinan Unit'
-        ]
-      },
-
-      // MARET 2029
-      {
-        id: 'wbbm-2029-07',
-        year: 2029,
-        date: '2029-03-08',
-        title: 'Public Campaign Pengendalian Gratifikasi & Komitmen Anti Korupsi 2029',
-        category: 'AREA5',
-        pic: 'Unit Pengendalian Gratifikasi (UPG) & Agen Perubahan',
-        regulation: 'PermenPANRB No. 90 Tahun 2021 (Penguatan Pengawasan - Pengendalian Gratifikasi)',
-        description: 'Kampanye publik terbuka pengendalian gratifikasi dan anti pungli melalui media digital, ruang layanan tatap muka, serta edukasi integritas kepada pengguna layanan.',
-        evidences: [
-          'Dokumentasi Public Campaign (poster, video layanan, media sosial)',
-          'Laporan Triwulan I Unit Pengendalian Gratifikasi (UPG) 2029',
-          'Pemetaan dan mitigasi titik rawan gratifikasi'
-        ]
-      },
-      {
-        id: 'wbbm-2029-08',
-        year: 2029,
-        date: '2029-03-19',
-        title: 'Publikasi Maklumat Pelayanan, Reviu Standar Pelayanan & Sarana Rentan',
-        category: 'AREA6',
-        pic: 'Koordinator Area 6 & Pengelola Layanan Publik',
-        regulation: 'PermenPANRB No. 90 Tahun 2021 (Peningkatan Kualitas Pelayanan Publik) & UU No. 25 Tahun 2009',
-        description: 'Pembaruan Maklumat Pelayanan, reviu Standar Pelayanan (SP), serta audit sarana prasarana ramah kelompok rentan (disabilitas, lansia, ibu menyusui) di seluruh area layanan.',
-        evidences: [
-          'SK Penetapan Standar Pelayanan (SP) Tahun 2029',
-          'Maklumat Pelayanan terpublikasi di ruang layanan & website',
-          'Checklist & dokumentasi sarana prasarana ramah kelompok rentan'
-        ]
-      },
-      {
-        id: 'wbbm-2029-09',
-        year: 2029,
-        date: '2029-03-29',
-        title: 'Survei SPKP & SPAK Triwulan I Tahun 2029 (Target Skor >= 3,60)',
-        category: 'EVAL',
-        pic: 'Tim Survei Independen / Koordinator Area 6 & Area 5',
-        regulation: 'PermenPANRB No. 90 Tahun 2021 Bab V & PermenPANRB No. 14 Tahun 2017 (Ambang Batas WBBM >= 3,60)',
-        description: 'Pelaksanaan Survei Persepsi Kualitas Pelayanan (SPKP) dan Survei Persepsi Anti Korupsi (SPAK) Triwulan I Tahun 2029 serta penyusunan rencana tindak lanjut hasil survei.',
-        evidences: [
-          'Laporan Hasil Survei SPKP & SPAK Triwulan I 2029 (Skor >= 3,60)',
-          'Publikasi hasil survei di ruang layanan dan kanal digital resmi',
-          'Matriks rencana tindak lanjut perbaikan atas unsur penilaian terendah'
-        ]
+      {
+        month: 1, day: 22, category: 'AREA4',
+        title: 'Penetapan Perjanjian Kinerja (PK), Cascading IKU & Rencana Aksi WBBM',
+        description: 'Penyelarasan Perjanjian Kinerja pimpinan dan pegawai berjenjang (cascading) dengan target Renstra serta pengesahan Rencana Aksi Pemeliharaan WBBM tahun berjalan.',
+        regulation: 'Perpres No. 29 Tahun 2014 tentang SAKIP & PermenPANRB No. 90 Tahun 2021 Area 4.',
+        evidences: ['Dokumen Perjanjian Kinerja (PK) Berjenjang', 'Matriks Cascading IKU', 'Dokumen Rencana Aksi Pemeliharaan WBBM'],
+        pic: 'Koordinator Area 4 & Subbag Perencanaan'
       },
-
-      // APRIL 2029
-      {
-        id: 'wbbm-2029-10',
-        year: 2029,
-        date: '2029-04-10',
-        title: 'Monev Rencana Aksi WBBM & Laporan Kinerja Triwulan I 2029',
-        category: 'AREA4',
-        pic: 'Pimpinan Unit, Ketua Tim ZI & Koordinator Area 4',
-        regulation: 'PermenPANRB No. 90 Tahun 2021 (Manajemen Perubahan & Penguatan Akuntabilitas Kinerja)',
-        description: 'Rapat evaluasi berkala yang dipimpin langsung Kepala Unit Kerja untuk mengukur capaian IKU Triwulan I 2029, serapan anggaran, serta progres rencana aksi WBBM.',
-        evidences: [
-          'Laporan Capaian Kinerja Triwulan I Tahun 2029',
-          'Laporan Monev Rencana Aksi Pemeliharaan WBBM Triwulan I',
-          'Notula rapat evaluasi berkala yang dipimpin langsung pimpinan'
-        ]
-      },
-      {
-        id: 'wbbm-2029-11',
-        year: 2029,
-        date: '2029-04-23',
-        title: 'Penginputan & Unggah Eviden LKE PMPZI Semester I pada Aplikasi PMPZI/e-RB',
-        category: 'EVAL',
-        pic: 'Operator PMPZI & Seluruh Koordinator 6 Area',
-        regulation: 'PermenPANRB No. 90 Tahun 2021 (Instrumen Evaluasi Zona Integritas - Komponen Pengungkit & Hasil)',
-        description: 'Kompilasi, verifikasi kualitas dokumen, dan pengunggahan bukti dukung (eviden) 6 Area Perubahan ke dalam Lembar Kerja Evaluasi (LKE) pada sistem PMPZI/e-RB.',
-        evidences: [
-          'Tangkapan layar & rekap unggahan eviden LKE PMPZI Semester I 2029',
-          'Repositori digital eviden terstruktur per indikator LKE',
-          'Berita Acara Reviu Mandiri Tim Kerja ZI'
-        ]
-      },
-
-      // MEI 2029
-      {
-        id: 'wbbm-2029-12',
-        year: 2029,
-        date: '2029-05-14',
-        title: 'Audit Internal Keterbukaan Informasi Publik (PPID) & SPBE 2029',
-        category: 'AREA2',
-        pic: 'Tim PPID Pelaksana & Pengelola TIK/SPBE',
-        regulation: 'PermenPANRB No. 90 Tahun 2021 (Penataan Tatalaksana - SPBE & Keterbukaan Informasi Publik) & UU No. 14 Tahun 2008',
-        description: 'Pemutakhiran Daftar Informasi Publik (DIP), uji aksesibilitas kanal informasi daring, serta evaluasi integrasi sistem informasi manajemen kinerja dan pelayanan publik.',
-        evidences: [
-          'SK & Daftar Informasi Publik (DIP) Tahun 2029 yang terpublikasi',
-          'Laporan Monitoring & Evaluasi Layanan Informasi Publik (PPID)',
-          'Laporan pemanfaatan dan integrasi aplikasi SPBE layanan utama'
-        ]
-      },
-      {
-        id: 'wbbm-2029-13',
-        year: 2029,
-        date: '2029-05-24',
-        title: 'Evaluasi Implementasi Sistem Merit, SDM & Budaya Kerja BerAKHLAK 2029',
-        category: 'AREA3',
-        pic: 'Koordinator Area 3, Area 1 & Agen Perubahan',
-        regulation: 'PermenPANRB No. 90 Tahun 2021 (Penataan Sistem Manajemen SDM & Perubahan Budaya Kerja)',
-        description: 'Penilaian capaian SKP semesteran pegawai, evaluasi mutasi internal berbasis kompetensi, serta internalisasi budaya kerja BerAKHLAK dan integritas anti korupsi.',
-        evidences: [
-          'Laporan Evaluasi Penerapan Sistem Merit & SKP Semester I 2029',
-          'SK Pemberian Reward / Penghargaan Pegawai Berintegritas & Teladan',
-          'Dokumentasi internalisasi budaya kerja BerAKHLAK & proyek Agen Perubahan'
-        ]
-      },
-
-      // JUNI 2029
-      {
-        id: 'wbbm-2029-14',
-        year: 2029,
-        date: '2029-06-07',
-        title: 'Pemantauan & Tindak Lanjut LHP BPK & APIP hingga 100% Tuntas',
-        category: 'AREA5',
-        pic: 'Koordinator Area 5 & Pengelola Tindak Lanjut Pengawasan',
-        regulation: 'PermenPANRB No. 90 Tahun 2021 (Syarat Hasil WBBM: Tindak Lanjut Hasil Pemeriksaan Internal & Eksternal)',
-        description: 'Rekonsiliasi status penyelesaian seluruh rekomendasi Laporan Hasil Pemeriksaan (LHP) BPK dan APIP/Inspektorat untuk memastikan kepatuhan 100% tanpa temuan berulang.',
-        evidences: [
-          'Matriks Status Tindak Lanjut LHP BPK & APIP (100% Tuntas)',
-          'Dokumen bukti penyelesaian rekomendasi LHP',
-          'Berita Acara Rekonsiliasi dengan Inspektorat/APIP'
-        ]
-      },
-      {
-        id: 'wbbm-2029-15',
-        year: 2029,
-        date: '2029-06-20',
-        title: 'Audit Internal / Evaluasi Mandiri Keberlanjutan WBBM oleh TPI Tahap I',
-        category: 'EVAL',
-        pic: 'Tim Penilai Internal (TPI / Inspektorat) & Tim Kerja ZI',
-        regulation: 'PermenPANRB No. 90 Tahun 2021 Pasal 28-30 (Evaluasi Keberlanjutan Predikat WBK/WBBM oleh TPI)',
-        description: 'Pelaksanaan reviu dokumen LKE, observasi lapangan standar layanan, dan wawancara uji petik oleh Tim Penilai Internal (TPI) untuk memastikan konsistensi predikat WBBM.',
-        evidences: [
-          'Laporan Hasil Evaluasi (LHE) Keberlanjutan WBBM dari TPI Tahap I 2029',
-          'Bahan paparan pimpinan & profil pemeliharaan WBBM 2029',
-          'Rencana tindak lanjut atas catatan/rekomendasi TPI'
-        ]
-      },
-      {
-        id: 'wbbm-2029-16',
-        year: 2029,
-        date: '2029-06-28',
-        title: 'Survei SPKP & SPAK Triwulan II Tahun 2029 (Target Skor >= 3,60)',
-        category: 'EVAL',
-        pic: 'Tim Survei & Koordinator Area 6',
-        regulation: 'PermenPANRB No. 90 Tahun 2021 Bab V (Keberlanjutan Inovasi & Indeks Persepsi WBBM)',
-        description: 'Pengukuran SPKP & SPAK Triwulan II Tahun 2029 kepada pengguna layanan guna memastikan indeks persepsi layanan dan anti korupsi tetap di atas ambang batas WBBM (>= 3,60).',
-        evidences: [
-          'Laporan Survei SPKP & SPAK Triwulan II 2029 (Skor >= 3,60)',
-          'Infografis publikasi hasil survei Semester I 2029',
-          'Bukti tindak lanjut perbaikan layanan hasil survei Triwulan I & II'
-        ]
+      {
+        month: 2, day: 10, category: 'AREA5',
+        title: 'Verifikasi Kepatuhan Pelaporan LHKPN & LHKASN 100%',
+        description: 'Pemantauan dan verifikasi bukti tanda terima penyampaian LHKPN (e-LHKPN KPK) dan LHKASN untuk memastikan kepatuhan 100% tepat waktu.',
+        regulation: 'PermenPANRB No. 90 Tahun 2021 — Syarat Hasil Integritas & Area 5 Penguatan Pengawasan.',
+        evidences: ['Rekapitulasi Kepatuhan LHKPN 100%', 'Tanda Terima e-LHKPN Seluruh Wajib Lapor', 'Laporan Monitoring UPG/Kepatuhan Internal'],
+        pic: 'Koordinator Area 5 & Unit Pengendali Gratifikasi (UPG)'
       },
-
-      // JULI 2029
-      {
-        id: 'wbbm-2029-17',
-        year: 2029,
-        date: '2029-07-12',
-        title: 'Pengendalian Gratifikasi, Benturan Kepentingan & Monitoring UPG/WBS/LAPOR!',
-        category: 'AREA5',
-        pic: 'UPG, Pengelola WBS & Admin SP4N-LAPOR!',
-        regulation: 'PermenPANRB No. 90 Tahun 2021 (Penguatan Pengawasan & Pengelolaan Pengaduan)',
-        description: 'Rekonsiliasi penyelesaian seluruh pengaduan masyarakat melalui SP4N-LAPOR!, WBS, dan evaluasi semesteran Unit Pengendalian Gratifikasi (UPG) serta benturan kepentingan.',
-        evidences: [
-          'Laporan Semester I UPG, Benturan Kepentingan & WBS 2029',
-          'Laporan rekapitulasi & tindak lanjut SP4N-LAPOR! Semester I (100% tuntas)',
-          'Publikasi rekapitulasi tindak lanjut pengaduan kepada publik'
-        ]
-      },
-      {
-        id: 'wbbm-2029-18',
-        year: 2029,
-        date: '2029-07-25',
-        title: 'Evaluasi Kinerja Semester I & Pelaporan Pemeliharaan WBBM Semester I',
-        category: 'AREA4',
-        pic: 'Pimpinan Unit Kerja & Ketua Tim ZI',
-        regulation: 'PermenPANRB No. 90 Tahun 2021 Bab V (Pemantauan & Pelaporan Keberlanjutan ke TPI)',
-        description: 'Penyampaian Laporan Pemeliharaan Predikat WBBM Semester I Tahun 2029 kepada Tim Penilai Internal (TPI / Inspektorat) disertai evaluasi capaian IKU Semester I.',
-        evidences: [
-          'Laporan Pemeliharaan Predikat WBBM Semester I Tahun 2029',
-          'Surat pengantar penyampaian laporan ke Tim Penilai Internal (TPI)',
-          'Laporan Evaluasi Capaian Kinerja Semester I 2029'
-        ]
+      {
+        month: 2, day: 24, category: 'AREA2',
+        title: 'Reviu Peta Proses Bisnis, SOP Makro/Mikro & Keterbukaan Informasi (PPID)',
+        description: 'Evaluasi kesesuaian SOP layanan utama terhadap peta proses bisnis terkini serta pemutakhiran daftar informasi publik pada kanal PPID dan situs resmi.',
+        regulation: 'PermenPANRB No. 90 Tahun 2021 Area 2 & UU No. 14 Tahun 2008 tentang Keterbukaan Informasi Publik.',
+        evidences: ['Laporan Reviu Peta Proses Bisnis & SOP', 'SK Daftar Informasi Publik (DIP) Terbaru', 'Tangkapan Layar Pembaruan Portal PPID'],
+        pic: 'Koordinator Area 2 & Tim PPID Pelaksana'
       },
-
-      // AGUSTUS 2029
-      {
-        id: 'wbbm-2029-19',
-        year: 2029,
-        date: '2029-08-15',
-        title: 'Reviu & Pengembangan Inovasi Pelayanan Publik Berkelanjutan serta Replikasi',
-        category: 'AREA6',
-        pic: 'Koordinator Area 6, Agen Perubahan & Humas',
-        regulation: 'PermenPANRB No. 90 Tahun 2021 (Kriteria WBBM: Menjadi Percontohan / Role Model & Replikasi Inovasi)',
-        description: 'Evaluasi dampak inovasi unggulan WBBM sepanjang siklus Renstra 2026–2029, penyempurnaan fitur digital adaptif, serta fasilitasi studi tiru/replikasi inovasi bagi unit lain.',
-        evidences: [
-          'Laporan Evaluasi Dampak & Keberlanjutan Inovasi WBBM 2029',
-          'Dokumentasi kegiatan studi tiru / replikasi inovasi oleh unit lain',
-          'Publikasi dampak inovasi layanan WBBM di media massa/portal'
-        ]
-      },
-
-      // SEPTEMBER 2029
-      {
-        id: 'wbbm-2029-20',
-        year: 2029,
-        date: '2029-09-13',
-        title: 'Evaluasi Keberlanjutan Predikat WBBM oleh TPN KemenPANRB / Desk Evaluation',
-        category: 'EVAL',
-        pic: 'Pimpinan Unit, Tim Penilai Nasional (TPN), TPI & Tim ZI',
-        regulation: 'PermenPANRB No. 90 Tahun 2021 Bab V Pasal 30 (Evaluasi Keberlanjutan oleh TPN KemenPANRB)',
-        description: 'Pelaksanaan Desk Evaluation dan evaluasi keberlanjutan predikat WBBM oleh Tim Penilai Nasional (TPN) KemenPANRB mencakup verifikasi LKE, capaian survei, dan integritas.',
-        evidences: [
-          'Dokumen bahan paparan & video profil keberlanjutan WBBM 2029',
-          'Berita Acara / catatan hasil Desk Evaluation TPN KemenPANRB',
-          'Bukti pemenuhan data dukung tambahan untuk TPN'
-        ]
+      {
+        month: 3, day: 11, category: 'AREA3',
+        title: 'Evaluasi Analisis Jabatan (Anjab), ABK & Pola Mutasi Internal',
+        description: 'Pemutakhiran peta jabatan, analisis beban kerja (ABK), serta evaluasi penempatan dan pengembangan kompetensi pegawai berbasis sistem merit.',
+        regulation: 'PermenPANRB No. 90 Tahun 2021 Area 3 & UU No. 20 Tahun 2023 tentang ASN.',
+        evidences: ['Dokumen Peta Jabatan & Hasil ABK', 'Rencana Pengembangan Kompetensi (20 JP/Tahun)', 'Laporan Evaluasi Mutasi/Rotasi Internal'],
+        pic: 'Koordinator Area 3 & Subbag Kepegawaian'
       },
-      {
-        id: 'wbbm-2029-21',
-        year: 2029,
-        date: '2029-09-26',
-        title: 'Survei SPKP & SPAK Triwulan III Tahun 2029 (Target Skor >= 3,60)',
-        category: 'EVAL',
-        pic: 'Tim Survei & Pengawas Internal Layanan',
-        regulation: 'PermenPANRB No. 90 Tahun 2021 Bab V (Pemantauan Kualitas Layanan & Persepsi Anti Korupsi)',
-        description: 'Pelaksanaan survei SPKP & SPAK Triwulan III 2029 guna memastikan kualitas pelayanan prima dan persepsi anti korupsi tetap terjaga di atas standar WBBM.',
-        evidences: [
-          'Laporan Survei SPKP & SPAK Triwulan III 2029 (Skor >= 3,60)',
-          'Publikasi hasil survei Triwulan III di ruang layanan & website',
-          'Tindak lanjut perbaikan kecepatan & keramahan layanan'
-        ]
+      {
+        month: 3, day: 25, category: 'EVAL',
+        title: 'Monev Triwulan I Pemeliharaan WBBM & Pemutakhiran Data PMPZI',
+        description: 'Rapat evaluasi capaian rencana aksi Triwulan I, verifikasi kecukupan eviden digital, serta penilaian mandiri pada lembar kerja evaluasi (LKE).',
+        regulation: 'PermenPANRB No. 90 Tahun 2021 Bab V — Pemantauan Berkala Unit Berpredikat WBBM.',
+        evidences: ['Laporan Monev Pemeliharaan WBBM TW I', 'Notulensi Rapat Pimpinan & Rencana Tindak Lanjut', 'Tangkapan Layar Progres LKE PMPZI'],
+        pic: 'Ketua Tim Kerja ZI & Sekretaris ZI'
       },
-
-      // OKTOBER 2029
-      {
-        id: 'wbbm-2029-22',
-        year: 2029,
-        date: '2029-10-11',
-        title: 'Tindak Lanjut Rekomendasi TPI & TPN serta Verifikasi Lapangan / Mystery Shopping',
-        category: 'EVAL',
-        pic: 'Seluruh Koordinator 6 Area & Pengawas Internal Layanan',
-        regulation: 'PermenPANRB No. 90 Tahun 2021 Bab V (Tindak Lanjut Hasil Evaluasi Keberlanjutan)',
-        description: 'Penyelesaian seluruh catatan rekomendasi hasil evaluasi TPI dan TPN disertai verifikasi lapangan/mystery shopping pada front office dan kanal layanan daring.',
-        evidences: [
-          'Matriks & bukti dukung tindak lanjut rekomendasi TPI dan TPN 2029',
-          'Laporan hasil observasi / mystery shopping petugas layanan',
-          'Dokumentasi peningkatan standar layanan hasil evaluasi'
-        ]
+      {
+        month: 4, day: 14, category: 'AREA6',
+        title: 'Forum Konsultasi Publik (FKP) & Reviu Standar Pelayanan (SP)',
+        description: 'Pelaksanaan Forum Konsultasi Publik bersama pengguna layanan, akademisi, tokoh masyarakat, dan media untuk menyempurnakan Standar Pelayanan & Maklumat Pelayanan.',
+        regulation: 'UU No. 25 Tahun 2009 tentang Pelayanan Publik & PermenPANRB No. 16 Tahun 2017 tentang FKP.',
+        evidences: ['Berita Acara Forum Konsultasi Publik (FKP)', 'SK Standar Pelayanan & Maklumat Pelayanan', 'Dokumentasi Publikasi SP di Ruang Layanan'],
+        pic: 'Koordinator Area 6 & Penanggung Jawab Layanan'
       },
-      {
-        id: 'wbbm-2029-23',
-        year: 2029,
-        date: '2029-10-24',
-        title: 'Evaluasi Kinerja Triwulan III & Penegakan Disiplin Pegawai 2029',
-        category: 'AREA3',
-        pic: 'Koordinator Area 3 & Area 4',
-        regulation: 'PermenPANRB No. 90 Tahun 2021 (Manajemen SDM & Akuntabilitas Kinerja) & PP No. 94 Tahun 2021',
-        description: 'Evaluasi capaian kinerja hingga Triwulan III 2029, pengendalian deviasi target akhir Renstra, serta monitoring penegakan aturan disiplin dan kode etik pegawai.',
-        evidences: [
-          'Laporan Capaian Kinerja Triwulan III 2029',
-          'Rekapitulasi monitoring disiplin pegawai & pemberian apresiasi 2029',
-          'Rencana penuntasan target kinerja akhir Renstra Triwulan IV'
-        ]
+      {
+        month: 4, day: 27, category: 'AREA5',
+        title: 'Pemutakhiran Register Risiko, SPIP & Pemetaan Benturan Kepentingan',
+        description: 'Identifikasi dan mitigasi risiko kecurangan (fraud risk assessment), pemantauan pengendalian intern pemerintah (SPIP), serta deklarasi bebas benturan kepentingan.',
+        regulation: 'PP No. 60 Tahun 2008 tentang SPIP & PermenPANRB No. 90 Tahun 2021 Area 5.',
+        evidences: ['Dokumen Register Risiko & Peta Mitigasi', 'Laporan Evaluasi SPIP Semester I', 'Dokumen Identifikasi Benturan Kepentingan'],
+        pic: 'Koordinator Area 5 & Satgas SPIP'
       },
-
-      // NOVEMBER 2029
-      {
-        id: 'wbbm-2029-24',
-        year: 2029,
-        date: '2029-11-08',
-        title: 'Finalisasi Unggah Eviden LKE PMPZI Tahunan & Penyusunan Draf SAKIP/LKjIP',
-        category: 'AREA4',
-        pic: 'Operator PMPZI, Tim SAKIP & Koordinator 6 Area',
-        regulation: 'PermenPANRB No. 90 Tahun 2021 (Instrumen LKE PMPZI & Penguatan Akuntabilitas Kinerja)',
-        description: 'Verifikasi final seluruh eviden tahunan pada aplikasi PMPZI/e-RB serta kompilasi data capaian kinerja untuk penyusunan Laporan Kinerja Instansi Pemerintah (LKjIP) 2029.',
-        evidences: [
-          'Dokumen LKE PMPZI Tahunan 2029 terisi dan terverifikasi 100%',
-          'Draf Laporan Kinerja (LKjIP) Tahun 2029 berbasis outcome',
-          'Laporan evaluasi efisiensi & efektivitas anggaran 2029'
-        ]
+      {
+        month: 5, day: 14, category: 'AREA1',
+        title: 'Workshop Agen Perubahan & Internalisasi Budaya Kerja BerAKHLAK',
+        description: 'Monitoring rencana aksi Agen Perubahan sebagai katalisator integritas serta internalisasi nilai dasar ASN BerAKHLAK dan anti-korupsi.',
+        regulation: 'PermenPANRB No. 27 Tahun 2014 tentang Agen Perubahan & PermenPANRB No. 90 Tahun 2021 Area 1.',
+        evidences: ['Laporan Progres Rencana Aksi Agen Perubahan', 'Dokumentasi Kegiatan Internalisasi Budaya Kerja', 'Daftar Hadir & Materi Workshop'],
+        pic: 'Koordinator Area 1 & Para Agen Perubahan'
       },
-      {
-        id: 'wbbm-2029-25',
-        year: 2029,
-        date: '2029-11-22',
-        title: 'Forum Konsultasi Publik (FKP) & Survei SPKP/SPAK Triwulan IV 2029',
-        category: 'AREA6',
-        pic: 'Koordinator Area 6, Tim Survei & Pemangku Kepentingan',
-        regulation: 'PermenPANRB No. 90 Tahun 2021 & PermenPANRB No. 16 Tahun 2017 tentang Pedoman FKP',
-        description: 'Penyelenggaraan Forum Konsultasi Publik (FKP) bersama perwakilan masyarakat pengguna layanan sekaligus pengukuran SPKP & SPAK Triwulan IV 2029 (skor >= 3,60).',
-        evidences: [
-          'Berita Acara & Dokumentasi Forum Konsultasi Publik (FKP) 2029',
-          'Laporan Survei SPKP & SPAK Triwulan IV & Rekap Tahunan 2029',
-          'Infografis capaian IKM/SPKP & SPAK Tahun 2029'
-        ]
+      {
+        month: 5, day: 26, category: 'AREA2',
+        title: 'Audit Optimalisasi Layanan Digital (SPBE) & Integrasi Aplikasi',
+        description: 'Evaluasi keandalan sistem layanan elektronik, antrean daring, pelacakan berkas real-time, dan kemudahan akses bagi pengguna layanan.',
+        regulation: 'Perpres No. 95 Tahun 2018 tentang SPBE & PermenPANRB No. 90 Tahun 2021 Area 2.',
+        evidences: ['Laporan Evaluasi Kinerja Aplikasi Layanan', 'Statistik Pemanfaatan Layanan Daring', 'Log Pemeliharaan & Keamanan Sistem'],
+        pic: 'Koordinator Area 2 & Tim Pranata Komputer/TI'
       },
-
-      // DESEMBER 2029
-      {
-        id: 'wbbm-2029-26',
-        year: 2029,
-        date: '2029-12-06',
-        title: 'Evaluasi Akhir Tahun SPIP, Gratifikasi, WBS & Survei Budaya Kerja 2029',
-        category: 'AREA5',
-        pic: 'Koordinator Area 5, Area 1, UPG & Satgas SPIP',
-        regulation: 'PermenPANRB No. 90 Tahun 2021 (Komponen Pengungkit: Penguatan Pengawasan & Manajemen Perubahan)',
-        description: 'Penyusunan laporan tahunan efektivitas pengendalian internal (SPIP), pelaporan UPG ke KPK/Inspektorat, serta survei budaya kerja integritas pegawai akhir tahun 2029.',
-        evidences: [
-          'Laporan Tahunan Pengendalian Gratifikasi (UPG) & WBS 2029',
-          'Laporan Evaluasi Efektivitas SPIP & Penanganan Risiko 2029',
-          'Laporan Hasil Survei Budaya Kerja & Integritas Pegawai 2029'
-        ]
+      {
+        month: 6, day: 15, category: 'AREA6',
+        title: 'Survei Persepsi Kualitas Pelayanan (SPKP) & Anti Korupsi (SPAK) Semester I',
+        description: 'Pelaksanaan survei mandiri dan eksternal untuk memastikan indeks SPKP dan SPAK terjaga di atas ambang batas minimal 3,60 (skala 4,00).',
+        regulation: 'PermenPANRB No. 14 Tahun 2017 & PermenPANRB No. 90 Tahun 2021 (Ambang Batas WBBM >= 3,60).',
+        evidences: ['Laporan Hasil Survei SPKP & SPAK Semester I', 'Rencana Tindak Lanjut Perbaikan Unsur Terendah', 'Publikasi Hasil Survei di Ruang Layanan & Web'],
+        pic: 'Koordinator Area 6 & Tim Survei Independen'
       },
-      {
-        id: 'wbbm-2029-27',
-        year: 2029,
-        date: '2029-12-18',
-        title: 'Evaluasi Akhir Renstra 2026–2029 & Penyusunan Roadmap Pemeliharaan WBBM 2030–2034',
-        category: 'EVAL',
-        pic: 'Pimpinan Unit Kerja, Ketua Tim ZI & Seluruh Koordinator Area',
-        regulation: 'PermenPANRB No. 90 Tahun 2021 Bab V (Keberlanjutan Predikat WBBM & Keselarasan Renstra)',
-        description: 'Rapat Tinjauan Manajemen akhir periode Renstra 2026–2029 untuk merangkum capaian berkelanjutan predikat WBBM selama 4 tahun dan menyelaraskan Peta Jalan WBBM pada Renstra 2030–2034.',
-        evidences: [
-          'Dokumen Laporan Tahunan Pemeliharaan WBBM 2029 & Evaluasi Akhir Renstra 2026–2029',
-          'Notula Rapat Tinjauan Manajemen akhir periode bertandatangan pimpinan',
-          'Rancangan Roadmap Pemeliharaan WBBM selaras Renstra 2030–2034'
-        ]
+      {
+        month: 6, day: 25, category: 'EVAL',
+        title: 'Evaluasi Semester I & Pemantauan Tindak Lanjut Rekomendasi TPI/TPN',
+        description: 'Penilaian menyeluruh capaian Semester I seluruh area perubahan dan verifikasi penuntasan rekomendasi hasil evaluasi TPI/TPN sebelumnya.',
+        regulation: 'PermenPANRB No. 90 Tahun 2021 Bab V — Evaluasi Keberlanjutan Predikat WBBM.',
+        evidences: ['Laporan Evaluasi Pemeliharaan WBBM Semester I', 'Matriks Tindak Lanjut Rekomendasi TPI/TPN', 'Berita Acara Reviu Internal'],
+        pic: 'Ketua Tim Kerja ZI & Tim Penilai Internal (TPI)'
+      },
+      {
+        month: 7, day: 15, category: 'AREA5',
+        title: 'Public Campaign Pengendalian Gratifikasi, WBS & Anti Pungli',
+        description: 'Kampanye publik masif tolak gratifikasi, sosialisasi saluran Whistleblowing System (WBS) dan SP4N-LAPOR! kepada masyarakat dan mitra kerja.',
+        regulation: 'PermenPANRB No. 90 Tahun 2021 Area 5 — Penguatan Pengawasan.',
+        evidences: ['Dokumentasi Public Campaign (Media Sosial/Spanduk/Video)', 'Laporan Rekapitulasi Pengaduan WBS & SP4N-LAPOR!', 'Laporan Berkala Unit Pengendali Gratifikasi'],
+        pic: 'Koordinator Area 5 & Tim Humas'
+      },
+      {
+        month: 7, day: 27, category: 'AREA3',
+        title: 'Penilaian Kinerja Individu Berkala, Pemberian Reward & Penegakan Disiplin',
+        description: 'Evaluasi capaian SKP semesteran, pemberian penghargaan pegawai teladan (Employee of the Quarter), serta pemantauan kepatuhan disiplin ASN (PP 94/2021).',
+        regulation: 'PP No. 94 Tahun 2021 tentang Disiplin PNS & PermenPANRB No. 90 Tahun 2021 Area 3.',
+        evidences: ['Rekap Penilaian Kinerja Individu Semester I', 'SK Pemberian Penghargaan Pegawai Teladan', 'Laporan Kepatuhan Disiplin & Presensi'],
+        pic: 'Koordinator Area 3 & Pimpinan Unit Kerja'
+      },
+      {
+        month: 8, day: 14, category: 'AREA6',
+        title: 'Evaluasi Keberlanjutan Inovasi Unggulan WBBM & Replikasi Unit Lain',
+        description: 'Pengukuran dampak inovasi unggulan yang menjadi ikon WBBM serta pendampingan replikasi inovasi kepada unit kerja lain (benchmarking).',
+        regulation: 'PermenPANRB No. 90 Tahun 2021 — Kriteria Keberlanjutan & Replikasi WBBM.',
+        evidences: ['Laporan Dampak & Keberlanjutan Inovasi', 'Berita Acara/Surat Keterangan Replikasi Unit Lain', 'Dokumentasi Kunjungan Benchmarking'],
+        pic: 'Koordinator Area 6 & Tim Inovasi Layanan'
+      },
+      {
+        month: 8, day: 26, category: 'AREA4',
+        title: 'Reviu Capaian IKU, Efisiensi Anggaran & Evaluasi SAKIP Internal',
+        description: 'Rapat pimpinan mengevaluasi realisasi kinerja anggaran berbasis outcome dan kesiapan dokumen SAKIP untuk mempertahankan predikat minimal BB/A.',
+        regulation: 'PermenPANRB No. 88 Tahun 2021 tentang Evaluasi AKIP & PermenPANRB No. 90 Tahun 2021.',
+        evidences: ['Laporan Capaian Kinerja Triwulan II/III', 'Kertas Kerja Evaluasi SAKIP Internal', 'Notulensi Rapat Pimpinan Pengendalian Kinerja'],
+        pic: 'Koordinator Area 4 & Tim SAKIP'
+      },
+      {
+        month: 9, day: 15, category: 'AREA6',
+        title: 'Audit Sarana Prasarana Pelayanan Inklusif & Ramah Kelompok Rentan',
+        description: 'Inspeksi berkala ketersediaan dan kelayakan fasilitas difabel, ruang laktasi, area bermain anak, jalur pemandu, dan petugas pendamping layanan.',
+        regulation: 'PermenPANRB No. 90 Tahun 2021 Area 6 & UU No. 8 Tahun 2016 tentang Penyandang Disabilitas.',
+        evidences: ['Checklist Inspeksi Sarpras Kelompok Rentan', 'Dokumentasi Foto Kondisi Sarpras Terkini', 'Laporan Perbaikan/Pemeliharaan Fasilitas'],
+        pic: 'Koordinator Area 6 & Subbag Umum/Rumah Tangga'
+      },
+      {
+        month: 9, day: 25, category: 'EVAL',
+        title: 'Monev Triwulan III & Simulasi Desk Evaluation Pemeliharaan WBBM',
+        description: 'Evaluasi progres Triwulan III dan simulasi pemaparan/wawancara kesiapan pemeliharaan WBBM bersama Tim Penilai Internal (TPI).',
+        regulation: 'PermenPANRB No. 90 Tahun 2021 Bab V — Pemantauan dan Evaluasi TPI/TPN.',
+        evidences: ['Laporan Monev Triwulan III', 'Bahan Paparan Eksekutif Pemeliharaan WBBM', 'Berita Acara Simulasi Evaluasi TPI'],
+        pic: 'Seluruh Tim Kerja ZI & Pimpinan Unit Kerja'
+      },
+      {
+        month: 10, day: 14, category: 'AREA5',
+        title: 'Pemantauan Penuntasan 100% Tindak Lanjut LHP BPK & APIP',
+        description: 'Verifikasi status seluruh rekomendasi hasil pemeriksaan BPK dan Inspektorat/APIP untuk memastikan status tuntas 100% tanpa temuan berulang.',
+        regulation: 'PermenPANRB No. 90 Tahun 2021 — Syarat Mutlak Keberlanjutan WBBM (TLHP 100%).',
+        evidences: ['Surat Keterangan Tuntas TLHP dari Inspektorat/APIP', 'Matriks Pemantauan Rekomendasi BPK/APIP', 'Dokumen Bukti Setor/Perbaikan Administrasi'],
+        pic: 'Koordinator Area 5 & Subbag Keuangan/Umum'
+      },
+      {
+        month: 10, day: 26, category: 'AREA1',
+        title: 'Survei Persepsi Budaya Kerja & Integritas Pegawai Tahunan',
+        description: 'Pengukuran tingkat internalisasi nilai integritas, anti-korupsi, dan kepuasan internal pegawai sebagai bahan evaluasi budaya organisasi.',
+        regulation: 'PermenPANRB No. 90 Tahun 2021 Area 1 — Manajemen Perubahan.',
+        evidences: ['Laporan Hasil Survei Budaya Kerja & Integritas', 'Analisis Perbandingan Skor Antar-Tahun', 'Rencana Penguatan Budaya Kerja'],
+        pic: 'Koordinator Area 1 & Agen Perubahan'
+      },
+      {
+        month: 11, day: 12, category: 'AREA6',
+        title: 'Survei SPKP & SPAK Semester II serta Evaluasi SP4N-LAPOR!',
+        description: 'Pengukuran akhir tahun indeks SPKP dan SPAK serta evaluasi kecepatan penyelesaian pengaduan masyarakat melalui SP4N-LAPOR! (100% tertangani).',
+        regulation: 'PermenPANRB No. 14 Tahun 2017 & PermenPANRB No. 90 Tahun 2021 Area 6.',
+        evidences: ['Laporan Hasil Survei SPKP & SPAK Semester II', 'Rekap Penanganan Pengaduan SP4N-LAPOR! 100%', 'Laporan Tindak Lanjut Saran Masyarakat'],
+        pic: 'Koordinator Area 6 & Admin SP4N-LAPOR!'
+      },
+      {
+        month: 11, day: 24, category: 'AREA2',
+        title: 'Evaluasi Kinerja Keterbukaan Informasi Publik & Efektivitas SOP Layanan',
+        description: 'Penilaian efektivitas implementasi SOP selama satu tahun penuh serta rekapitulasi permohonan informasi publik PPID.',
+        regulation: 'PermenPANRB No. 90 Tahun 2021 Area 2 — Penataan Tatalaksana.',
+        evidences: ['Laporan Tahunan Layanan Informasi Publik (PPID)', 'Laporan Evaluasi Penerapan SOP', 'Daftar Usulan Penyempurnaan SOP Tahun Berikutnya'],
+        pic: 'Koordinator Area 2 & Sekretaris ZI'
+      },
+      {
+        month: 12, day: 10, category: 'AREA4',
+        title: 'Penyusunan Draft Laporan Kinerja Instansi Pemerintah (LKjIP) & Evaluasi IKU',
+        description: 'Kompilasi capaian seluruh Indikator Kinerja Utama (IKU) tahun berjalan dan analisis efisiensi penggunaan sumber daya dalam dokumen LKjIP.',
+        regulation: 'PermenPANRB No. 53 Tahun 2014 tentang Juknis PK, Pelaporan Kinerja & Reviu LKjIP.',
+        evidences: ['Draft Dokumen LKjIP Tahun Berjalan', 'Matriks Realisasi IKU vs Target PK', 'Kertas Kerja Reviu Kinerja'],
+        pic: 'Koordinator Area 4 & Tim Penyusun LKjIP'
+      },
+      {
+        month: 12, day: 22, category: 'EVAL',
+        title: 'Finalisasi & Pengiriman Laporan Tahunan Pemeliharaan WBBM ke TPI & TPN',
+        description: 'Penyusunan, pengesahan, dan pengiriman Laporan Tahunan Pemeliharaan Predikat WBBM beserta repositori eviden lengkap kepada TPI dan TPN KemenPANRB.',
+        regulation: 'PermenPANRB No. 90 Tahun 2021 Bab V — Kewajiban Pelaporan Keberlanjutan WBBM.',
+        evidences: ['Laporan Tahunan Pemeliharaan WBBM (Ttd Kepala Unit)', 'Tanda Terima Pengiriman ke TPI & TPN KemenPANRB', 'Tautan Repositori Eviden Digital Terverifikasi'],
+        pic: 'Kepala Unit Kerja, Ketua ZI & Seluruh Koordinator Area'
       }
     ];
 
-    // -----------------------------------------------------------------------
-    // 3. STATE MANAGEMENT (LOCALSTORAGE)
-    // -----------------------------------------------------------------------
-    const RENSTRA_YEARS = [2026, 2027, 2028, 2029];
-    const STORAGE_KEY_STATUS = 'wbbm_2026_2029_event_statuses_v1';
-    const STORAGE_KEY_THEME = 'wbbm_2027_theme_v1';
+    // Fokus strategis spesifik tiap tahun Renstra 2026-2029
+    const YEAR_FOCUS_NOTES = {
+      2026: 'Fokus Tahun Ke-1 Renstra (2026): Konsolidasi standar layanan pasca-predikat WBBM & digitalisasi penuh repositori eviden.',
+      2027: 'Fokus Tahun Ke-2 Renstra (2027): Akselerasi integrasi layanan SPBE, penguatan manajemen risiko fraud, & perluasan replikasi inovasi.',
+      2028: 'Fokus Tahun Ke-3 Renstra (2028): Pendalaman dampak pelayanan inklusif kelompok rentan & pematangan evaluasi mandiri LKE.',
+      2029: 'Fokus Tahun Ke-4 Renstra (2029): Evaluasi akhir siklus Renstra 2026–2029 & penyusunan Peta Jalan (Roadmap) WBBM periode berikutnya.'
+    };
 
+    function generateAllEventsData() {
+      const all = [];
+      RENSTRA_YEARS.forEach(yr => {
+        ANNUAL_TEMPLATES.forEach((tpl, idx) => {
+          const mStr = String(tpl.month).padStart(2, '0');
+          const dStr = String(tpl.day).padStart(2, '0');
+          all.push({
+            id: `wbbm-${yr}-${String(idx + 1).padStart(2, '0')}`,
+            year: yr,
+            date: `${yr}-${mStr}-${dStr}`,
+            category: tpl.category,
+            title: `${tpl.title} (${yr})`,
+            description: `${tpl.description} ${YEAR_FOCUS_NOTES[yr]}`,
+            regulation: tpl.regulation,
+            evidences: tpl.evidences,
+            pic: tpl.pic
+          });
+        });
+      });
+      return all;
+    }
+
+    const EVENTS_DATA = generateAllEventsData();
+
+    // -----------------------------------------------------------------------
+    // 3. STATE APLIKASI & DETEKSI TANGGAL/BULAN SISTEM
+    // -----------------------------------------------------------------------
     function getSystemInitialPeriod() {
       const now = new Date();
       const sysYear = now.getFullYear();
       const sysMonth = now.getMonth();
-      const sysDateStr = `${sysYear}-${String(sysMonth + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-
-      if (RENSTRA_YEARS.includes(sysYear)) {
-        return { year: sysYear, month: sysMonth, todayStr: sysDateStr };
-      }
-      if (sysYear < RENSTRA_YEARS[0]) {
-        return { year: RENSTRA_YEARS[0], month: 0, todayStr: sysDateStr };
-      }
-      return { year: RENSTRA_YEARS[RENSTRA_YEARS.length - 1], month: 11, todayStr: sysDateStr };
+      const sysDay = now.getDate();
+      const todayStr = `${sysYear}-${String(sysMonth + 1).padStart(2, '0')}-${String(sysDay).padStart(2, '0')}`;
+      const activeYear = RENSTRA_YEARS.includes(sysYear) ? sysYear : RENSTRA_YEARS[0];
+      return {
+        year: activeYear,
+        month: sysMonth,
+        todayStr
+      };
     }
 
-    const INITIAL_SYSTEM_PERIOD = getSystemInitialPeriod();
+    const initialPeriod = getSystemInitialPeriod();
 
-    let state = {
-      currentYear: INITIAL_SYSTEM_PERIOD.year,   // Otomatis sesuai tahun sistem (jika dalam Renstra 2026-2029)
-      currentMonth: INITIAL_SYSTEM_PERIOD.month, // Otomatis sesuai bulan sistem perangkat (0-11)
-      todayStr: INITIAL_SYSTEM_PERIOD.todayStr,
+    const state = {
+      currentYear: initialPeriod.year,
+      currentMonth: initialPeriod.month,
+      todayStr: initialPeriod.todayStr,
       selectedCategory: 'ALL',
       selectedStatusFilter: 'ALL',
-      timelineYearFilter: 'ALL', // 'ALL' | '2026' | '2027' | '2028' | '2029'
+      timelineYearFilter: String(initialPeriod.year),
       searchQuery: '',
-      viewMode: 'calendar', // 'calendar' | 'timeline'
+      viewMode: 'calendar',
       activeEventId: null,
-      statuses: {} // { [eventId]: 'Belum Mulai' | 'Proses' | 'Selesai' }
+      statuses: {}
     };
 
-    // Load saved statuses (including migration from previous 2026-2027 storage if any)
+    const STORAGE_KEY_STATUS = 'wbbm_renstra_2026_2029_statuses_v1';
+    const STORAGE_KEY_THEME = 'wbbm_theme_mode_v1';
+
     function loadSavedState() {
       try {
-        const legacySaved = localStorage.getItem('wbbm_2026_2027_event_statuses_v1');
-        const saved = localStorage.getItem(STORAGE_KEY_STATUS);
-        if (saved) {
-          state.statuses = JSON.parse(saved);
-        } else if (legacySaved) {
-          state.statuses = JSON.parse(legacySaved);
+        const raw = localStorage.getItem(STORAGE_KEY_STATUS);
+        if (raw) {
+          state.statuses = JSON.parse(raw);
         }
-        EVENTS_DATA.forEach(ev => {
-          if (!state.statuses[ev.id]) {
-            state.statuses[ev.id] = 'Belum Mulai';
-          }
-        });
-        saveStatuses();
       } catch (e) {
-        EVENTS_DATA.forEach(ev => {
-          state.statuses[ev.id] = 'Belum Mulai';
-        });
+        state.statuses = {};
       }
     }
 
@@ -2527,7 +1189,7 @@
       try {
         localStorage.setItem(STORAGE_KEY_STATUS, JSON.stringify(state.statuses));
       } catch (e) {
-        console.warn('Gagal menyimpan ke localStorage', e);
+        // Ignore storage quota errors
       }
     }
 
@@ -2535,153 +1197,160 @@
       return state.statuses[eventId] || 'Belum Mulai';
     }
 
+    function resetYearProgress() {
+      const yr = state.currentYear;
+      EVENTS_DATA.filter(ev => ev.year === yr).forEach(ev => {
+        delete state.statuses[ev.id];
+      });
+      saveStatuses();
+      renderAll();
+    }
+
+    function resetAllProgress() {
+      state.statuses = {};
+      saveStatuses();
+      renderAll();
+    }
+
     // -----------------------------------------------------------------------
-    // 4. THEME MANAGEMENT (DARK / LIGHT MODE)
+    // 4. DARK / LIGHT MODE TOGGLE
     // -----------------------------------------------------------------------
     function initTheme() {
-      const savedTheme = localStorage.getItem(STORAGE_KEY_THEME);
-      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-      const isDark = savedTheme ? savedTheme === 'dark' : prefersDark;
+      const saved = localStorage.getItem(STORAGE_KEY_THEME);
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const isDark = saved ? saved === 'dark' : prefersDark;
       applyTheme(isDark);
     }
 
     function applyTheme(isDark) {
-      const html = document.documentElement;
-      const label = document.getElementById('themeLabel');
+      const htmlEl = document.documentElement;
+      const labelEl = document.getElementById('themeLabel');
       if (isDark) {
-        html.classList.add('dark');
-        if (label) label.textContent = 'Mode Terang';
+        htmlEl.classList.add('dark');
+        if (labelEl) labelEl.textContent = 'Mode Terang';
       } else {
-        html.classList.remove('dark');
-        if (label) label.textContent = 'Mode Gelap';
+        htmlEl.classList.remove('dark');
+        if (labelEl) labelEl.textContent = 'Mode Gelap';
       }
-      localStorage.setItem(STORAGE_KEY_THEME, isDark ? 'dark' : 'light');
     }
 
     function toggleTheme() {
-      const isDark = !document.documentElement.classList.contains('dark');
-      applyTheme(isDark);
+      const isCurrentlyDark = document.documentElement.classList.contains('dark');
+      const nextDark = !isCurrentlyDark;
+      applyTheme(nextDark);
+      try {
+        localStorage.setItem(STORAGE_KEY_THEME, nextDark ? 'dark' : 'light');
+      } catch (e) {}
+      lucide.createIcons();
     }
 
     // -----------------------------------------------------------------------
-    // 5. FILTERING HELPERS
+    // 5. HELPER & FILTERING
     // -----------------------------------------------------------------------
+    function formatIndonesianDate(isoDateStr) {
+      const [y, m, d] = isoDateStr.split('-').map(Number);
+      return `${d} ${MONTH_NAMES[m - 1]} ${y}`;
+    }
+
     function getFilteredEvents(targetYear = null) {
+      const q = state.searchQuery.trim().toLowerCase();
       return EVENTS_DATA.filter(ev => {
-        const matchYear = targetYear === null || ev.year === targetYear;
-        const matchCat = state.selectedCategory === 'ALL' || ev.category === state.selectedCategory;
-        const status = getEventStatus(ev.id);
-        const matchStatus = state.selectedStatusFilter === 'ALL' || status === state.selectedStatusFilter;
-        const q = state.searchQuery.trim().toLowerCase();
-        const matchQuery = !q ||
-          ev.title.toLowerCase().includes(q) ||
-          ev.description.toLowerCase().includes(q) ||
-          ev.pic.toLowerCase().includes(q) ||
-          ev.regulation.toLowerCase().includes(q) ||
-          ev.evidences.some(item => item.toLowerCase().includes(q));
-        return matchYear && matchCat && matchStatus && matchQuery;
+        if (targetYear !== null && ev.year !== targetYear) return false;
+        if (state.selectedCategory !== 'ALL' && ev.category !== state.selectedCategory) return false;
+        const st = getEventStatus(ev.id);
+        if (state.viewMode === 'timeline' && state.selectedStatusFilter !== 'ALL' && st !== state.selectedStatusFilter) {
+          return false;
+        }
+        if (q.length > 0) {
+          const haystack = `${ev.title} ${ev.description} ${ev.pic} ${ev.regulation} ${ev.evidences.join(' ')}`.toLowerCase();
+          if (!haystack.includes(q)) return false;
+        }
+        return true;
       });
     }
 
-    function formatIndonesianDate(dateStr) {
-      const [y, m, d] = dateStr.split('-').map(Number);
-      const dayNames = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
-      const dt = new Date(y, m - 1, d);
-      return `${dayNames[dt.getDay()]}, ${d} ${MONTH_NAMES[m - 1]} ${y}`;
-    }
-
     // -----------------------------------------------------------------------
-    // 6. RENDER UI COMPONENTS
+    // 6. UI RENDERERS
     // -----------------------------------------------------------------------
     function syncYearControlsUI() {
-      const activeClass = 'px-2.5 py-1.5 rounded-lg text-xs font-bold transition bg-blue-700 text-white dark:bg-amber-500 dark:text-slate-950 shadow-sm';
-      const inactiveClass = 'px-2.5 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white';
-
       RENSTRA_YEARS.forEach(yr => {
         const btn = document.getElementById(`headerYear${yr}`);
-        if (btn) {
-          btn.className = state.currentYear === yr ? activeClass : inactiveClass;
+        if (!btn) return;
+        if (yr === state.currentYear) {
+          btn.className = 'px-2.5 py-1 rounded-lg text-xs font-bold transition bg-blue-700 text-white dark:bg-amber-500 dark:text-slate-950 shadow-sm';
+        } else {
+          btn.className = 'px-2.5 py-1 rounded-lg text-xs font-bold transition text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white';
         }
       });
 
-      document.getElementById('yearSelectInline').value = String(state.currentYear);
-      document.getElementById('executiveYearBadge').textContent = `Tahun Anggaran ${state.currentYear}`;
-      document.getElementById('progressHeading').innerHTML = `
-        <i data-lucide="bar-chart-3" class="w-5 h-5 text-amber-500"></i>
-        Progres Kesiapan WBBM ${state.currentYear}
-      `;
+      const inlineSel = document.getElementById('yearSelectInline');
+      if (inlineSel) inlineSel.value = String(state.currentYear);
+
+      const execBadge = document.getElementById('executiveYearBadge');
+      if (execBadge) execBadge.textContent = `Tahun Anggaran ${state.currentYear}`;
+
+      const progHead = document.getElementById('progressHeading');
+      if (progHead) {
+        progHead.innerHTML = `<i data-lucide="bar-chart-3" class="w-5 h-5 text-amber-500"></i> Progres Kesiapan WBBM ${state.currentYear}`;
+      }
     }
 
     function syncMonthSliderUI() {
       const slider = document.getElementById('monthSlider');
       const readout = document.getElementById('sliderMonthReadout');
-      if (slider) {
-        slider.value = String(state.currentMonth);
-      }
-      if (readout) {
-        readout.textContent = MONTH_SHORT[state.currentMonth];
-      }
+      if (slider) slider.value = String(state.currentMonth);
+      if (readout) readout.textContent = MONTH_SHORT[state.currentMonth];
     }
 
     function renderCategoryFilters() {
       const selectEl = document.getElementById('categorySelect');
       if (!selectEl) return;
-      selectEl.innerHTML = Object.values(CATEGORIES).map(cat => {
-        const isSelected = state.selectedCategory === cat.id ? 'selected' : '';
-        return `<option value="${cat.id}" ${isSelected}>${cat.label}</option>`;
-      }).join('');
+      selectEl.innerHTML = Object.values(CATEGORIES).map(cat => `
+        <option value="${cat.id}" ${state.selectedCategory === cat.id ? 'selected' : ''}>
+          ${cat.label}
+        </option>
+      `).join('');
     }
 
     function renderProgressStats() {
       const yearEvents = EVENTS_DATA.filter(ev => ev.year === state.currentYear);
       const total = yearEvents.length;
-      let selesai = 0;
-      let proses = 0;
-      let belum = 0;
+      let done = 0;
+      let inProgress = 0;
+      let notStarted = 0;
 
       yearEvents.forEach(ev => {
         const st = getEventStatus(ev.id);
-        if (st === 'Selesai') selesai++;
-        else if (st === 'Proses') proses++;
-        else belum++;
+        if (st === 'Selesai') done++;
+        else if (st === 'Proses') inProgress++;
+        else notStarted++;
       });
 
-      // Weighted readiness for selected year: Selesai = 100%, Proses = 50%
-      const score = total ? Math.round(((selesai * 1 + proses * 0.5) / total) * 100) : 0;
+      const weightedPct = total > 0 ? Math.round(((done + inProgress * 0.5) / total) * 100) : 0;
+      document.getElementById('overallPercentage').textContent = `${weightedPct}%`;
+      document.getElementById('overallProgressBar').style.width = `${weightedPct}%`;
+      document.getElementById('countSelesai').textContent = done;
+      document.getElementById('countProses').textContent = inProgress;
+      document.getElementById('countBelum').textContent = notStarted;
 
-      document.getElementById('overallPercentage').textContent = `${score}%`;
-      document.getElementById('overallProgressBar').style.width = `${score}%`;
-      document.getElementById('countSelesai').textContent = selesai;
-      document.getElementById('countProses').textContent = proses;
-      document.getElementById('countBelum').textContent = belum;
+      // Akumulasi Renstra 2026-2029
+      const totalAll = EVENTS_DATA.length;
+      const doneAll = EVENTS_DATA.filter(ev => getEventStatus(ev.id) === 'Selesai').length;
+      const procAll = EVENTS_DATA.filter(ev => getEventStatus(ev.id) === 'Proses').length;
+      const pctAll = totalAll > 0 ? Math.round(((doneAll + procAll * 0.5) / totalAll) * 100) : 0;
+      document.getElementById('cumulativeScoreText').textContent = `${pctAll}% (${doneAll}/${totalAll} selesai)`;
 
-      // Cumulative Multi-Year (Renstra 2026 - 2029)
-      let allDone = 0;
-      let allProses = 0;
-      EVENTS_DATA.forEach(ev => {
-        const st = getEventStatus(ev.id);
-        if (st === 'Selesai') allDone++;
-        else if (st === 'Proses') allProses++;
-      });
-      const allScore = EVENTS_DATA.length
-        ? Math.round(((allDone * 1 + allProses * 0.5) / EVENTS_DATA.length) * 100)
-        : 0;
-      document.getElementById('cumulativeScoreText').textContent = `${allScore}% (${allDone}/${EVENTS_DATA.length} selesai)`;
-
-      // Area mini breakdown for selected year
+      // Area Breakdown
       const areaKeys = ['AREA1', 'AREA2', 'AREA3', 'AREA4', 'AREA5', 'AREA6', 'EVAL'];
       const areaListEl = document.getElementById('areaProgressList');
       areaListEl.innerHTML = areaKeys.map(key => {
         const cat = CATEGORIES[key];
-        const areaEvents = yearEvents.filter(e => e.category === key);
-        const areaDone = areaEvents.filter(e => getEventStatus(e.id) === 'Selesai').length;
-        const pct = areaEvents.length ? Math.round((areaDone / areaEvents.length) * 100) : 0;
+        const areaEvents = yearEvents.filter(ev => ev.category === key);
+        const areaDone = areaEvents.filter(ev => getEventStatus(ev.id) === 'Selesai').length;
+        const pct = areaEvents.length > 0 ? Math.round((areaDone / areaEvents.length) * 100) : 0;
         return `
-          <div class="flex items-center justify-between text-xs gap-2">
-            <div class="flex items-center gap-1.5 truncate w-44">
-              <span class="w-2 h-2 rounded-full ${cat.dotColor} shrink-0"></span>
-              <span class="truncate text-slate-600 dark:text-slate-300">${cat.short}</span>
-            </div>
+          <div class="flex items-center gap-2 text-[11px]">
+            <span class="w-36 sm:w-44 truncate text-slate-600 dark:text-slate-400 font-medium">${cat.short}</span>
             <div class="flex-1 h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
               <div class="h-full ${cat.dotColor} transition-all duration-300" style="width: ${pct}%"></div>
             </div>
@@ -3113,34 +1782,351 @@
       modal.classList.remove('flex');
     }
 
-    function resetYearProgress() {
-      EVENTS_DATA.filter(ev => ev.year === state.currentYear).forEach(ev => {
-        state.statuses[ev.id] = 'Belum Mulai';
-      });
-      saveStatuses();
-      renderAll();
+    // -----------------------------------------------------------------------
+    // 8B. TEMPLATE LAPORAN TAHUNAN WBBM & GOOGLE DOCS GENERATOR (A4)
+    // -----------------------------------------------------------------------
+    function openReportModal() {
+      const yrSelect = document.getElementById('repYear');
+      if (yrSelect) {
+        yrSelect.value = String(state.currentYear);
+      }
+      const cityDateInput = document.getElementById('repCityDate');
+      if (cityDateInput && cityDateInput.value.startsWith('Jakarta, 22 Desember')) {
+        cityDateInput.value = `Jakarta, 22 Desember ${state.currentYear}`;
+      }
+      updateReportPreview();
+      const modal = document.getElementById('reportModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
     }
 
-    function resetAllProgress() {
-      EVENTS_DATA.forEach(ev => {
-        state.statuses[ev.id] = 'Belum Mulai';
-      });
-      saveStatuses();
-      renderAll();
+    function closeReportModal() {
+      const modal = document.getElementById('reportModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      hideReportToast();
+    }
+
+    function showReportToast(message) {
+      const toast = document.getElementById('reportToast');
+      const text = document.getElementById('reportToastText');
+      if (toast && text) {
+        text.textContent = message;
+        toast.classList.remove('hidden');
+        lucide.createIcons();
+      }
+    }
+
+    function hideReportToast() {
+      const toast = document.getElementById('reportToast');
+      if (toast) toast.classList.add('hidden');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function buildStandardWbbmReportHTML() {
+      const year = parseInt(document.getElementById('repYear')?.value || state.currentYear, 10);
+      const awardYear = escapeHtml(document.getElementById('repAwardYear')?.value || '2025');
+      const ministry = escapeHtml(document.getElementById('repMinistry')?.value || '[Nama Instansi]');
+      const unitName = escapeHtml(document.getElementById('repUnitName')?.value || '[Nama Unit Kerja]');
+      const headName = escapeHtml(document.getElementById('repHeadName')?.value || '[Nama Kepala Unit Kerja]');
+      const headNip = escapeHtml(document.getElementById('repHeadNip')?.value || '-');
+      const cityDate = escapeHtml(document.getElementById('repCityDate')?.value || `Jakarta, 22 Desember ${year}`);
+      const sakip = escapeHtml(document.getElementById('repSakip')?.value || 'Predikat A / TLHP 100%');
+      const spkp = escapeHtml(document.getElementById('repSpkp')?.value || '3,84');
+      const spak = escapeHtml(document.getElementById('repSpak')?.value || '3,89');
+      const lhkpn = escapeHtml(document.getElementById('repLhkpn')?.value || '100%');
+      const innovation = escapeHtml(document.getElementById('repInnovation')?.value || '-');
+      const driveLink = escapeHtml(document.getElementById('repDriveLink')?.value || '-');
+
+      const yearEvents = EVENTS_DATA.filter(ev => ev.year === year);
+      const total = yearEvents.length;
+      const doneCount = yearEvents.filter(ev => getEventStatus(ev.id) === 'Selesai').length;
+      const procCount = yearEvents.filter(ev => getEventStatus(ev.id) === 'Proses').length;
+      const pct = total ? Math.round(((doneCount + procCount * 0.5) / total) * 100) : 0;
+
+      const areaKeys = ['AREA1', 'AREA2', 'AREA3', 'AREA4', 'AREA5', 'AREA6', 'EVAL'];
+      const areaRowsHTML = areaKeys.map((key, idx) => {
+        const cat = CATEGORIES[key];
+        const items = yearEvents.filter(ev => ev.category === key);
+        const done = items.filter(ev => getEventStatus(ev.id) === 'Selesai').length;
+        const summaries = items.map(ev => `${ev.title} (${getEventStatus(ev.id)})`).join('; ');
+        const evidences = items.flatMap(ev => ev.evidences.slice(0, 1)).join('; ');
+        return `
+          <tr>
+            <td style="border:1px solid #1e293b; padding:6px 8px; text-align:center; vertical-align:top;">${idx + 1}</td>
+            <td style="border:1px solid #1e293b; padding:6px 8px; vertical-align:top;"><strong>${escapeHtml(cat.label)}</strong></td>
+            <td style="border:1px solid #1e293b; padding:6px 8px; vertical-align:top;">${escapeHtml(summaries)}</td>
+            <td style="border:1px solid #1e293b; padding:6px 8px; text-align:center; vertical-align:top;">${done}/${items.length} Kegiatan</td>
+            <td style="border:1px solid #1e293b; padding:6px 8px; vertical-align:top;">${escapeHtml(evidences)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      const scheduleRowsHTML = yearEvents.map((ev, idx) => {
+        const status = getEventStatus(ev.id);
+        return `
+          <tr>
+            <td style="border:1px solid #1e293b; padding:5px 7px; text-align:center;">${idx + 1}</td>
+            <td style="border:1px solid #1e293b; padding:5px 7px; white-space:nowrap;">${escapeHtml(formatIndonesianDate(ev.date))}</td>
+            <td style="border:1px solid #1e293b; padding:5px 7px;">${escapeHtml(ev.title)}</td>
+            <td style="border:1px solid #1e293b; padding:5px 7px;">${escapeHtml(CATEGORIES[ev.category].short)}</td>
+            <td style="border:1px solid #1e293b; padding:5px 7px; text-align:center;"><strong>${escapeHtml(status)}</strong></td>
+          </tr>
+        `;
+      }).join('');
+
+      return `
+        <div style="font-family: 'Times New Roman', Times, serif; color: #0f172a; line-height: 1.55;">
+          <!-- KOP / JUDUL LAPORAN -->
+          <div style="text-align: center; border-bottom: 3px double #0f172a; padding-bottom: 12px; margin-bottom: 18px;">
+            <div style="font-size: 13px; font-weight: bold; text-transform: uppercase; letter-spacing: 0.5px;">${ministry}</div>
+            <div style="font-size: 15px; font-weight: bold; text-transform: uppercase; margin-top: 2px;">${unitName}</div>
+            <div style="font-size: 11px; color: #334155; margin-top: 3px;">Unit Kerja Berpredikat Wilayah Birokrasi Bersih dan Melayani (WBBM) Tahun ${awardYear}</div>
+          </div>
+
+          <div style="text-align: center; margin-bottom: 18px;">
+            <div style="font-size: 14px; font-weight: bold; text-transform: uppercase; text-decoration: underline;">
+              LAPORAN TAHUNAN PEMELIHARAAN PREDIKAT WBBM TAHUN ${year}
+            </div>
+            <div style="font-size: 12px; margin-top: 4px;">
+              Disampaikan Kepada: Tim Penilai Internal (TPI) dan Tim Penilai Nasional (TPN) Kementerian PANRB
+            </div>
+          </div>
+
+          <!-- BAB I -->
+          <h4 style="font-size: 13px; font-weight: bold; text-transform: uppercase; margin: 14px 0 6px 0;">
+            BAB I. PENDAHULUAN &amp; DASAR HUKUM
+          </h4>
+          <p style="text-align: justify; margin: 0 0 8px 0;">
+            <strong>1.1 Latar Belakang:</strong> Sebagai unit kerja yang telah memperoleh predikat <strong>Wilayah Birokrasi Bersih dan Melayani (WBBM)</strong> sejak tahun ${awardYear}, ${unitName} berkomitmen menjaga keberlanjutan pembangunan Zona Integritas melalui penguatan integritas aparatur, pencegahan korupsi, serta peningkatan kualitas pelayanan publik yang inovatif, inklusif, dan bebas pungutan liar sepanjang Tahun Anggaran ${year}.
+          </p>
+          <p style="text-align: justify; margin: 0 0 8px 0;">
+            <strong>1.2 Dasar Hukum:</strong> (a) Peraturan Presiden Nomor 81 Tahun 2010 tentang Grand Design Reformasi Birokrasi 2010–2025; (b) Peraturan Menteri PANRB Nomor 90 Tahun 2021 tentang Pembangunan dan Evaluasi Zona Integritas Menuju Wilayah Bebas dari Korupsi dan Wilayah Birokrasi Bersih dan Melayani di Instansi Pemerintah (khususnya Bab V mengenai Pemantauan, Evaluasi, dan Keberlanjutan Predikat); serta (c) Peraturan Menteri PANRB Nomor 14 Tahun 2017 tentang Pedoman Penyusunan Survei Kepuasan Masyarakat.
+          </p>
+          <p style="text-align: justify; margin: 0 0 12px 0;">
+            <strong>1.3 Tujuan Pelaporan:</strong> Menyajikan pertanggungjawaban akuntabel atas pelaksanaan rencana aksi pemeliharaan predikat WBBM Tahun ${year} pada 6 (enam) Area Perubahan dan Komponen Hasil kepada Tim Penilai Internal (TPI) dan Tim Penilai Nasional (TPN) KemenPANRB.
+          </p>
+
+          <!-- BAB II -->
+          <h4 style="font-size: 13px; font-weight: bold; text-transform: uppercase; margin: 14px 0 6px 0;">
+            BAB II. RINGKASAN CAPAIAN KOMPONEN HASIL &amp; SYARAT KEBERLANJUTAN WBBM
+          </h4>
+          <p style="text-align: justify; margin: 0 0 8px 0;">
+            Berdasarkan pemantauan berkala sepanjang Tahun ${year}, tingkat ketercapaian rencana aksi pemeliharaan WBBM mencapai <strong>${pct}%</strong> (${doneCount} kegiatan selesai dan ${procCount} kegiatan dalam proses dari total ${total} rencana aksi). Adapun pemenuhan ambang batas syarat hasil WBBM sesuai PermenPANRB No. 90 Tahun 2021 adalah sebagai berikut:
+          </p>
+          <table style="width: 100%; border-collapse: collapse; font-size: 12px; margin-bottom: 14px;">
+            <thead>
+              <tr style="background-color: #f1f5f9;">
+                <th style="border:1px solid #1e293b; padding:6px 8px; text-align:left;">No</th>
+                <th style="border:1px solid #1e293b; padding:6px 8px; text-align:left;">Indikator Keberlanjutan WBBM</th>
+                <th style="border:1px solid #1e293b; padding:6px 8px; text-align:center;">Ambang Batas Minimal</th>
+                <th style="border:1px solid #1e293b; padding:6px 8px; text-align:center;">Realisasi Tahun ${year}</th>
+                <th style="border:1px solid #1e293b; padding:6px 8px; text-align:center;">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style="border:1px solid #1e293b; padding:5px 8px; text-align:center;">1</td>
+                <td style="border:1px solid #1e293b; padding:5px 8px;">Survei Persepsi Kualitas Pelayanan (SPKP)</td>
+                <td style="border:1px solid #1e293b; padding:5px 8px; text-align:center;">&ge; 3,60 (Skala 4,00)</td>
+                <td style="border:1px solid #1e293b; padding:5px 8px; text-align:center;"><strong>${spkp}</strong></td>
+                <td style="border:1px solid #1e293b; padding:5px 8px; text-align:center;">Memenuhi</td>
+              </tr>
+              <tr>
+                <td style="border:1px solid #1e293b; padding:5px 8px; text-align:center;">2</td>
+                <td style="border:1px solid #1e293b; padding:5px 8px;">Survei Persepsi Anti Korupsi (SPAK)</td>
+                <td style="border:1px solid #1e293b; padding:5px 8px; text-align:center;">&ge; 3,60 (Skala 4,00)</td>
+                <td style="border:1px solid #1e293b; padding:5px 8px; text-align:center;"><strong>${spak}</strong></td>
+                <td style="border:1px solid #1e293b; padding:5px 8px; text-align:center;">Memenuhi</td>
+              </tr>
+              <tr>
+                <td style="border:1px solid #1e293b; padding:5px 8px; text-align:center;">3</td>
+                <td style="border:1px solid #1e293b; padding:5px 8px;">Nilai Akuntabilitas Kinerja (SAKIP) &amp; TLHP BPK/APIP</td>
+                <td style="border:1px solid #1e293b; padding:5px 8px; text-align:center;">Min. BB &amp; TLHP 100%</td>
+                <td style="border:1px solid #1e293b; padding:5px 8px; text-align:center;"><strong>${sakip}</strong></td>
+                <td style="border:1px solid #1e293b; padding:5px 8px; text-align:center;">Memenuhi</td>
+              </tr>
+              <tr>
+                <td style="border:1px solid #1e293b; padding:5px 8px; text-align:center;">4</td>
+                <td style="border:1px solid #1e293b; padding:5px 8px;">Kepatuhan Pelaporan LHKPN / LHKASN</td>
+                <td style="border:1px solid #1e293b; padding:5px 8px; text-align:center;">100% Wajib Lapor</td>
+                <td style="border:1px solid #1e293b; padding:5px 8px; text-align:center;"><strong>${lhkpn}</strong></td>
+                <td style="border:1px solid #1e293b; padding:5px 8px; text-align:center;">Memenuhi</td>
+              </tr>
+              <tr>
+                <td style="border:1px solid #1e293b; padding:5px 8px; text-align:center;">5</td>
+                <td style="border:1px solid #1e293b; padding:5px 8px;">Integritas Pegawai &amp; Bebas Penyimpangan/KKN</td>
+                <td style="border:1px solid #1e293b; padding:5px 8px; text-align:center;">Nihil Kasus (0)</td>
+                <td style="border:1px solid #1e293b; padding:5px 8px; text-align:center;"><strong>Nihil Kasus (0)</strong></td>
+                <td style="border:1px solid #1e293b; padding:5px 8px; text-align:center;">Memenuhi</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <!-- BAB III -->
+          <h4 style="font-size: 13px; font-weight: bold; text-transform: uppercase; margin: 14px 0 6px 0;">
+            BAB III. PELAKSANAAN PEMELIHARAAN PADA 6 AREA PERUBAHAN &amp; EVALUASI
+          </h4>
+          <table style="width: 100%; border-collapse: collapse; font-size: 11.5px; margin-bottom: 14px;">
+            <thead>
+              <tr style="background-color: #f1f5f9;">
+                <th style="border:1px solid #1e293b; padding:6px 8px; width:32px;">No</th>
+                <th style="border:1px solid #1e293b; padding:6px 8px; width:22%;">Area Perubahan</th>
+                <th style="border:1px solid #1e293b; padding:6px 8px;">Uraian Kegiatan Pemeliharaan Tahun ${year}</th>
+                <th style="border:1px solid #1e293b; padding:6px 8px; width:14%;">Capaian</th>
+                <th style="border:1px solid #1e293b; padding:6px 8px; width:24%;">Dokumen Eviden Utama</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${areaRowsHTML}
+            </tbody>
+          </table>
+
+          <!-- BAB IV -->
+          <h4 style="font-size: 13px; font-weight: bold; text-transform: uppercase; margin: 14px 0 6px 0;">
+            BAB IV. KEBERLANJUTAN INOVASI UNGGULAN, REPLIKASI &amp; TINDAK LANJUT TPI/TPN
+          </h4>
+          <p style="text-align: justify; margin: 0 0 8px 0;">
+            <strong>4.1 Keberlanjutan Inovasi &amp; Replikasi:</strong> ${innovation}
+          </p>
+          <p style="text-align: justify; margin: 0 0 8px 0;">
+            <strong>4.2 Tindak Lanjut Rekomendasi Evaluasi TPI &amp; TPN:</strong> Seluruh catatan dan rekomendasi hasil pemantauan Tim Penilai Internal (TPI) maupun Desk Evaluation Tim Penilai Nasional (TPN) KemenPANRB telah ditindaklanjuti 100% melalui penguatan standar layanan front-office, pengendalian gratifikasi oleh UPG, serta pemenuhan data dukung pada aplikasi PMPZI/e-RB.
+          </p>
+          <p style="text-align: justify; margin: 0 0 12px 0;">
+            <strong>4.3 Akses Repositori Eviden Digital:</strong> Seluruh dokumen fisik dan elektronik terhimpun pada repositori resmi unit kerja: <span style="color:#1d4ed8; text-decoration:underline;">${driveLink}</span>.
+          </p>
+
+          <!-- BAB V -->
+          <h4 style="font-size: 13px; font-weight: bold; text-transform: uppercase; margin: 14px 0 6px 0;">
+            BAB V. PENUTUP &amp; RENCANA TINDAK LANJUT TAHUN BERIKUTNYA
+          </h4>
+          <p style="text-align: justify; margin: 0 0 18px 0;">
+            Demikian Laporan Tahunan Pemeliharaan Predikat Wilayah Birokrasi Bersih dan Melayani (WBBM) Tahun ${year} ini disusun secara objektif dan akuntabel sebagai bentuk komitmen berkelanjutan ${unitName} dalam menjaga budaya kerja berintegritas dan pelayanan publik prima.
+          </p>
+
+          <!-- BLOK TANDA TANGAN -->
+          <table style="width: 100%; border-collapse: collapse; margin-top: 16px; font-size: 12.5px;">
+            <tr>
+              <td style="width: 55%;"></td>
+              <td style="width: 45%; text-align: left;">
+                <div>${cityDate}</div>
+                <div style="font-weight: bold; margin-top: 2px;">Kepala ${unitName},</div>
+                <div style="height: 58px;"></div>
+                <div style="font-weight: bold; text-decoration: underline;">${headName}</div>
+                <div>NIP. ${headNip}</div>
+              </td>
+            </tr>
+          </table>
+
+          <!-- LAMPIRAN MATRIKS JADWAL -->
+          <div style="margin-top: 24px; padding-top: 14px; border-top: 2px dashed #94a3b8;">
+            <div style="font-size: 12.5px; font-weight: bold; text-transform: uppercase; margin-bottom: 8px;">
+              LAMPIRAN: MATRIKS REALISASI KALENDER KEGIATAN PEMELIHARAAN WBBM TAHUN ${year}
+            </div>
+            <table style="width: 100%; border-collapse: collapse; font-size: 11px;">
+              <thead>
+                <tr style="background-color: #f1f5f9;">
+                  <th style="border:1px solid #1e293b; padding:5px 7px;">No</th>
+                  <th style="border:1px solid #1e293b; padding:5px 7px;">Tanggal</th>
+                  <th style="border:1px solid #1e293b; padding:5px 7px;">Nama Kegiatan Pemeliharaan WBBM</th>
+                  <th style="border:1px solid #1e293b; padding:5px 7px;">Area</th>
+                  <th style="border:1px solid #1e293b; padding:5px 7px;">Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${scheduleRowsHTML}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function updateReportPreview() {
+      const previewEl = document.getElementById('reportDocumentPreview');
+      if (previewEl) {
+        previewEl.innerHTML = buildStandardWbbmReportHTML();
+      }
+    }
+
+    function copyFormattedReport() {
+      const previewEl = document.getElementById('reportDocumentPreview');
+      if (!previewEl) return;
+      try {
+        const range = document.createRange();
+        range.selectNodeContents(previewEl);
+        const selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+        document.execCommand('copy');
+        selection.removeAllRanges();
+        showReportToast('Seluruh isi & tabel Laporan WBBM berhasil disalin! Silakan tempel (Ctrl+V) di Google Docs (File > Page Setup > A4).');
+      } catch (err) {
+        showReportToast('Gagal menyalin otomatis. Silakan gunakan tombol Unduh .DOC A4 untuk dibuka di Google Docs.');
+      }
+    }
+
+    function downloadWordForGoogleDocs() {
+      const year = document.getElementById('repYear')?.value || state.currentYear;
+      const reportBody = buildStandardWbbmReportHTML();
+      const docHTML = `
+        <html xmlns:o="urn:schemas-microsoft-com:office:office"
+              xmlns:w="urn:schemas-microsoft-com:office:word"
+              xmlns="http://www.w3.org/TR/REC-html40">
+        <head>
+          <meta charset="utf-8" />
+          <title>Laporan Tahunan Pemeliharaan Predikat WBBM ${year}</title>
+          <style>
+            @page Section1 { size: 210mm 297mm; margin: 25.4mm 25.4mm 25.4mm 25.4mm; mso-header-margin: 12.7mm; mso-footer-margin: 12.7mm; }
+            div.Section1 { page: Section1; }
+            body { font-family: 'Times New Roman', Times, serif; font-size: 12pt; }
+            table { border-collapse: collapse; width: 100%; }
+          </style>
+        </head>
+        <body><div class="Section1">${reportBody}</div></body>
+        </html>
+      `;
+      const blob = new Blob(['\ufeff', docHTML], { type: 'application/msword;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `Laporan_Tahunan_Pemeliharaan_WBBM_${year}_A4.doc`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      showReportToast(`File Laporan_Tahunan_Pemeliharaan_WBBM_${year}_A4.doc (ukuran A4) berhasil diunduh dan siap diunggah ke Google Docs.`);
+    }
+
+    function generateAndOpenGoogleDocs() {
+      copyFormattedReport();
+      window.open('https://docs.google.com/document/create', '_blank', 'noopener,noreferrer');
+      showReportToast('Dokumen Laporan WBBM sudah disalin ke clipboard & tab Google Docs baru telah dibuka. Tekan Ctrl+V pada halaman Google Docs!');
     }
 
     // Close modals when clicking backdrop or pressing Escape
     window.addEventListener('click', (e) => {
       const evModal = document.getElementById('eventModal');
       const legModal = document.getElementById('legalModal');
+      const repModal = document.getElementById('reportModal');
       if (e.target === evModal) closeEventModal();
       if (e.target === legModal) closeLegalModal();
+      if (e.target === repModal) closeReportModal();
     });
 
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         closeEventModal();
         closeLegalModal();
+        closeReportModal();
       }
     });
 
