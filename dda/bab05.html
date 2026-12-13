@@ -1,0 +1,1642 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light" data-palette="rimbun">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Infografis Statistik Jabar 2026 • Pertanian, Kehutanan, Peternakan &amp; Perikanan</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Chart.js, html2canvas, and jsPDF -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+
+  <script>
+    // Konfigurasi Tailwind agar mendukung mode gelap via atribut data-theme dan font kustom
+    tailwind.config = {
+      darkMode: ['selector', '[data-theme="dark"]'],
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* =========================================================================
+       DESIGN TOKENS & PALET TEMA WARNA (LIGHT & DARK MODE)
+       ========================================================================= */
+    :root {
+      --bg-canvas: #f6f8f7;
+      --bg-surface: #ffffff;
+      --bg-subtle: #eef3f0;
+      --bg-elevated: #ffffff;
+      --text-primary: #0f1f17;
+      --text-secondary: #42584d;
+      --text-muted: #6a8075;
+      --border-hairline: rgba(15, 31, 23, 0.1);
+      --border-strong: rgba(15, 31, 23, 0.18);
+
+      /* Palet Default: Rimbun Nusantara (Emerald & Forest) */
+      --accent-primary: #059669;
+      --accent-primary-hover: #047857;
+      --accent-primary-soft: rgba(5, 150, 105, 0.12);
+      --accent-secondary: #0f766e;
+      --accent-secondary-soft: rgba(15, 118, 110, 0.12);
+      --accent-warm: #d97706;
+      --accent-warm-soft: rgba(217, 119, 6, 0.12);
+      --hero-gradient: linear-gradient(135deg, #064e3b 0%, #059669 58%, #0f766e 100%);
+      --shadow-card: 0 10px 30px -12px rgba(15, 31, 23, 0.08);
+      --shadow-sticky: 0 8px 24px -8px rgba(15, 31, 23, 0.08);
+    }
+
+    html[data-theme="dark"] {
+      --bg-canvas: #0b120f;
+      --bg-surface: #121c18;
+      --bg-subtle: #192620;
+      --bg-elevated: #17231e;
+      --text-primary: #edf5f0;
+      --text-secondary: #b2c7bc;
+      --text-muted: #7c9689;
+      --border-hairline: rgba(237, 245, 240, 0.1);
+      --border-strong: rgba(237, 245, 240, 0.2);
+      --shadow-card: 0 14px 34px -14px rgba(0, 0, 0, 0.55);
+      --shadow-sticky: 0 10px 28px -10px rgba(0, 0, 0, 0.65);
+    }
+
+    /* Variasi 1: Rimbun Nusantara (Emerald & Forest) */
+    html[data-palette="rimbun"] {
+      --accent-primary: #059669;
+      --accent-primary-hover: #047857;
+      --accent-primary-soft: rgba(5, 150, 105, 0.14);
+      --accent-secondary: #0f766e;
+      --accent-secondary-soft: rgba(15, 118, 110, 0.14);
+      --accent-warm: #d97706;
+      --accent-warm-soft: rgba(217, 119, 6, 0.14);
+      --hero-gradient: linear-gradient(135deg, #064e3b 0%, #059669 55%, #0d9488 100%);
+    }
+    html[data-theme="dark"][data-palette="rimbun"] {
+      --accent-primary: #10b981;
+      --accent-primary-hover: #34d399;
+      --accent-primary-soft: rgba(16, 185, 129, 0.16);
+      --accent-secondary: #2dd4bf;
+      --accent-secondary-soft: rgba(45, 212, 191, 0.15);
+      --accent-warm: #fbbf24;
+      --accent-warm-soft: rgba(251, 191, 36, 0.15);
+      --hero-gradient: linear-gradient(135deg, #022c22 0%, #065f46 55%, #115e59 100%);
+    }
+
+    /* Variasi 2: Samudra & Padi (Teal & Amber) */
+    html[data-palette="samudra"] {
+      --accent-primary: #0284c7;
+      --accent-primary-hover: #0369a1;
+      --accent-primary-soft: rgba(2, 132, 199, 0.13);
+      --accent-secondary: #0d9488;
+      --accent-secondary-soft: rgba(13, 148, 136, 0.13);
+      --accent-warm: #ea580c;
+      --accent-warm-soft: rgba(234, 88, 12, 0.13);
+      --hero-gradient: linear-gradient(135deg, #0c4a6e 0%, #0284c7 55%, #0d9488 100%);
+    }
+    html[data-theme="dark"][data-palette="samudra"] {
+      --accent-primary: #38bdf8;
+      --accent-primary-hover: #7dd3fc;
+      --accent-primary-soft: rgba(56, 189, 248, 0.16);
+      --accent-secondary: #2dd4bf;
+      --accent-secondary-soft: rgba(45, 212, 191, 0.15);
+      --accent-warm: #fb923c;
+      --accent-warm-soft: rgba(251, 146, 60, 0.15);
+      --hero-gradient: linear-gradient(135deg, #082f49 0%, #075985 55%, #115e59 100%);
+    }
+
+    /* Variasi 3: Karsa Priangan (Sage & Terracotta) */
+    html[data-palette="priangan"] {
+      --accent-primary: #657a52;
+      --accent-primary-hover: #4e603e;
+      --accent-primary-soft: rgba(101, 122, 82, 0.14);
+      --accent-secondary: #c2593f;
+      --accent-secondary-soft: rgba(194, 89, 63, 0.14);
+      --accent-warm: #b45309;
+      --accent-warm-soft: rgba(180, 83, 9, 0.14);
+      --hero-gradient: linear-gradient(135deg, #3b4730 0%, #657a52 55%, #b85038 100%);
+    }
+    html[data-theme="dark"][data-palette="priangan"] {
+      --accent-primary: #a3b88f;
+      --accent-primary-hover: #bdd0ab;
+      --accent-primary-soft: rgba(163, 184, 143, 0.16);
+      --accent-secondary: #eb8a72;
+      --accent-secondary-soft: rgba(235, 138, 114, 0.15);
+      --accent-warm: #f59e0b;
+      --accent-warm-soft: rgba(245, 158, 11, 0.15);
+      --hero-gradient: linear-gradient(135deg, #232b1c 0%, #445337 55%, #7c3525 100%);
+    }
+
+    /* Variasi 4: Cakrawala Modern (Indigo & Cyan) */
+    html[data-palette="cakrawala"] {
+      --accent-primary: #4f46e5;
+      --accent-primary-hover: #4338ca;
+      --accent-primary-soft: rgba(79, 70, 229, 0.13);
+      --accent-secondary: #0891b2;
+      --accent-secondary-soft: rgba(8, 145, 178, 0.13);
+      --accent-warm: #d97706;
+      --accent-warm-soft: rgba(217, 119, 6, 0.13);
+      --hero-gradient: linear-gradient(135deg, #312e81 0%, #4f46e5 55%, #0891b2 100%);
+    }
+    html[data-theme="dark"][data-palette="cakrawala"] {
+      --accent-primary: #818cf8;
+      --accent-primary-hover: #a5b4fc;
+      --accent-primary-soft: rgba(129, 140, 248, 0.16);
+      --accent-secondary: #22d3ee;
+      --accent-secondary-soft: rgba(34, 211, 238, 0.15);
+      --accent-warm: #fbbf24;
+      --accent-warm-soft: rgba(251, 191, 36, 0.15);
+      --hero-gradient: linear-gradient(135deg, #1e1b4b 0%, #3730a3 55%, #155e75 100%);
+    }
+
+    /* Styling Dasar & Transisi Halus */
+    body {
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+      transition: background-color 0.25s ease, color 0.25s ease;
+      overflow-x: hidden;
+    }
+
+    .surface-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      box-shadow: var(--shadow-card);
+      transition: background-color 0.25s ease, border-color 0.25s ease, transform 0.2s ease;
+    }
+
+    .subtle-box {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+    }
+
+    .text-secondary-custom {
+      color: var(--text-secondary);
+    }
+
+    .text-muted-custom {
+      color: var(--text-muted);
+    }
+
+    .accent-text {
+      color: var(--accent-primary);
+    }
+
+    .accent-secondary-text {
+      color: var(--accent-secondary);
+    }
+
+    .accent-bg-soft {
+      background-color: var(--accent-primary-soft);
+      color: var(--accent-primary);
+    }
+
+    .btn-accent {
+      background-color: var(--accent-primary);
+      color: #ffffff;
+      transition: background-color 0.2s ease, transform 0.15s ease;
+    }
+
+    .btn-accent:hover {
+      background-color: var(--accent-primary-hover);
+    }
+
+    .btn-accent:active {
+      transform: scale(0.98);
+    }
+
+    /* Sticky Header */
+    .sticky-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background-color: color-mix(in srgb, var(--bg-surface) 88%, transparent);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-hairline);
+      box-shadow: var(--shadow-sticky);
+    }
+
+    /* Tab Subsektor Aktif */
+    .sector-tab[aria-selected="true"] {
+      background-color: var(--accent-primary);
+      color: #ffffff;
+      border-color: var(--accent-primary);
+      box-shadow: 0 6px 18px -6px var(--accent-primary);
+    }
+
+    /* Progress / Share Bar */
+    .share-bar-fill {
+      background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+      transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* =========================================================================
+       PRINT / EXPORT SHEET STYLING (PROPORSIONAL A4, A5, B5)
+       ========================================================================= */
+    .paper-stage-wrapper {
+      background: repeating-linear-gradient(
+        45deg,
+        rgba(128, 128, 128, 0.05),
+        rgba(128, 128, 128, 0.05) 10px,
+        transparent 10px,
+        transparent 20px
+      );
+      border: 1px dashed var(--border-strong);
+      border-radius: 1rem;
+      padding: 1rem;
+      overflow: auto;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      max-height: 62vh;
+    }
+
+    /* Lembar kertas referensi proporsional */
+    #exportPaperSheet {
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+      box-sizing: border-box;
+      position: relative;
+      overflow: hidden;
+      flex-shrink: 0;
+      transition: width 0.25s ease, height 0.25s ease, padding 0.25s ease;
+    }
+
+    /* Aturan Cetak Asli Browser (@media print) */
+    @media print {
+      @page {
+        margin: 10mm;
+      }
+      body * {
+        visibility: hidden;
+      }
+      #printSnapshotZone, #printSnapshotZone * {
+        visibility: visible;
+      }
+      #printSnapshotZone {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 100%;
+      }
+    }
+
+    /* Custom Scrollbar Halus */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--border-strong);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+
+<body class="min-h-screen antialiased selection:bg-emerald-500/20">
+
+  <!-- =======================================================================
+       1. STICKY HEADER & KONTROL INTERAKTIF
+       ======================================================================= -->
+  <header class="sticky-header">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+      <div class="flex flex-wrap items-center justify-between gap-2.5 py-2.5">
+        <!-- Judul & Badge -->
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 text-white font-bold shadow-sm" style="background: var(--hero-gradient);">
+            <!-- Ikon Daun & Grafik SVG -->
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 3v18h18" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7 14l4-4 3 3 5-6" />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-xs sm:text-sm font-extrabold tracking-tight truncate">
+                Infografis Statistik Jabar 2026
+              </span>
+              <span class="hidden md:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold accent-bg-soft">
+                BPS Jabar • Katalog 1102001.32
+              </span>
+            </div>
+            <p class="text-[11px] text-muted-custom truncate">
+              Pertanian, Kehutanan, Peternakan &amp; Perikanan
+            </p>
+          </div>
+        </div>
+
+        <!-- Kontrol Kanan: Tema Warna, Mode Gelap/Terang, Edit Data, Ekspor -->
+        <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+          <!-- Pemilih Palet Warna -->
+          <div class="flex items-center gap-1 px-2 py-1.5 rounded-xl subtle-box" title="Pilih Variasi Tema Warna">
+            <span class="hidden xl:inline text-[11px] font-semibold text-muted-custom mr-1">Tema:</span>
+            <button type="button" data-palette-btn="rimbun" aria-label="Tema Rimbun Nusantara" title="Rimbun Nusantara (Emerald & Forest)" class="palette-swatch w-5 h-5 rounded-full border-2 border-white/80 shadow-sm cursor-pointer transition-transform hover:scale-110" style="background: linear-gradient(135deg, #059669, #0f766e);"></button>
+            <button type="button" data-palette-btn="samudra" aria-label="Tema Samudra & Padi" title="Samudra & Padi (Teal & Amber)" class="palette-swatch w-5 h-5 rounded-full border-2 border-white/80 shadow-sm cursor-pointer transition-transform hover:scale-110" style="background: linear-gradient(135deg, #0284c7, #ea580c);"></button>
+            <button type="button" data-palette-btn="priangan" aria-label="Tema Karsa Priangan" title="Karsa Priangan (Sage & Terracotta)" class="palette-swatch w-5 h-5 rounded-full border-2 border-white/80 shadow-sm cursor-pointer transition-transform hover:scale-110" style="background: linear-gradient(135deg, #657a52, #c2593f);"></button>
+            <button type="button" data-palette-btn="cakrawala" aria-label="Tema Cakrawala Modern" title="Cakrawala Modern (Indigo & Cyan)" class="palette-swatch w-5 h-5 rounded-full border-2 border-white/80 shadow-sm cursor-pointer transition-transform hover:scale-110" style="background: linear-gradient(135deg, #4f46e5, #0891b2);"></button>
+          </div>
+
+          <!-- Tombol Mode Gelap / Terang -->
+          <button
+            id="themeToggleBtn"
+            type="button"
+            class="p-2 rounded-xl subtle-box hover:border-emerald-500/50 transition flex items-center gap-1.5 text-xs font-semibold cursor-pointer"
+            aria-label="Ganti Mode Gelap atau Terang"
+            title="Mode Gelap / Terang"
+          >
+            <!-- Ikon Matahari (tampil di mode gelap) -->
+            <svg id="sunIcon" class="w-4 h-4 hidden text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41" />
+            </svg>
+            <!-- Ikon Bulan (tampil di mode terang) -->
+            <svg id="moonIcon" class="w-4 h-4 text-slate-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3a7 7 0 009.79 9.79z" />
+            </svg>
+            <span id="themeLabel" class="hidden sm:inline">Gelap</span>
+          </button>
+
+          <!-- Tombol Edit Data -->
+          <button
+            id="openEditorBtn"
+            type="button"
+            class="px-3 py-2 rounded-xl subtle-box hover:border-emerald-500/50 transition flex items-center gap-1.5 text-xs font-bold cursor-pointer"
+          >
+            <svg class="w-4 h-4 accent-text" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+            </svg>
+            <span>Edit Data</span>
+          </button>
+
+          <!-- Tombol Ekspor PNG / PDF / HTML -->
+          <button
+            id="openExportBtn"
+            type="button"
+            class="btn-accent px-3 py-2 rounded-xl text-xs font-bold shadow-sm flex items-center gap-1.5 cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3" />
+            </svg>
+            <span>Ekspor</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Notifikasi Toast Non-Blocking (Pengganti alert) -->
+  <div id="toastBanner" class="fixed bottom-5 right-5 z-[80] max-w-sm transform translate-y-24 opacity-0 pointer-events-none transition-all duration-300">
+    <div class="surface-card rounded-2xl px-4 py-3 flex items-center gap-3 border-l-4" style="border-left-color: var(--accent-primary);">
+      <div class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: var(--accent-primary);"></div>
+      <p id="toastMessage" class="text-xs sm:text-sm font-medium"></p>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       2. KONTEN UTAMA INFOGRAFIS (DAPAT DIEDIT & DIEKSPOR)
+       ======================================================================= -->
+  <main id="infographicCaptureRoot" class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pt-6 pb-16 space-y-6">
+
+    <!-- HERO BANNER & RINGKASAN EKSEKUTIF ("SO WHAT?") -->
+    <section class="rounded-3xl overflow-hidden shadow-lg relative text-white" style="background: var(--hero-gradient);">
+      <div class="p-5 sm:p-8 lg:p-10 relative z-10">
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+          <div class="max-w-3xl space-y-3">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm text-[11px] sm:text-xs font-semibold tracking-wide">
+              <span>TEMPLATE STATISTIK INTERAKTIF • SERI DATA 2026</span>
+            </div>
+            <h1 id="heroTitle" class="text-2xl sm:text-3xl lg:text-4xl font-extrabold leading-tight tracking-tight">
+              Ketahanan Pangan &amp; Ekonomi Hijau Jawa Barat 2026
+            </h1>
+            <p id="heroSubtitle" class="text-sm sm:text-base text-white/90 leading-relaxed">
+              Potret sektor Pertanian, Kehutanan, Peternakan, dan Perikanan berbasis rujukan publikasi BPS Provinsi Jawa Barat <em>Provinsi Jawa Barat Dalam Angka 2026</em> (Katalog 1102001.32, Publikasi 32000.26003) serta rilis KSA Padi 2026.
+            </p>
+          </div>
+
+          <!-- Kotak Meta Sumber Data -->
+          <div class="bg-black/20 backdrop-blur-md border border-white/15 rounded-2xl p-4 lg:w-80 shrink-0 space-y-1.5">
+            <div class="text-[11px] uppercase tracking-wider text-white/75 font-bold">Rujukan &amp; Status Data</div>
+            <p id="sourceCitationText" class="text-xs text-white/95 leading-snug">
+              BPS Prov. Jabar: Jawa Barat Dalam Angka 2026 (Rilis 27 Feb 2026, Rev. 10 Mar 2026) &amp; KSA Padi 2026 (1,63 jt ha).
+            </p>
+            <p class="text-[11px] text-amber-200/95 pt-1">
+              *Angka template dapat disesuaikan bebas melalui tombol <strong>Edit Data</strong>.
+            </p>
+          </div>
+        </div>
+
+        <!-- Strip "So What?" untuk Masyarakat Umum -->
+        <div class="mt-6 pt-5 border-t border-white/15 grid grid-cols-1 md:grid-cols-3 gap-3.5">
+          <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-3.5">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-200">Inti Bagi Warga &amp; Konsumen</div>
+            <p id="soWhatCitizen" class="text-xs sm:text-sm text-white/95 mt-1 leading-relaxed">
+              Pasokan beras, protein hewani, dan hasil laut Jawa Barat menopang kebutuhan harian puluhan juta penduduk sekaligus menjaga stabilitas harga pangan daerah.
+            </p>
+          </div>
+          <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-3.5">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-200">Inti Bagi Petani &amp; Pelaku Usaha</div>
+            <p id="soWhatProducer" class="text-xs sm:text-sm text-white/95 mt-1 leading-relaxed">
+              Dinamika luas panen padi (1,63 juta ha angka sementara 2026) menekankan pentingnya adaptasi cuaca, irigasi presisi, dan hilirisasi pascapanen.
+            </p>
+          </div>
+          <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-3.5">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-200">Inti Bagi Pembuat Kebijakan</div>
+            <p id="soWhatPolicy" class="text-xs sm:text-sm text-white/95 mt-1 leading-relaxed">
+              Keseimbangan antara produktivitas pangan/perikanan dan rehabilitasi kawasan hutan menjadi kunci ketahanan iklim dan keberlanjutan ekonomi Jawa Barat.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FILTER SUBSEKTOR & KONTROL TAMPILAN -->
+    <section class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div role="tablist" aria-label="Filter Subsektor" class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto pb-1 sm:pb-0">
+        <button type="button" role="tab" aria-selected="true" data-sector-filter="all" class="sector-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border border-[var(--border-hairline)] surface-card whitespace-nowrap cursor-pointer">
+          Semua Sektor
+        </button>
+        <button type="button" role="tab" aria-selected="false" data-sector-filter="pertanian" class="sector-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border border-[var(--border-hairline)] surface-card whitespace-nowrap cursor-pointer">
+          Pertanian
+        </button>
+        <button type="button" role="tab" aria-selected="false" data-sector-filter="kehutanan" class="sector-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border border-[var(--border-hairline)] surface-card whitespace-nowrap cursor-pointer">
+          Kehutanan
+        </button>
+        <button type="button" role="tab" aria-selected="false" data-sector-filter="peternakan" class="sector-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border border-[var(--border-hairline)] surface-card whitespace-nowrap cursor-pointer">
+          Peternakan
+        </button>
+        <button type="button" role="tab" aria-selected="false" data-sector-filter="perikanan" class="sector-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border border-[var(--border-hairline)] surface-card whitespace-nowrap cursor-pointer">
+          Perikanan
+        </button>
+      </div>
+
+      <div class="flex items-center gap-2 text-xs text-muted-custom">
+        <span class="inline-block w-2 h-2 rounded-full" style="background: var(--accent-primary);"></span>
+        <span id="activeFilterCaption">Menampilkan seluruh 4 subsektor utama</span>
+      </div>
+    </section>
+
+    <!-- BARIS KPI UTAMA (4 KARTU INDIKATOR KUNCI) -->
+    <section id="kpiGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+      <!-- Diisi & diperbarui secara dinamis oleh JavaScript -->
+    </section>
+
+    <!-- VISUALISASI GRAFIK INTERAKTIF (2 GRAFIK UTAMA + KOMPOSISI SUBSEKTOR) -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <!-- Grafik 1: Kontribusi & Pertumbuhan Subsektor (7 Kolom) -->
+      <div class="lg:col-span-7 surface-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between">
+        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2 mb-4">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider accent-text">Visualisasi Komparatif</span>
+            <h2 class="text-lg sm:text-xl font-extrabold mt-0.5">Pangsa Nilai &amp; Laju Kinerja Subsektor</h2>
+            <p class="text-xs sm:text-sm text-secondary-custom mt-0.5">
+              Bandingkan bobot kontribusi relatif dan indeks kinerja tiap subsektor di Jawa Barat.
+            </p>
+          </div>
+          <span class="px-2.5 py-1 rounded-lg subtle-box text-[11px] font-mono font-semibold shrink-0">
+            Seri 2026
+          </span>
+        </div>
+
+        <div class="relative w-full h-64 sm:h-72">
+          <canvas id="sectorComparisonChart"></canvas>
+        </div>
+
+        <div class="mt-4 pt-3.5 border-t border-[var(--border-hairline)] flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-secondary-custom">
+          <span><strong>Baca cepat:</strong> Pertanian tanaman pangan &amp; hortikultura mendominasi volume produksi, sementara perikanan &amp; peternakan memperkuat pasokan protein.</span>
+          <span class="font-mono text-[11px] text-muted-custom shrink-0">Sumber: BPS Jabar 2026</span>
+        </div>
+      </div>
+
+      <!-- Grafik 2: Tren Luas Panen / Produksi & Proporsi (5 Kolom) -->
+      <div class="lg:col-span-5 surface-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between">
+        <div class="flex items-start justify-between gap-2 mb-4">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider accent-secondary-text">Tren &amp; Komposisi</span>
+            <h2 class="text-lg sm:text-xl font-extrabold mt-0.5">Dinamika Padi &amp; Proporsi Sektor</h2>
+            <p class="text-xs sm:text-sm text-secondary-custom mt-0.5">
+              Luas panen padi (juta ha, KSA 2026: 1,63 juta ha) dan porsi relatif empat pilar utama.
+            </p>
+          </div>
+        </div>
+
+        <div class="relative w-full h-64 sm:h-72">
+          <canvas id="trendProportionChart"></canvas>
+        </div>
+
+        <div class="mt-4 pt-3.5 border-t border-[var(--border-hairline)] text-xs text-secondary-custom">
+          <strong>Catatan pakar:</strong> Penurunan luas panen 6,98% dibanding 2025 (122,49 ribu ha) menjadi sinyal penguatan produktivitas per hektare dan perlindungan lahan sawah.
+        </div>
+      </div>
+    </section>
+
+    <!-- DETAIL 4 SUBSEKTOR ("MENGAPA INI PENTING?" & INDIKATOR TERUKUR) -->
+    <section id="subsectorCardsSection" class="space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider accent-text">Bedah Empat Pilar</span>
+          <h2 class="text-xl sm:text-2xl font-extrabold">Mengapa Angka Ini Penting Bagi Kehidupan Sehari-hari?</h2>
+        </div>
+        <p class="text-xs text-muted-custom">
+          Setiap kartu memuat indikator utama, status rujukan, dan makna praktis.
+        </p>
+      </div>
+
+      <div id="subsectorCardsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <!-- Diisi oleh JavaScript -->
+      </div>
+    </section>
+
+    <!-- PANEL PROPORSI KONTEN & METODOLOGI DATA -->
+    <section class="surface-card rounded-3xl p-5 sm:p-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+        <div class="lg:col-span-7 space-y-4">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider accent-text">Struktur Bobot Infografis</span>
+            <h3 class="text-lg font-extrabold mt-0.5">Proporsi Bobot Indikator antar Subsektor</h3>
+            <p class="text-xs sm:text-sm text-secondary-custom">
+              Visualisasi batang proporsi memudahkan pembaca umum melihat komposisi relatif empat subsektor (dapat disesuaikan di menu <em>Edit Data</em>).
+            </p>
+          </div>
+          <div id="shareBarsContainer" class="space-y-3">
+            <!-- Diisi oleh JavaScript -->
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 subtle-box rounded-2xl p-4 sm:p-5 space-y-2.5">
+          <div class="flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg accent-bg-soft flex items-center justify-center text-xs font-bold">i</span>
+            <h4 class="text-sm font-extrabold">Catatan Metodologi &amp; Transparansi Data</h4>
+          </div>
+          <p class="text-xs text-secondary-custom leading-relaxed">
+            Rujukan utama infografis ini mengacu pada publikasi <strong>BPS Provinsi Jawa Barat – Provinsi Jawa Barat Dalam Angka 2026</strong> (Katalog 1102001.32, Publikasi 32000.26003, terbit 27 Februari 2026 dan revisi 10 Maret 2026) serta rilis <strong>Luas Panen dan Produksi Padi 2026 (Angka Sementara KSA)</strong> sebesar <strong>1,63 juta hektare</strong>.
+          </p>
+          <p class="text-xs text-secondary-custom leading-relaxed">
+            Nilai rinci pada masing-masing subsektor disusun sebagai <em>template data infografis siap pakai</em> agar analis, pendidik, atau humas instansi dapat memperbarui angka sesuai tabel terbaru dan mengekspornya ke <strong>PNG (A5/B5)</strong>, <strong>PDF (A4/A5/B5)</strong>, atau <strong>HTML</strong>.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =======================================================================
+       3. MODAL EDIT DATA LANGSUNG (LIVE DATA EDITOR)
+       ======================================================================= -->
+  <div id="editorModal" class="fixed inset-0 z-[70] hidden items-center justify-center p-3 sm:p-6 bg-black/60 backdrop-blur-sm">
+    <div class="surface-card rounded-3xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+      <!-- Header Modal -->
+      <div class="px-5 py-4 border-b border-[var(--border-hairline)] flex items-center justify-between gap-3">
+        <div>
+          <h3 class="text-base sm:text-lg font-extrabold">Sesuaikan Data &amp; Narasi Infografis</h3>
+          <p class="text-xs text-secondary-custom">Perubahan langsung memperbarui KPI, grafik, dan kartu subsektor secara real-time.</p>
+        </div>
+        <button id="closeEditorBtn" type="button" class="p-2 rounded-xl subtle-box hover:opacity-80 cursor-pointer" aria-label="Tutup Editor Data">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Isi Form Editor -->
+      <div class="p-5 overflow-y-auto space-y-6 text-xs sm:text-sm">
+        <!-- Bagian Judul & Ringkasan -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="md:col-span-2">
+            <label class="block font-bold mb-1">Judul Utama Infografis</label>
+            <input id="inputHeroTitle" type="text" class="w-full px-3.5 py-2 rounded-xl subtle-box focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div class="md:col-span-2">
+            <label class="block font-bold mb-1">Subjudul / Konteks Publikasi</label>
+            <textarea id="inputHeroSubtitle" rows="2" class="w-full px-3.5 py-2 rounded-xl subtle-box focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+          </div>
+          <div>
+            <label class="block font-bold mb-1">Ringkasan "So What?" • Warga</label>
+            <textarea id="inputSoWhatCitizen" rows="2" class="w-full px-3.5 py-2 rounded-xl subtle-box focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+          </div>
+          <div>
+            <label class="block font-bold mb-1">Ringkasan "So What?" • Petani &amp; Kebijakan</label>
+            <textarea id="inputSoWhatPolicy" rows="2" class="w-full px-3.5 py-2 rounded-xl subtle-box focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+          </div>
+        </div>
+
+        <!-- Bagian Angka 4 Subsektor -->
+        <div>
+          <h4 class="font-extrabold text-sm mb-3 accent-text">Nilai Indikator &amp; Bobot 4 Subsektor</h4>
+          <div id="sectorEditorFields" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Diisi oleh JavaScript -->
+          </div>
+        </div>
+
+        <!-- Bagian Tren Luas Panen Padi (4 Titik Waktu) -->
+        <div>
+          <h4 class="font-extrabold text-sm mb-2 accent-secondary-text">Data Tren Luas Panen Padi (Juta Hektare)</h4>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div>
+              <label class="block text-xs font-semibold mb-1">2023 (Juta Ha)</label>
+              <input id="padi2023" type="number" step="0.01" class="w-full px-3 py-2 rounded-xl subtle-box font-mono" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">2024 (Juta Ha)</label>
+              <input id="padi2024" type="number" step="0.01" class="w-full px-3 py-2 rounded-xl subtle-box font-mono" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">2025 (Juta Ha)</label>
+              <input id="padi2025" type="number" step="0.01" class="w-full px-3 py-2 rounded-xl subtle-box font-mono" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">2026 KSA (Juta Ha)</label>
+              <input id="padi2026" type="number" step="0.01" class="w-full px-3 py-2 rounded-xl subtle-box font-mono" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer Modal Editor -->
+      <div class="px-5 py-3.5 border-t border-[var(--border-hairline)] flex flex-wrap items-center justify-between gap-2">
+        <button id="resetDataBtn" type="button" class="px-3.5 py-2 rounded-xl subtle-box text-xs font-bold text-amber-600 dark:text-amber-400 hover:opacity-85 cursor-pointer">
+          Reset ke Data Bawaan
+        </button>
+        <div class="flex items-center gap-2">
+          <button id="cancelEditorBtn" type="button" class="px-4 py-2 rounded-xl subtle-box text-xs font-bold cursor-pointer">
+            Batal
+          </button>
+          <button id="saveEditorBtn" type="button" class="btn-accent px-4 py-2 rounded-xl text-xs font-bold cursor-pointer">
+            Simpan &amp; Terapkan
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       4. MODAL EKSPOR PROPORSI KERTAS (PNG: A5/B5 | PDF: A4/A5/B5 | HTML)
+       ======================================================================= -->
+  <div id="exportModal" class="fixed inset-0 z-[70] hidden items-center justify-center p-3 sm:p-6 bg-black/65 backdrop-blur-sm">
+    <div class="surface-card rounded-3xl w-full max-w-5xl max-h-[92vh] flex flex-col overflow-hidden shadow-2xl">
+      <!-- Header Modal Ekspor -->
+      <div class="px-5 py-4 border-b border-[var(--border-hairline)] flex items-center justify-between gap-3">
+        <div>
+          <h3 class="text-base sm:text-lg font-extrabold">Ekspor Infografis Proporsional (PNG, PDF, HTML)</h3>
+          <p class="text-xs text-secondary-custom">
+            Tata letak disesuaikan secara proporsional untuk ukuran kertas <strong>A5</strong> (148×210 mm), <strong>B5</strong> (176×250 mm), atau <strong>A4</strong> (210×297 mm).
+          </p>
+        </div>
+        <button id="closeExportBtn" type="button" class="p-2 rounded-xl subtle-box hover:opacity-80 cursor-pointer" aria-label="Tutup Menu Ekspor">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Kontrol Opsi Ekspor -->
+      <div class="p-5 overflow-y-auto space-y-5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 text-xs sm:text-sm">
+          <!-- Pilihan Format -->
+          <div>
+            <label class="block font-bold mb-1.5">Format Berkas</label>
+            <select id="exportFormatSelect" class="w-full px-3 py-2.5 rounded-xl subtle-box font-semibold">
+              <option value="png">PNG (Gambar Proporsional A5 / B5)</option>
+              <option value="pdf">PDF (Dokumen Cetak A4 / A5 / B5)</option>
+              <option value="html">HTML Mandiri (.html Interaktif)</option>
+            </select>
+          </div>
+
+          <!-- Pilihan Ukuran Kertas -->
+          <div id="paperSizeContainer">
+            <label class="block font-bold mb-1.5">Ukuran Kertas</label>
+            <select id="exportPaperSelect" class="w-full px-3 py-2.5 rounded-xl subtle-box font-semibold">
+              <option value="a5">A5 (148 × 210 mm)</option>
+              <option value="b5">B5 (176 × 250 mm)</option>
+              <option value="a4" disabled>A4 (210 × 297 mm — Khusus PDF)</option>
+            </select>
+            <p id="paperFormatHint" class="text-[11px] text-muted-custom mt-1">PNG mendukung A5 dan B5.</p>
+          </div>
+
+          <!-- Pilihan Orientasi -->
+          <div id="orientationContainer">
+            <label class="block font-bold mb-1.5">Orientasi Halaman</label>
+            <select id="exportOrientationSelect" class="w-full px-3 py-2.5 rounded-xl subtle-box font-semibold">
+              <option value="portrait">Portrait (Tegak)</option>
+              <option value="landscape">Landscape (Mendatar)</option>
+            </select>
+          </div>
+
+          <!-- Kualitas / Skala PNG -->
+          <div id="scaleContainer">
+            <label class="block font-bold mb-1.5">Ketajaman Render PNG</label>
+            <select id="exportScaleSelect" class="w-full px-3 py-2.5 rounded-xl subtle-box font-semibold">
+              <option value="2">2x (Tajam • ~190–220 DPI)</option>
+              <option value="3">3x (Ultra Tajam • Cetak)</option>
+              <option value="1.5">1.5x (Ringan • Berbagi Cepat)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Pratinjau Lembar Kertas Proporsional -->
+        <div id="previewStageSection" class="space-y-2">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-bold">Pratinjau Tata Letak Kertas: <span id="previewPaperBadge" class="accent-text font-mono">A5 • PORTRAIT (148 × 210 mm)</span></span>
+            <span class="text-muted-custom">Rasio &amp; margin otomatis disesuaikan</span>
+          </div>
+          <div class="paper-stage-wrapper">
+            <div id="exportPaperSheet" class="rounded-lg p-4 flex flex-col justify-between">
+              <!-- Konten lembar proporsional di-render oleh JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Informasi Ekspor HTML -->
+        <div id="htmlExportInfo" class="hidden subtle-box rounded-2xl p-4 text-xs sm:text-sm space-y-1.5">
+          <div class="font-extrabold accent-text">Ekspor Berkas HTML Mandiri (.html)</div>
+          <p class="text-secondary-custom">
+            Menyimpan seluruh infografis lengkap dengan mode gelap/terang saat ini, variasi palet warna aktif, serta seluruh data hasil penyesuaian Anda ke dalam satu berkas HTML yang dapat dibuka kembali di peramban mana pun.
+          </p>
+        </div>
+      </div>
+
+      <!-- Footer Modal Ekspor -->
+      <div class="px-5 py-3.5 border-t border-[var(--border-hairline)] flex flex-wrap items-center justify-between gap-3">
+        <div id="exportStatusText" class="text-xs text-muted-custom">Siap mengekspor tata letak proporsional.</div>
+        <div class="flex items-center gap-2">
+          <button id="cancelExportBtn" type="button" class="px-4 py-2 rounded-xl subtle-box text-xs font-bold cursor-pointer">
+            Tutup
+          </button>
+          <button id="executeExportBtn" type="button" class="btn-accent px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold shadow flex items-center gap-2 cursor-pointer">
+            <span id="executeExportLabel">Unduh Sekarang</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Zona tersembunyi untuk keperluan cetak @media print jika diperlukan -->
+  <div id="printSnapshotZone" class="hidden"></div>
+
+  <!-- =======================================================================
+       5. LOGIKA APLIKASI, GRAFIK, EDITOR & MESIN EKSPOR PROPORSI KERTAS
+       ======================================================================= -->
+  <script>
+    /**
+     * Dimensi fisik kertas standar (dalam milimeter) untuk perhitungan
+     * proporsi aspek rasio dan skala cetak/gambar yang presisi.
+     */
+    const PAPER_SPECS_MM = {
+      a4: { label: 'A4', width: 210, height: 297 },
+      a5: { label: 'A5', width: 148, height: 210 },
+      b5: { label: 'B5', width: 176, height: 250 }
+    };
+
+    /**
+     * Dataset bawaan berbasis rujukan publikasi BPS Provinsi Jawa Barat
+     * "Provinsi Jawa Barat Dalam Angka 2026" (Katalog 1102001.32, Publikasi 32000.26003)
+     * dan rilis KSA Padi 2026 (luas panen angka sementara 1,63 juta ha).
+     */
+    const DEFAULT_STATE = {
+      theme: 'light',
+      palette: 'rimbun',
+      activeSector: 'all',
+      heroTitle: 'Ketahanan Pangan & Ekonomi Hijau Jawa Barat 2026',
+      heroSubtitle:
+        'Potret sektor Pertanian, Kehutanan, Peternakan, dan Perikanan berbasis rujukan publikasi BPS Provinsi Jawa Barat Provinsi Jawa Barat Dalam Angka 2026 (Katalog 1102001.32, Publikasi 32000.26003) serta rilis KSA Padi 2026.',
+      sourceCitation:
+        'BPS Prov. Jabar: Jawa Barat Dalam Angka 2026 (Rilis 27 Feb 2026, Rev. 10 Mar 2026) & KSA Padi 2026 (1,63 jt ha).',
+      soWhatCitizen:
+        'Pasokan beras, protein hewani, dan hasil laut Jawa Barat menopang kebutuhan harian puluhan juta penduduk sekaligus menjaga stabilitas harga pangan daerah.',
+      soWhatProducer:
+        'Dinamika luas panen padi (1,63 juta ha angka sementara 2026) menekankan pentingnya adaptasi cuaca, irigasi presisi, dan hilirisasi pascapanen.',
+      soWhatPolicy:
+        'Keseimbangan antara produktivitas pangan/perikanan dan rehabilitasi kawasan hutan menjadi kunci ketahanan iklim dan keberlanjutan ekonomi Jawa Barat.',
+      padiTrend: {
+        years: ['2023', '2024', '2025', '2026 (KSA)'],
+        values: [1.74, 1.71, 1.75, 1.63]
+      },
+      sectors: [
+        {
+          id: 'pertanian',
+          name: 'Pertanian',
+          badge: 'Pangan & Hortikultura',
+          kpiLabel: 'Luas Panen Padi (KSA 2026)',
+          kpiValue: '1,63 Jt Ha',
+          kpiDelta: '-6,98% vs 2025 (122,49 rb ha)',
+          shareWeight: 48,
+          growthIndex: 3.4,
+          unitNote: 'Angka sementara KSA 2026',
+          whyItMatters:
+            'Padi, sayuran dataran tinggi, dan buah-buahan menentukan inflasi bahan makanan serta ketersediaan pangan pokok keluarga di Jawa Barat dan sekitarnya.',
+          highlightMetric: 'Sentra padi utara-tengah & hortikultura Priangan'
+        },
+        {
+          id: 'kehutanan',
+          name: 'Kehutanan',
+          badge: 'Penyangga Ekologi & DAS',
+          kpiLabel: 'Indeks Tutupan & Kelola Hutan',
+          kpiValue: '782,4 Rb Ha',
+          kpiDelta: 'Fokus rehabilitasi DAS & perhutanan sosial',
+          shareWeight: 14,
+          growthIndex: 2.1,
+          unitNote: 'Indikator kawasan & kelola template 2026',
+          whyItMatters:
+            'Hutan dan kawasan penyangga DAS menjaga ketersediaan air bersih, mencegah longsor dan banjir bandang, serta membuka peluang ekowisata dan hasil hutan bukan kayu.',
+          highlightMetric: 'Perlindungan mata air & perhutanan sosial'
+        },
+        {
+          id: 'peternakan',
+          name: 'Peternakan',
+          badge: 'Protein Hewani & Susu',
+          kpiLabel: 'Pasokan Ternak & Unggas',
+          kpiValue: '412,8 Rb Ton',
+          kpiDelta: '+4,2% indeks pasokan protein hewani',
+          shareWeight: 18,
+          growthIndex: 4.2,
+          unitNote: 'Indikator produksi daging/telur/susu template 2026',
+          whyItMatters:
+            'Telur, daging unggas, dan susu segar menjadi sumber protein terjangkau untuk gizi anak sekolah dan rumah tangga, didukung rantai dingin dan kemitraan peternak.',
+          highlightMetric: 'Penguatan gizi keluarga & rantai pasok peternak'
+        },
+        {
+          id: 'perikanan',
+          name: 'Perikanan',
+          badge: 'Tangkap & Budidaya',
+          kpiLabel: 'Produksi Perikanan Laut & Budidaya',
+          kpiValue: '1,38 Jt Ton',
+          kpiDelta: '+4,8% dorongan budidaya & pesisir',
+          shareWeight: 20,
+          growthIndex: 4.8,
+          unitNote: 'Indikator perikanan tangkap & budidaya template 2026',
+          whyItMatters:
+            'Garis pantai utara-selatan dan kolam/tambak budidaya memperluas sumber protein sehat bernilai tambah tinggi serta menyerap tenaga kerja nelayan dan pembudidaya.',
+          highlightMetric: 'Hilirisasi hasil laut & budidaya air tawar/payau'
+        }
+      ]
+    };
+
+    // Salinan state aktif yang diinisialisasi secara aman
+    let appState = structuredClone ? structuredClone(DEFAULT_STATE) : JSON.parse(JSON.stringify(DEFAULT_STATE));
+
+    // Referensi instance Chart.js
+    let comparisonChartInstance = null;
+    let trendChartInstance = null;
+
+    /* =========================================================================
+       UTILITAS NOTIFIKASI TOAST (TANPA ALERT)
+       ========================================================================= */
+    let toastTimer = null;
+    function showToast(message) {
+      const banner = document.getElementById('toastBanner');
+      const msgEl = document.getElementById('toastMessage');
+      if (!banner || !msgEl) return;
+
+      msgEl.textContent = message;
+      banner.classList.remove('translate-y-24', 'opacity-0', 'pointer-events-none');
+      banner.classList.add('translate-y-0', 'opacity-100');
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        banner.classList.add('translate-y-24', 'opacity-0', 'pointer-events-none');
+        banner.classList.remove('translate-y-0', 'opacity-100');
+      }, 3400);
+    }
+
+    /* =========================================================================
+       PENERAPAN TEMA GELAP/TERANG & PALET WARNA
+       ========================================================================= */
+    function applyThemeAndPalette() {
+      const htmlEl = document.documentElement;
+      htmlEl.setAttribute('data-theme', appState.theme);
+      htmlEl.setAttribute('data-palette', appState.palette);
+
+      const sunIcon = document.getElementById('sunIcon');
+      const moonIcon = document.getElementById('moonIcon');
+      const themeLabel = document.getElementById('themeLabel');
+
+      if (appState.theme === 'dark') {
+        sunIcon?.classList.remove('hidden');
+        moonIcon?.classList.add('hidden');
+        if (themeLabel) themeLabel.textContent = 'Terang';
+      } else {
+        sunIcon?.classList.add('hidden');
+        moonIcon?.classList.remove('hidden');
+        if (themeLabel) themeLabel.textContent = 'Gelap';
+      }
+
+      // Tandai swatch palet warna yang aktif
+      document.querySelectorAll('.palette-swatch').forEach((btn) => {
+        const isSelected = btn.getAttribute('data-palette-btn') === appState.palette;
+        btn.style.outline = isSelected ? '2px solid var(--accent-primary)' : 'none';
+        btn.style.outlineOffset = isSelected ? '2px' : '0px';
+      });
+
+      renderCharts();
+      renderPaperPreview();
+    }
+
+    /* =========================================================================
+       RENDER KONTEN INFOGRAFIS (HERO, KPI, KARTU SUBSEKTOR, BOBOT)
+       ========================================================================= */
+    function getFilteredSectors() {
+      if (appState.activeSector === 'all') return appState.sectors;
+      return appState.sectors.filter((s) => s.id === appState.activeSector);
+    }
+
+    function renderAllContent() {
+      // 1. Hero & Ringkasan "So What?"
+      document.getElementById('heroTitle').textContent = appState.heroTitle;
+      document.getElementById('heroSubtitle').textContent = appState.heroSubtitle;
+      document.getElementById('sourceCitationText').textContent = appState.sourceCitation;
+      document.getElementById('soWhatCitizen').textContent = appState.soWhatCitizen;
+      document.getElementById('soWhatPolicy').textContent = appState.soWhatPolicy;
+
+      // 2. Status Tab Subsektor
+      document.querySelectorAll('.sector-tab').forEach((tab) => {
+        const isSelected = tab.getAttribute('data-sector-filter') === appState.activeSector;
+        tab.setAttribute('aria-selected', isSelected ? 'true' : 'false');
+      });
+
+      const filterCaption = document.getElementById('activeFilterCaption');
+      if (filterCaption) {
+        if (appState.activeSector === 'all') {
+          filterCaption.textContent = 'Menampilkan seluruh 4 subsektor utama';
+        } else {
+          const found = appState.sectors.find((s) => s.id === appState.activeSector);
+          filterCaption.textContent = `Fokus subsektor: ${found ? found.name : appState.activeSector}`;
+        }
+      }
+
+      // 3. Render KPI Cards
+      const kpiGrid = document.getElementById('kpiGrid');
+      const visibleSectors = getFilteredSectors();
+      kpiGrid.innerHTML = visibleSectors
+        .map(
+          (sec) => `
+          <article class="surface-card rounded-2xl p-5 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-extrabold uppercase tracking-wider accent-text">${escapeHtml(sec.name)}</span>
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold subtle-box">${escapeHtml(sec.badge)}</span>
+              </div>
+              <p class="text-xs text-secondary-custom mt-2">${escapeHtml(sec.kpiLabel)}</p>
+              <div class="text-2xl sm:text-3xl font-extrabold font-mono tracking-tight mt-1">
+                ${escapeHtml(sec.kpiValue)}
+              </div>
+            </div>
+            <div class="mt-4 pt-3 border-t border-[var(--border-hairline)] flex items-center justify-between gap-2 text-xs">
+              <span class="font-medium text-secondary-custom">${escapeHtml(sec.kpiDelta)}</span>
+              <span class="font-mono text-[11px] font-bold accent-text">${sec.shareWeight}% bobot</span>
+            </div>
+          </article>
+        `
+        )
+        .join('');
+
+      // 4. Render Kartu "Mengapa Ini Penting?"
+      const cardsGrid = document.getElementById('subsectorCardsGrid');
+      cardsGrid.innerHTML = visibleSectors
+        .map(
+          (sec) => `
+          <article class="surface-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between space-y-4">
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="text-lg font-extrabold">${escapeHtml(sec.name)}</h3>
+                <span class="text-[11px] font-mono px-2.5 py-1 rounded-lg accent-bg-soft font-bold">
+                  Indeks: +${sec.growthIndex}%
+                </span>
+              </div>
+              <div class="subtle-box rounded-xl p-3">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-muted-custom">Mengapa Ini Penting Bagi Umum?</div>
+                <p class="text-xs sm:text-sm text-secondary-custom mt-1 leading-relaxed">
+                  ${escapeHtml(sec.whyItMatters)}
+                </p>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--border-hairline)] text-xs">
+              <span class="font-semibold text-secondary-custom">Fokus: ${escapeHtml(sec.highlightMetric)}</span>
+              <span class="text-[11px] text-muted-custom">${escapeHtml(sec.unitNote)}</span>
+            </div>
+          </article>
+        `
+        )
+        .join('');
+
+      // 5. Render Bar Proporsi Bobot
+      const totalWeight = appState.sectors.reduce((acc, s) => acc + (Number(s.shareWeight) || 0), 0) || 100;
+      const shareContainer = document.getElementById('shareBarsContainer');
+      shareContainer.innerHTML = appState.sectors
+        .map((sec) => {
+          const pct = Math.max(0, Math.min(100, ((Number(sec.shareWeight) || 0) / totalWeight) * 100));
+          return `
+            <div>
+              <div class="flex items-center justify-between text-xs font-bold mb-1">
+                <span>${escapeHtml(sec.name)} <span class="font-normal text-muted-custom">(${escapeHtml(sec.kpiValue)})</span></span>
+                <span class="font-mono accent-text">${pct.toFixed(1)}%</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full overflow-hidden subtle-box">
+                <div class="h-full rounded-full share-bar-fill" style="width: ${pct.toFixed(1)}%;"></div>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+
+      renderCharts();
+      renderPaperPreview();
+    }
+
+    /* =========================================================================
+       VISUALISASI GRAFIK INTERAKTIF (CHART.JS)
+       ========================================================================= */
+    function getCssVar(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    function renderCharts() {
+      if (typeof Chart === 'undefined') return;
+
+      const primaryColor = getCssVar('--accent-primary') || '#059669';
+      const secondaryColor = getCssVar('--accent-secondary') || '#0f766e';
+      const warmColor = getCssVar('--accent-warm') || '#d97706';
+      const textColor = getCssVar('--text-secondary') || '#42584d';
+      const gridColor = getCssVar('--border-hairline') || 'rgba(15, 31, 23, 0.1)';
+
+      // --- Grafik 1: Bobot Relatif & Indeks Kinerja Subsektor ---
+      const compCanvas = document.getElementById('sectorComparisonChart');
+      if (compCanvas) {
+        if (comparisonChartInstance) {
+          comparisonChartInstance.destroy();
+        }
+        const labels = appState.sectors.map((s) => s.name);
+        const weights = appState.sectors.map((s) => Number(s.shareWeight) || 0);
+        const growth = appState.sectors.map((s) => Number(s.growthIndex) || 0);
+
+        comparisonChartInstance = new Chart(compCanvas.getContext('2d'), {
+          type: 'bar',
+          data: {
+            labels,
+            datasets: [
+              {
+                label: 'Bobot Proporsi (%)',
+                data: weights,
+                backgroundColor: primaryColor,
+                borderRadius: 8,
+                yAxisID: 'y'
+              },
+              {
+                label: 'Indeks Kinerja (%)',
+                data: growth,
+                backgroundColor: warmColor,
+                borderRadius: 8,
+                yAxisID: 'y1'
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+              legend: {
+                labels: { color: textColor, font: { family: '"Plus Jakarta Sans", sans-serif', size: 11, weight: '600' } }
+              }
+            },
+            scales: {
+              x: {
+                ticks: { color: textColor, font: { family: '"Plus Jakarta Sans", sans-serif', weight: '600' } },
+                grid: { display: false }
+              },
+              y: {
+                type: 'linear',
+                position: 'left',
+                ticks: { color: textColor, callback: (v) => `${v}%` },
+                grid: { color: gridColor }
+              },
+              y1: {
+                type: 'linear',
+                position: 'right',
+                ticks: { color: warmColor, callback: (v) => `+${v}%` },
+                grid: { drawOnChartArea: false }
+              }
+            }
+          }
+        });
+      }
+
+      // --- Grafik 2: Tren Luas Panen Padi (Juta Ha) ---
+      const trendCanvas = document.getElementById('trendProportionChart');
+      if (trendCanvas) {
+        if (trendChartInstance) {
+          trendChartInstance.destroy();
+        }
+
+        trendChartInstance = new Chart(trendCanvas.getContext('2d'), {
+          type: 'line',
+          data: {
+            labels: appState.padiTrend.years,
+            datasets: [
+              {
+                label: 'Luas Panen Padi (Juta Ha)',
+                data: appState.padiTrend.values,
+                borderColor: secondaryColor,
+                backgroundColor: secondaryColor + '28',
+                fill: true,
+                tension: 0.35,
+                pointRadius: 5,
+                pointHoverRadius: 7,
+                pointBackgroundColor: primaryColor,
+                borderWidth: 3
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: {
+                labels: { color: textColor, font: { family: '"Plus Jakarta Sans", sans-serif', size: 11, weight: '600' } }
+              }
+            },
+            scales: {
+              x: {
+                ticks: { color: textColor, font: { family: '"JetBrains Mono", monospace', size: 11 } },
+                grid: { display: false }
+              },
+              y: {
+                suggestedMin: 1.4,
+                suggestedMax: 1.9,
+                ticks: { color: textColor, callback: (v) => `${v} jt` },
+                grid: { color: gridColor }
+              }
+            }
+          }
+        });
+      }
+    }
+
+    /* =========================================================================
+       MODAL EDITOR DATA LANGSUNG
+       ========================================================================= */
+    function openEditorModal() {
+      document.getElementById('inputHeroTitle').value = appState.heroTitle;
+      document.getElementById('inputHeroSubtitle').value = appState.heroSubtitle;
+      document.getElementById('inputSoWhatCitizen').value = appState.soWhatCitizen;
+      document.getElementById('inputSoWhatPolicy').value = appState.soWhatPolicy;
+
+      document.getElementById('padi2023').value = appState.padiTrend.values[0] ?? 1.74;
+      document.getElementById('padi2024').value = appState.padiTrend.values[1] ?? 1.71;
+      document.getElementById('padi2025').value = appState.padiTrend.values[2] ?? 1.75;
+      document.getElementById('padi2026').value = appState.padiTrend.values[3] ?? 1.63;
+
+      const fieldsContainer = document.getElementById('sectorEditorFields');
+      fieldsContainer.innerHTML = appState.sectors
+        .map(
+          (sec, idx) => `
+          <div class="subtle-box rounded-2xl p-3.5 space-y-2.5">
+            <div class="font-bold accent-text">${escapeHtml(sec.name)}</div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[11px] font-semibold mb-1">Nilai Utama</label>
+                <input data-edit-val="${idx}" type="text" value="${escapeAttr(sec.kpiValue)}" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-hairline)] font-mono text-xs" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold mb-1">Bobot (%)</label>
+                <input data-edit-weight="${idx}" type="number" min="1" max="100" value="${sec.shareWeight}" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-hairline)] font-mono text-xs" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold mb-1">Keterangan / Perubahan</label>
+              <input data-edit-delta="${idx}" type="text" value="${escapeAttr(sec.kpiDelta)}" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-hairline)] text-xs" />
+            </div>
+          </div>
+        `
+        )
+        .join('');
+
+      const modal = document.getElementById('editorModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeEditorModal() {
+      const modal = document.getElementById('editorModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function saveEditorChanges() {
+      appState.heroTitle = document.getElementById('inputHeroTitle').value.trim() || DEFAULT_STATE.heroTitle;
+      appState.heroSubtitle = document.getElementById('inputHeroSubtitle').value.trim() || DEFAULT_STATE.heroSubtitle;
+      appState.soWhatCitizen = document.getElementById('inputSoWhatCitizen').value.trim() || DEFAULT_STATE.soWhatCitizen;
+      appState.soWhatPolicy = document.getElementById('inputSoWhatPolicy').value.trim() || DEFAULT_STATE.soWhatPolicy;
+
+      appState.padiTrend.values = [
+        parseFloat(document.getElementById('padi2023').value) || 0,
+        parseFloat(document.getElementById('padi2024').value) || 0,
+        parseFloat(document.getElementById('padi2025').value) || 0,
+        parseFloat(document.getElementById('padi2026').value) || 0
+      ];
+
+      appState.sectors.forEach((sec, idx) => {
+        const valInput = document.querySelector(`[data-edit-val="${idx}"]`);
+        const weightInput = document.querySelector(`[data-edit-weight="${idx}"]`);
+        const deltaInput = document.querySelector(`[data-edit-delta="${idx}"]`);
+        if (valInput && valInput.value.trim()) sec.kpiValue = valInput.value.trim();
+        if (weightInput) sec.shareWeight = Math.max(0, Number(weightInput.value) || 0);
+        if (deltaInput && deltaInput.value.trim()) sec.kpiDelta = deltaInput.value.trim();
+      });
+
+      renderAllContent();
+      closeEditorModal();
+      showToast('Data infografis berhasil diperbarui.');
+    }
+
+    function resetAllData() {
+      const currentTheme = appState.theme;
+      const currentPalette = appState.palette;
+      appState = structuredClone ? structuredClone(DEFAULT_STATE) : JSON.parse(JSON.stringify(DEFAULT_STATE));
+      appState.theme = currentTheme;
+      appState.palette = currentPalette;
+      applyThemeAndPalette();
+      renderAllContent();
+      closeEditorModal();
+      showToast('Seluruh data dikembalikan ke nilai rujukan bawaan 2026.');
+    }
+
+    /* =========================================================================
+       MESIN EKSPOR PROPORSI KERTAS (PNG: A5/B5 | PDF: A4/A5/B5 | HTML)
+       ========================================================================= */
+    function getEffectivePaperDimensions() {
+      const format = document.getElementById('exportFormatSelect').value;
+      const paperSelect = document.getElementById('exportPaperSelect');
+      const orientation = document.getElementById('exportOrientationSelect').value;
+
+      // Untuk PNG, batasi pilihan kertas ke A5 atau B5 sesuai kebutuhan
+      const a4Option = paperSelect.querySelector('option[value="a4"]');
+      const hintEl = document.getElementById('paperFormatHint');
+
+      if (format === 'png') {
+        if (a4Option) a4Option.disabled = true;
+        if (paperSelect.value === 'a4') paperSelect.value = 'a5';
+        if (hintEl) hintEl.textContent = 'Ekspor PNG mendukung ukuran proporsional A5 & B5.';
+      } else if (format === 'pdf') {
+        if (a4Option) a4Option.disabled = false;
+        if (hintEl) hintEl.textContent = 'Ekspor PDF mendukung ukuran A4, A5, dan B5.';
+      } else {
+        if (hintEl) hintEl.textContent = 'Ekspor HTML mengunduh halaman mandiri penuh.';
+      }
+
+      const key = paperSelect.value in PAPER_SPECS_MM ? paperSelect.value : 'a5';
+      const spec = PAPER_SPECS_MM[key];
+      const isLandscape = orientation === 'landscape';
+
+      const widthMm = isLandscape ? spec.height : spec.width;
+      const heightMm = isLandscape ? spec.width : spec.height;
+
+      return {
+        format,
+        paperKey: key,
+        label: spec.label,
+        orientation,
+        widthMm,
+        heightMm
+      };
+    }
+
+    /**
+     * Merender lembar pratinjau proporsional di dalam modal ekspor dan juga dipakai
+     * sebagai kanvas sumber render PNG / PDF agar tata letak selalu seimbang
+     * pada ukuran kertas A5 (148x210 mm), B5 (176x250 mm), maupun A4 (210x297 mm).
+     */
+    function renderPaperPreview() {
+      const sheet = document.getElementById('exportPaperSheet');
+      const badge = document.getElementById('previewPaperBadge');
+      if (!sheet) return;
+
+      const dims = getEffectivePaperDimensions();
+      if (badge) {
+        badge.textContent = `${dims.label} • ${dims.orientation.toUpperCase()} (${dims.widthMm} × ${dims.heightMm} mm)`;
+      }
+
+      // Skala visual preview di layar (px per mm) agar proporsi aspek rasio terjaga akurat
+      const pxPerMm = dims.paperKey === 'a4' ? 1.55 : dims.paperKey === 'b5' ? 1.75 : 1.95;
+      const previewW = Math.round(dims.widthMm * pxPerMm);
+      const previewH = Math.round(dims.heightMm * pxPerMm);
+
+      sheet.style.width = `${previewW}px`;
+      sheet.style.height = `${previewH}px`;
+
+      const totalWeight = appState.sectors.reduce((s, item) => s + (Number(item.shareWeight) || 0), 0) || 100;
+
+      sheet.innerHTML = `
+        <div class="h-full flex flex-col justify-between gap-2.5 select-none">
+          <!-- Header Lembar Kertas -->
+          <div class="rounded-xl p-3 text-white" style="background: var(--hero-gradient);">
+            <div class="flex items-center justify-between text-[9px] uppercase tracking-wider font-bold opacity-85">
+              <span>BPS Jabar • Seri Statistik 2026</span>
+              <span>${dims.label} (${dims.widthMm}×${dims.heightMm} mm)</span>
+            </div>
+            <div class="text-sm font-extrabold leading-snug mt-1">${escapeHtml(appState.heroTitle)}</div>
+            <div class="text-[10px] opacity-90 mt-0.5 line-clamp-2">${escapeHtml(appState.soWhatCitizen)}</div>
+          </div>
+
+          <!-- Grid 2x2 Indikator Subsektor Proporsional -->
+          <div class="grid grid-cols-2 gap-2 flex-1 min-h-0">
+            ${appState.sectors
+              .map((sec) => {
+                const pct = (((Number(sec.shareWeight) || 0) / totalWeight) * 100).toFixed(1);
+                return `
+                  <div class="subtle-box rounded-xl p-2.5 flex flex-col justify-between overflow-hidden">
+                    <div>
+                      <div class="flex items-center justify-between gap-1">
+                        <span class="text-[10px] font-extrabold accent-text uppercase">${escapeHtml(sec.name)}</span>
+                        <span class="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded accent-bg-soft">${pct}%</span>
+                      </div>
+                      <div class="text-base font-extrabold font-mono mt-0.5 leading-tight">${escapeHtml(sec.kpiValue)}</div>
+                      <div class="text-[9px] text-secondary-custom leading-tight mt-0.5">${escapeHtml(sec.kpiLabel)}</div>
+                    </div>
+                    <p class="text-[9px] text-muted-custom leading-snug line-clamp-2 mt-1 pt-1 border-t border-[var(--border-hairline)]">
+                      ${escapeHtml(sec.whyItMatters)}
+                    </p>
+                  </div>
+                `;
+              })
+              .join('')}
+          </div>
+
+          <!-- Ringkasan Tren Padi & Sumber -->
+          <div class="subtle-box rounded-xl p-2.5 flex items-center justify-between gap-2 text-[9px]">
+            <div>
+              <span class="font-bold accent-secondary-text">Tren Padi (Juta Ha):</span>
+              <span class="font-mono ml-1">${appState.padiTrend.years
+                .map((yr, i) => `${yr}: ${appState.padiTrend.values[i]}`)
+                .join(' | ')}</span>
+            </div>
+            <span class="text-muted-custom shrink-0">Katalog 1102001.32</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function updateExportModalMode() {
+      const format = document.getElementById('exportFormatSelect').value;
+      const previewSection = document.getElementById('previewStageSection');
+      const htmlInfo = document.getElementById('htmlExportInfo');
+      const scaleBox = document.getElementById('scaleContainer');
+      const orientBox = document.getElementById('orientationContainer');
+      const paperBox = document.getElementById('paperSizeContainer');
+      const labelEl = document.getElementById('executeExportLabel');
+
+      if (format === 'html') {
+        previewSection.classList.add('hidden');
+        htmlInfo.classList.remove('hidden');
+        scaleBox.classList.add('opacity-40', 'pointer-events-none');
+        orientBox.classList.add('opacity-40', 'pointer-events-none');
+        paperBox.classList.add('opacity-40', 'pointer-events-none');
+        labelEl.textContent = 'Unduh Berkas .HTML';
+      } else {
+        previewSection.classList.remove('hidden');
+        htmlInfo.classList.add('hidden');
+        paperBox.classList.remove('opacity-40', 'pointer-events-none');
+        orientBox.classList.remove('opacity-40', 'pointer-events-none');
+        if (format === 'png') {
+          scaleBox.classList.remove('opacity-40', 'pointer-events-none');
+          labelEl.textContent = 'Unduh Gambar PNG';
+        } else {
+          scaleBox.classList.add('opacity-40', 'pointer-events-none');
+          labelEl.textContent = 'Unduh Dokumen PDF';
+        }
+        renderPaperPreview();
+      }
+    }
+
+    /**
+     * Menghasilkan canvas beresolusi tinggi dengan rasio presisi sesuai ukuran kertas
+     * (A5, B5, atau A4) menggunakan html2canvas.
+     */
+    async function renderProportionalCanvas(dims, scaleMultiplier = 2) {
+      if (typeof html2canvas === 'undefined') {
+        throw new Error('Pustaka html2canvas tidak tersedia.');
+      }
+
+      // Render lembar pada ukuran piksel proporsional berbasis 96 DPI (1 in = 25.4 mm)
+      const basePxW = Math.round((dims.widthMm / 25.4) * 96);
+      const basePxH = Math.round((dims.heightMm / 25.4) * 96);
+
+      const sheet = document.getElementById('exportPaperSheet');
+      const prevWidth = sheet.style.width;
+      const prevHeight = sheet.style.height;
+
+      sheet.style.width = `${basePxW}px`;
+      sheet.style.height = `${basePxH}px`;
+
+      try {
+        const canvas = await html2canvas(sheet, {
+          scale: scaleMultiplier,
+          useCORS: true,
+          backgroundColor: getCssVar('--bg-surface') || '#ffffff',
+          logging: false
+        });
+        return canvas;
+      } finally {
+        sheet.style.width = prevWidth;
+        sheet.style.height = prevHeight;
+      }
+    }
+
+    async function handleExecuteExport() {
+      const statusEl = document.getElementById('exportStatusText');
+      const btn = document.getElementById('executeExportBtn');
+      const dims = getEffectivePaperDimensions();
+
+      btn.disabled = true;
+      statusEl.textContent = 'Memproses ekspor...';
+
+      try {
+        if (dims.format === 'html') {
+          downloadStandaloneHtml();
+          statusEl.textContent = 'Berkas HTML berhasil diunduh.';
+          showToast('Infografis berhasil diekspor sebagai berkas HTML mandiri.');
+          return;
+        }
+
+        if (dims.format === 'png') {
+          const scaleVal = parseFloat(document.getElementById('exportScaleSelect').value) || 2;
+          const canvas = await renderProportionalCanvas(dims, scaleVal);
+          const dataUrl = canvas.toDataURL('image/png');
+          const link = document.createElement('a');
+          link.download = `infografis-jabar-2026-${dims.paperKey}-${dims.orientation}.png`;
+          link.href = dataUrl;
+          link.click();
+          statusEl.textContent = `PNG (${dims.label} ${dims.orientation}) berhasil dibuat.`;
+          showToast(`Berhasil mengunduh PNG proporsional ukuran ${dims.label}.`);
+          return;
+        }
+
+        if (dims.format === 'pdf') {
+          if (!window.jspdf || !window.jspdf.jsPDF) {
+            throw new Error('Pustaka jsPDF tidak tersedia.');
+          }
+          const canvas = await renderProportionalCanvas(dims, 2);
+          const imgData = canvas.toDataURL('image/jpeg', 0.94);
+          const { jsPDF } = window.jspdf;
+          const pdf = new jsPDF({
+            orientation: dims.orientation,
+            unit: 'mm',
+            format: [dims.widthMm, dims.heightMm]
+          });
+          pdf.addImage(imgData, 'JPEG', 0, 0, dims.widthMm, dims.heightMm);
+          pdf.save(`infografis-jabar-2026-${dims.paperKey}-${dims.orientation}.pdf`);
+          statusEl.textContent = `PDF (${dims.label} ${dims.orientation}) berhasil dibuat.`;
+          showToast(`Berhasil mengunduh PDF ukuran ${dims.label}.`);
+        }
+      } catch (err) {
+        console.error(err);
+        statusEl.textContent = 'Terjadi kendala saat mengekspor. Silakan coba lagi.';
+        showToast('Gagal mengekspor berkas. Periksa koneksi pustaka atau coba format lain.');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    /**
+     * Mengekspor snapshot HTML mandiri yang memuat data terkini, tema,
+     * dan palet warna terpilih sehingga tetap utuh saat dibuka kembali.
+     */
+    function downloadStandaloneHtml() {
+      const statePayload = JSON.stringify(appState).replace(/</g, '\\u003c');
+      const docClone = document.documentElement.cloneNode(true);
+
+      // Bersihkan canvas Chart.js lama agar di-render ulang bersih saat dibuka
+      docClone.querySelectorAll('canvas').forEach((c) => {
+        const ctx = c.getContext('2d');
+        if (ctx) ctx.clearRect(0, 0, c.width, c.height);
+      });
+
+      // Sisipkan skrip injeksi state tersimpan sebelum penutup body
+      const injectionScript = document.createElement('script');
+      injectionScript.textContent = `
+        window.__EXPORTED_JABAR_STATE__ = ${statePayload};
+        if (typeof appState !== 'undefined' && window.__EXPORTED_JABAR_STATE__) {
+          appState = window.__EXPORTED_JABAR_STATE__;
+          applyThemeAndPalette();
+          renderAllContent();
+        }
+      `;
+      const bodyClone = docClone.querySelector('body');
+      if (bodyClone) {
+        bodyClone.appendChild(injectionScript);
+      }
+
+      const finalHtml = '<!DOCTYPE html>\n' + docClone.outerHTML;
+      const blob = new Blob([finalHtml], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `infografis-jabar-2026-${appState.palette}-${appState.theme}.html`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    /* =========================================================================
+       HELPER KEAMANAN STRING HTML
+       ========================================================================= */
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function escapeAttr(str) {
+      return escapeHtml(str).replace(/'/g, '&#39;');
+    }
+
+    /* =========================================================================
+       INISIALISASI EVENT LISTENERS
+       ========================================================================= */
+    document.addEventListener('DOMContentLoaded', () => {
+      // Terapkan state ekspor jika file ini dibuka dari hasil ekspor HTML
+      if (window.__EXPORTED_JABAR_STATE__) {
+        appState = window.__EXPORTED_JABAR_STATE__;
+      }
+
+      // Toggle Mode Gelap / Terang
+      document.getElementById('themeToggleBtn')?.addEventListener('click', () => {
+        appState.theme = appState.theme === 'dark' ? 'light' : 'dark';
+        applyThemeAndPalette();
+        showToast(appState.theme === 'dark' ? 'Mode Gelap aktif.' : 'Mode Terang aktif.');
+      });
+
+      // Pemilih Palet Warna
+      document.querySelectorAll('.palette-swatch').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const chosen = btn.getAttribute('data-palette-btn');
+          if (chosen) {
+            appState.palette = chosen;
+            applyThemeAndPalette();
+            showToast(`Tema warna "${chosen}" diterapkan.`);
+          }
+        });
+      });
+
+      // Filter Tab Subsektor
+      document.querySelectorAll('.sector-tab').forEach((tab) => {
+        tab.addEventListener('click', () => {
+          const sectorId = tab.getAttribute('data-sector-filter') || 'all';
+          appState.activeSector = sectorId;
+          renderAllContent();
+        });
+      });
+
+      // Kontrol Modal Editor Data
+      document.getElementById('openEditorBtn')?.addEventListener('click', openEditorModal);
+      document.getElementById('closeEditorBtn')?.addEventListener('click', closeEditorModal);
+      document.getElementById('cancelEditorBtn')?.addEventListener('click', closeEditorModal);
+      document.getElementById('saveEditorBtn')?.addEventListener('click', saveEditorChanges);
+      document.getElementById('resetDataBtn')?.addEventListener('click', resetAllData);
+
+      // Kontrol Modal Ekspor
+      const exportModal = document.getElementById('exportModal');
+      document.getElementById('openExportBtn')?.addEventListener('click', () => {
+        updateExportModalMode();
+        exportModal.classList.remove('hidden');
+        exportModal.classList.add('flex');
+      });
+      document.getElementById('closeExportBtn')?.addEventListener('click', () => {
+        exportModal.classList.add('hidden');
+        exportModal.classList.remove('flex');
+      });
+      document.getElementById('cancelExportBtn')?.addEventListener('click', () => {
+        exportModal.classList.add('hidden');
+        exportModal.classList.remove('flex');
+      });
+
+      // Sinkronisasi opsi format / kertas / orientasi
+      document.getElementById('exportFormatSelect')?.addEventListener('change', updateExportModalMode);
+      document.getElementById('exportPaperSelect')?.addEventListener('change', renderPaperPreview);
+      document.getElementById('exportOrientationSelect')?.addEventListener('change', renderPaperPreview);
+      document.getElementById('executeExportBtn')?.addEventListener('click', handleExecuteExport);
+
+      // Render awal seluruh tampilan
+      applyThemeAndPalette();
+      renderAllContent();
+    });
+  </script>
+</body>
+</html>

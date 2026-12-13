@@ -1,0 +1,1672 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Infografis Statistik Ketenagakerjaan Jawa Barat — Subbab 3.2 (Jabar Dalam Angka 2026)</title>
+
+  <!-- Google Fonts: Inter & Plus Jakarta Sans for clear data hierarchy and legibility -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Chart.js for clean, responsive statistical visualizations -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+
+  <!-- html2canvas & jsPDF for proportional A4/A5/B5 PNG & PDF exports -->
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Theme CSS Custom Properties (default: Biru Maritim & Emas) */
+    :root {
+      --accent-primary: #0f4c81;
+      --accent-primary-hover: #0b3961;
+      --accent-primary-soft: rgba(15, 76, 129, 0.10);
+      --accent-secondary: #d97706;
+      --accent-secondary-soft: rgba(217, 119, 6, 0.12);
+      --accent-tertiary: #0d9488;
+      --accent-tertiary-soft: rgba(13, 148, 136, 0.12);
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Proportional paper-size framing helper when user previews or exports A4/A5/B5 */
+    .paper-stage-frame {
+      transition: max-width 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+
+    /* Subtle custom scrollbar for drawer */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.35);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(100, 116, 139, 0.55);
+    }
+
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+      }
+    }
+  </style>
+</head>
+
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 antialiased">
+
+  <!-- Toast / Non-blocking Notification Banner -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-[80] flex flex-col gap-2 max-w-sm w-full px-3 sm:px-0 pointer-events-none"></div>
+
+  <!-- STICKY TOP HEADER -->
+  <header id="app-header" class="no-print sticky top-0 z-40 w-full backdrop-blur-md bg-white/90 dark:bg-slate-900/90 border-b border-slate-200/80 dark:border-slate-800 transition-colors">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-2.5">
+
+        <!-- Left: Brand Title & Data Source Badge -->
+        <div class="flex items-center gap-3 min-w-0">
+          <div id="brand-badge-icon" class="w-10 h-10 rounded-xl flex items-center justify-center text-white font-display font-extrabold text-sm shadow-sm shrink-0" style="background: var(--accent-primary);">
+            JB
+          </div>
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <h1 class="font-display font-bold text-sm sm:text-base tracking-tight text-slate-900 dark:text-white truncate">
+                Infografis Ketenagakerjaan Jawa Barat
+              </h1>
+              <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300 border border-amber-200/70 dark:border-amber-700/50">
+                Subbab 3.2 • Jabar Dalam Angka 2026
+              </span>
+            </div>
+            <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 truncate">
+              Sumber Rujukan: BPS Provinsi Jawa Barat (Sakernas Agustus 2026 &amp; Publikasi 2026) • Template Interaktif
+            </p>
+          </div>
+        </div>
+
+        <!-- Right: Controls (Theme Palette, Dark/Light, Data Editor, Export PNG/PDF/HTML) -->
+        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+
+          <!-- Color Theme Selector -->
+          <div class="flex items-center gap-1 bg-slate-100 dark:bg-slate-800/90 p-1 rounded-xl border border-slate-200/70 dark:border-slate-700" title="Pilih Variasi Tema Warna">
+            <span class="hidden md:inline text-[11px] font-medium text-slate-500 dark:text-slate-400 px-1.5">Tema:</span>
+            <button type="button" data-theme="maritim" class="theme-btn px-2 py-1 rounded-lg text-[11px] font-semibold flex items-center gap-1.5 transition" title="Biru Maritim & Emas">
+              <span class="w-2.5 h-2.5 rounded-full bg-[#0f4c81]"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-[#d97706]"></span>
+              <span class="hidden xl:inline">Maritim</span>
+            </button>
+            <button type="button" data-theme="zamrud" class="theme-btn px-2 py-1 rounded-lg text-[11px] font-semibold flex items-center gap-1.5 transition" title="Zamrud & Terakota">
+              <span class="w-2.5 h-2.5 rounded-full bg-[#047857]"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-[#c2410c]"></span>
+              <span class="hidden xl:inline">Zamrud</span>
+            </button>
+            <button type="button" data-theme="kobalt" class="theme-btn px-2 py-1 rounded-lg text-[11px] font-semibold flex items-center gap-1.5 transition" title="Kobalt & Amber">
+              <span class="w-2.5 h-2.5 rounded-full bg-[#1d4ed8]"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-[#eab308]"></span>
+              <span class="hidden xl:inline">Kobalt</span>
+            </button>
+            <button type="button" data-theme="indigo" class="theme-btn px-2 py-1 rounded-lg text-[11px] font-semibold flex items-center gap-1.5 transition" title="Indigo & Coral">
+              <span class="w-2.5 h-2.5 rounded-full bg-[#4338ca]"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-[#e11d48]"></span>
+              <span class="hidden xl:inline">Indigo</span>
+            </button>
+          </div>
+
+          <!-- Light / Dark Mode Toggle -->
+          <button id="dark-mode-toggle" type="button" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700 transition" aria-label="Mode Gelap atau Terang" title="Mode Gelap / Terang">
+            <!-- Sun Icon (shown in dark mode) -->
+            <svg id="icon-sun" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+            </svg>
+            <!-- Moon Icon (shown in light mode) -->
+            <svg id="icon-moon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+            </svg>
+          </button>
+
+          <!-- Data Editor Drawer Trigger -->
+          <button id="open-editor-btn" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold text-white shadow-sm hover:opacity-95 active:scale-[0.99] flex items-center gap-1.5 transition" style="background: var(--accent-primary);">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+            </svg>
+            <span>Sesuaikan Data</span>
+          </button>
+
+          <!-- Export Controls Group -->
+          <div class="flex items-center gap-1 bg-slate-100 dark:bg-slate-800/90 p-1 rounded-xl border border-slate-200/70 dark:border-slate-700">
+            <!-- Export PNG (A5 or B5) -->
+            <div class="flex items-center">
+              <select id="png-paper-size" aria-label="Ukuran Kertas PNG" class="bg-transparent text-[11px] font-semibold text-slate-700 dark:text-slate-200 pl-1.5 pr-1 py-1 focus:outline-none cursor-pointer" title="Pilih proporsi kertas PNG">
+                <option value="A5" class="bg-white dark:bg-slate-800">PNG A5</option>
+                <option value="B5" class="bg-white dark:bg-slate-800">PNG B5</option>
+              </select>
+              <button id="export-png-btn" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white dark:bg-slate-700 hover:bg-slate-50 dark:hover:bg-slate-600 text-slate-800 dark:text-white shadow-xs border border-slate-200/80 dark:border-slate-600 transition" title="Unduh Infografis sebagai PNG proporsional A5/B5">
+                Unduh PNG
+              </button>
+            </div>
+
+            <!-- Export PDF (A4, A5, or B5) -->
+            <div class="flex items-center border-l border-slate-300 dark:border-slate-700 pl-1">
+              <select id="pdf-paper-size" aria-label="Ukuran Kertas PDF" class="bg-transparent text-[11px] font-semibold text-slate-700 dark:text-slate-200 pl-1 pr-1 py-1 focus:outline-none cursor-pointer" title="Pilih ukuran kertas PDF">
+                <option value="A4" class="bg-white dark:bg-slate-800">PDF A4</option>
+                <option value="A5" class="bg-white dark:bg-slate-800">PDF A5</option>
+                <option value="B5" class="bg-white dark:bg-slate-800">PDF B5</option>
+              </select>
+              <button id="export-pdf-btn" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-white shadow-xs hover:opacity-95 transition" style="background: var(--accent-secondary);" title="Unduh Infografis sebagai PDF proporsional A4/A5/B5">
+                Unduh PDF
+              </button>
+            </div>
+
+            <!-- Export Standalone HTML -->
+            <button id="export-html-btn" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-700 transition" title="Unduh file HTML mandiri dengan data & tema saat ini">
+              HTML
+            </button>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- SUB-BAR: LAYOUT PROPORTION GUIDE & QUICK CONTEXT -->
+  <div class="no-print max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pt-4">
+    <div class="flex flex-wrap items-center justify-between gap-2 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl px-4 py-2.5 text-xs shadow-2xs">
+      <div class="flex items-center gap-2 text-slate-600 dark:text-slate-300">
+        <span class="inline-block w-2 h-2 rounded-full" style="background: var(--accent-tertiary);"></span>
+        <span>
+          <strong>Prinsip Desain Data:</strong> Rasio data-tinta tinggi (Tufte), hierarki narasi &ldquo;apa maknanya&rdquo; (Knaflic), kejujuran visual (Cairo), dan konteks manusiawi (Lupi).
+        </span>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="text-slate-400 dark:text-slate-500">Pratinjau Tata Letak:</span>
+        <button type="button" data-preview-ratio="fluid" class="ratio-btn px-2.5 py-1 rounded-lg font-semibold transition">Responsif</button>
+        <button type="button" data-preview-ratio="A4" class="ratio-btn px-2.5 py-1 rounded-lg font-semibold transition">A4</button>
+        <button type="button" data-preview-ratio="B5" class="ratio-btn px-2.5 py-1 rounded-lg font-semibold transition">B5</button>
+        <button type="button" data-preview-ratio="A5" class="ratio-btn px-2.5 py-1 rounded-lg font-semibold transition">A5</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN EXPORTABLE INFOGRAPHIC STAGE -->
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-5">
+    <div id="stage-outer-wrapper" class="flex justify-center">
+      <article id="infographic-export-stage" class="paper-stage-frame w-full bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/90 dark:border-slate-800 shadow-lg overflow-hidden">
+
+        <!-- TOP EDITORIAL HERO BANNER -->
+        <section class="relative px-5 sm:px-8 pt-6 pb-6 border-b border-slate-200/80 dark:border-slate-800 overflow-hidden">
+          <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-5">
+            <div class="max-w-3xl">
+              <div class="inline-flex flex-wrap items-center gap-2 mb-2.5">
+                <span id="badge-periode" class="px-3 py-1 rounded-full text-xs font-bold tracking-wide uppercase text-white" style="background: var(--accent-primary);">
+                  Kondisi Agustus 2026
+                </span>
+                <span class="px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+                  Provinsi Jawa Barat • Subbab 3.2 Ketenagakerjaan
+                </span>
+              </div>
+
+              <h2 id="hero-title" class="font-display font-extrabold text-2xl sm:text-3xl lg:text-[34px] leading-tight text-slate-900 dark:text-white">
+                Pengangguran Terbuka Turun ke 6,67%, Pekerja Penuh Menguat di Tengah Pertumbuhan Angkatan Kerja
+              </h2>
+
+              <p id="hero-subtitle" class="mt-2.5 text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+                Dari 39,74 juta penduduk usia kerja di Jawa Barat, 26,54 juta orang masuk angkatan kerja dan 24,77 juta orang telah bekerja—dengan perdagangan besar &amp; eceran sebagai penopang penyerapan terbesar.
+              </p>
+            </div>
+
+            <!-- Executive "So What?" Callout Card -->
+            <div class="lg:w-80 shrink-0 rounded-2xl p-4 border" style="background: var(--accent-secondary-soft); border-color: rgba(217, 119, 6, 0.28);">
+              <div class="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider mb-1.5" style="color: var(--accent-secondary);">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                </svg>
+                <span>Inti Makna Bagi Warga</span>
+              </div>
+              <p id="so-what-text" class="text-xs sm:text-sm font-medium text-slate-800 dark:text-slate-100 leading-snug">
+                Secara rata-rata, sekitar 6–7 dari 100 orang angkatan kerja masih mencari/menyiapkan pekerjaan, sementara proporsi pekerja penuh naik 2,31 poin dibanding Agustus 2025.
+              </p>
+            </div>
+          </div>
+
+          <!-- Plain-Language Glossary Strip for General Readers (Giorgia Lupi / Accessible Literacy) -->
+          <div class="mt-5 grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs">
+            <div class="rounded-xl bg-slate-50 dark:bg-slate-800/70 px-3.5 py-2.5 border border-slate-200/60 dark:border-slate-700/60">
+              <span class="font-bold text-slate-900 dark:text-white">TPT (Tingkat Pengangguran Terbuka):</span>
+              <span class="text-slate-600 dark:text-slate-300"> Persentase angkatan kerja yang belum bekerja (mencari kerja, siap mulai usaha/kerja, atau menunggu panggilan).</span>
+            </div>
+            <div class="rounded-xl bg-slate-50 dark:bg-slate-800/70 px-3.5 py-2.5 border border-slate-200/60 dark:border-slate-700/60">
+              <span class="font-bold text-slate-900 dark:text-white">TPAK (Partisipasi Angkatan Kerja):</span>
+              <span class="text-slate-600 dark:text-slate-300"> Persentase penduduk usia 15+ yang aktif di pasar kerja (bekerja atau menganggur terbuka).</span>
+            </div>
+            <div class="rounded-xl bg-slate-50 dark:bg-slate-800/70 px-3.5 py-2.5 border border-slate-200/60 dark:border-slate-700/60">
+              <span class="font-bold text-slate-900 dark:text-white">Kegiatan Formal vs Informal:</span>
+              <span class="text-slate-600 dark:text-slate-300"> Formal mencakup buruh/karyawan/pegawai &amp; berusaha berbadan hukum/berbantuan buruh tetap (45,02%).</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 1: 4 PRIMARY KPI CARDS -->
+        <section class="px-5 sm:px-8 py-6 border-b border-slate-200/80 dark:border-slate-800">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="font-display font-bold text-base sm:text-lg text-slate-900 dark:text-white">1. Indikator Utama Ketenagakerjaan</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Ringkasan angka kunci Jawa Barat (Agustus 2026) beserta perubahan tahunan (YoY)</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <!-- KPI 1: TPT -->
+            <div class="rounded-2xl p-4 sm:p-5 border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Tingkat Pengangguran (TPT)</span>
+                  <span id="kpi-tpt-delta" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300">
+                    -0,10% poin
+                  </span>
+                </div>
+                <div id="kpi-tpt-value" class="mt-2 font-display font-extrabold text-3xl sm:text-4xl" style="color: var(--accent-primary);">
+                  6,67%
+                </div>
+              </div>
+              <p id="kpi-tpt-desc" class="mt-2.5 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                Turun dari 6,77% (Ags 2025). TPT Laki-laki 6,79% dan Perempuan 6,46%.
+              </p>
+            </div>
+
+            <!-- KPI 2: TPAK -->
+            <div class="rounded-2xl p-4 sm:p-5 border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Partisipasi Kerja (TPAK)</span>
+                  <span id="kpi-tpak-delta" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">
+                    -0,22% poin
+                  </span>
+                </div>
+                <div id="kpi-tpak-value" class="mt-2 font-display font-extrabold text-3xl sm:text-4xl text-slate-900 dark:text-white">
+                  66,78%
+                </div>
+              </div>
+              <p id="kpi-tpak-desc" class="mt-2.5 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                Laki-laki 83,14% vs Perempuan 50,16% dari 39,74 juta penduduk usia kerja.
+              </p>
+            </div>
+
+            <!-- KPI 3: Bekerja -->
+            <div class="rounded-2xl p-4 sm:p-5 border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Penduduk Bekerja</span>
+                  <span id="kpi-bekerja-delta" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300">
+                    +0,26 juta
+                  </span>
+                </div>
+                <div id="kpi-bekerja-value" class="mt-2 font-display font-extrabold text-3xl sm:text-4xl" style="color: var(--accent-tertiary);">
+                  24,77 jt
+                </div>
+              </div>
+              <p id="kpi-bekerja-desc" class="mt-2.5 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                Bagian dari 26,54 juta angkatan kerja; pekerja penuh naik +2,31 poin YoY.
+              </p>
+            </div>
+
+            <!-- KPI 4: Kegiatan Formal -->
+            <div class="rounded-2xl p-4 sm:p-5 border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Kegiatan Formal</span>
+                  <span id="kpi-formal-delta" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-300">
+                    45,02%
+                  </span>
+                </div>
+                <div id="kpi-formal-value" class="mt-2 font-display font-extrabold text-3xl sm:text-4xl" style="color: var(--accent-secondary);">
+                  11,15 jt
+                </div>
+              </div>
+              <p id="kpi-formal-desc" class="mt-2.5 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                Naik +0,11 juta orang; setengah pengangguran turun 0,38 poin menjadi 7,97%.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 2: POPULATION FLOW & GENDER GAP VISUALIZATIONS -->
+        <section class="px-5 sm:px-8 py-6 border-b border-slate-200/80 dark:border-slate-800">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+            <!-- Left 7 Cols: Structure of Working-Age Population (PUK -> Angkatan Kerja -> Bekerja / Menganggur) -->
+            <div class="lg:col-span-7 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 sm:p-5 bg-white dark:bg-slate-900/60">
+              <div class="flex flex-wrap items-baseline justify-between gap-2 mb-3">
+                <div>
+                  <h3 class="font-display font-bold text-base text-slate-900 dark:text-white">2. Struktur Penduduk Usia Kerja (15+ Tahun)</h3>
+                  <p class="text-xs text-slate-500 dark:text-slate-400">Komposisi utama dalam juta jiwa (Agustus 2026)</p>
+                </div>
+                <span id="puk-total-pill" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">
+                  Total PUK: 39,74 juta
+                </span>
+              </div>
+
+              <!-- Visual Breakdown Bar -->
+              <div class="w-full h-5 rounded-full overflow-hidden flex bg-slate-100 dark:bg-slate-800 mb-4" role="img" aria-label="Proporsi Penduduk Bekerja, Menganggur, dan Bukan Angkatan Kerja">
+                <div id="bar-bekerja" class="h-full transition-all duration-300" style="width: 62.3%; background: var(--accent-primary);" title="Bekerja"></div>
+                <div id="bar-menganggur" class="h-full transition-all duration-300" style="width: 4.5%; background: var(--accent-secondary);" title="Pengangguran"></div>
+                <div id="bar-bak" class="h-full transition-all duration-300 bg-slate-300 dark:bg-slate-600" style="width: 33.2%;" title="Bukan Angkatan Kerja"></div>
+              </div>
+
+              <!-- Structured Mini-Cards -->
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                <div class="p-3 rounded-xl border border-slate-200/70 dark:border-slate-800">
+                  <div class="flex items-center gap-1.5 font-semibold text-slate-600 dark:text-slate-300">
+                    <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background: var(--accent-primary);"></span>
+                    <span>Bekerja</span>
+                  </div>
+                  <div id="stat-bekerja-num" class="mt-1 font-display font-extrabold text-xl text-slate-900 dark:text-white">24,77 jt</div>
+                  <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Termasuk 11,15 jt formal (45,02%)</div>
+                </div>
+
+                <div class="p-3 rounded-xl border border-slate-200/70 dark:border-slate-800">
+                  <div class="flex items-center gap-1.5 font-semibold text-slate-600 dark:text-slate-300">
+                    <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background: var(--accent-secondary);"></span>
+                    <span>Pengangguran</span>
+                  </div>
+                  <div id="stat-menganggur-num" class="mt-1 font-display font-extrabold text-xl text-slate-900 dark:text-white">1,77 jt</div>
+                  <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">TPT 6,67% dari 26,54 jt angkatan kerja</div>
+                </div>
+
+                <div class="p-3 rounded-xl border border-slate-200/70 dark:border-slate-800">
+                  <div class="flex items-center gap-1.5 font-semibold text-slate-600 dark:text-slate-300">
+                    <span class="w-2.5 h-2.5 rounded-full shrink-0 bg-slate-400"></span>
+                    <span>Bukan Angkatan Kerja</span>
+                  </div>
+                  <div id="stat-bak-num" class="mt-1 font-display font-extrabold text-xl text-slate-900 dark:text-white">13,20 jt</div>
+                  <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Sekolah, urus rumah tangga, lainnya</div>
+                </div>
+              </div>
+
+              <!-- Chart: Employment Quality / Hours Breakdown -->
+              <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800">
+                <div class="text-xs font-semibold text-slate-700 dark:text-slate-200 mb-2">
+                  Kualitas Jam Kerja &amp; Sektor Penyerap Utama
+                </div>
+                <div class="h-44 relative">
+                  <canvas id="chart-quality-sector"></canvas>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right 5 Cols: Gender Comparison (TPAK & TPT) -->
+            <div class="lg:col-span-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 sm:p-5 bg-white dark:bg-slate-900/60 flex flex-col justify-between">
+              <div>
+                <h3 class="font-display font-bold text-base text-slate-900 dark:text-white">3. Profil Gender: TPAK vs TPT</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Perbandingan partisipasi dan pengangguran terbuka (%)</p>
+
+                <div class="h-52 relative">
+                  <canvas id="chart-gender"></canvas>
+                </div>
+              </div>
+
+              <div class="mt-4 rounded-xl p-3.5 text-xs border border-slate-200/70 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50">
+                <p id="gender-insight" class="text-slate-700 dark:text-slate-200 leading-relaxed">
+                  <strong>Catatan Analitik:</strong> TPAK laki-laki (83,14%) lebih tinggi 32,98 poin dibanding perempuan (50,16%), menandakan ruang besar peningkatan partisipasi ekonomi perempuan; sementara TPT laki-laki (6,79%) sedikit di atas perempuan (6,46%).
+                </p>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- SECTION 3: REGIONAL EXAMPLES (KABUPATEN / KOTA SAMPLE DATA) -->
+        <section class="px-5 sm:px-8 py-6">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-4">
+            <div>
+              <h3 class="font-display font-bold text-base sm:text-lg text-slate-900 dark:text-white">4. Contoh Variasi Antar-Kabupaten / Kota (%)</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">
+                Cuplikan contoh data wilayah untuk ilustrasi perbandingan TPAK dan TPT (dapat disesuaikan bebas di menu <em>Sesuaikan Data</em>)
+              </p>
+            </div>
+            <span class="text-[11px] font-medium px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+              Satuan: Persen (%) • Dapat Diedit Pengguna
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <div class="lg:col-span-7 h-64 relative rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 bg-white dark:bg-slate-900/60">
+              <canvas id="chart-regions"></canvas>
+            </div>
+
+            <div class="lg:col-span-5 overflow-x-auto rounded-2xl border border-slate-200/80 dark:border-slate-800">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="bg-slate-100 dark:bg-slate-800/90 text-slate-700 dark:text-slate-200 border-b border-slate-200 dark:border-slate-700">
+                    <th class="py-2.5 px-3 font-bold">Wilayah Contoh</th>
+                    <th class="py-2.5 px-3 font-bold text-right">TPAK (%)</th>
+                    <th class="py-2.5 px-3 font-bold text-right">TPT (%)</th>
+                  </tr>
+                </thead>
+                <tbody id="regions-table-body" class="divide-y divide-slate-100 dark:divide-slate-800">
+                  <!-- Populated dynamically by JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Footer Attribution & Verification Note inside Exportable Stage -->
+          <footer class="mt-6 pt-4 border-t border-slate-200/80 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400">
+            <div>
+              <strong>Sumber &amp; Catatan Verifikasi:</strong> Contoh data awal merujuk pada rilis &amp; tabel ketenagakerjaan Jawa Barat (Subbab 3.2 Ketenagakerjaan — <em>Provinsi Jawa Barat Dalam Angka 2026</em>, BPS). Pengguna dapat mengubah seluruh angka sesuai tabel final publikasi.
+            </div>
+            <div class="shrink-0 font-semibold" id="footer-theme-label">
+              Template Infografis • Tema Biru Maritim &amp; Emas
+            </div>
+          </footer>
+        </section>
+
+      </article>
+    </div>
+  </main>
+
+  <!-- SLIDE-OVER DATA & NARRATIVE EDITOR DRAWER -->
+  <div id="editor-backdrop" class="no-print fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-xs hidden opacity-0 transition-opacity duration-200"></div>
+
+  <aside id="editor-drawer" class="no-print fixed top-0 right-0 z-50 h-full w-full max-w-xl bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 shadow-2xl transform translate-x-full transition-transform duration-250 flex flex-col">
+
+    <!-- Drawer Header -->
+    <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+      <div>
+        <h2 class="font-display font-bold text-base text-slate-900 dark:text-white">Sesuaikan Data &amp; Narasi Infografis</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400">Perubahan langsung memperbarui kartu KPI, grafik, dan hasil ekspor</p>
+      </div>
+      <button id="close-editor-btn" type="button" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition" aria-label="Tutup Editor">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Drawer Action Bar (Reset, Export JSON, Import JSON) -->
+    <div class="px-5 py-2.5 bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs">
+      <button id="reset-data-btn" type="button" class="px-3 py-1.5 rounded-lg font-semibold bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition">
+        Reset Data Bawaan
+      </button>
+      <div class="flex items-center gap-2">
+        <button id="download-json-btn" type="button" class="px-3 py-1.5 rounded-lg font-semibold bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition">
+          Simpan JSON
+        </button>
+        <label class="px-3 py-1.5 rounded-lg font-semibold text-white cursor-pointer hover:opacity-95 transition" style="background: var(--accent-tertiary);">
+          Impor JSON
+          <input id="import-json-input" type="file" accept=".json,application/json" class="hidden" />
+        </label>
+      </div>
+    </div>
+
+    <!-- Drawer Form Body -->
+    <div class="flex-1 overflow-y-auto px-5 py-4 space-y-6 text-xs">
+
+      <!-- Group 1: Headline & Narrative -->
+      <div class="space-y-3">
+        <h3 class="font-display font-bold text-sm text-slate-900 dark:text-white border-b border-slate-100 dark:border-slate-800 pb-1.5">
+          A. Judul &amp; Narasi Utama
+        </h3>
+        <div>
+          <label class="block font-semibold mb-1 text-slate-700 dark:text-slate-300">Label Periode</label>
+          <input id="input-periode" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white" />
+        </div>
+        <div>
+          <label class="block font-semibold mb-1 text-slate-700 dark:text-slate-300">Judul Utama (Headline Insight)</label>
+          <textarea id="input-hero-title" rows="2" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"></textarea>
+        </div>
+        <div>
+          <label class="block font-semibold mb-1 text-slate-700 dark:text-slate-300">Subjudul Ringkasan</label>
+          <textarea id="input-hero-subtitle" rows="2" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"></textarea>
+        </div>
+        <div>
+          <label class="block font-semibold mb-1 text-slate-700 dark:text-slate-300">Kotak &ldquo;Inti Makna Bagi Warga&rdquo;</label>
+          <textarea id="input-so-what" rows="2" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"></textarea>
+        </div>
+      </div>
+
+      <!-- Group 2: Core Employment Figures (Juta Orang & %) -->
+      <div class="space-y-3">
+        <h3 class="font-display font-bold text-sm text-slate-900 dark:text-white border-b border-slate-100 dark:border-slate-800 pb-1.5">
+          B. Angka Pokok Ketenagakerjaan (Jawa Barat)
+        </h3>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold mb-1">Penduduk Usia Kerja (jt)</label>
+            <input id="input-puk" type="number" step="0.01" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800" />
+          </div>
+          <div>
+            <label class="block font-semibold mb-1">Angkatan Kerja (jt)</label>
+            <input id="input-ak" type="number" step="0.01" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800" />
+          </div>
+          <div>
+            <label class="block font-semibold mb-1">Penduduk Bekerja (jt)</label>
+            <input id="input-bekerja" type="number" step="0.01" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800" />
+          </div>
+          <div>
+            <label class="block font-semibold mb-1">Pengangguran (jt)</label>
+            <input id="input-pengangguran" type="number" step="0.01" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800" />
+          </div>
+          <div>
+            <label class="block font-semibold mb-1">Bukan Angkatan Kerja (jt)</label>
+            <input id="input-bak" type="number" step="0.01" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800" />
+          </div>
+          <div>
+            <label class="block font-semibold mb-1">Kegiatan Formal (jt)</label>
+            <input id="input-formal-jt" type="number" step="0.01" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800" />
+          </div>
+          <div>
+            <label class="block font-semibold mb-1">TPT Total (%)</label>
+            <input id="input-tpt" type="number" step="0.01" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800" />
+          </div>
+          <div>
+            <label class="block font-semibold mb-1">Perubahan TPT YoY (% poin)</label>
+            <input id="input-tpt-delta" type="number" step="0.01" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800" />
+          </div>
+          <div>
+            <label class="block font-semibold mb-1">TPAK Total (%)</label>
+            <input id="input-tpak" type="number" step="0.01" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800" />
+          </div>
+          <div>
+            <label class="block font-semibold mb-1">Perubahan TPAK YoY (% poin)</label>
+            <input id="input-tpak-delta" type="number" step="0.01" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800" />
+          </div>
+          <div>
+            <label class="block font-semibold mb-1">TPAK Laki-laki (%)</label>
+            <input id="input-tpak-m" type="number" step="0.01" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800" />
+          </div>
+          <div>
+            <label class="block font-semibold mb-1">TPAK Perempuan (%)</label>
+            <input id="input-tpak-f" type="number" step="0.01" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800" />
+          </div>
+          <div>
+            <label class="block font-semibold mb-1">TPT Laki-laki (%)</label>
+            <input id="input-tpt-m" type="number" step="0.01" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800" />
+          </div>
+          <div>
+            <label class="block font-semibold mb-1">TPT Perempuan (%)</label>
+            <input id="input-tpt-f" type="number" step="0.01" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800" />
+          </div>
+          <div>
+            <label class="block font-semibold mb-1">Pekerja Penuh (%)</label>
+            <input id="input-pekerja-penuh" type="number" step="0.01" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800" />
+          </div>
+          <div>
+            <label class="block font-semibold mb-1">Setengah Pengangguran (%)</label>
+            <input id="input-setengah-nganggur" type="number" step="0.01" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Group 3: Regional Comparison Rows -->
+      <div class="space-y-3">
+        <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-1.5">
+          <h3 class="font-display font-bold text-sm text-slate-900 dark:text-white">
+            C. Contoh Data Kabupaten / Kota
+          </h3>
+          <button id="add-region-btn" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-white transition" style="background: var(--accent-primary);">
+            + Tambah Wilayah
+          </button>
+        </div>
+        <div id="regions-editor-list" class="space-y-2.5">
+          <!-- Dynamically rendered rows -->
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Drawer Footer -->
+    <div class="px-5 py-3.5 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 flex items-center justify-between gap-3">
+      <span class="text-[11px] text-slate-500 dark:text-slate-400">Data tersimpan otomatis di browser (localStorage).</span>
+      <button id="apply-close-editor-btn" type="button" class="px-4 py-2 rounded-xl text-xs font-bold text-white shadow-sm transition" style="background: var(--accent-primary);">
+        Selesai &amp; Terapkan
+      </button>
+    </div>
+  </aside>
+
+  <!-- APPLICATION JAVASCRIPT -->
+  <script>
+    /**
+     * =========================================================================
+     * 1. DEFAULT DATASET: SUBBAB 3.2 KETENAGAKERJAAN (JAWA BARAT DALAM ANGKA 2026)
+     * =========================================================================
+     * Pre-populated sample statistics aligned with West Java employment release
+     * (Agustus 2026 / Jabar Dalam Angka 2026). All values are editable via UI
+     * or JSON import/export so users can verify against exact table rows.
+     */
+    const DEFAULT_DATA = {
+      periode: 'Kondisi Agustus 2026',
+      heroTitle: 'Pengangguran Terbuka Turun ke 6,67%, Pekerja Penuh Menguat di Tengah Pertumbuhan Angkatan Kerja',
+      heroSubtitle: 'Dari 39,74 juta penduduk usia kerja di Jawa Barat, 26,54 juta orang masuk angkatan kerja dan 24,77 juta orang telah bekerja—dengan perdagangan besar & eceran sebagai penopang penyerapan terbesar.',
+      soWhat: 'Secara rata-rata, sekitar 6–7 dari 100 orang angkatan kerja masih mencari/menyiapkan pekerjaan, sementara proporsi pekerja penuh naik 2,31 poin dibanding Agustus 2025.',
+      puk: 39.74,
+      angkatanKerja: 26.54,
+      bekerja: 24.77,
+      pengangguran: 1.77,
+      bukanAngkatanKerja: 13.20,
+      formalJuta: 11.15,
+      formalPersen: 45.02,
+      bekerjaDeltaJuta: 0.26,
+      tpt: 6.67,
+      tptDelta: -0.10,
+      tpak: 66.78,
+      tpakDelta: -0.22,
+      tpakMale: 83.14,
+      tpakFemale: 50.16,
+      tptMale: 6.79,
+      tptFemale: 6.46,
+      pekerjaPenuh: 74.39,
+      setengahMenganggur: 7.97,
+      perdaganganPersen: 23.04,
+      regions: [
+        { name: 'Pangandaran', tpak: 78.69, tpt: 2.85 },
+        { name: 'Bandung Barat', tpak: 69.56, tpt: 7.42 },
+        { name: 'Kota Bogor', tpak: 64.74, tpt: 7.90 },
+        { name: 'Kota Sukabumi', tpak: 64.72, tpt: 8.02 },
+        { name: 'Kota Bandung', tpak: 69.43, tpt: 7.16 }
+      ]
+    };
+
+    const THEMES = {
+      maritim: {
+        name: 'Biru Maritim & Emas',
+        primary: '#0f4c81',
+        primaryHover: '#0b3961',
+        primarySoft: 'rgba(15, 76, 129, 0.10)',
+        secondary: '#d97706',
+        secondarySoft: 'rgba(217, 119, 6, 0.12)',
+        tertiary: '#0d9488',
+        tertiarySoft: 'rgba(13, 148, 136, 0.12)'
+      },
+      zamrud: {
+        name: 'Zamrud & Terakota',
+        primary: '#047857',
+        primaryHover: '#065f46',
+        primarySoft: 'rgba(4, 120, 87, 0.10)',
+        secondary: '#c2410c',
+        secondarySoft: 'rgba(194, 65, 12, 0.12)',
+        tertiary: '#0284c7',
+        tertiarySoft: 'rgba(2, 132, 199, 0.12)'
+      },
+      kobalt: {
+        name: 'Kobalt & Amber',
+        primary: '#1d4ed8',
+        primaryHover: '#1e40af',
+        primarySoft: 'rgba(29, 78, 216, 0.10)',
+        secondary: '#d97706',
+        secondarySoft: 'rgba(217, 119, 6, 0.14)',
+        tertiary: '#059669',
+        tertiarySoft: 'rgba(5, 150, 105, 0.12)'
+      },
+      indigo: {
+        name: 'Indigo & Coral',
+        primary: '#4338ca',
+        primaryHover: '#3730a3',
+        primarySoft: 'rgba(67, 56, 202, 0.10)',
+        secondary: '#e11d48',
+        secondarySoft: 'rgba(225, 29, 72, 0.12)',
+        tertiary: '#0891b2',
+        tertiarySoft: 'rgba(8, 145, 178, 0.12)'
+      }
+    };
+
+    const STORAGE_KEY_DATA = 'jabar_ketenagakerjaan_2026_data_v1';
+    const STORAGE_KEY_THEME = 'jabar_ketenagakerjaan_2026_theme_v1';
+    const STORAGE_KEY_DARK = 'jabar_ketenagakerjaan_2026_dark_v1';
+
+    let stateData = loadInitialData();
+    let currentThemeKey = localStorage.getItem(STORAGE_KEY_THEME) || 'maritim';
+    let isDarkMode = localStorage.getItem(STORAGE_KEY_DARK) === 'true';
+    let currentPreviewRatio = 'fluid';
+
+    let chartQualitySector = null;
+    let chartGender = null;
+    let chartRegions = null;
+
+    /**
+     * Load saved data from localStorage or fall back to DEFAULT_DATA.
+     */
+    function loadInitialData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_DATA);
+        if (!raw) return structuredClone(DEFAULT_DATA);
+        const parsed = JSON.parse(raw);
+        return {
+          ...structuredClone(DEFAULT_DATA),
+          ...parsed,
+          regions: Array.isArray(parsed.regions) && parsed.regions.length > 0
+            ? parsed.regions
+            : structuredClone(DEFAULT_DATA.regions)
+        };
+      } catch (err) {
+        console.warn('Gagal memuat data tersimpan, memakai data bawaan:', err);
+        return structuredClone(DEFAULT_DATA);
+      }
+    }
+
+    /**
+     * Save current stateData to localStorage.
+     */
+    function saveData() {
+      try {
+        localStorage.setItem(STORAGE_KEY_DATA, JSON.stringify(stateData));
+      } catch (err) {
+        console.warn('Tidak dapat menyimpan ke localStorage:', err);
+      }
+    }
+
+    /**
+     * Format number in Indonesian decimal style (comma separator).
+     */
+    function fmtId(num, decimals = 2) {
+      const n = Number(num);
+      if (Number.isNaN(n)) return '0,00';
+      return n.toFixed(decimals).replace('.', ',');
+    }
+
+    /**
+     * Non-blocking toast notification (avoids alert()).
+     */
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+
+      const badgeColor =
+        type === 'error'
+          ? 'bg-rose-600 text-white'
+          : type === 'success'
+          ? 'bg-emerald-600 text-white'
+          : 'bg-slate-800 dark:bg-slate-100 text-white dark:text-slate-900';
+
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto rounded-xl px-4 py-3 text-xs font-semibold shadow-lg ${badgeColor} transition-all duration-200 flex items-center justify-between gap-3`;
+      toast.innerHTML = `<span>${message}</span>`;
+
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        setTimeout(() => toast.remove(), 220);
+      }, 3200);
+    }
+
+    /**
+     * Apply Light / Dark Mode.
+     */
+    function applyDarkMode(dark) {
+      isDarkMode = Boolean(dark);
+      document.documentElement.classList.toggle('dark', isDarkMode);
+      localStorage.setItem(STORAGE_KEY_DARK, String(isDarkMode));
+
+      const sunIcon = document.getElementById('icon-sun');
+      const moonIcon = document.getElementById('icon-moon');
+      if (sunIcon && moonIcon) {
+        sunIcon.classList.toggle('hidden', !isDarkMode);
+        moonIcon.classList.toggle('hidden', isDarkMode);
+      }
+
+      renderCharts();
+    }
+
+    /**
+     * Apply Color Palette Theme.
+     */
+    function applyTheme(themeKey) {
+      if (!THEMES[themeKey]) themeKey = 'maritim';
+      currentThemeKey = themeKey;
+      localStorage.setItem(STORAGE_KEY_THEME, themeKey);
+
+      const t = THEMES[themeKey];
+      const root = document.documentElement;
+      root.style.setProperty('--accent-primary', t.primary);
+      root.style.setProperty('--accent-primary-hover', t.primaryHover);
+      root.style.setProperty('--accent-primary-soft', t.primarySoft);
+      root.style.setProperty('--accent-secondary', t.secondary);
+      root.style.setProperty('--accent-secondary-soft', t.secondarySoft);
+      root.style.setProperty('--accent-tertiary', t.tertiary);
+      root.style.setProperty('--accent-tertiary-soft', t.tertiarySoft);
+
+      document.querySelectorAll('.theme-btn').forEach((btn) => {
+        const active = btn.dataset.theme === themeKey;
+        btn.classList.toggle('bg-white', active && !isDarkMode);
+        btn.classList.toggle('dark:bg-slate-700', active);
+        btn.classList.toggle('shadow-2xs', active);
+        btn.classList.toggle('ring-1', active);
+        btn.classList.toggle('ring-slate-300', active && !isDarkMode);
+        btn.classList.toggle('dark:ring-slate-600', active);
+      });
+
+      const footerLabel = document.getElementById('footer-theme-label');
+      if (footerLabel) {
+        footerLabel.textContent = `Template Infografis • Tema ${t.name}`;
+      }
+
+      renderAll();
+    }
+
+    /**
+     * Apply proportional layout preview frame (Fluid, A4, B5, A5).
+     */
+    function setPreviewRatio(ratio) {
+      currentPreviewRatio = ratio;
+      const stage = document.getElementById('infographic-export-stage');
+      if (!stage) return;
+
+      // Remove previous ratio constraints
+      stage.style.maxWidth = '';
+      stage.style.aspectRatio = '';
+
+      if (ratio === 'A4') {
+        // A4 portrait proportion ~ 210:297 (0.707)
+        stage.style.maxWidth = '794px';
+      } else if (ratio === 'B5') {
+        // B5 JIS/ISO portrait proportion ~ 176:250 or 182:257 (~0.704)
+        stage.style.maxWidth = '680px';
+      } else if (ratio === 'A5') {
+        // A5 portrait proportion ~ 148:210 (0.705)
+        stage.style.maxWidth = '560px';
+      } else {
+        stage.style.maxWidth = '100%';
+      }
+
+      document.querySelectorAll('.ratio-btn').forEach((btn) => {
+        const isSelected = btn.dataset.previewRatio === ratio;
+        btn.className = isSelected
+          ? 'ratio-btn px-2.5 py-1 rounded-lg font-semibold text-white transition'
+          : 'ratio-btn px-2.5 py-1 rounded-lg font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition';
+        if (isSelected) {
+          btn.style.backgroundColor = THEMES[currentThemeKey].primary;
+        } else {
+          btn.style.backgroundColor = '';
+        }
+      });
+
+      // Redraw charts cleanly after width transition
+      setTimeout(() => renderCharts(), 260);
+    }
+
+    /**
+     * Render all infographic text, KPIs, bars, tables, and charts.
+     */
+    function renderAll() {
+      const d = stateData;
+
+      // Hero & Context
+      setText('badge-periode', d.periode);
+      setText('hero-title', d.heroTitle);
+      setText('hero-subtitle', d.heroSubtitle);
+      setText('so-what-text', d.soWhat);
+
+      // KPI 1: TPT
+      setText('kpi-tpt-value', `${fmtId(d.tpt)}%`);
+      const tptSign = d.tptDelta > 0 ? '+' : '';
+      const tptDeltaEl = document.getElementById('kpi-tpt-delta');
+      if (tptDeltaEl) {
+        tptDeltaEl.textContent = `${tptSign}${fmtId(d.tptDelta)}% poin`;
+        tptDeltaEl.className = d.tptDelta <= 0
+          ? 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300'
+          : 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-300';
+      }
+      setText(
+        'kpi-tpt-desc',
+        `TPT Laki-laki ${fmtId(d.tptMale)}% dan Perempuan ${fmtId(d.tptFemale)}% dari ${fmtId(d.angkatanKerja)} juta angkatan kerja.`
+      );
+
+      // KPI 2: TPAK
+      setText('kpi-tpak-value', `${fmtId(d.tpak)}%`);
+      const tpakSign = d.tpakDelta > 0 ? '+' : '';
+      setText('kpi-tpak-delta', `${tpakSign}${fmtId(d.tpakDelta)}% poin`);
+      setText(
+        'kpi-tpak-desc',
+        `Laki-laki ${fmtId(d.tpakMale)}% vs Perempuan ${fmtId(d.tpakFemale)}% dari ${fmtId(d.puk)} juta penduduk usia kerja.`
+      );
+
+      // KPI 3: Bekerja
+      setText('kpi-bekerja-value', `${fmtId(d.bekerja)} jt`);
+      const bekSign = d.bekerjaDeltaJuta > 0 ? '+' : '';
+      setText('kpi-bekerja-delta', `${bekSign}${fmtId(d.bekerjaDeltaJuta)} juta`);
+      setText(
+        'kpi-bekerja-desc',
+        `Pekerja penuh mencapai ${fmtId(d.pekerjaPenuh)}% dan setengah pengangguran ${fmtId(d.setengahMenganggur)}%.`
+      );
+
+      // KPI 4: Formal
+      const formalPct = d.bekerja > 0 ? (d.formalJuta / d.bekerja) * 100 : d.formalPersen;
+      setText('kpi-formal-value', `${fmtId(d.formalJuta)} jt`);
+      setText('kpi-formal-delta', `${fmtId(formalPct)}%`);
+      setText(
+        'kpi-formal-desc',
+        `Sektor perdagangan besar & eceran menyerap sekitar ${fmtId(d.perdaganganPersen)}% dari total penduduk bekerja.`
+      );
+
+      // PUK Breakdown Bar & Cards
+      setText('puk-total-pill', `Total PUK: ${fmtId(d.puk)} juta`);
+      setText('stat-bekerja-num', `${fmtId(d.bekerja)} jt`);
+      setText('stat-menganggur-num', `${fmtId(d.pengangguran)} jt`);
+      setText('stat-bak-num', `${fmtId(d.bukanAngkatanKerja)} jt`);
+
+      const totalPukSafe = d.puk > 0 ? d.puk : (d.bekerja + d.pengangguran + d.bukanAngkatanKerja || 1);
+      const pctBekerja = Math.max(0, Math.min(100, (d.bekerja / totalPukSafe) * 100));
+      const pctMenganggur = Math.max(0, Math.min(100, (d.pengangguran / totalPukSafe) * 100));
+      const pctBak = Math.max(0, Math.min(100, (d.bukanAngkatanKerja / totalPukSafe) * 100));
+
+      const barB = document.getElementById('bar-bekerja');
+      const barM = document.getElementById('bar-menganggur');
+      const barBak = document.getElementById('bar-bak');
+      if (barB) barB.style.width = `${pctBekerja}%`;
+      if (barM) barM.style.width = `${pctMenganggur}%`;
+      if (barBak) barBak.style.width = `${pctBak}%`;
+
+      // Gender Insight
+      const gapTpak = (Number(d.tpakMale) - Number(d.tpakFemale));
+      setText(
+        'gender-insight',
+        `Catatan Analitik: TPAK laki-laki (${fmtId(d.tpakMale)}%) lebih tinggi ${fmtId(Math.abs(gapTpak))} poin dibanding perempuan (${fmtId(d.tpakFemale)}%), sementara TPT laki-laki (${fmtId(d.tptMale)}%) dan perempuan (${fmtId(d.tptFemale)}%) berada di kisaran 6,4%–6,8%.`
+      );
+
+      // Regions Table
+      renderRegionsTable();
+
+      // Charts
+      renderCharts();
+    }
+
+    function setText(id, val) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = val;
+    }
+
+    function renderRegionsTable() {
+      const tbody = document.getElementById('regions-table-body');
+      if (!tbody) return;
+      tbody.innerHTML = '';
+
+      stateData.regions.forEach((reg) => {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-50 dark:hover:bg-slate-800/50 transition';
+        tr.innerHTML = `
+          <td class="py-2.5 px-3 font-semibold text-slate-800 dark:text-slate-100">${escapeHtml(reg.name)}</td>
+          <td class="py-2.5 px-3 text-right font-mono font-semibold" style="color: var(--accent-primary);">${fmtId(reg.tpak)}%</td>
+          <td class="py-2.5 px-3 text-right font-mono font-semibold" style="color: var(--accent-secondary);">${fmtId(reg.tpt)}%</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    /**
+     * Render / Update Chart.js visualizations with theme-aware colors.
+     */
+    function renderCharts() {
+      if (typeof Chart === 'undefined') return;
+
+      const t = THEMES[currentThemeKey] || THEMES.maritim;
+      const tickColor = isDarkMode ? '#cbd5e1' : '#475569';
+      const gridColor = isDarkMode ? 'rgba(148, 163, 184, 0.14)' : 'rgba(15, 23, 42, 0.07)';
+      const d = stateData;
+
+      // 1. Quality & Sector Chart
+      const ctxQual = document.getElementById('chart-quality-sector');
+      if (ctxQual) {
+        if (chartQualitySector) chartQualitySector.destroy();
+        chartQualitySector = new Chart(ctxQual, {
+          type: 'bar',
+          data: {
+            labels: ['Pekerja Penuh', 'Kegiatan Formal', 'Perdagangan (Sektor Utama)', 'Setengah Menganggur'],
+            datasets: [{
+              label: 'Persentase (%)',
+              data: [d.pekerjaPenuh, d.formalPersen, d.perdaganganPersen, d.setengahMenganggur],
+              backgroundColor: [t.primary, t.tertiary, t.secondary, '#94a3b8'],
+              borderRadius: 6,
+              maxBarThickness: 28
+            }]
+          },
+          options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  label: (ctx) => `${fmtId(ctx.raw)}%`
+                }
+              }
+            },
+            scales: {
+              x: {
+                beginAtZero: true,
+                max: 100,
+                grid: { color: gridColor },
+                ticks: { color: tickColor, font: { size: 11 }, callback: (v) => `${v}%` }
+              },
+              y: {
+                grid: { display: false },
+                ticks: { color: tickColor, font: { size: 11, weight: '600' } }
+              }
+            }
+          }
+        });
+      }
+
+      // 2. Gender Comparison Chart (TPAK & TPT)
+      const ctxGender = document.getElementById('chart-gender');
+      if (ctxGender) {
+        if (chartGender) chartGender.destroy();
+        chartGender = new Chart(ctxGender, {
+          type: 'bar',
+          data: {
+            labels: ['TPAK (%)', 'TPT (%)'],
+            datasets: [
+              {
+                label: 'Laki-laki',
+                data: [d.tpakMale, d.tptMale],
+                backgroundColor: t.primary,
+                borderRadius: 6,
+                maxBarThickness: 36
+              },
+              {
+                label: 'Perempuan',
+                data: [d.tpakFemale, d.tptFemale],
+                backgroundColor: t.secondary,
+                borderRadius: 6,
+                maxBarThickness: 36
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: false,
+            plugins: {
+              legend: {
+                position: 'top',
+                labels: { color: tickColor, boxWidth: 12, font: { size: 11, weight: '600' } }
+              },
+              tooltip: {
+                callbacks: {
+                  label: (ctx) => `${ctx.dataset.label}: ${fmtId(ctx.raw)}%`
+                }
+              }
+            },
+            scales: {
+              y: {
+                beginAtZero: true,
+                max: 100,
+                grid: { color: gridColor },
+                ticks: { color: tickColor, font: { size: 11 }, callback: (v) => `${v}%` }
+              },
+              x: {
+                grid: { display: false },
+                ticks: { color: tickColor, font: { size: 11, weight: '700' } }
+              }
+            }
+          }
+        });
+      }
+
+      // 3. Regional Sample Chart
+      const ctxReg = document.getElementById('chart-regions');
+      if (ctxReg) {
+        if (chartRegions) chartRegions.destroy();
+        chartRegions = new Chart(ctxReg, {
+          type: 'bar',
+          data: {
+            labels: d.regions.map((r) => r.name),
+            datasets: [
+              {
+                label: 'TPAK (%)',
+                data: d.regions.map((r) => r.tpak),
+                backgroundColor: t.primary,
+                borderRadius: 6,
+                maxBarThickness: 26
+              },
+              {
+                label: 'TPT (%)',
+                data: d.regions.map((r) => r.tpt),
+                backgroundColor: t.secondary,
+                borderRadius: 6,
+                maxBarThickness: 26
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: false,
+            plugins: {
+              legend: {
+                position: 'top',
+                labels: { color: tickColor, boxWidth: 12, font: { size: 11, weight: '600' } }
+              },
+              tooltip: {
+                callbacks: {
+                  label: (ctx) => `${ctx.dataset.label}: ${fmtId(ctx.raw)}%`
+                }
+              }
+            },
+            scales: {
+              y: {
+                beginAtZero: true,
+                max: 100,
+                grid: { color: gridColor },
+                ticks: { color: tickColor, font: { size: 11 }, callback: (v) => `${v}%` }
+              },
+              x: {
+                grid: { display: false },
+                ticks: { color: tickColor, font: { size: 11, weight: '600' } }
+              }
+            }
+          }
+        });
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 2. DATA EDITOR DRAWER BINDINGS & SYNC
+     * =========================================================================
+     */
+    function openEditor() {
+      populateEditorInputs();
+      const backdrop = document.getElementById('editor-backdrop');
+      const drawer = document.getElementById('editor-drawer');
+      backdrop.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        backdrop.classList.remove('opacity-0');
+        drawer.classList.remove('translate-x-full');
+      });
+    }
+
+    function closeEditor() {
+      const backdrop = document.getElementById('editor-backdrop');
+      const drawer = document.getElementById('editor-drawer');
+      backdrop.classList.add('opacity-0');
+      drawer.classList.add('translate-x-full');
+      setTimeout(() => {
+        backdrop.classList.add('hidden');
+      }, 240);
+    }
+
+    function populateEditorInputs() {
+      const d = stateData;
+      setVal('input-periode', d.periode);
+      setVal('input-hero-title', d.heroTitle);
+      setVal('input-hero-subtitle', d.heroSubtitle);
+      setVal('input-so-what', d.soWhat);
+      setVal('input-puk', d.puk);
+      setVal('input-ak', d.angkatanKerja);
+      setVal('input-bekerja', d.bekerja);
+      setVal('input-pengangguran', d.pengangguran);
+      setVal('input-bak', d.bukanAngkatanKerja);
+      setVal('input-formal-jt', d.formalJuta);
+      setVal('input-tpt', d.tpt);
+      setVal('input-tpt-delta', d.tptDelta);
+      setVal('input-tpak', d.tpak);
+      setVal('input-tpak-delta', d.tpakDelta);
+      setVal('input-tpak-m', d.tpakMale);
+      setVal('input-tpak-f', d.tpakFemale);
+      setVal('input-tpt-m', d.tptMale);
+      setVal('input-tpt-f', d.tptFemale);
+      setVal('input-pekerja-penuh', d.pekerjaPenuh);
+      setVal('input-setengah-nganggur', d.setengahMenganggur);
+
+      renderRegionsEditorList();
+    }
+
+    function setVal(id, v) {
+      const el = document.getElementById(id);
+      if (el) el.value = v;
+    }
+
+    function getNum(id, fallback = 0) {
+      const el = document.getElementById(id);
+      if (!el) return fallback;
+      const n = parseFloat(el.value);
+      return Number.isNaN(n) ? fallback : n;
+    }
+
+    function syncFromEditorInputs() {
+      stateData.periode = (document.getElementById('input-periode')?.value || '').trim() || DEFAULT_DATA.periode;
+      stateData.heroTitle = (document.getElementById('input-hero-title')?.value || '').trim() || DEFAULT_DATA.heroTitle;
+      stateData.heroSubtitle = (document.getElementById('input-hero-subtitle')?.value || '').trim() || DEFAULT_DATA.heroSubtitle;
+      stateData.soWhat = (document.getElementById('input-so-what')?.value || '').trim() || DEFAULT_DATA.soWhat;
+
+      stateData.puk = getNum('input-puk', stateData.puk);
+      stateData.angkatanKerja = getNum('input-ak', stateData.angkatanKerja);
+      stateData.bekerja = getNum('input-bekerja', stateData.bekerja);
+      stateData.pengangguran = getNum('input-pengangguran', stateData.pengangguran);
+      stateData.bukanAngkatanKerja = getNum('input-bak', stateData.bukanAngkatanKerja);
+      stateData.formalJuta = getNum('input-formal-jt', stateData.formalJuta);
+      stateData.formalPersen = stateData.bekerja > 0
+        ? Number(((stateData.formalJuta / stateData.bekerja) * 100).toFixed(2))
+        : stateData.formalPersen;
+
+      stateData.tpt = getNum('input-tpt', stateData.tpt);
+      stateData.tptDelta = getNum('input-tpt-delta', stateData.tptDelta);
+      stateData.tpak = getNum('input-tpak', stateData.tpak);
+      stateData.tpakDelta = getNum('input-tpak-delta', stateData.tpakDelta);
+      stateData.tpakMale = getNum('input-tpak-m', stateData.tpakMale);
+      stateData.tpakFemale = getNum('input-tpak-f', stateData.tpakFemale);
+      stateData.tptMale = getNum('input-tpt-m', stateData.tptMale);
+      stateData.tptFemale = getNum('input-tpt-f', stateData.tptFemale);
+      stateData.pekerjaPenuh = getNum('input-pekerja-penuh', stateData.pekerjaPenuh);
+      stateData.setengahMenganggur = getNum('input-setengah-nganggur', stateData.setengahMenganggur);
+
+      saveData();
+      renderAll();
+    }
+
+    function renderRegionsEditorList() {
+      const list = document.getElementById('regions-editor-list');
+      if (!list) return;
+      list.innerHTML = '';
+
+      stateData.regions.forEach((reg, idx) => {
+        const row = document.createElement('div');
+        row.className = 'grid grid-cols-12 gap-2 items-center bg-slate-50 dark:bg-slate-800/60 p-2.5 rounded-xl border border-slate-200/70 dark:border-slate-700';
+        row.innerHTML = `
+          <input type="text" value="${escapeHtml(reg.name)}" data-reg-idx="${idx}" data-reg-field="name" placeholder="Nama Wilayah"
+            class="col-span-5 px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-xs" />
+          <input type="number" step="0.01" value="${reg.tpak}" data-reg-idx="${idx}" data-reg-field="tpak" placeholder="TPAK" title="TPAK (%)"
+            class="col-span-3 px-2 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-xs" />
+          <input type="number" step="0.01" value="${reg.tpt}" data-reg-idx="${idx}" data-reg-field="tpt" placeholder="TPT" title="TPT (%)"
+            class="col-span-3 px-2 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-xs" />
+          <button type="button" data-remove-reg="${idx}" class="col-span-1 text-rose-600 hover:text-rose-700 font-bold text-center py-1" title="Hapus Wilayah">
+            &times;
+          </button>
+        `;
+        list.appendChild(row);
+      });
+
+      list.querySelectorAll('input[data-reg-idx]').forEach((input) => {
+        input.addEventListener('input', (e) => {
+          const idx = Number(e.target.dataset.regIdx);
+          const field = e.target.dataset.regField;
+          if (!stateData.regions[idx]) return;
+          if (field === 'name') {
+            stateData.regions[idx].name = e.target.value;
+          } else {
+            const val = parseFloat(e.target.value);
+            stateData.regions[idx][field] = Number.isNaN(val) ? 0 : val;
+          }
+          saveData();
+          renderRegionsTable();
+          renderCharts();
+        });
+      });
+
+      list.querySelectorAll('button[data-remove-reg]').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          const idx = Number(e.target.dataset.removeReg);
+          if (stateData.regions.length <= 1) {
+            showToast('Minimal harus ada 1 wilayah contoh.', 'error');
+            return;
+          }
+          stateData.regions.splice(idx, 1);
+          saveData();
+          renderRegionsEditorList();
+          renderRegionsTable();
+          renderCharts();
+        });
+      });
+    }
+
+    /**
+     * =========================================================================
+     * 3. PROPORTIONAL PNG (A5 / B5), PDF (A4 / A5 / B5) & HTML EXPORT ENGINE
+     * =========================================================================
+     * Paper dimensions in millimeters (portrait):
+     * - A4: 210 x 297 mm
+     * - B5 (ISO 216): 176 x 250 mm
+     * - A5: 148 x 210 mm
+     */
+    const PAPER_MM = {
+      A4: { w: 210, h: 297 },
+      B5: { w: 176, h: 250 },
+      A5: { w: 148, h: 210 }
+    };
+
+    /**
+     * Capture the infographic stage at high resolution and compose onto an exact
+     * proportional paper canvas (A5 or B5 for PNG) with clean margins and background.
+     */
+    async function renderProportionalPaperCanvas(paperKey, scaleFactor = 2.5) {
+      if (typeof html2canvas === 'undefined') {
+        throw new Error('Pustaka html2canvas belum termuat.');
+      }
+
+      const paper = PAPER_MM[paperKey] || PAPER_MM.A5;
+      const stageEl = document.getElementById('infographic-export-stage');
+      if (!stageEl) throw new Error('Elemen infografis tidak ditemukan.');
+
+      // Temporarily frame stage to target paper aspect proportion for balanced layout capture
+      const prevMaxWidth = stageEl.style.maxWidth;
+      const pxPerMm = 3.7795; // ~96 DPI reference
+      const targetStagePxWidth = Math.round(paper.w * pxPerMm * 0.92);
+
+      stageEl.style.maxWidth = `${targetStagePxWidth}px`;
+      renderCharts();
+      await new Promise((r) => setTimeout(r, 120));
+
+      const capturedCanvas = await html2canvas(stageEl, {
+        scale: scaleFactor,
+        useCORS: true,
+        logging: false,
+        backgroundColor: isDarkMode ? '#0f172a' : '#ffffff'
+      });
+
+      // Restore stage width
+      stageEl.style.maxWidth = prevMaxWidth;
+      renderCharts();
+
+      // Build exact proportional A5/B5 sheet canvas
+      const aspectRatio = paper.h / paper.w;
+      const outWidth = Math.round(paper.w * pxPerMm * scaleFactor);
+      const outHeight = Math.round(outWidth * aspectRatio);
+
+      const sheetCanvas = document.createElement('canvas');
+      sheetCanvas.width = outWidth;
+      sheetCanvas.height = outHeight;
+      const ctx = sheetCanvas.getContext('2d');
+
+      // Paper background
+      ctx.fillStyle = isDarkMode ? '#020617' : '#f8fafc';
+      ctx.fillRect(0, 0, outWidth, outHeight);
+
+      // Proportional padding (4% of width)
+      const pad = Math.round(outWidth * 0.04);
+      const availW = outWidth - pad * 2;
+      const availH = outHeight - pad * 2;
+
+      const imgRatio = capturedCanvas.width / capturedCanvas.height;
+      const availRatio = availW / availH;
+
+      let drawW, drawH, offsetX, offsetY;
+      if (imgRatio > availRatio) {
+        drawW = availW;
+        drawH = Math.round(availW / imgRatio);
+        offsetX = pad;
+        offsetY = pad + Math.round((availH - drawH) / 2);
+      } else {
+        drawH = availH;
+        drawW = Math.round(availH * imgRatio);
+        offsetX = pad + Math.round((availW - drawW) / 2);
+        offsetY = pad;
+      }
+
+      ctx.drawImage(capturedCanvas, offsetX, offsetY, drawW, drawH);
+      return sheetCanvas;
+    }
+
+    /**
+     * Export PNG proportioned to A5 or B5.
+     */
+    async function handleExportPng() {
+      const sizeKey = document.getElementById('png-paper-size')?.value || 'A5';
+      showToast(`Menyiapkan ekspor PNG proporsional ukuran ${sizeKey}...`);
+
+      try {
+        const sheetCanvas = await renderProportionalPaperCanvas(sizeKey, 2.2);
+        const dataUrl = sheetCanvas.toDataURL('image/png', 1.0);
+        const link = document.createElement('a');
+        link.download = `Infografis-Ketenagakerjaan-Jabar-2026-${sizeKey}.png`;
+        link.href = dataUrl;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        showToast(`PNG (${sizeKey}) berhasil diunduh.`, 'success');
+      } catch (err) {
+        console.error(err);
+        showToast(`Gagal mengekspor PNG: ${err.message}`, 'error');
+      }
+    }
+
+    /**
+     * Export PDF proportioned to A4, A5, or B5 using jsPDF.
+     */
+    async function handleExportPdf() {
+      const sizeKey = document.getElementById('pdf-paper-size')?.value || 'A4';
+      const jspdfLib = window.jspdf && window.jspdf.jsPDF ? window.jspdf.jsPDF : null;
+      if (!jspdfLib) {
+        showToast('Pustaka jsPDF belum termuat.', 'error');
+        return;
+      }
+
+      showToast(`Menyiapkan ekspor PDF ukuran ${sizeKey}...`);
+
+      try {
+        const paper = PAPER_MM[sizeKey] || PAPER_MM.A4;
+        const sheetCanvas = await renderProportionalPaperCanvas(sizeKey, 2.2);
+        const imgData = sheetCanvas.toDataURL('image/jpeg', 0.95);
+
+        const pdf = new jspdfLib({
+          orientation: 'portrait',
+          unit: 'mm',
+          format: [paper.w, paper.h]
+        });
+
+        pdf.addImage(imgData, 'JPEG', 0, 0, paper.w, paper.h);
+        pdf.save(`Infografis-Ketenagakerjaan-Jabar-2026-${sizeKey}.pdf`);
+        showToast(`PDF (${sizeKey}) berhasil diunduh.`, 'success');
+      } catch (err) {
+        console.error(err);
+        showToast(`Gagal mengekspor PDF: ${err.message}`, 'error');
+      }
+    }
+
+    /**
+     * Export standalone HTML containing the user's current dataset, theme, and dark mode state.
+     */
+    function handleExportHtml() {
+      try {
+        // Clone current document and embed a bootstrap script with current stateData
+        const docClone = document.documentElement.cloneNode(true);
+
+        // Remove any dynamic toast children
+        const toastClone = docClone.querySelector('#toast-container');
+        if (toastClone) toastClone.innerHTML = '';
+
+        // Clear chart canvas internal attributes so Chart.js initializes cleanly on open
+        docClone.querySelectorAll('canvas').forEach((c) => {
+          c.removeAttribute('width');
+          c.removeAttribute('height');
+          c.removeAttribute('style');
+        });
+
+        const payloadScript = docClone.ownerDocument.createElement('script');
+        payloadScript.id = 'embedded-user-state';
+        payloadScript.textContent = `
+          (function() {
+            try {
+              localStorage.setItem(${JSON.stringify(STORAGE_KEY_DATA)}, ${JSON.stringify(JSON.stringify(stateData))});
+              localStorage.setItem(${JSON.stringify(STORAGE_KEY_THEME)}, ${JSON.stringify(currentThemeKey)});
+              localStorage.setItem(${JSON.stringify(STORAGE_KEY_DARK)}, ${JSON.stringify(String(isDarkMode))});
+            } catch (e) {}
+          })();
+        `;
+        docClone.querySelector('head').appendChild(payloadScript);
+
+        const htmlString = '<!DOCTYPE html>\n' + docClone.outerHTML;
+        const blob = new Blob([htmlString], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'Infografis-Ketenagakerjaan-Jabar-2026-Mandiri.html';
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+        showToast('File HTML mandiri berhasil diunduh.', 'success');
+      } catch (err) {
+        console.error(err);
+        showToast(`Gagal mengekspor HTML: ${err.message}`, 'error');
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 4. EVENT LISTENERS & INITIALIZATION
+     * =========================================================================
+     */
+    function bindEvents() {
+      // Dark/Light mode
+      document.getElementById('dark-mode-toggle')?.addEventListener('click', () => {
+        applyDarkMode(!isDarkMode);
+      });
+
+      // Theme buttons
+      document.querySelectorAll('.theme-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          applyTheme(btn.dataset.theme);
+        });
+      });
+
+      // Preview proportion buttons
+      document.querySelectorAll('.ratio-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          setPreviewRatio(btn.dataset.previewRatio);
+        });
+      });
+
+      // Drawer open/close
+      document.getElementById('open-editor-btn')?.addEventListener('click', openEditor);
+      document.getElementById('close-editor-btn')?.addEventListener('click', closeEditor);
+      document.getElementById('editor-backdrop')?.addEventListener('click', closeEditor);
+      document.getElementById('apply-close-editor-btn')?.addEventListener('click', () => {
+        syncFromEditorInputs();
+        closeEditor();
+        showToast('Data & narasi infografis diperbarui.', 'success');
+      });
+
+      // Live input changes inside editor
+      const editorInputs = document.querySelectorAll('#editor-drawer input, #editor-drawer textarea');
+      editorInputs.forEach((el) => {
+        if (el.id === 'import-json-input' || el.dataset.regIdx !== undefined) return;
+        el.addEventListener('input', syncFromEditorInputs);
+      });
+
+      // Add region row
+      document.getElementById('add-region-btn')?.addEventListener('click', () => {
+        stateData.regions.push({ name: 'Kab./Kota Baru', tpak: 67.0, tpt: 6.5 });
+        saveData();
+        renderRegionsEditorList();
+        renderRegionsTable();
+        renderCharts();
+      });
+
+      // Reset to default data
+      document.getElementById('reset-data-btn')?.addEventListener('click', () => {
+        stateData = structuredClone(DEFAULT_DATA);
+        saveData();
+        populateEditorInputs();
+        renderAll();
+        showToast('Data dikembalikan ke contoh Subbab 3.2 bawaan.', 'info');
+      });
+
+      // Download JSON
+      document.getElementById('download-json-btn')?.addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(stateData, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'data-ketenagakerjaan-jabar-2026.json';
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('Berkas JSON data berhasil disimpan.', 'success');
+      });
+
+      // Import JSON
+      document.getElementById('import-json-input')?.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const parsed = JSON.parse(String(ev.target.result || '{}'));
+            stateData = {
+              ...structuredClone(DEFAULT_DATA),
+              ...parsed,
+              regions: Array.isArray(parsed.regions) && parsed.regions.length > 0
+                ? parsed.regions
+                : structuredClone(DEFAULT_DATA.regions)
+            };
+            saveData();
+            populateEditorInputs();
+            renderAll();
+            showToast('Data JSON berhasil diimpor.', 'success');
+          } catch (err) {
+            showToast('Format file JSON tidak valid.', 'error');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      // Export PNG, PDF, HTML
+      document.getElementById('export-png-btn')?.addEventListener('click', handleExportPng);
+      document.getElementById('export-pdf-btn')?.addEventListener('click', handleExportPdf);
+      document.getElementById('export-html-btn')?.addEventListener('click', handleExportHtml);
+
+      // Resize listener for responsive charts
+      window.addEventListener('resize', () => {
+        renderCharts();
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      bindEvents();
+      document.documentElement.classList.toggle('dark', isDarkMode);
+      const sunIcon = document.getElementById('icon-sun');
+      const moonIcon = document.getElementById('icon-moon');
+      if (sunIcon && moonIcon) {
+        sunIcon.classList.toggle('hidden', !isDarkMode);
+        moonIcon.classList.toggle('hidden', isDarkMode);
+      }
+      setPreviewRatio('fluid');
+      applyTheme(currentThemeKey);
+    });
+  </script>
+</body>
+</html>

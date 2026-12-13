@@ -1,0 +1,2054 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Infografis Kependudukan Jawa Barat 2026 — Template Data-Driven</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            accent: {
+              DEFAULT: 'var(--accent-primary)',
+              hover: 'var(--accent-hover)',
+              soft: 'var(--accent-soft)',
+              contrast: 'var(--accent-contrast)',
+            },
+            secondaryAccent: {
+              DEFAULT: 'var(--accent-secondary)',
+              soft: 'var(--accent-secondary-soft)',
+            },
+          },
+          boxShadow: {
+            editorial: '0 10px 30px -12px rgba(15, 23, 42, 0.08)',
+            editorialDark: '0 12px 32px -12px rgba(0, 0, 0, 0.45)',
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Visualization & Export Libraries (with graceful fallback in code) -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+
+  <style>
+    /* =====================================================================
+       VARIASI TEMA WARNA (4 TEMA KURASI PAKAR VISUALISASI)
+       Setiap tema menyediakan kontras tinggi untuk Light Mode & Dark Mode
+       ===================================================================== */
+    :root {
+      --accent-primary: #0369a1;
+      --accent-hover: #075985;
+      --accent-soft: rgba(3, 105, 161, 0.11);
+      --accent-contrast: #ffffff;
+      --accent-secondary: #d97706;
+      --accent-secondary-soft: rgba(217, 119, 6, 0.12);
+      --chart-male: #0369a1;
+      --chart-female: #e11d48;
+      --chart-grid: rgba(100, 116, 139, 0.14);
+      --chart-tick: #475569;
+      --print-page-size: A4 portrait;
+    }
+
+    html.dark {
+      --chart-grid: rgba(148, 163, 184, 0.14);
+      --chart-tick: #94a3b8;
+    }
+
+    /* 1. Ocean Editorial */
+    html[data-theme="ocean"] {
+      --accent-primary: #0369a1;
+      --accent-hover: #075985;
+      --accent-soft: rgba(3, 105, 161, 0.11);
+      --accent-contrast: #ffffff;
+      --accent-secondary: #d97706;
+      --accent-secondary-soft: rgba(217, 119, 6, 0.12);
+    }
+    html.dark[data-theme="ocean"] {
+      --accent-primary: #38bdf8;
+      --accent-hover: #7dd3fc;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --accent-contrast: #082f49;
+      --accent-secondary: #fbbf24;
+      --accent-secondary-soft: rgba(251, 191, 36, 0.14);
+    }
+
+    /* 2. Emerald Civic */
+    html[data-theme="emerald"] {
+      --accent-primary: #047857;
+      --accent-hover: #065f46;
+      --accent-soft: rgba(4, 120, 87, 0.11);
+      --accent-contrast: #ffffff;
+      --accent-secondary: #0284c7;
+      --accent-secondary-soft: rgba(2, 132, 199, 0.12);
+    }
+    html.dark[data-theme="emerald"] {
+      --accent-primary: #34d399;
+      --accent-hover: #6ee7b7;
+      --accent-soft: rgba(52, 211, 153, 0.14);
+      --accent-contrast: #022c22;
+      --accent-secondary: #38bdf8;
+      --accent-secondary-soft: rgba(56, 189, 248, 0.14);
+    }
+
+    /* 3. Terracotta Warmth */
+    html[data-theme="terracotta"] {
+      --accent-primary: #c2410c;
+      --accent-hover: #9a3412;
+      --accent-soft: rgba(194, 65, 12, 0.11);
+      --accent-contrast: #ffffff;
+      --accent-secondary: #0f766e;
+      --accent-secondary-soft: rgba(15, 118, 110, 0.12);
+    }
+    html.dark[data-theme="terracotta"] {
+      --accent-primary: #fb923c;
+      --accent-hover: #fdba74;
+      --accent-soft: rgba(251, 146, 60, 0.14);
+      --accent-contrast: #431407;
+      --accent-secondary: #2dd4bf;
+      --accent-secondary-soft: rgba(45, 212, 191, 0.14);
+    }
+
+    /* 4. Indigo Slate */
+    html[data-theme="indigo"] {
+      --accent-primary: #4338ca;
+      --accent-hover: #3730a3;
+      --accent-soft: rgba(67, 56, 202, 0.11);
+      --accent-contrast: #ffffff;
+      --accent-secondary: #db2777;
+      --accent-secondary-soft: rgba(219, 39, 119, 0.12);
+    }
+    html.dark[data-theme="indigo"] {
+      --accent-primary: #818cf8;
+      --accent-hover: #a5b4fc;
+      --accent-soft: rgba(129, 140, 248, 0.15);
+      --accent-contrast: #1e1b4b;
+      --accent-secondary: #f472b6;
+      --accent-secondary-soft: rgba(244, 114, 182, 0.14);
+    }
+
+    body {
+      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+      overflow-x: hidden;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Custom Scrollbar Halus */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.35);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(100, 116, 139, 0.55);
+    }
+
+    /* Gaya khusus saat proses render ekspor proporsional */
+    .export-staging-frame {
+      box-sizing: border-box;
+      overflow: hidden;
+    }
+
+    /* Gaya cetak (@media print) sebagai fallback proporsional ukuran kertas */
+    @page {
+      size: var(--print-page-size);
+      margin: 10mm;
+    }
+
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        font-size: 10pt;
+      }
+      #infographic-export-root {
+        box-shadow: none !important;
+        border: none !important;
+        padding: 0 !important;
+        max-width: 100% !important;
+      }
+      .break-inside-avoid {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased selection:bg-accent/20 selection:text-accent">
+
+  <!-- =====================================================================
+       1. HEADER STICKY (Selalu menempel di atas saat di-scroll)
+       ===================================================================== -->
+  <header id="sticky-header" class="no-print sticky top-0 z-40 w-full backdrop-blur-xl bg-white/90 dark:bg-slate-900/90 border-b border-slate-200/80 dark:border-slate-800/80 transition-colors duration-200">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+      <div class="flex flex-wrap items-center justify-between gap-2.5 py-2.5">
+
+        <!-- Identitas Infografis & Publikasi -->
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-accent text-accent-contrast flex items-center justify-center shrink-0 shadow-sm">
+            <!-- SVG Logo Infografis Data -->
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 3v18h18" />
+              <path d="M7 14l4-4 3 3 6-6" />
+              <circle cx="20" cy="7" r="1.5" fill="currentColor" />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span id="header-badge" class="text-[11px] font-mono font-semibold uppercase tracking-wider px-2 py-0.5 rounded-md bg-accent-soft text-accent truncate">
+                Subbab 3.1 • Kependudukan
+              </span>
+              <span class="hidden md:inline-block text-xs text-slate-500 dark:text-slate-400 truncate">
+                Jawa Barat Dalam Angka 2026
+              </span>
+            </div>
+            <h1 id="header-title" class="text-sm sm:text-base font-bold tracking-tight text-slate-900 dark:text-white truncate">
+              Dinamika Kependudukan Jawa Barat 2026
+            </h1>
+          </div>
+        </div>
+
+        <!-- Kontrol Interaktif: Tema Warna, Mode Gelap/Terang, Edit Data, Ekspor -->
+        <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+
+          <!-- Pemilih 4 Variasi Tema Warna -->
+          <div class="relative" id="theme-dropdown-wrapper">
+            <button
+              id="theme-dropdown-btn"
+              type="button"
+              aria-haspopup="true"
+              aria-expanded="false"
+              title="Pilih Variasi Tema Warna"
+              class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700/80 text-slate-700 dark:text-slate-200 border border-slate-200/70 dark:border-slate-700 transition cursor-pointer"
+            >
+              <span id="current-theme-dot" class="w-3.5 h-3.5 rounded-full bg-accent ring-2 ring-white dark:ring-slate-900 shrink-0"></span>
+              <span id="current-theme-label" class="hidden sm:inline">Ocean Editorial</span>
+              <svg class="w-3.5 h-3.5 opacity-70" viewBox="0 0 20 20" fill="currentColor">
+                <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
+              </svg>
+            </button>
+
+            <!-- Dropdown Menu Tema -->
+            <div
+              id="theme-dropdown-menu"
+              role="menu"
+              class="hidden absolute right-0 mt-2 w-60 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl p-1.5 z-50"
+            >
+              <div class="px-2.5 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                Variasi Tema Kurasi
+              </div>
+              <button type="button" data-theme-select="ocean" class="theme-option w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-left text-xs sm:text-sm hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer">
+                <span class="flex items-center gap-2.5 font-medium">
+                  <span class="w-4 h-4 rounded-full bg-[#0369a1] dark:bg-[#38bdf8] border border-black/10"></span>
+                  <span>Ocean Editorial</span>
+                </span>
+                <span class="theme-check text-accent font-bold">✓</span>
+              </button>
+              <button type="button" data-theme-select="emerald" class="theme-option w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-left text-xs sm:text-sm hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer">
+                <span class="flex items-center gap-2.5 font-medium">
+                  <span class="w-4 h-4 rounded-full bg-[#047857] dark:bg-[#34d399] border border-black/10"></span>
+                  <span>Emerald Civic</span>
+                </span>
+                <span class="theme-check text-accent font-bold hidden">✓</span>
+              </button>
+              <button type="button" data-theme-select="terracotta" class="theme-option w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-left text-xs sm:text-sm hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer">
+                <span class="flex items-center gap-2.5 font-medium">
+                  <span class="w-4 h-4 rounded-full bg-[#c2410c] dark:bg-[#fb923c] border border-black/10"></span>
+                  <span>Terracotta Warmth</span>
+                </span>
+                <span class="theme-check text-accent font-bold hidden">✓</span>
+              </button>
+              <button type="button" data-theme-select="indigo" class="theme-option w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-left text-xs sm:text-sm hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer">
+                <span class="flex items-center gap-2.5 font-medium">
+                  <span class="w-4 h-4 rounded-full bg-[#4338ca] dark:bg-[#818cf8] border border-black/10"></span>
+                  <span>Indigo Slate</span>
+                </span>
+                <span class="theme-check text-accent font-bold hidden">✓</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Toggle Mode Gelap / Terang -->
+          <button
+            id="theme-mode-toggle"
+            type="button"
+            aria-label="Ganti Mode Gelap atau Terang"
+            title="Mode Gelap / Terang"
+            class="inline-flex items-center justify-center p-2 rounded-xl bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700/80 text-slate-700 dark:text-slate-200 border border-slate-200/70 dark:border-slate-700 transition cursor-pointer"
+          >
+            <!-- Ikon Matahari (tampil saat dark mode aktif) -->
+            <svg id="icon-sun" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+            </svg>
+            <!-- Ikon Bulan (tampil saat light mode aktif) -->
+            <svg id="icon-moon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+            </svg>
+          </button>
+
+          <!-- Tombol Buka Panel Edit Data -->
+          <button
+            id="open-editor-btn"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700/80 text-slate-800 dark:text-slate-100 border border-slate-200/80 dark:border-slate-700 transition cursor-pointer"
+          >
+            <svg class="w-4 h-4 text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 20h9" />
+              <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
+            </svg>
+            <span>Edit Data</span>
+          </button>
+
+          <!-- Tombol Ekspor PNG / PDF / HTML -->
+          <button
+            id="open-export-btn"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-accent hover:bg-accent-hover text-accent-contrast shadow-sm transition cursor-pointer"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+            <span>Ekspor</span>
+          </button>
+
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Notifikasi Toast Ramah Pengguna -->
+  <div id="toast-container" class="no-print fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+  <!-- =====================================================================
+       2. KONTEN UTAMA INFOGRAFIS DATA-DRIVEN
+       ===================================================================== -->
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- Area yang di-capture / diekspor ke PNG, PDF, dan HTML -->
+    <div id="infographic-export-root" class="space-y-6 sm:space-y-8 rounded-3xl bg-white dark:bg-slate-900/75 border border-slate-200/80 dark:border-slate-800/90 p-4 sm:p-7 lg:p-9 shadow-editorial dark:shadow-editorialDark transition-colors duration-200">
+
+      <!-- A. HERO / EXECUTIVE NARRATIVE BANNER (Cole Nussbaumer Knaflic & Alberto Cairo) -->
+      <section aria-labelledby="hero-headline" class="relative overflow-hidden rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-gradient-to-br from-slate-50 via-white to-accent-soft dark:from-slate-900 dark:via-slate-900 dark:to-accent-soft p-5 sm:p-7">
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+          <div class="space-y-3 max-w-4xl">
+            <div class="inline-flex flex-wrap items-center gap-2 text-xs font-medium">
+              <span class="px-2.5 py-1 rounded-full bg-accent text-accent-contrast font-semibold tracking-wide">
+                RINGKASAN UTAMA • TAKEAWAY
+              </span>
+              <span id="meta-publication" class="px-2.5 py-1 rounded-full bg-slate-200/70 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+                Publikasi Resmi: Provinsi Jawa Barat Dalam Angka 2026 (BPS)
+              </span>
+            </div>
+
+            <h2 id="hero-headline" class="text-2xl sm:text-3xl lg:text-[2.15rem] font-extrabold tracking-tight leading-[1.2] text-slate-900 dark:text-white">
+              Menembus 51,16 Juta Jiwa: Jawa Barat Tumbuh Stabil, Sementara Kota Penyangga Padat Berlipat
+            </h2>
+
+            <p id="hero-narrative" class="text-sm sm:text-base leading-relaxed text-slate-600 dark:text-slate-300">
+              Pada tahun 2026, penduduk Jawa Barat mencapai <strong id="narrative-total" class="text-slate-900 dark:text-white font-bold tabular-nums">51.163.888 jiwa</strong> dengan laju pertumbuhan <strong id="narrative-growth" class="text-accent font-bold tabular-nums">1,02%</strong> per tahun. Menariknya, jumlah penduduk terbesar berada di <strong class="text-slate-900 dark:text-white">Kabupaten Bogor</strong>, sedangkan tekanan kepadatan tertinggi terasa di kawasan perkotaan seperti Kota Bekasi, Depok, dan Bogor.
+            </p>
+          </div>
+
+          <!-- Kotak Konteks Cepat / Metodologi Singkat -->
+          <div class="shrink-0 rounded-xl bg-white/90 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/80 p-4 lg:w-72 space-y-2">
+            <div class="text-[11px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              Cakupan &amp; Kesimpulan Cepat
+            </div>
+            <ul class="space-y-1.5 text-xs sm:text-[13px] text-slate-700 dark:text-slate-200">
+              <li class="flex items-start gap-2">
+                <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-accent shrink-0"></span>
+                <span id="insight-bullet-1">Bertambah sekitar 1,75 juta jiwa dibanding tahun 2022 (49,41 juta).</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-secondaryAccent shrink-0"></span>
+                <span id="insight-bullet-2">Laki-laki dominan di usia 0–44 thn; perempuan dominan di usia ≥55 thn.</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-rose-500 shrink-0"></span>
+                <span id="insight-bullet-3">Kepadatan kota penyangga mencapai ~9,8–12,5 ribu jiwa/km².</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- B. KARTU KPI UTAMA DENGAN SPARKLINE & PENJELASAN AWAM -->
+      <section aria-label="Indikator Utama Kependudukan" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5">
+
+        <!-- KPI 1: Total Penduduk 2026 -->
+        <article class="kpi-card group relative rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 hover:border-accent/50 transition-all">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                Total Penduduk 2026
+              </p>
+              <div class="mt-1.5 flex items-baseline gap-2 flex-wrap">
+                <span id="kpi-total-value" class="text-2xl sm:text-[1.7rem] font-extrabold tracking-tight tabular-nums text-slate-900 dark:text-white">
+                  51.163.888
+                </span>
+                <span class="text-xs font-medium text-slate-500 dark:text-slate-400">jiwa</span>
+              </div>
+            </div>
+            <span id="kpi-total-badge" class="inline-flex items-center px-2 py-1 rounded-lg text-xs font-mono font-semibold bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 tabular-nums">
+              +0,80% thn
+            </span>
+          </div>
+
+          <!-- Sparkline SVG Tren 2022-2026 -->
+          <div class="mt-3 h-10 w-full">
+            <svg id="kpi-sparkline" viewBox="0 0 200 40" class="w-full h-full overflow-visible" preserveAspectRatio="none" aria-label="Sparkline tren penduduk 2022-2026">
+              <path id="sparkline-area" d="" fill="var(--accent-soft)" />
+              <path id="sparkline-line" d="" fill="none" stroke="var(--accent-primary)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+              <circle id="sparkline-dot" cx="200" cy="4" r="3.5" fill="var(--accent-primary)" />
+            </svg>
+          </div>
+
+          <p id="kpi-total-note" class="mt-2 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+            Sekitar <strong>51,16 juta jiwa</strong> — naik konsisten dari 49,41 juta (2022) menjadi 50,76 juta (2025).
+          </p>
+        </article>
+
+        <!-- KPI 2: Laju Pertumbuhan Penduduk -->
+        <article class="kpi-card group relative rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 hover:border-accent/50 transition-all">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                Laju Pertumbuhan / Tahun
+              </p>
+              <div class="mt-1.5 flex items-baseline gap-2">
+                <span id="kpi-growth-value" class="text-2xl sm:text-[1.7rem] font-extrabold tracking-tight tabular-nums text-accent">
+                  1,02%
+                </span>
+                <span class="text-xs font-medium text-slate-500 dark:text-slate-400">per tahun</span>
+              </div>
+            </div>
+            <span class="inline-flex items-center px-2 py-1 rounded-lg text-xs font-mono font-semibold bg-accent-soft text-accent">
+              Moderat
+            </span>
+          </div>
+
+          <!-- Bar Indikator Skala Pertumbuhan -->
+          <div class="mt-3 pt-2">
+            <div class="flex justify-between text-[11px] font-mono text-slate-400 mb-1">
+              <span>0%</span>
+              <span>Acuan 1,0%</span>
+              <span>2,0%</span>
+            </div>
+            <div class="h-2.5 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+              <div id="kpi-growth-bar" class="h-full rounded-full bg-accent transition-all duration-500" style="width: 51%"></div>
+            </div>
+          </div>
+
+          <p id="kpi-growth-note" class="mt-3 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+            Setiap tahun bertambah sekitar setengah juta jiwa; beberapa kota seperti Sukabumi &amp; Cimahi tumbuh lebih cepat (<strong>1,35%</strong>).
+          </p>
+        </article>
+
+        <!-- KPI 3: Kepadatan Penduduk -->
+        <article class="kpi-card group relative rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 hover:border-accent/50 transition-all">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                Kepadatan Penduduk
+              </p>
+              <div class="mt-1.5 flex items-baseline gap-2 flex-wrap">
+                <span id="kpi-density-value" class="text-2xl sm:text-[1.7rem] font-extrabold tracking-tight tabular-nums text-slate-900 dark:text-white">
+                  1.381
+                </span>
+                <span class="text-xs font-medium text-slate-500 dark:text-slate-400">jiwa/km²</span>
+              </div>
+            </div>
+            <span id="kpi-density-badge" class="inline-flex items-center px-2 py-1 rounded-lg text-xs font-mono font-semibold bg-amber-500/10 text-amber-700 dark:text-amber-300 tabular-nums">
+              +22 vs 2024
+            </span>
+          </div>
+
+          <!-- Ilustrasi Grid Kepadatan -->
+          <div class="mt-3 pt-1 flex items-center gap-1.5" aria-hidden="true">
+            <div class="flex-1 grid grid-cols-10 gap-1">
+              <span class="h-2 rounded-sm bg-accent"></span>
+              <span class="h-2 rounded-sm bg-accent"></span>
+              <span class="h-2 rounded-sm bg-accent"></span>
+              <span class="h-2 rounded-sm bg-accent"></span>
+              <span class="h-2 rounded-sm bg-accent"></span>
+              <span class="h-2 rounded-sm bg-accent"></span>
+              <span class="h-2 rounded-sm bg-accent/80"></span>
+              <span class="h-2 rounded-sm bg-accent/60"></span>
+              <span class="h-2 rounded-sm bg-accent/40"></span>
+              <span class="h-2 rounded-sm bg-slate-200 dark:bg-slate-700"></span>
+            </div>
+          </div>
+
+          <p id="kpi-density-note" class="mt-3 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+            Naik dari ~1.359 jiwa/km² (2024). Rata-rata provinsi ini jauh lebih landai dibanding Kota Bekasi (~12,5 ribu) &amp; Depok (~10,9 ribu/km²).
+          </p>
+        </article>
+
+        <!-- KPI 4: Komposisi Jenis Kelamin -->
+        <article class="kpi-card group relative rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 hover:border-accent/50 transition-all">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                Rasio Jenis Kelamin
+              </p>
+              <div class="mt-1.5 flex items-baseline gap-2">
+                <span id="kpi-sex-ratio" class="text-2xl sm:text-[1.7rem] font-extrabold tracking-tight tabular-nums text-slate-900 dark:text-white">
+                  102,3
+                </span>
+                <span class="text-xs font-medium text-slate-500 dark:text-slate-400">L per 100 P</span>
+              </div>
+            </div>
+            <span class="inline-flex items-center px-2 py-1 rounded-lg text-xs font-mono font-semibold bg-rose-500/10 text-rose-700 dark:text-rose-300 tabular-nums">
+              50,6% : 49,4%
+            </span>
+          </div>
+
+          <!-- Batang Proporsi Laki-laki vs Perempuan -->
+          <div class="mt-3 pt-1 space-y-1.5">
+            <div class="h-3 w-full rounded-full overflow-hidden flex bg-slate-100 dark:bg-slate-800">
+              <div id="gender-bar-male" class="h-full bg-accent transition-all duration-500" style="width: 50.56%"></div>
+              <div id="gender-bar-female" class="h-full bg-rose-500 transition-all duration-500" style="width: 49.44%"></div>
+            </div>
+            <div class="flex justify-between text-[11px] font-mono tabular-nums">
+              <span id="kpi-male-label" class="text-accent font-semibold">L: 25,87 jt (50,56%)</span>
+              <span id="kpi-female-label" class="text-rose-600 dark:text-rose-400 font-semibold">P: 25,30 jt (49,44%)</span>
+            </div>
+          </div>
+
+          <p class="mt-2 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+            Selisih sekitar 569 ribu jiwa lebih banyak laki-laki secara keseluruhan, namun berbalik pada kelompok lansia.
+          </p>
+        </article>
+      </section>
+
+      <!-- C. VISUALISASI DATA INTERAKTIF (TREN 2022-2026 & STRUKTUR USIA / GENDER) -->
+      <section aria-label="Grafik Tren dan Struktur Demografi" class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6">
+
+        <!-- Grafik 1: Tren Populasi Jawa Barat 2022 - 2026 (7 Kolom) -->
+        <div class="lg:col-span-7 rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 flex flex-col justify-between break-inside-avoid">
+          <div>
+            <div class="flex flex-wrap items-start justify-between gap-2 mb-1">
+              <span class="text-[11px] font-mono uppercase tracking-wider text-accent font-semibold">
+                Tren Lima Tahun (2022–2026)
+              </span>
+              <span class="text-xs text-slate-500 dark:text-slate-400 font-mono">
+                Satuan: Juta Jiwa (Skala Jujur)
+              </span>
+            </div>
+            <h3 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
+              Pertumbuhan Penduduk Naik Konsisten Setiap Tahunnya
+            </h3>
+            <p id="trend-subtitle" class="mt-1 text-xs sm:text-sm text-slate-600 dark:text-slate-400">
+              Dari 49,41 juta jiwa pada 2022, populasi terus bertambah hingga mencapai 51,16 juta jiwa pada 2026.
+            </p>
+          </div>
+
+          <!-- Canvas Chart.js dengan Fallback SVG Otomatis -->
+          <div class="relative mt-4 h-64 sm:h-72 w-full">
+            <canvas id="trendChartCanvas"></canvas>
+            <div id="trendChartFallback" class="hidden w-full h-full flex items-center justify-center"></div>
+          </div>
+        </div>
+
+        <!-- Grafik 2: Struktur Umur & Keseimbangan Gender (5 Kolom) -->
+        <div class="lg:col-span-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 flex flex-col justify-between break-inside-avoid">
+          <div>
+            <div class="flex flex-wrap items-start justify-between gap-2 mb-1">
+              <span class="text-[11px] font-mono uppercase tracking-wider text-rose-600 dark:text-rose-400 font-semibold">
+                Transisi Demografis • Usia &amp; Gender
+              </span>
+              <span class="text-xs text-slate-500 dark:text-slate-400 font-mono">
+                % dalam Kelompok Usia
+              </span>
+            </div>
+            <h3 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
+              Muda Didominasi Laki-Laki, Lansia Didominasi Perempuan
+            </h3>
+            <p class="mt-1 text-xs sm:text-sm text-slate-600 dark:text-slate-400">
+              Kelompok usia 0–44 tahun condong laki-laki, sementara usia 55+ hingga &gt;75 tahun didominasi perempuan (harapan hidup lebih tinggi).
+            </p>
+          </div>
+
+          <div class="relative mt-4 h-64 sm:h-72 w-full">
+            <canvas id="ageGenderChartCanvas"></canvas>
+            <div id="ageGenderChartFallback" class="hidden w-full h-full flex items-center justify-center"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- D. SEBARAN & DINAMIKA WILAYAH (KABUPATEN/KOTA) -->
+      <section aria-label="Sebaran dan Kepadatan Wilayah" class="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 break-inside-avoid">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-5">
+          <div class="space-y-1 max-w-2xl">
+            <span class="text-[11px] font-mono uppercase tracking-wider text-accent font-semibold">
+              Geografi &amp; Tekanan Perkotaan
+            </span>
+            <h3 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
+              Jumlah Terbesar di Kabupaten Bogor, Kepadatan Tertinggi di Kota Penyangga
+            </h3>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
+              Beralih mode tampilan untuk membandingkan total jiwa atau kepadatan (ribu jiwa/km²) antarwilayah contoh pada publikasi 2026.
+            </p>
+          </div>
+
+          <!-- Switch Mode Metrik Wilayah -->
+          <div class="no-print inline-flex rounded-xl bg-slate-100 dark:bg-slate-800 p-1 border border-slate-200/70 dark:border-slate-700 self-start md:self-auto">
+            <button
+              id="btn-metric-pop"
+              type="button"
+              class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm transition cursor-pointer"
+            >
+              Jumlah Penduduk
+            </button>
+            <button
+              id="btn-metric-density"
+              type="button"
+              class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition cursor-pointer"
+            >
+              Kepadatan (/km²)
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <!-- Grafik Batang Wilayah -->
+          <div class="lg:col-span-7 relative h-64 sm:h-72 w-full">
+            <canvas id="regionChartCanvas"></canvas>
+            <div id="regionChartFallback" class="hidden w-full h-full flex items-center justify-center"></div>
+          </div>
+
+          <!-- Tabel Ringkas Interaktif Wilayah -->
+          <div class="lg:col-span-5 overflow-x-auto rounded-xl border border-slate-200/80 dark:border-slate-800">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="bg-slate-50 dark:bg-slate-800/70 border-b border-slate-200 dark:border-slate-800 text-[11px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                  <th class="py-2.5 px-3">Wilayah</th>
+                  <th class="py-2.5 px-3 text-right">Penduduk</th>
+                  <th class="py-2.5 px-3 text-right">Kepadatan</th>
+                  <th class="py-2.5 px-3 text-right">Laju</th>
+                </tr>
+              </thead>
+              <tbody id="region-table-body" class="divide-y divide-slate-100 dark:divide-slate-800/70 tabular-nums">
+                <!-- Diisi otomatis via JavaScript -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- E. BALIK ANGKA & MAKNA BAGI WARGA (Giorgia Lupi) + PRINSIP PAKAR -->
+      <section aria-label="Makna Sosial dan Prinsip Visualisasi" class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 break-inside-avoid">
+
+        <!-- Makna Bagi Kehidupan Warga & Kebijakan Publik -->
+        <div class="lg:col-span-7 rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/90 p-5 sm:p-6 space-y-4">
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-md text-[11px] font-mono font-semibold uppercase bg-accent-soft text-accent">
+              Empati &amp; Makna Sehari-Hari
+            </span>
+          </div>
+          <h3 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
+            Apa Arti Angka 51,16 Juta Jiwa bagi Warga Jawa Barat?
+          </h3>
+          <div id="human-stories-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <!-- Diisi dinamis / dapat diedit -->
+          </div>
+        </div>
+
+        <!-- Panduan Singkat 4 Pakar Visualisasi Data -->
+        <div class="lg:col-span-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 space-y-3.5">
+          <div class="text-[11px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            Landasan Desain Infografis
+          </div>
+          <h3 class="text-lg font-bold text-slate-900 dark:text-white">
+            Prinsip Pakar yang Diterapkan
+          </h3>
+          <dl class="space-y-2.5 text-xs sm:text-[13px]">
+            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+              <dt class="font-bold text-slate-900 dark:text-white">Edward Tufte — Data-Ink Ratio Tinggi</dt>
+              <dd class="text-slate-600 dark:text-slate-400 mt-0.5">Menghapus garis bingkai/hiasan berlebih agar mata fokus pada angka, tren, dan perbandingan nyata.</dd>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+              <dt class="font-bold text-slate-900 dark:text-white">Cole Nussbaumer Knaflic — Cerita &amp; Penyorotan</dt>
+              <dd class="text-slate-600 dark:text-slate-400 mt-0.5">Judul menyimpulkan pesan utama ("takeaway") dan menggunakan warna aksen terarah untuk hal paling penting.</dd>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+              <dt class="font-bold text-slate-900 dark:text-white">Alberto Cairo — Kejujuran &amp; Eksplorasi</dt>
+              <dd class="text-slate-600 dark:text-slate-400 mt-0.5">Skala grafik transparan, satuan jelas, serta memungkinkan pembaca mengeksplorasi detail wilayah dan mengedit data.</dd>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+              <dt class="font-bold text-slate-900 dark:text-white">Giorgia Lupi — Manusia di Balik Angka</dt>
+              <dd class="text-slate-600 dark:text-slate-400 mt-0.5">Menghubungkan statistik demografi dengan kebutuhan riil keluarga, ruang kota, mobilitas, dan layanan lansia.</dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+
+      <!-- Footer Sumber Data di Dalam Infografis -->
+      <footer class="pt-4 border-t border-slate-200/80 dark:border-slate-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+        <div id="footer-source-text">
+          Sumber data awal: BPS Provinsi Jawa Barat — <em>Provinsi Jawa Barat Dalam Angka 2026</em> (Subbab 3.1 Kependudukan).
+        </div>
+        <div class="font-mono text-[11px]">
+          Template Infografis Interaktif • Siap Ekspor PNG / PDF / HTML
+        </div>
+      </footer>
+    </div>
+  </main>
+
+  <!-- =====================================================================
+       3. PANEL / MODAL EDIT DATA & PENYESUAIAN LANGSUNG
+       ===================================================================== -->
+  <div id="editor-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-xs p-3 sm:p-5 overflow-y-auto">
+    <div class="relative w-full max-w-4xl rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl my-auto max-h-[90vh] flex flex-col overflow-hidden">
+
+      <!-- Header Modal Editor -->
+      <div class="flex items-center justify-between px-5 sm:px-6 py-4 border-b border-slate-200 dark:border-slate-800">
+        <div>
+          <span class="text-[11px] font-mono uppercase tracking-wider text-accent font-semibold">Penyesuaian Data Real-Time</span>
+          <h2 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">Edit Data &amp; Narasi Infografis</h2>
+        </div>
+        <button id="close-editor-btn" type="button" aria-label="Tutup Panel Edit Data" class="p-2 rounded-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Isi Form Editor (Scrollable) -->
+      <form id="data-editor-form" class="p-5 sm:p-6 overflow-y-auto space-y-6 text-sm">
+
+        <!-- Judul & Subbab -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
+              Label Subbab / Topik
+            </label>
+            <input id="edit-badge" type="text" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-accent" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
+              Judul Utama (Takeaway Headline)
+            </label>
+            <input id="edit-headline" type="text" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-accent" />
+          </div>
+        </div>
+
+        <!-- KPI Utama -->
+        <div>
+          <h3 class="text-xs font-bold uppercase tracking-wider text-accent mb-3">Angka KPI Utama (2026)</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+            <div>
+              <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Total Penduduk (jiwa)</label>
+              <input id="edit-total-pop" type="number" min="1" step="1" class="w-full px-3 py-2 rounded-xl font-mono bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Laju Pertumbuhan (%/thn)</label>
+              <input id="edit-growth-rate" type="number" min="-10" max="20" step="0.01" class="w-full px-3 py-2 rounded-xl font-mono bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Kepadatan (jiwa/km²)</label>
+              <input id="edit-density" type="number" min="1" step="1" class="w-full px-3 py-2 rounded-xl font-mono bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Penduduk Laki-Laki (jiwa)</label>
+              <input id="edit-male-pop" type="number" min="0" step="1" class="w-full px-3 py-2 rounded-xl font-mono bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Penduduk Perempuan (jiwa)</label>
+              <input id="edit-female-pop" type="number" min="0" step="1" class="w-full px-3 py-2 rounded-xl font-mono bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Tren Tahunan 2022 - 2026 (dalam Juta Jiwa) -->
+        <div>
+          <h3 class="text-xs font-bold uppercase tracking-wider text-accent mb-3">Tren Penduduk Tahunan (Juta Jiwa)</h3>
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+            <div>
+              <label class="block text-xs font-mono text-slate-500 mb-1">2022</label>
+              <input id="edit-trend-2022" type="number" step="0.01" class="w-full px-3 py-2 rounded-xl font-mono bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+            </div>
+            <div>
+              <label class="block text-xs font-mono text-slate-500 mb-1">2023</label>
+              <input id="edit-trend-2023" type="number" step="0.01" class="w-full px-3 py-2 rounded-xl font-mono bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+            </div>
+            <div>
+              <label class="block text-xs font-mono text-slate-500 mb-1">2024</label>
+              <input id="edit-trend-2024" type="number" step="0.01" class="w-full px-3 py-2 rounded-xl font-mono bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+            </div>
+            <div>
+              <label class="block text-xs font-mono text-slate-500 mb-1">2025</label>
+              <input id="edit-trend-2025" type="number" step="0.01" class="w-full px-3 py-2 rounded-xl font-mono bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+            </div>
+            <div>
+              <label class="block text-xs font-mono text-slate-500 mb-1">2026</label>
+              <input id="edit-trend-2026" type="number" step="0.01" class="w-full px-3 py-2 rounded-xl font-mono bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Data Wilayah Contoh -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-accent">Data Kabupaten / Kota Contoh</h3>
+            <span class="text-xs text-slate-500 dark:text-slate-400">Penduduk (jiwa), Kepadatan (jiwa/km²), Laju (%/thn)</span>
+          </div>
+          <div id="region-editor-rows" class="space-y-2.5">
+            <!-- Diisi via JS -->
+          </div>
+        </div>
+
+      </form>
+
+      <!-- Footer Modal Editor -->
+      <div class="flex flex-wrap items-center justify-between gap-3 px-5 sm:px-6 py-4 border-t border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900">
+        <button id="reset-default-data-btn" type="button" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 transition cursor-pointer">
+          Kembalikan Data Awal BPS 2026
+        </button>
+        <div class="flex items-center gap-2">
+          <button id="cancel-editor-btn" type="button" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-200/70 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-300/70 dark:hover:bg-slate-700 transition cursor-pointer">
+            Batal
+          </button>
+          <button id="save-editor-btn" type="button" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-accent hover:bg-accent-hover text-accent-contrast shadow-sm transition cursor-pointer">
+            Terapkan Perubahan
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       4. MODAL EKSPOR PROPORSIONAL (PNG: A5/B5 | PDF: A4/A5/B5 | HTML)
+       ===================================================================== -->
+  <div id="export-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-xs p-3 sm:p-5 overflow-y-auto">
+    <div class="relative w-full max-w-xl rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl my-auto overflow-hidden">
+
+      <div class="flex items-center justify-between px-6 py-4 border-b border-slate-200 dark:border-slate-800">
+        <div>
+          <span class="text-[11px] font-mono uppercase tracking-wider text-accent font-semibold">Ekspor Tata Letak Proporsional</span>
+          <h2 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">Unduh Infografis (PNG, PDF, HTML)</h2>
+        </div>
+        <button id="close-export-btn" type="button" aria-label="Tutup Modal Ekspor" class="p-2 rounded-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-5 text-sm">
+        <!-- Pilih Format -->
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
+            1. Pilih Format Berkas
+          </label>
+          <div class="grid grid-cols-3 gap-2.5">
+            <button type="button" data-export-format="png" class="export-format-btn py-2.5 px-3 rounded-xl font-semibold border-2 border-accent bg-accent-soft text-accent text-center transition cursor-pointer">
+              PNG Gambar
+            </button>
+            <button type="button" data-export-format="pdf" class="export-format-btn py-2.5 px-3 rounded-xl font-semibold border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-slate-300 text-center transition cursor-pointer">
+              PDF Dokumen
+            </button>
+            <button type="button" data-export-format="html" class="export-format-btn py-2.5 px-3 rounded-xl font-semibold border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-slate-300 text-center transition cursor-pointer">
+              HTML Mandiri
+            </button>
+          </div>
+        </div>
+
+        <!-- Opsi Ukuran Kertas (untuk PNG & PDF) -->
+        <div id="paper-size-section" class="space-y-4">
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
+              2. Ukuran Kertas Proporsional
+            </label>
+            <div id="paper-size-options" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+              <!-- Diisi dinamis: PNG -> A5, B5 | PDF -> A4, A5, B5 -->
+            </div>
+          </div>
+
+          <!-- Orientasi Kertas -->
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
+              3. Orientasi Tata Letak
+            </label>
+            <div class="grid grid-cols-2 gap-2.5">
+              <button type="button" data-orientation="portrait" class="export-orient-btn py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold border-2 border-accent bg-accent-soft text-accent cursor-pointer">
+                Portrait (Tegak)
+              </button>
+              <button type="button" data-orientation="landscape" class="export-orient-btn py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 cursor-pointer">
+                Landscape (Mendatar)
+              </button>
+            </div>
+          </div>
+
+          <!-- Pratinjau Rasio & Dimensi -->
+          <div id="export-ratio-preview" class="rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700 p-4 flex items-center justify-between gap-4">
+            <div class="space-y-1 text-xs text-slate-600 dark:text-slate-300">
+              <div class="font-bold text-slate-900 dark:text-white" id="ratio-info-title">Kertas A5 Portrait (148 × 210 mm)</div>
+              <p id="ratio-info-desc">Tata letak elemen disesuaikan proporsional dengan rasio aspek kertas agar tidak terpotong.</p>
+            </div>
+            <div id="ratio-box-visual" class="shrink-0 border-2 border-accent bg-accent-soft rounded-md transition-all duration-300" style="width: 42px; height: 60px;"></div>
+          </div>
+        </div>
+
+        <!-- Penjelasan saat memilih HTML -->
+        <div id="html-export-info" class="hidden rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700 p-4 text-xs sm:text-sm text-slate-600 dark:text-slate-300 space-y-1.5">
+          <div class="font-bold text-slate-900 dark:text-white">Berkas HTML5 Mandiri (.html)</div>
+          <p>Menyimpan seluruh data, tema warna aktif, mode gelap/terang, dan struktur infografis ke dalam satu berkas HTML yang dapat dibuka kembali di peramban manapun.</p>
+        </div>
+
+        <!-- Status Proses Ekspor -->
+        <div id="export-progress-box" class="hidden rounded-xl bg-accent-soft text-accent px-4 py-3 text-xs font-medium flex items-center gap-2.5">
+          <svg class="w-4 h-4 animate-spin shrink-0" viewBox="0 0 24 24" fill="none">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+          </svg>
+          <span id="export-progress-text">Menyiapkan tata letak proporsional...</span>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-2.5 px-6 py-4 border-t border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900">
+        <button id="cancel-export-btn" type="button" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-200/70 dark:bg-slate-800 text-slate-700 dark:text-slate-200 cursor-pointer">
+          Tutup
+        </button>
+        <button id="run-export-btn" type="button" class="px-5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-accent hover:bg-accent-hover text-accent-contrast shadow-sm transition cursor-pointer">
+          Unduh Sekarang
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       5. JAVASCRIPT INTERAKTIF, GRAFIK, EDITOR DATA & EKSPOR PROPORSIONAL
+       ===================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      // -------------------------------------------------------------------
+      // 1. DATA AWAL RESMI: PROVINSI JAWA BARAT DALAM ANGKA 2026 (SUBBAB 3.1)
+      // -------------------------------------------------------------------
+      const DEFAULT_DATA = {
+        badge: 'Subbab 3.1 • Kependudukan',
+        publication: 'Publikasi Resmi: Provinsi Jawa Barat Dalam Angka 2026 (BPS)',
+        headline: 'Menembus 51,16 Juta Jiwa: Jawa Barat Tumbuh Stabil, Sementara Kota Penyangga Padat Berlipat',
+        narrative: 'Pada tahun 2026, penduduk Jawa Barat mencapai {TOTAL} dengan laju pertumbuhan {GROWTH} per tahun. Menariknya, jumlah penduduk terbesar berada di Kabupaten Bogor, sedangkan tekanan kepadatan tertinggi terasa di kawasan perkotaan seperti Kota Bekasi, Depok, dan Bogor.',
+        totalPopulation: 51163888,
+        growthRate: 1.02,
+        density: 1381,
+        density2024: 1359,
+        malePopulation: 25866620,
+        femalePopulation: 25297270,
+        trendYears: ['2022', '2023', '2024', '2025', '2026'],
+        trendMillions: [49.41, 49.86, 50.35, 50.76, 51.16],
+        // Struktur umur: pola transisi demografis (0-44 dominan laki-laki, 55+ dominan perempuan)
+        ageGroups: ['0–14 thn', '15–29 thn', '30–44 thn', '45–54 thn', '55–64 thn', '65–74 thn', '75+ thn'],
+        maleShareByAge: [51.4, 51.2, 50.8, 50.1, 49.6, 47.8, 44.5],
+        femaleShareByAge: [48.6, 48.8, 49.2, 49.9, 50.4, 52.2, 55.5],
+        // Contoh wilayah sesuai publikasi 2026
+        regions: [
+          { name: 'Kab. Bogor', population: 5760944, density: 1930, growth: 1.18, note: 'Populasi terbesar di Jabar' },
+          { name: 'Kota Bekasi', population: 2685000, density: 12500, growth: 1.08, note: 'Kepadatan tertinggi (~12,5 rb/km²)' },
+          { name: 'Kota Depok', population: 2180000, density: 10900, growth: 0.97, note: 'Kepadatan perkotaan (~10,9 rb/km²)' },
+          { name: 'Kota Bogor', population: 1090000, density: 9800, growth: 0.95, note: 'Kepadatan tinggi (~9,8 rb/km²)' },
+          { name: 'Kota Cimahi', population: 615000, density: 14700, growth: 1.35, note: 'Pertumbuhan cepat (1,35%/thn)' },
+          { name: 'Kota Sukabumi', population: 368000, density: 7600, growth: 1.35, note: 'Pertumbuhan cepat (1,35%/thn)' }
+        ],
+        humanStories: [
+          {
+            tag: 'Ruang Hidup & Kota',
+            title: 'Kepadatan Kota vs Luas Kabupaten',
+            text: 'Warga di Kota Bekasi, Depok, dan Bogor hidup dalam ruang jauh lebih padat sehingga akses angkutan umum, air bersih, dan ruang terbuka hijau menjadi prioritas utama.'
+          },
+          {
+            tag: 'Usia Kerja & Keluarga',
+            title: 'Dinamika Angkatan Kerja & Usia Muda',
+            text: 'Kelompok usia muda hingga produktif awal (0–44 tahun) yang didominasi laki-laki menuntut perluasan lapangan kerja berkualitas, pelatihan keterampilan, dan hunian terjangkau.'
+          },
+          {
+            tag: 'Lansia & Harapan Hidup',
+            title: 'Perhatian Khusus bagi Lansia Perempuan',
+            text: 'Mulai usia 55 tahun hingga 75+ tahun, jumlah perempuan melampaui laki-laki—mengisyaratkan pentingnya layanan kesehatan geriatri, jaminan sosial, dan lingkungan ramah lansia.'
+          },
+          {
+            tag: 'Pertumbuhan Kota Sedang',
+            title: 'Kota Sukabumi & Cimahi Melaju 1,35%',
+            text: 'Pertumbuhan di atas rata-rata provinsi (1,02%) menandakan pergeseran aktivitas ekonomi dan migrasi ke kota-kota penyangga serta pusat regional.'
+          }
+        ]
+      };
+
+      // State aplikasi (bisa di-inject saat ekspor HTML mandiri)
+      const EMBEDDED_OVERRIDE = window.__INFOGRAFIS_STATE_OVERRIDE__ || null;
+
+      let state = {
+        theme: EMBEDDED_OVERRIDE?.theme || 'ocean',
+        darkMode: typeof EMBEDDED_OVERRIDE?.darkMode === 'boolean'
+          ? EMBEDDED_OVERRIDE.darkMode
+          : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches),
+        regionMetric: EMBEDDED_OVERRIDE?.regionMetric || 'population', // 'population' | 'density'
+        data: deepClone(EMBEDDED_OVERRIDE?.data || DEFAULT_DATA)
+      };
+
+      // State modal ekspor
+      let exportConfig = {
+        format: 'png',         // 'png' | 'pdf' | 'html'
+        paper: 'A5',           // PNG: 'A5' | 'B5' ; PDF: 'A4' | 'A5' | 'B5'
+        orientation: 'portrait' // 'portrait' | 'landscape'
+      };
+
+      // Dimensi kertas standar dalam milimeter (mm)
+      const PAPER_MM = {
+        A4: { width: 210, height: 297, label: 'A4 (210 × 297 mm)' },
+        A5: { width: 148, height: 210, label: 'A5 (148 × 210 mm)' },
+        B5: { width: 176, height: 250, label: 'B5 (176 × 250 mm)' }
+      };
+
+      const THEME_LABELS = {
+        ocean: 'Ocean Editorial',
+        emerald: 'Emerald Civic',
+        terracotta: 'Terracotta Warmth',
+        indigo: 'Indigo Slate'
+      };
+
+      // Referensi Chart.js
+      let charts = {
+        trend: null,
+        ageGender: null,
+        region: null
+      };
+
+      // -------------------------------------------------------------------
+      // 2. UTILITAS FORMAT ANGKA & DOM
+      // -------------------------------------------------------------------
+      function deepClone(obj) {
+        return JSON.parse(JSON.stringify(obj));
+      }
+
+      function formatIntID(num) {
+        const n = Number(num) || 0;
+        return Math.round(n).toLocaleString('id-ID');
+      }
+
+      function formatDecID(num, decimals = 2) {
+        const n = Number(num) || 0;
+        return n.toLocaleString('id-ID', {
+          minimumFractionDigits: decimals,
+          maximumFractionDigits: decimals
+        });
+      }
+
+      function formatMillionsID(num) {
+        const n = Number(num) || 0;
+        return (n / 1000000).toLocaleString('id-ID', {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        }) + ' juta jiwa';
+      }
+
+      function showToast(message, type = 'info') {
+        const container = document.getElementById('toast-container');
+        if (!container) return;
+
+        const colorMap = {
+          info: 'bg-slate-900 text-white dark:bg-white dark:text-slate-900',
+          success: 'bg-emerald-700 text-white',
+          warning: 'bg-amber-600 text-white',
+          error: 'bg-rose-700 text-white'
+        };
+
+        const toast = document.createElement('div');
+        toast.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-lg text-xs sm:text-sm font-medium flex items-center gap-2.5 transition-all duration-300 ${colorMap[type] || colorMap.info}`;
+        toast.textContent = message;
+        container.appendChild(toast);
+
+        setTimeout(() => {
+          toast.style.opacity = '0';
+          toast.style.transform = 'translateY(8px)';
+          setTimeout(() => toast.remove(), 300);
+        }, 3200);
+      }
+
+      function getCssVar(name) {
+        return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+      }
+
+      // -------------------------------------------------------------------
+      // 3. PENGATURAN TEMA WARNA & MODE GELAP/TERANG
+      // -------------------------------------------------------------------
+      function applyThemeAndMode() {
+        const html = document.documentElement;
+        html.setAttribute('data-theme', state.theme);
+
+        if (state.darkMode) {
+          html.classList.add('dark');
+        } else {
+          html.classList.remove('dark');
+        }
+
+        // Update ikon matahari/bulan
+        const sunIcon = document.getElementById('icon-sun');
+        const moonIcon = document.getElementById('icon-moon');
+        if (sunIcon && moonIcon) {
+          sunIcon.classList.toggle('hidden', !state.darkMode);
+          moonIcon.classList.toggle('hidden', state.darkMode);
+        }
+
+        // Update label & centang tema di dropdown
+        const themeLabel = document.getElementById('current-theme-label');
+        if (themeLabel) {
+          themeLabel.textContent = THEME_LABELS[state.theme] || 'Ocean Editorial';
+        }
+
+        document.querySelectorAll('.theme-option').forEach((btn) => {
+          const isSelected = btn.getAttribute('data-theme-select') === state.theme;
+          const checkEl = btn.querySelector('.theme-check');
+          if (checkEl) {
+            checkEl.classList.toggle('hidden', !isSelected);
+          }
+          btn.classList.toggle('bg-accent-soft', isSelected);
+        });
+
+        // Perbarui sparkline & grafik setelah variabel CSS berubah
+        renderSparkline();
+        renderAllCharts();
+      }
+
+      // -------------------------------------------------------------------
+      // 4. RENDER KONTEN INFOGRAFIS & KPI
+      // -------------------------------------------------------------------
+      function renderInfographic() {
+        const d = state.data;
+
+        document.getElementById('header-badge').textContent = d.badge;
+        document.getElementById('meta-publication').textContent = d.publication;
+        document.getElementById('hero-headline').textContent = d.headline;
+
+        const formattedTotal = formatIntID(d.totalPopulation) + ' jiwa';
+        const formattedGrowth = formatDecID(d.growthRate, 2) + '%';
+
+        const narrativeHtml = d.narrative
+          .replace('{TOTAL}', `<strong class="text-slate-900 dark:text-white font-bold tabular-nums">${formattedTotal}</strong>`)
+          .replace('{GROWTH}', `<strong class="text-accent font-bold tabular-nums">${formattedGrowth}</strong>`);
+        document.getElementById('hero-narrative').innerHTML = narrativeHtml;
+
+        // Ringkasan bullet dinamis
+        const firstTrend = d.trendMillions[0] || 49.41;
+        const lastTrend = d.trendMillions[d.trendMillions.length - 1] || 51.16;
+        const diffMillions = Math.max(0, lastTrend - firstTrend);
+        document.getElementById('insight-bullet-1').textContent =
+          `Bertambah sekitar ${formatDecID(diffMillions, 2)} juta jiwa dibanding tahun ${d.trendYears[0] || '2022'} (${formatDecID(firstTrend, 2)} juta).`;
+
+        // KPI 1: Total Penduduk
+        document.getElementById('kpi-total-value').textContent = formatIntID(d.totalPopulation);
+        const prevTrend = d.trendMillions.length >= 2
+          ? d.trendMillions[d.trendMillions.length - 2]
+          : lastTrend;
+        const yoyPct = prevTrend > 0 ? (((lastTrend - prevTrend) / prevTrend) * 100) : d.growthRate;
+        document.getElementById('kpi-total-badge').textContent = `+${formatDecID(yoyPct, 2)}% thn`;
+        document.getElementById('kpi-total-note').innerHTML =
+          `Sekitar <strong>${formatMillionsID(d.totalPopulation)}</strong> — tren naik konsisten dari ${formatDecID(firstTrend, 2)} juta (${d.trendYears[0]}) menjadi ${formatDecID(lastTrend, 2)} juta (${d.trendYears[d.trendYears.length - 1]}).`;
+
+        // KPI 2: Laju Pertumbuhan
+        document.getElementById('kpi-growth-value').textContent = `${formatDecID(d.growthRate, 2)}%`;
+        const growthBarPct = Math.max(4, Math.min(100, (d.growthRate / 2.0) * 100));
+        document.getElementById('kpi-growth-bar').style.width = `${growthBarPct}%`;
+
+        // KPI 3: Kepadatan Penduduk
+        document.getElementById('kpi-density-value').textContent = formatIntID(d.density);
+        const densityDiff = Math.round(d.density - (d.density2024 || 1359));
+        document.getElementById('kpi-density-badge').textContent =
+          `${densityDiff >= 0 ? '+' : ''}${formatIntID(densityDiff)} vs 2024`;
+
+        // KPI 4: Rasio Jenis Kelamin & Persentase
+        const totalSex = Math.max(1, (Number(d.malePopulation) || 0) + (Number(d.femalePopulation) || 0));
+        const malePct = ((Number(d.malePopulation) || 0) / totalSex) * 100;
+        const femalePct = 100 - malePct;
+        const sexRatio = (Number(d.femalePopulation) || 0) > 0
+          ? ((Number(d.malePopulation) || 0) / Number(d.femalePopulation)) * 100
+          : 100;
+
+        document.getElementById('kpi-sex-ratio').textContent = formatDecID(sexRatio, 1);
+        document.getElementById('gender-bar-male').style.width = `${malePct.toFixed(2)}%`;
+        document.getElementById('gender-bar-female').style.width = `${femalePct.toFixed(2)}%`;
+
+        document.getElementById('kpi-male-label').textContent =
+          `L: ${formatDecID((Number(d.malePopulation) || 0) / 1e6, 2)} jt (${formatDecID(malePct, 2)}%)`;
+        document.getElementById('kpi-female-label').textContent =
+          `P: ${formatDecID((Number(d.femalePopulation) || 0) / 1e6, 2)} jt (${formatDecID(femalePct, 2)}%)`;
+
+        // Subjudul grafik tren
+        document.getElementById('trend-subtitle').textContent =
+          `Dari ${formatDecID(firstTrend, 2)} juta jiwa pada ${d.trendYears[0]}, populasi terus bertambah hingga mencapai ${formatDecID(lastTrend, 2)} juta jiwa pada ${d.trendYears[d.trendYears.length - 1]}.`;
+
+        // Tabel Wilayah
+        renderRegionTable();
+
+        // Cerita Manusia di Balik Angka
+        renderHumanStories();
+
+        // Sparkline & Grafik
+        renderSparkline();
+        renderAllCharts();
+      }
+
+      // Sparkline SVG pada KPI Total Penduduk
+      function renderSparkline() {
+        const values = state.data.trendMillions || [49.41, 49.86, 50.35, 50.76, 51.16];
+        const minVal = Math.min(...values);
+        const maxVal = Math.max(...values);
+        const span = maxVal - minVal > 0 ? maxVal - minVal : 1;
+
+        const w = 200;
+        const h = 36;
+        const padTop = 5;
+        const padBottom = 4;
+
+        const points = values.map((val, idx) => {
+          const x = values.length === 1 ? w : (idx / (values.length - 1)) * w;
+          const norm = (val - minVal) / span;
+          const y = padTop + (1 - norm) * (h - padTop - padBottom);
+          return [Number(x.toFixed(1)), Number(y.toFixed(1))];
+        });
+
+        const linePath = points.map((pt, i) => `${i === 0 ? 'M' : 'L'} ${pt[0]} ${pt[1]}`).join(' ');
+        const areaPath = `${linePath} L ${points[points.length - 1][0]} ${h + 4} L ${points[0][0]} ${h + 4} Z`;
+        const lastPt = points[points.length - 1];
+
+        const lineEl = document.getElementById('sparkline-line');
+        const areaEl = document.getElementById('sparkline-area');
+        const dotEl = document.getElementById('sparkline-dot');
+
+        if (lineEl) lineEl.setAttribute('d', linePath);
+        if (areaEl) areaEl.setAttribute('d', areaPath);
+        if (dotEl && lastPt) {
+          dotEl.setAttribute('cx', lastPt[0]);
+          dotEl.setAttribute('cy', lastPt[1]);
+        }
+      }
+
+      // Tabel Ringkas Wilayah
+      function renderRegionTable() {
+        const tbody = document.getElementById('region-table-body');
+        if (!tbody) return;
+
+        tbody.innerHTML = '';
+        state.data.regions.forEach((reg) => {
+          const tr = document.createElement('tr');
+          tr.className = 'hover:bg-slate-50 dark:hover:bg-slate-800/40 transition';
+          tr.innerHTML = `
+            <td class="py-2.5 px-3 font-semibold text-slate-900 dark:text-white whitespace-nowrap">
+              <div>${escapeHtml(reg.name)}</div>
+              <div class="text-[11px] font-normal text-slate-500 dark:text-slate-400">${escapeHtml(reg.note || '')}</div>
+            </td>
+            <td class="py-2.5 px-3 text-right text-slate-700 dark:text-slate-200 whitespace-nowrap">${formatIntID(reg.population)}</td>
+            <td class="py-2.5 px-3 text-right font-medium text-accent whitespace-nowrap">${formatIntID(reg.density)}</td>
+            <td class="py-2.5 px-3 text-right font-mono text-xs text-slate-600 dark:text-slate-300 whitespace-nowrap">${formatDecID(reg.growth, 2)}%</td>
+          `;
+          tbody.appendChild(tr);
+        });
+      }
+
+      // Kartu Empati / Makna Warga
+      function renderHumanStories() {
+        const grid = document.getElementById('human-stories-grid');
+        if (!grid) return;
+
+        grid.innerHTML = '';
+        (state.data.humanStories || []).forEach((item) => {
+          const card = document.createElement('div');
+          card.className = 'rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-4 space-y-1.5';
+          card.innerHTML = `
+            <span class="inline-block text-[11px] font-mono font-semibold text-accent">${escapeHtml(item.tag)}</span>
+            <h4 class="font-bold text-slate-900 dark:text-white text-sm">${escapeHtml(item.title)}</h4>
+            <p class="text-xs leading-relaxed text-slate-600 dark:text-slate-400">${escapeHtml(item.text)}</p>
+          `;
+          grid.appendChild(card);
+        });
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      // -------------------------------------------------------------------
+      // 5. VISUALISASI GRAFIK (Chart.js dengan Fallback SVG Aman)
+      // -------------------------------------------------------------------
+      function renderAllCharts() {
+        const primary = getCssVar('--accent-primary') || '#0369a1';
+        const primarySoft = getCssVar('--accent-soft') || 'rgba(3, 105, 161, 0.12)';
+        const secondary = getCssVar('--accent-secondary') || '#d97706';
+        const femaleColor = '#e11d48';
+        const gridColor = getCssVar('--chart-grid') || 'rgba(100, 116, 139, 0.15)';
+        const tickColor = getCssVar('--chart-tick') || '#475569';
+
+        if (typeof Chart === 'undefined') {
+          renderFallbackSvgs(primary, femaleColor);
+          return;
+        }
+
+        // Hancurkan instance lama sebelum membuat ulang
+        ['trend', 'ageGender', 'region'].forEach((key) => {
+          if (charts[key]) {
+            charts[key].destroy();
+            charts[key] = null;
+          }
+        });
+
+        // 1. Grafik Tren 2022 - 2026
+        const trendCtx = document.getElementById('trendChartCanvas');
+        if (trendCtx) {
+          const vals = state.data.trendMillions;
+          const minY = Math.floor((Math.min(...vals) - 0.35) * 10) / 10;
+          const maxY = Math.ceil((Math.max(...vals) + 0.25) * 10) / 10;
+
+          charts.trend = new Chart(trendCtx, {
+            type: 'line',
+            data: {
+              labels: state.data.trendYears,
+              datasets: [{
+                label: 'Penduduk (Juta Jiwa)',
+                data: vals,
+                borderColor: primary,
+                backgroundColor: primarySoft,
+                borderWidth: 3,
+                pointRadius: 5,
+                pointHoverRadius: 7,
+                pointBackgroundColor: primary,
+                pointBorderColor: state.darkMode ? '#0f172a' : '#ffffff',
+                pointBorderWidth: 2,
+                fill: true,
+                tension: 0.28
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              animation: { duration: 300 },
+              plugins: {
+                legend: { display: false },
+                tooltip: {
+                  callbacks: {
+                    label: (ctx) => ` ${formatDecID(ctx.parsed.y, 2)} juta jiwa`
+                  }
+                }
+              },
+              scales: {
+                x: {
+                  grid: { display: false },
+                  ticks: { color: tickColor, font: { family: 'JetBrains Mono', size: 12 } }
+                },
+                y: {
+                  min: minY,
+                  max: maxY,
+                  grid: { color: gridColor },
+                  ticks: {
+                    color: tickColor,
+                    font: { family: 'JetBrains Mono', size: 11 },
+                    callback: (v) => `${formatDecID(v, 1)} jt`
+                  }
+                }
+              }
+            }
+          });
+        }
+
+        // 2. Grafik Struktur Umur & Gender (Stacked Bar 100%)
+        const ageCtx = document.getElementById('ageGenderChartCanvas');
+        if (ageCtx) {
+          charts.ageGender = new Chart(ageCtx, {
+            type: 'bar',
+            data: {
+              labels: state.data.ageGroups,
+              datasets: [
+                {
+                  label: 'Laki-Laki (%)',
+                  data: state.data.maleShareByAge,
+                  backgroundColor: primary,
+                  borderRadius: 4
+                },
+                {
+                  label: 'Perempuan (%)',
+                  data: state.data.femaleShareByAge,
+                  backgroundColor: femaleColor,
+                  borderRadius: 4
+                }
+              ]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              animation: { duration: 300 },
+              plugins: {
+                legend: {
+                  position: 'top',
+                  align: 'end',
+                  labels: {
+                    color: tickColor,
+                    boxWidth: 12,
+                    usePointStyle: true,
+                    font: { size: 11, family: 'Plus Jakarta Sans' }
+                  }
+                },
+                tooltip: {
+                  callbacks: {
+                    label: (ctx) => ` ${ctx.dataset.label}: ${formatDecID(ctx.parsed.y, 1)}%`
+                  }
+                }
+              },
+              scales: {
+                x: {
+                  stacked: true,
+                  grid: { display: false },
+                  ticks: { color: tickColor, font: { size: 10.5 } }
+                },
+                y: {
+                  stacked: true,
+                  min: 0,
+                  max: 100,
+                  grid: { color: gridColor },
+                  ticks: {
+                    color: tickColor,
+                    font: { family: 'JetBrains Mono', size: 11 },
+                    callback: (v) => `${v}%`
+                  }
+                }
+              }
+            }
+          });
+        }
+
+        // 3. Grafik Wilayah (Jumlah Penduduk atau Kepadatan)
+        const regionCtx = document.getElementById('regionChartCanvas');
+        if (regionCtx) {
+          const isDensity = state.regionMetric === 'density';
+          const sortedRegions = [...state.data.regions].sort((a, b) =>
+            isDensity ? b.density - a.density : b.population - a.population
+          );
+
+          const labels = sortedRegions.map((r) => r.name);
+          const values = sortedRegions.map((r) => isDensity ? r.density : r.population);
+          const barColors = sortedRegions.map((_, idx) => idx === 0 ? primary : (idx < 3 ? secondary : `${primary}99`));
+
+          charts.region = new Chart(regionCtx, {
+            type: 'bar',
+            data: {
+              labels,
+              datasets: [{
+                label: isDensity ? 'Kepadatan (jiwa/km²)' : 'Jumlah Penduduk (jiwa)',
+                data: values,
+                backgroundColor: barColors,
+                borderRadius: 8,
+                maxBarThickness: 38
+              }]
+            },
+            options: {
+              indexAxis: 'y',
+              responsive: true,
+              maintainAspectRatio: false,
+              animation: { duration: 300 },
+              plugins: {
+                legend: { display: false },
+                tooltip: {
+                  callbacks: {
+                    label: (ctx) => isDensity
+                      ? ` ${formatIntID(ctx.parsed.x)} jiwa/km²`
+                      : ` ${formatIntID(ctx.parsed.x)} jiwa`
+                  }
+                }
+              },
+              scales: {
+                x: {
+                  grid: { color: gridColor },
+                  ticks: {
+                    color: tickColor,
+                    font: { family: 'JetBrains Mono', size: 11 },
+                    callback: (v) => isDensity
+                      ? `${formatIntID(v)}`
+                      : `${(v / 1e6).toLocaleString('id-ID', { maximumFractionDigits: 1 })} jt`
+                  }
+                },
+                y: {
+                  grid: { display: false },
+                  ticks: { color: tickColor, font: { weight: '600', size: 12 } }
+                }
+              }
+            }
+          });
+        }
+      }
+
+      function renderFallbackSvgs(primary, femaleColor) {
+        const trendFb = document.getElementById('trendChartFallback');
+        const trendCanvas = document.getElementById('trendChartCanvas');
+        if (trendFb && trendCanvas) {
+          trendCanvas.classList.add('hidden');
+          trendFb.classList.remove('hidden');
+          const vals = state.data.trendMillions;
+          const years = state.data.trendYears;
+          const minV = Math.min(...vals) - 0.2;
+          const maxV = Math.max(...vals) + 0.2;
+          const pts = vals.map((v, i) => {
+            const x = 45 + (i / Math.max(1, vals.length - 1)) * 320;
+            const y = 170 - ((v - minV) / (maxV - minV || 1)) * 140;
+            return `${x},${y}`;
+          });
+          trendFb.innerHTML = `
+            <svg viewBox="0 0 400 200" class="w-full h-full">
+              <polyline fill="none" stroke="${primary}" stroke-width="3" points="${pts.join(' ')}" />
+              ${vals.map((v, i) => {
+                const [px, py] = pts[i].split(',');
+                return `<circle cx="${px}" cy="${py}" r="4" fill="${primary}" />
+                        <text x="${px}" y="190" text-anchor="middle" font-size="11" fill="currentColor">${years[i]}</text>
+                        <text x="${px}" y="${Number(py) - 8}" text-anchor="middle" font-size="10" fill="currentColor">${v}</text>`;
+              }).join('')}
+            </svg>`;
+        }
+      }
+
+      // -------------------------------------------------------------------
+      // 6. PANEL EDIT DATA & PENYESUAIAN LANGSUNG
+      // -------------------------------------------------------------------
+      function openEditorModal() {
+        const d = state.data;
+        document.getElementById('edit-badge').value = d.badge;
+        document.getElementById('edit-headline').value = d.headline;
+        document.getElementById('edit-total-pop').value = d.totalPopulation;
+        document.getElementById('edit-growth-rate').value = d.growthRate;
+        document.getElementById('edit-density').value = d.density;
+        document.getElementById('edit-male-pop').value = d.malePopulation;
+        document.getElementById('edit-female-pop').value = d.femalePopulation;
+
+        const years = ['2022', '2023', '2024', '2025', '2026'];
+        years.forEach((yr, idx) => {
+          const inp = document.getElementById(`edit-trend-${yr}`);
+          if (inp) inp.value = d.trendMillions[idx] ?? '';
+        });
+
+        // Render baris input wilayah
+        const container = document.getElementById('region-editor-rows');
+        container.innerHTML = '';
+        d.regions.forEach((reg, idx) => {
+          const row = document.createElement('div');
+          row.className = 'grid grid-cols-1 sm:grid-cols-12 gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70';
+          row.innerHTML = `
+            <div class="sm:col-span-4">
+              <input type="text" data-reg-idx="${idx}" data-reg-field="name" value="${escapeHtml(reg.name)}" placeholder="Nama Wilayah" class="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-medium" />
+            </div>
+            <div class="sm:col-span-3">
+              <input type="number" data-reg-idx="${idx}" data-reg-field="population" value="${reg.population}" placeholder="Jiwa" class="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-mono" />
+            </div>
+            <div class="sm:col-span-3">
+              <input type="number" data-reg-idx="${idx}" data-reg-field="density" value="${reg.density}" placeholder="Kepadatan/km²" class="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-mono" />
+            </div>
+            <div class="sm:col-span-2">
+              <input type="number" step="0.01" data-reg-idx="${idx}" data-reg-field="growth" value="${reg.growth}" placeholder="Laju %" class="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-mono" />
+            </div>
+          `;
+          container.appendChild(row);
+        });
+
+        const modal = document.getElementById('editor-modal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeEditorModal() {
+        const modal = document.getElementById('editor-modal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      function saveEditorChanges() {
+        try {
+          const badgeVal = document.getElementById('edit-badge').value.trim();
+          const headlineVal = document.getElementById('edit-headline').value.trim();
+          const totalPop = Math.max(0, Number(document.getElementById('edit-total-pop').value) || 0);
+          const growthRate = Number(document.getElementById('edit-growth-rate').value) || 0;
+          const density = Math.max(0, Number(document.getElementById('edit-density').value) || 0);
+          const malePop = Math.max(0, Number(document.getElementById('edit-male-pop').value) || 0);
+          const femalePop = Math.max(0, Number(document.getElementById('edit-female-pop').value) || 0);
+
+          const years = ['2022', '2023', '2024', '2025', '2026'];
+          const trendVals = years.map((yr, idx) => {
+            const raw = Number(document.getElementById(`edit-trend-${yr}`).value);
+            return Number.isFinite(raw) && raw > 0 ? raw : state.data.trendMillions[idx];
+          });
+
+          const updatedRegions = deepClone(state.data.regions);
+          document.querySelectorAll('#region-editor-rows input').forEach((inp) => {
+            const idx = Number(inp.getAttribute('data-reg-idx'));
+            const field = inp.getAttribute('data-reg-field');
+            if (!updatedRegions[idx]) return;
+            if (field === 'name') {
+              updatedRegions[idx].name = inp.value.trim() || updatedRegions[idx].name;
+            } else {
+              const num = Number(inp.value);
+              if (Number.isFinite(num)) {
+                updatedRegions[idx][field] = num;
+              }
+            }
+          });
+
+          state.data.badge = badgeVal || state.data.badge;
+          state.data.headline = headlineVal || state.data.headline;
+          state.data.totalPopulation = totalPop;
+          state.data.growthRate = growthRate;
+          state.data.density = density;
+          state.data.malePopulation = malePop;
+          state.data.femalePopulation = femalePop;
+          state.data.trendMillions = trendVals;
+          state.data.regions = updatedRegions;
+
+          renderInfographic();
+          closeEditorModal();
+          showToast('Perubahan data infografis berhasil diterapkan.', 'success');
+        } catch (err) {
+          console.error(err);
+          showToast('Terjadi kesalahan saat menyimpan data.', 'error');
+        }
+      }
+
+      // -------------------------------------------------------------------
+      // 7. EKSPOR PROPORSIONAL KE PNG (A5/B5), PDF (A4/A5/B5), & HTML
+      // -------------------------------------------------------------------
+      function openExportModal() {
+        syncExportUi();
+        const modal = document.getElementById('export-modal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeExportModal() {
+        const modal = document.getElementById('export-modal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      function syncExportUi() {
+        // Highlight tombol format
+        document.querySelectorAll('.export-format-btn').forEach((btn) => {
+          const active = btn.getAttribute('data-export-format') === exportConfig.format;
+          btn.className = active
+            ? 'export-format-btn py-2.5 px-3 rounded-xl font-semibold border-2 border-accent bg-accent-soft text-accent text-center transition cursor-pointer'
+            : 'export-format-btn py-2.5 px-3 rounded-xl font-semibold border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-slate-300 text-center transition cursor-pointer';
+        });
+
+        const paperSection = document.getElementById('paper-size-section');
+        const htmlInfo = document.getElementById('html-export-info');
+
+        if (exportConfig.format === 'html') {
+          paperSection.classList.add('hidden');
+          htmlInfo.classList.remove('hidden');
+          return;
+        }
+
+        paperSection.classList.remove('hidden');
+        htmlInfo.classList.add('hidden');
+
+        // Daftar ukuran kertas sesuai format: PNG (A5, B5), PDF (A4, A5, B5)
+        const allowedPapers = exportConfig.format === 'png' ? ['A5', 'B5'] : ['A4', 'A5', 'B5'];
+        if (!allowedPapers.includes(exportConfig.paper)) {
+          exportConfig.paper = 'A5';
+        }
+
+        const optionsContainer = document.getElementById('paper-size-options');
+        optionsContainer.innerHTML = '';
+        allowedPapers.forEach((code) => {
+          const isSelected = exportConfig.paper === code;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.setAttribute('data-paper-code', code);
+          btn.className = isSelected
+            ? 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold border-2 border-accent bg-accent-soft text-accent cursor-pointer'
+            : 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 cursor-pointer';
+          btn.textContent = `Kertas ${code}`;
+          btn.addEventListener('click', () => {
+            exportConfig.paper = code;
+            syncExportUi();
+          });
+          optionsContainer.appendChild(btn);
+        });
+
+        // Highlight orientasi
+        document.querySelectorAll('.export-orient-btn').forEach((btn) => {
+          const isSelected = btn.getAttribute('data-orientation') === exportConfig.orientation;
+          btn.className = isSelected
+            ? 'export-orient-btn py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold border-2 border-accent bg-accent-soft text-accent cursor-pointer'
+            : 'export-orient-btn py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 cursor-pointer';
+        });
+
+        // Perbarui visual rasio & informasi dimensi
+        const dims = getPaperDimensionsMm(exportConfig.paper, exportConfig.orientation);
+        document.getElementById('ratio-info-title').textContent =
+          `Kertas ${exportConfig.paper} ${exportConfig.orientation === 'portrait' ? 'Portrait' : 'Landscape'} (${dims.width} × ${dims.height} mm)`;
+        document.getElementById('ratio-info-desc').textContent =
+          `Elemen tata letak akan diskalakan proporsional ke rasio ${dims.width}:${dims.height} untuk ${exportConfig.format.toUpperCase()}.`;
+
+        const box = document.getElementById('ratio-box-visual');
+        const maxSide = 62;
+        const ratio = dims.width / dims.height;
+        if (ratio >= 1) {
+          box.style.width = `${maxSide}px`;
+          box.style.height = `${Math.round(maxSide / ratio)}px`;
+        } else {
+          box.style.height = `${maxSide}px`;
+          box.style.width = `${Math.round(maxSide * ratio)}px`;
+        }
+
+        // Set variabel CSS cetak (@page) agar @media print juga proporsional
+        document.documentElement.style.setProperty(
+          '--print-page-size',
+          `${exportConfig.paper} ${exportConfig.orientation}`
+        );
+      }
+
+      function getPaperDimensionsMm(paperCode, orientation) {
+        const base = PAPER_MM[paperCode] || PAPER_MM.A5;
+        if (orientation === 'landscape') {
+          return { width: base.height, height: base.width };
+        }
+        return { width: base.width, height: base.height };
+      }
+
+      function setExportProgress(isLoading, text = '') {
+        const box = document.getElementById('export-progress-box');
+        const label = document.getElementById('export-progress-text');
+        const runBtn = document.getElementById('run-export-btn');
+        if (!box || !label || !runBtn) return;
+
+        box.classList.toggle('hidden', !isLoading);
+        label.textContent = text;
+        runBtn.disabled = isLoading;
+        runBtn.classList.toggle('opacity-60', isLoading);
+      }
+
+      /**
+       * Merender elemen infografis ke dalam kanvas dengan rasio aspek kertas proporsional
+       * (A5/B5 untuk PNG, atau A4/A5/B5 untuk PDF) sehingga elemen tersusun proporsional.
+       */
+      async function renderProportionalCanvas(paperCode, orientation) {
+        if (typeof html2canvas === 'undefined') {
+          throw new Error('Pustaka html2canvas belum dimuat.');
+        }
+
+        const dims = getPaperDimensionsMm(paperCode, orientation);
+        const aspectRatio = dims.width / dims.height;
+
+        // Lebar kanvas dasar (px) untuk resolusi tajam (~300 DPI setara pada ukuran A5/B5/A4)
+        const targetCanvasWidth = orientation === 'portrait' ? 1480 : 2090;
+        const targetCanvasHeight = Math.round(targetCanvasWidth / aspectRatio);
+
+        // Buat kontainer staging sementara di luar layar dengan rasio aspek kertas yang presisi
+        const staging = document.createElement('div');
+        staging.className = 'export-staging-frame';
+        staging.style.position = 'fixed';
+        staging.style.left = '-99999px';
+        staging.style.top = '0';
+        staging.style.width = `${targetCanvasWidth}px`;
+        staging.style.height = `${targetCanvasHeight}px`;
+        staging.style.background = state.darkMode ? '#090d16' : '#f8fafc';
+        staging.style.color = state.darkMode ? '#f1f5f9' : '#0f172a';
+        staging.style.padding = '36px';
+        staging.style.display = 'flex';
+        staging.style.flexDirection = 'column';
+        staging.style.justifyContent = 'space-between';
+        staging.style.overflow = 'hidden';
+
+        const sourceRoot = document.getElementById('infographic-export-root');
+        const clone = sourceRoot.cloneNode(true);
+        clone.id = 'infographic-export-clone';
+        clone.style.maxWidth = '100%';
+        clone.style.width = '100%';
+        clone.style.margin = '0 auto';
+
+        // Salin isi canvas grafik ke elemen clone agar grafik tidak kosong saat di-clone
+        const sourceCanvases = sourceRoot.querySelectorAll('canvas');
+        const cloneCanvases = clone.querySelectorAll('canvas');
+        sourceCanvases.forEach((srcCanvas, idx) => {
+          const dstCanvas = cloneCanvases[idx];
+          if (dstCanvas && srcCanvas.width > 0 && srcCanvas.height > 0) {
+            const ctx = dstCanvas.getContext('2d');
+            dstCanvas.width = srcCanvas.width;
+            dstCanvas.height = srcCanvas.height;
+            ctx.drawImage(srcCanvas, 0, 0);
+          }
+        });
+
+        // Skala proporsional isi clone agar muat pas di dalam tinggi kertas terpilih tanpa terpotong
+        const innerWidth = targetCanvasWidth - 72;
+        const innerHeight = targetCanvasHeight - 72;
+        clone.style.width = `${innerWidth}px`;
+
+        staging.appendChild(clone);
+        document.body.appendChild(staging);
+
+        // Hitung faktor skala vertikal/horizontal agar seluruh tata letak proporsional pada kertas
+        await new Promise((r) => setTimeout(r, 80));
+        const naturalHeight = clone.scrollHeight || innerHeight;
+        const scaleFactor = Math.min(1, innerHeight / naturalHeight);
+
+        if (scaleFactor < 1) {
+          clone.style.transformOrigin = 'top center';
+          clone.style.transform = `scale(${scaleFactor.toFixed(4)})`;
+          clone.style.width = `${(innerWidth / scaleFactor).toFixed(1)}px`;
+        }
+
+        try {
+          const canvas = await html2canvas(staging, {
+            scale: 1.5,
+            useCORS: true,
+            backgroundColor: state.darkMode ? '#090d16' : '#f8fafc',
+            logging: false
+          });
+          return { canvas, dims };
+        } finally {
+          staging.remove();
+        }
+      }
+
+      async function executeExport() {
+        const format = exportConfig.format;
+        const paper = exportConfig.paper;
+        const orientation = exportConfig.orientation;
+
+        try {
+          if (format === 'html') {
+            setExportProgress(true, 'Menyusun berkas HTML5 mandiri...');
+            downloadStandaloneHtml();
+            setExportProgress(false);
+            closeExportModal();
+            showToast('Berkas HTML5 mandiri berhasil diunduh.', 'success');
+            return;
+          }
+
+          if (format === 'png') {
+            setExportProgress(true, `Merender gambar PNG proporsional ukuran ${paper} (${orientation})...`);
+            const { canvas } = await renderProportionalCanvas(paper, orientation);
+            const dataUrl = canvas.toDataURL('image/png', 1.0);
+            triggerDownload(dataUrl, `infografis-jabar-2026-${paper.toLowerCase()}-${orientation}.png`);
+            setExportProgress(false);
+            closeExportModal();
+            showToast(`PNG ukuran ${paper} (${orientation}) berhasil diunduh.`, 'success');
+            return;
+          }
+
+          if (format === 'pdf') {
+            setExportProgress(true, `Menyusun dokumen PDF proporsional ukuran ${paper} (${orientation})...`);
+            if (!window.jspdf || !window.jspdf.jsPDF) {
+              setExportProgress(false);
+              closeExportModal();
+              showToast('Membuka dialog cetak PDF sesuai ukuran kertas terpilih...', 'info');
+              window.print();
+              return;
+            }
+
+            const { canvas, dims } = await renderProportionalCanvas(paper, orientation);
+            const { jsPDF } = window.jspdf;
+            const pdf = new jsPDF({
+              orientation: orientation,
+              unit: 'mm',
+              format: [dims.width, dims.height]
+            });
+
+            const imgData = canvas.toDataURL('image/jpeg', 0.96);
+            pdf.addImage(imgData, 'JPEG', 0, 0, dims.width, dims.height, undefined, 'FAST');
+            pdf.save(`infografis-jabar-2026-${paper.toLowerCase()}-${orientation}.pdf`);
+
+            setExportProgress(false);
+            closeExportModal();
+            showToast(`PDF ukuran ${paper} (${orientation}) berhasil diunduh.`, 'success');
+          }
+        } catch (err) {
+          console.error('Export error:', err);
+          setExportProgress(false);
+          showToast('Gagal mengekspor berkas. Coba gunakan cetak peramban jika perlu.', 'error');
+        }
+      }
+
+      function triggerDownload(href, filename) {
+        const link = document.createElement('a');
+        link.href = href;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+      }
+
+      function downloadStandaloneHtml() {
+        const payload = {
+          theme: state.theme,
+          darkMode: state.darkMode,
+          regionMetric: state.regionMetric,
+          data: state.data
+        };
+
+        let fullHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+        const stateScript = `<script id="embedded-state-script">window.__INFOGRAFIS_STATE_OVERRIDE__ = ${JSON.stringify(payload)};<\/script>`;
+
+        if (fullHtml.includes('id="embedded-state-script"')) {
+          fullHtml = fullHtml.replace(
+            /<script id="embedded-state-script">[\s\S]*?<\/script>/,
+            stateScript
+          );
+        } else {
+          fullHtml = fullHtml.replace('</head>', `${stateScript}\n</head>`);
+        }
+
+        const blob = new Blob([fullHtml], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        triggerDownload(url, 'infografis-jabar-2026-mandiri.html');
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+      }
+
+      // -------------------------------------------------------------------
+      // 8. INISIALISASI EVENT LISTENERS
+      // -------------------------------------------------------------------
+      function bindEvents() {
+        // Dropdown Tema Warna
+        const themeBtn = document.getElementById('theme-dropdown-btn');
+        const themeMenu = document.getElementById('theme-dropdown-menu');
+
+        themeBtn?.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const isOpen = !themeMenu.classList.contains('hidden');
+          themeMenu.classList.toggle('hidden', isOpen);
+          themeBtn.setAttribute('aria-expanded', String(!isOpen));
+        });
+
+        document.querySelectorAll('.theme-option').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const selectedTheme = btn.getAttribute('data-theme-select');
+            if (selectedTheme) {
+              state.theme = selectedTheme;
+              applyThemeAndMode();
+              themeMenu.classList.add('hidden');
+              themeBtn.setAttribute('aria-expanded', 'false');
+              showToast(`Tema "${THEME_LABELS[selectedTheme]}" diaktifkan.`, 'info');
+            }
+          });
+        });
+
+        document.addEventListener('click', (e) => {
+          if (themeMenu && !themeMenu.classList.contains('hidden')) {
+            if (!document.getElementById('theme-dropdown-wrapper')?.contains(e.target)) {
+              themeMenu.classList.add('hidden');
+              themeBtn?.setAttribute('aria-expanded', 'false');
+            }
+          }
+        });
+
+        // Toggle Mode Gelap / Terang
+        document.getElementById('theme-mode-toggle')?.addEventListener('click', () => {
+          state.darkMode = !state.darkMode;
+          applyThemeAndMode();
+          showToast(state.darkMode ? 'Mode Gelap aktif.' : 'Mode Terang aktif.', 'info');
+        });
+
+        // Switch Metrik Wilayah
+        const btnPop = document.getElementById('btn-metric-pop');
+        const btnDen = document.getElementById('btn-metric-density');
+
+        btnPop?.addEventListener('click', () => {
+          state.regionMetric = 'population';
+          btnPop.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm transition cursor-pointer';
+          btnDen.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition cursor-pointer';
+          renderAllCharts();
+        });
+
+        btnDen?.addEventListener('click', () => {
+          state.regionMetric = 'density';
+          btnDen.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm transition cursor-pointer';
+          btnPop.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition cursor-pointer';
+          renderAllCharts();
+        });
+
+        // Modal Edit Data
+        document.getElementById('open-editor-btn')?.addEventListener('click', openEditorModal);
+        document.getElementById('close-editor-btn')?.addEventListener('click', closeEditorModal);
+        document.getElementById('cancel-editor-btn')?.addEventListener('click', closeEditorModal);
+        document.getElementById('save-editor-btn')?.addEventListener('click', saveEditorChanges);
+
+        document.getElementById('reset-default-data-btn')?.addEventListener('click', () => {
+          state.data = deepClone(DEFAULT_DATA);
+          renderInfographic();
+          openEditorModal();
+          showToast('Data dikembalikan ke publikasi Jawa Barat Dalam Angka 2026.', 'info');
+        });
+
+        // Modal Ekspor
+        document.getElementById('open-export-btn')?.addEventListener('click', openExportModal);
+        document.getElementById('close-export-btn')?.addEventListener('click', closeExportModal);
+        document.getElementById('cancel-export-btn')?.addEventListener('click', closeExportModal);
+        document.getElementById('run-export-btn')?.addEventListener('click', executeExport);
+
+        document.querySelectorAll('.export-format-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            exportConfig.format = btn.getAttribute('data-export-format') || 'png';
+            syncExportUi();
+          });
+        });
+
+        document.querySelectorAll('.export-orient-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            exportConfig.orientation = btn.getAttribute('data-orientation') || 'portrait';
+            syncExportUi();
+          });
+        });
+
+        // Tutup modal dengan tombol Escape
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            closeEditorModal();
+            closeExportModal();
+            themeMenu?.classList.add('hidden');
+          }
+        });
+      }
+
+      // Jalankan saat halaman siap
+      window.addEventListener('DOMContentLoaded', () => {
+        bindEvents();
+        applyThemeAndMode();
+        renderInfographic();
+        syncExportUi();
+      });
+    })();
+  </script>
+</body>
+</html>

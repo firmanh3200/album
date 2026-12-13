@@ -1,0 +1,1406 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Infografis PDRB Provinsi Jawa Barat 2026 — Data & Narasi Publik</title>
+
+  <!-- Tipografi Inter & Plus Jakarta Sans via Google Fonts dengan fallback sistem -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS v3 via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Plus Jakarta Sans', 'system-ui', '-apple-system', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif'],
+          },
+          boxShadow: {
+            'soft': '0 4px 20px -2px rgba(15, 23, 42, 0.05), 0 1px 4px -1px rgba(15, 23, 42, 0.03)',
+            'card-hover': '0 12px 28px -6px rgba(15, 23, 42, 0.10), 0 4px 10px -2px rgba(15, 23, 42, 0.04)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Pustaka Grafik & Ekspor Klien (Chart.js, html2canvas, jsPDF) -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+
+  <style>
+    /* Variabel tema dinamis yang diatur lewat JS berdasarkan variasi warna & mode gelap/terang */
+    :root {
+      --accent-primary: #0f766e;
+      --accent-primary-hover: #115e59;
+      --accent-soft: rgba(15, 118, 110, 0.10);
+      --accent-border: rgba(15, 118, 110, 0.28);
+      --accent-secondary: #d97706;
+      --accent-secondary-soft: rgba(217, 119, 6, 0.12);
+      --accent-text: #0f766e;
+    }
+
+    html.dark {
+      --accent-soft: rgba(45, 212, 191, 0.14);
+      --accent-border: rgba(45, 212, 191, 0.30);
+    }
+
+    body {
+      font-family: 'Inter', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .accent-bg { background-color: var(--accent-primary); }
+    .accent-bg-hover:hover { background-color: var(--accent-primary-hover); }
+    .accent-soft-bg { background-color: var(--accent-soft); }
+    .accent-border { border-color: var(--accent-border); }
+    .accent-text { color: var(--accent-text); }
+    .accent-ring:focus { --tw-ring-color: var(--accent-primary); }
+
+    /* Custom scrollbar halus untuk drawer kustomisasi */
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.45);
+      border-radius: 9999px;
+    }
+
+    /* Gaya cetak / print fallback yang rapi */
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+      }
+      #infographic-canvas {
+        box-shadow: none !important;
+        border: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 selection:bg-teal-600/20">
+
+  <!-- ===================================================================== -->
+  <!-- 1. HEADER STICKY MODERN & KONTROL UTAMA                              -->
+  <!-- ===================================================================== -->
+  <header id="sticky-header" class="no-print sticky top-0 z-40 w-full backdrop-blur-md bg-white/90 dark:bg-slate-900/90 border-b border-slate-200/80 dark:border-slate-800 transition-colors">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+      <!-- Kiri: Identitas Aplikasi & Status Data -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl accent-bg text-white flex items-center justify-center shrink-0 shadow-sm" aria-hidden="true">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 3v18h18M7 14l4-4 3 3 5-6" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="font-display font-bold text-sm sm:text-base tracking-tight truncate">
+              Studio Infografis PDRB Jabar 2026
+            </span>
+            <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2 py-0.5 rounded-full accent-soft-bg accent-text border accent-border">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+              Rujukan BPS 2026
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate hidden sm:block">
+            Prinsip Tufte • Knaflic • Cairo • Lupi — Siap kustomisasi &amp; ekspor presisi
+          </p>
+        </div>
+      </div>
+
+      <!-- Kanan: Mode Gelap/Terang, Tema Warna, Kustomisasi, dan Ekspor -->
+      <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+        <!-- Pemilih Variasi Tema Warna -->
+        <div class="flex items-center gap-1 bg-slate-100 dark:bg-slate-800/90 p-1 rounded-xl border border-slate-200/70 dark:border-slate-700/70" title="Pilih variasi tema warna">
+          <button type="button" data-theme-id="emerald" aria-label="Tema Nusantara Emerald" title="Nusantara Emerald"
+            class="theme-swatch w-6 h-6 rounded-lg bg-[#0f766e] ring-2 ring-offset-1 ring-slate-900 dark:ring-white dark:ring-offset-slate-800 transition transform active:scale-95"></button>
+          <button type="button" data-theme-id="cobalt" aria-label="Tema Priangan Cobalt" title="Priangan Cobalt"
+            class="theme-swatch w-6 h-6 rounded-lg bg-[#1d4ed8] opacity-75 hover:opacity-100 transition transform active:scale-95"></button>
+          <button type="button" data-theme-id="terracotta" aria-label="Tema Sunda Terracotta" title="Sunda Terracotta"
+            class="theme-swatch w-6 h-6 rounded-lg bg-[#c2410c] opacity-75 hover:opacity-100 transition transform active:scale-95"></button>
+          <button type="button" data-theme-id="indigo" aria-label="Tema Bandung Indigo" title="Bandung Indigo"
+            class="theme-swatch w-6 h-6 rounded-lg bg-[#4338ca] opacity-75 hover:opacity-100 transition transform active:scale-95"></button>
+        </div>
+
+        <!-- Toggle Mode Gelap / Terang -->
+        <button id="theme-mode-toggle" type="button" aria-label="Ganti Mode Gelap atau Terang"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700 transition cursor-pointer">
+          <!-- Ikon Matahari (tampil saat gelap) -->
+          <svg id="icon-sun" class="w-4 h-4 hidden text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"></path>
+          </svg>
+          <!-- Ikon Bulan (tampil saat terang) -->
+          <svg id="icon-moon" class="w-4 h-4 text-slate-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path>
+          </svg>
+          <span id="theme-mode-label" class="hidden md:inline">Mode Gelap</span>
+        </button>
+
+        <!-- Tombol Buka/Tutup Panel Kustomisasi -->
+        <button id="toggle-customizer-btn" type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold accent-bg accent-bg-hover text-white shadow-sm transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+          </svg>
+          <span>Sesuaikan Data</span>
+        </button>
+
+        <!-- Dropdown Menu Ekspor (PNG A5/B5, PDF A4/A5/B5, HTML) -->
+        <div class="relative" id="export-dropdown-wrapper">
+          <button id="export-menu-btn" type="button" aria-expanded="false" aria-haspopup="true"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 shadow-sm transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            <span>Ekspor</span>
+            <svg class="w-3.5 h-3.5 opacity-75" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
+
+          <!-- Panel Menu Ekspor -->
+          <div id="export-menu-panel"
+            class="hidden absolute right-0 mt-2 w-72 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-xl p-2 z-50 text-left">
+            <div class="px-2.5 py-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+              Ekspor PNG Proporsional
+            </div>
+            <button type="button" data-export-type="png" data-paper="A5"
+              class="export-action w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer">
+              <span class="font-semibold">PNG — Ukuran Kertas A5</span>
+              <span class="text-[11px] text-slate-500 dark:text-slate-400 font-mono">148×210 mm</span>
+            </button>
+            <button type="button" data-export-type="png" data-paper="B5"
+              class="export-action w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer">
+              <span class="font-semibold">PNG — Ukuran Kertas B5</span>
+              <span class="text-[11px] text-slate-500 dark:text-slate-400 font-mono">176×250 mm</span>
+            </button>
+
+            <div class="my-1.5 border-t border-slate-100 dark:border-slate-800"></div>
+            <div class="px-2.5 py-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+              Ekspor PDF Proporsional
+            </div>
+            <button type="button" data-export-type="pdf" data-paper="A4"
+              class="export-action w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer">
+              <span class="font-semibold">PDF — Ukuran Kertas A4</span>
+              <span class="text-[11px] text-slate-500 dark:text-slate-400 font-mono">210×297 mm</span>
+            </button>
+            <button type="button" data-export-type="pdf" data-paper="A5"
+              class="export-action w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer">
+              <span class="font-semibold">PDF — Ukuran Kertas A5</span>
+              <span class="text-[11px] text-slate-500 dark:text-slate-400 font-mono">148×210 mm</span>
+            </button>
+            <button type="button" data-export-type="pdf" data-paper="B5"
+              class="export-action w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer">
+              <span class="font-semibold">PDF — Ukuran Kertas B5</span>
+              <span class="text-[11px] text-slate-500 dark:text-slate-400 font-mono">176×250 mm</span>
+            </button>
+
+            <div class="my-1.5 border-t border-slate-100 dark:border-slate-800"></div>
+            <div class="px-2.5 py-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+              Ekspor Dokumen Interaktif
+            </div>
+            <button type="button" data-export-type="html" data-paper="WEB"
+              class="export-action w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer">
+              <span class="font-semibold">Unduh Halaman HTML (.html)</span>
+              <span class="text-[11px] accent-text font-semibold">Mandiri</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- 2. KANVAS INFOGRAFIS UTAMA (DATA-DRIVEN & HUMAN-CENTERED)            -->
+  <!-- ===================================================================== -->
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 py-6 sm:py-8">
+    <article id="infographic-canvas"
+      class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-soft p-5 sm:p-8 lg:p-10 transition-colors">
+
+      <!-- Bagian Atas: Kicker, Judul Utama, Subjudul & Ringkasan Narasi ("So What?") -->
+      <header class="border-b border-slate-200/80 dark:border-slate-800 pb-6 mb-7">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <span id="view-kicker"
+            class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold tracking-wide uppercase accent-soft-bg accent-text border accent-border">
+            Laporan Ekonomi Regional • Provinsi Jawa Barat
+          </span>
+          <span id="view-period-badge" class="text-xs font-medium text-slate-500 dark:text-slate-400">
+            Rujukan Rilis Triwulanan BPS 2026 (TW I – TW III)
+          </span>
+        </div>
+
+        <h1 id="view-title"
+          class="font-display text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight">
+          Ekonomi Jawa Barat 2026 Terakselerasi 5,89% di Triwulan III, Unggul di Atas Nasional
+        </h1>
+
+        <p id="view-subtitle"
+          class="mt-2.5 text-sm sm:text-base text-slate-600 dark:text-slate-300 max-w-4xl leading-relaxed">
+          Konsumsi rumah tangga dan industri pengolahan tetap menjadi motor penggerak utama PDRB Jawa Barat sepanjang tahun 2026 dengan nilai ekonomi mencapai Rp 844,54 triliun (ADHB) pada Triwulan III-2026.
+        </p>
+
+        <!-- Kotak Narasi Insight ("So What?" ala Cole Nussbaumer Knaflic & Giorgia Lupi) -->
+        <div class="mt-5 rounded-2xl p-4 sm:p-5 accent-soft-bg border accent-border flex flex-col sm:flex-row gap-3.5 items-start">
+          <div class="w-9 h-9 rounded-xl accent-bg text-white flex items-center justify-center shrink-0 mt-0.5">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+          <div class="text-sm leading-relaxed text-slate-700 dark:text-slate-200">
+            <span class="font-bold text-slate-900 dark:text-white">Makna bagi warga &amp; pelaku usaha: </span>
+            <span id="view-story-note">
+              Laju pertumbuhan 5,89% (y-o-y) pada Triwulan III-2026 melampaui rata-rata nasional (5,47% y-o-y). Bagi masyarakat sehari-hari, kekuatan belanja rumah tangga (andil 3,50% SOG) dan denyut pabrik/industri pengolahan (andil 2,09% SOG) menandakan perputaran aktivitas ekonomi riil yang tetap solid meski dinamika global bergerak cepat.
+            </span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Bagian KPI Utama (4 Kartu Fokus dengan Konteks Perbandingan) -->
+      <section aria-label="Indikator Utama PDRB Jawa Barat 2026" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-8">
+        <!-- KPI 1: Pertumbuhan TW III-2026 -->
+        <div class="rounded-2xl p-5 bg-slate-50/90 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/70 hover:shadow-card-hover transition">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              Pertumbuhan TW III-2026
+            </span>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-300">
+              y-o-y
+            </span>
+          </div>
+          <div class="flex items-baseline gap-2">
+            <span id="kpi-growth-tw3" class="font-display text-3xl font-extrabold accent-text">5,89%</span>
+            <span class="text-xs font-semibold text-emerald-600 dark:text-emerald-400">+0,42 pp vs RI</span>
+          </div>
+          <p class="mt-2 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+            Lebih tinggi dari pertumbuhan ekonomi nasional <strong id="kpi-national-tw3">5,47%</strong> (y-o-y) pada triwulan yang sama.
+          </p>
+        </div>
+
+        <!-- KPI 2: PDRB ADHB TW III-2026 -->
+        <div class="rounded-2xl p-5 bg-slate-50/90 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/70 hover:shadow-card-hover transition">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              PDRB ADHB TW III-2026
+            </span>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-200/80 text-slate-700 dark:bg-slate-700 dark:text-slate-200">
+              Harga Berlaku
+            </span>
+          </div>
+          <div class="flex items-baseline gap-1.5">
+            <span class="text-sm font-bold text-slate-500 dark:text-slate-400">Rp</span>
+            <span id="kpi-adhb-tw3" class="font-display text-3xl font-extrabold text-slate-900 dark:text-white">844,54</span>
+            <span class="text-sm font-semibold text-slate-500 dark:text-slate-400">T</span>
+          </div>
+          <p class="mt-2 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+            Naik dari <strong id="kpi-adhb-tw2">Rp 833,95 T</strong> pada Triwulan II-2026 (mencerminkan nilai transaksi terkini).
+          </p>
+        </div>
+
+        <!-- KPI 3: PDRB ADHK 2010 TW III-2026 -->
+        <div class="rounded-2xl p-5 bg-slate-50/90 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/70 hover:shadow-card-hover transition">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              PDRB ADHK 2010 TW III
+            </span>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-200/80 text-slate-700 dark:bg-slate-700 dark:text-slate-200">
+              Volume Riil
+            </span>
+          </div>
+          <div class="flex items-baseline gap-1.5">
+            <span class="text-sm font-bold text-slate-500 dark:text-slate-400">Rp</span>
+            <span id="kpi-adhk-tw3" class="font-display text-3xl font-extrabold text-slate-900 dark:text-white">489,11</span>
+            <span class="text-sm font-semibold text-slate-500 dark:text-slate-400">T</span>
+          </div>
+          <p class="mt-2 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+            Dibandingkan <strong id="kpi-adhk-tw2">Rp 486,11 T</strong> pada Triwulan II-2026 (mengukur volume riil bebas inflasi).
+          </p>
+        </div>
+
+        <!-- KPI 4: Konsumsi Rumah Tangga (PK-RT) -->
+        <div class="rounded-2xl p-5 bg-slate-50/90 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/70 hover:shadow-card-hover transition">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              Konsumsi RT (PK-RT)
+            </span>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-300">
+              SOG 3,50%
+            </span>
+          </div>
+          <div class="flex items-baseline gap-2">
+            <span id="kpi-pkrt-growth" class="font-display text-3xl font-extrabold text-amber-600 dark:text-amber-400">5,93%</span>
+            <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">y-o-y</span>
+          </div>
+          <p class="mt-2 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+            Menyumbang <strong id="kpi-pkrt-sog">3,50%</strong> sumber pertumbuhan (SOG) dan industri pengolahan <strong id="kpi-ind-sog">2,09%</strong>.
+          </p>
+        </div>
+      </section>
+
+      <!-- Bagian Visualisasi Utama: Tren Triwulan 2026 & Sumber Pertumbuhan (Source of Growth) -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-8">
+        <!-- Grafik 1: Tren Pertumbuhan y-o-y Jabar vs Nasional (TW I - TW III 2026) -->
+        <div class="lg:col-span-7 rounded-2xl p-5 sm:p-6 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800">
+          <div class="flex flex-wrap items-start justify-between gap-2 mb-4">
+            <div>
+              <h2 class="font-display text-lg font-bold text-slate-900 dark:text-white">
+                Tren Pertumbuhan Ekonomi y-o-y (TW I – TW III 2026)
+              </h2>
+              <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+                Perbandingan laju pertumbuhan Jawa Barat (%) terhadap acuan nasional (%)
+              </p>
+            </div>
+            <div class="flex items-center gap-3 text-xs font-medium">
+              <span class="inline-flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full accent-bg"></span> Jabar
+              </span>
+              <span class="inline-flex items-center gap-1.5 text-slate-500 dark:text-slate-400">
+                <span class="w-2.5 h-2.5 rounded-full bg-slate-400"></span> Nasional
+              </span>
+            </div>
+          </div>
+
+          <div class="relative h-64 sm:h-72 w-full">
+            <canvas id="trendChartCanvas" aria-label="Grafik tren pertumbuhan ekonomi Jawa Barat 2026"></canvas>
+            <!-- Fallback otomatis jika Chart.js gagal dimuat atau sedang offline -->
+            <div id="trendChartFallback" class="hidden h-full flex flex-col justify-center gap-3 p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-dashed border-slate-300 dark:border-slate-700 text-xs">
+              <p class="font-bold text-slate-700 dark:text-slate-200">Ringkasan Pertumbuhan y-o-y (Mode Tampilan Aman):</p>
+              <div id="trendFallbackBars" class="space-y-2.5"></div>
+            </div>
+          </div>
+
+          <!-- Ringkasan Angka Triwulanan -->
+          <div class="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 grid grid-cols-3 gap-2 text-center">
+            <div class="p-2 rounded-xl bg-slate-50 dark:bg-slate-800/50">
+              <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">TW I-2026</div>
+              <div id="summary-tw1" class="text-sm font-bold accent-text mt-0.5">5,79% y-o-y</div>
+            </div>
+            <div class="p-2 rounded-xl bg-slate-50 dark:bg-slate-800/50">
+              <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">TW II-2026</div>
+              <div id="summary-tw2" class="text-sm font-bold accent-text mt-0.5">5,73% y-o-y</div>
+              <div id="summary-tw2-qtq" class="text-[10px] text-slate-500 dark:text-slate-400">2,25% q-to-q</div>
+            </div>
+            <div class="p-2 rounded-xl bg-slate-50 dark:bg-slate-800/50">
+              <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">TW III-2026</div>
+              <div id="summary-tw3" class="text-sm font-bold accent-text mt-0.5">5,89% y-o-y</div>
+              <div id="summary-tw3-nat" class="text-[10px] text-slate-500 dark:text-slate-400">vs RI 5,47%</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Grafik 2: Sumber Pertumbuhan Utama (Source of Growth TW III-2026) -->
+        <div class="lg:col-span-5 rounded-2xl p-5 sm:p-6 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 flex flex-col justify-between">
+          <div>
+            <h2 class="font-display text-lg font-bold text-slate-900 dark:text-white">
+              Mesin Penggerak (Source of Growth)
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mb-4">
+              Andil titik persentase terhadap pertumbuhan 5,89% (y-o-y) TW III-2026
+            </p>
+
+            <div class="relative h-56 w-full">
+              <canvas id="sogChartCanvas" aria-label="Grafik sumber pertumbuhan ekonomi Jawa Barat"></canvas>
+              <div id="sogChartFallback" class="hidden h-full flex flex-col justify-center gap-3 p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-dashed border-slate-300 dark:border-slate-700 text-xs">
+                <div id="sogFallbackBars" class="space-y-3"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-4 pt-3.5 border-t border-slate-100 dark:border-slate-800 space-y-2 text-xs text-slate-600 dark:text-slate-300">
+            <div class="flex items-center justify-between">
+              <span class="font-medium">Pengeluaran Konsumsi RT (PK-RT)</span>
+              <span id="sog-text-pkrt" class="font-bold text-slate-900 dark:text-white">3,50% (tumbuh 5,93% y-o-y)</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="font-medium">Lapangan Usaha Industri Pengolahan</span>
+              <span id="sog-text-ind" class="font-bold accent-text">2,09% (penopang produksi)</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tabel Perbandingan Besaran PDRB Triwulanan (TW II vs TW III 2026) -->
+      <section aria-label="Tabel Besaran PDRB Triwulanan" class="mb-8">
+        <div class="rounded-2xl overflow-hidden border border-slate-200/80 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30">
+          <div class="px-5 py-4 bg-white dark:bg-slate-900 border-b border-slate-200/80 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="font-display text-base sm:text-lg font-bold text-slate-900 dark:text-white">
+                Ringkasan Besaran PDRB Jawa Barat (Triliun Rupiah)
+              </h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">
+                Perbandingan nilai nominal berjalan (ADHB) dan volume riil (ADHK 2010)
+              </p>
+            </div>
+            <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+              Satuan: Triliun Rp
+            </span>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="border-b border-slate-200/80 dark:border-slate-800 bg-slate-100/70 dark:bg-slate-800/70 text-slate-600 dark:text-slate-300">
+                  <th class="py-3 px-4 sm:px-5 font-bold">Indikator</th>
+                  <th class="py-3 px-4 sm:px-5 font-bold">Triwulan II-2026</th>
+                  <th class="py-3 px-4 sm:px-5 font-bold">Triwulan III-2026</th>
+                  <th class="py-3 px-4 sm:px-5 font-bold">Catatan Konteks</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200/70 dark:divide-slate-800 bg-white dark:bg-slate-900">
+                <tr>
+                  <td class="py-3 px-4 sm:px-5 font-semibold text-slate-900 dark:text-white">PDRB Atas Dasar Harga Berlaku (ADHB)</td>
+                  <td id="tbl-adhb-tw2" class="py-3 px-4 sm:px-5 font-mono">Rp 833,95 T</td>
+                  <td id="tbl-adhb-tw3" class="py-3 px-4 sm:px-5 font-mono font-bold accent-text">Rp 844,54 T</td>
+                  <td class="py-3 px-4 sm:px-5 text-slate-500 dark:text-slate-400">Nilai output ekonomi pada harga berlaku tiap triwulan</td>
+                </tr>
+                <tr>
+                  <td class="py-3 px-4 sm:px-5 font-semibold text-slate-900 dark:text-white">PDRB Atas Dasar Harga Konstan 2010 (ADHK)</td>
+                  <td id="tbl-adhk-tw2" class="py-3 px-4 sm:px-5 font-mono">Rp 486,11 T</td>
+                  <td id="tbl-adhk-tw3" class="py-3 px-4 sm:px-5 font-mono font-bold accent-text">Rp 489,11 T</td>
+                  <td class="py-3 px-4 sm:px-5 text-slate-500 dark:text-slate-400">Ukuran pertumbuhan volume riil terbebas pengaruh inflasi</td>
+                </tr>
+                <tr>
+                  <td class="py-3 px-4 sm:px-5 font-semibold text-slate-900 dark:text-white">Laju Pertumbuhan Ekonomi (y-o-y)</td>
+                  <td id="tbl-yoy-tw2" class="py-3 px-4 sm:px-5 font-mono">5,73%</td>
+                  <td id="tbl-yoy-tw3" class="py-3 px-4 sm:px-5 font-mono font-bold text-emerald-600 dark:text-emerald-400">5,89%</td>
+                  <td id="tbl-yoy-note" class="py-3 px-4 sm:px-5 text-slate-500 dark:text-slate-400">TW I-2026 tercatat 5,79% y-o-y; TW III unggul atas RI (5,47%)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Blok Penjelasan Istilah Awam (Jargon Decoder untuk Masyarakat Umum) -->
+      <section aria-label="Kamus Istilah Ekonomi Awam" class="mb-7">
+        <div class="flex items-center justify-between gap-2 mb-3.5">
+          <h2 class="font-display text-base sm:text-lg font-bold text-slate-900 dark:text-white">
+            Pahami Istilah Ekonomi dalam Bahasa Sehari-hari
+          </h2>
+          <span class="text-xs text-slate-500 dark:text-slate-400">Dirancang agar mudah dicerna pembaca umum</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+          <div class="rounded-2xl p-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-700/60">
+            <div class="font-bold text-sm accent-text mb-1">ADHB (Harga Berlaku)</div>
+            <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+              Nilai total barang dan jasa yang dihasilkan Jawa Barat dihitung memakai harga pasar yang berlaku saat itu. Cocok untuk melihat ukuran nilai ekonomi terkini.
+            </p>
+          </div>
+          <div class="rounded-2xl p-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-700/60">
+            <div class="font-bold text-sm accent-text mb-1">ADHK 2010 (Harga Konstan)</div>
+            <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+              Nilai ekonomi yang dihitung memakai patokan harga tetap tahun 2010 sehingga kenaikan harga/inflasi disaring—menunjukkan pertambahan volume produksi riil.
+            </p>
+          </div>
+          <div class="rounded-2xl p-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-700/60">
+            <div class="font-bold text-sm accent-text mb-1">y-o-y &amp; q-to-q</div>
+            <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+              <strong>y-o-y</strong> membandingkan triwulan ini dengan triwulan yang sama tahun lalu (menghindari efek musiman). <strong>q-to-q</strong> membandingkan dengan triwulan sebelumnya.
+            </p>
+          </div>
+          <div class="rounded-2xl p-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-700/60">
+            <div class="font-bold text-sm accent-text mb-1">Source of Growth (SOG)</div>
+            <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+              Andil masing-masing sektor atau komponen pengeluaran terhadap total persentase pertumbuhan ekonomi. Semakin besar angkanya, semakin kuat dorongannya.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Catatan Metodologi & Transparansi Data -->
+      <footer class="pt-5 border-t border-slate-200/80 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs text-slate-500 dark:text-slate-400">
+        <p id="view-transparency-note" class="leading-relaxed max-w-4xl">
+          <strong class="text-slate-700 dark:text-slate-200">Catatan Transparansi Data:</strong> Angka rilis triwulanan BPS Provinsi Jawa Barat tahun 2026 (TW I: 5,79% y-o-y; TW II: ADHB Rp 833,95 T, ADHK Rp 486,11 T, tumbuh 5,73% y-o-y / 2,25% q-to-q; TW III: ADHB Rp 844,54 T, ADHK Rp 489,11 T, tumbuh 5,89% y-o-y vs nasional 5,47% y-o-y; SOG Industri Pengolahan 2,09% &amp; PK-RT 3,50% dengan pertumbuhan PK-RT 5,93% y-o-y) digunakan sebagai data rujukan terkonfirmasi tahun 2026 dan dapat disesuaikan langsung melalui panel <em>Sesuaikan Data</em>.
+        </p>
+        <span class="shrink-0 font-medium text-[11px] text-slate-400 dark:text-slate-500">
+          Template HTML5 • Siap Ekspor
+        </span>
+      </footer>
+    </article>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- 3. PANEL KUSTOMISASI DATA & TEKS LANGSUNG (LIVE DRAWER)              -->
+  <!-- ===================================================================== -->
+  <div id="customizer-backdrop" class="no-print fixed inset-0 bg-slate-950/40 backdrop-blur-[2px] z-50 hidden transition-opacity"></div>
+
+  <aside id="customizer-drawer" aria-label="Panel Kustomisasi Data dan Teks"
+    class="no-print fixed top-0 right-0 h-full w-full max-w-md bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 shadow-2xl z-50 translate-x-full transition-transform duration-250 flex flex-col">
+    <!-- Header Drawer -->
+    <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+      <div>
+        <h2 class="font-display text-base font-bold text-slate-900 dark:text-white">Sesuaikan Data &amp; Narasi</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400">Perubahan langsung tampil pada infografis &amp; grafik</p>
+      </div>
+      <button id="close-customizer-btn" type="button" aria-label="Tutup panel kustomisasi"
+        class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 transition cursor-pointer">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Isi Form Kustomisasi -->
+    <form id="customizer-form" class="flex-1 overflow-y-auto custom-scroll p-5 space-y-5 text-xs">
+      <!-- Narasi & Judul -->
+      <div class="space-y-3">
+        <h3 class="font-bold uppercase tracking-wider text-[11px] accent-text">Judul &amp; Narasi Utama</h3>
+        <div>
+          <label for="input-title" class="block font-semibold mb-1 text-slate-700 dark:text-slate-300">Judul Infografis</label>
+          <input id="input-title" type="text"
+            class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 accent-ring" />
+        </div>
+        <div>
+          <label for="input-subtitle" class="block font-semibold mb-1 text-slate-700 dark:text-slate-300">Subjudul Ringkas</label>
+          <textarea id="input-subtitle" rows="2"
+            class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 accent-ring"></textarea>
+        </div>
+        <div>
+          <label for="input-story" class="block font-semibold mb-1 text-slate-700 dark:text-slate-300">Catatan Insight ("So What?")</label>
+          <textarea id="input-story" rows="3"
+            class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 accent-ring"></textarea>
+        </div>
+      </div>
+
+      <!-- Nilai KPI & PDRB -->
+      <div class="space-y-3 pt-2 border-t border-slate-200 dark:border-slate-800">
+        <h3 class="font-bold uppercase tracking-wider text-[11px] accent-text">Besaran PDRB &amp; Pertumbuhan (%)</h3>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="input-adhb-tw2" class="block font-semibold mb-1 text-slate-700 dark:text-slate-300">ADHB TW II (Triliun)</label>
+            <input id="input-adhb-tw2" type="number" step="0.01"
+              class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 accent-ring" />
+          </div>
+          <div>
+            <label for="input-adhb-tw3" class="block font-semibold mb-1 text-slate-700 dark:text-slate-300">ADHB TW III (Triliun)</label>
+            <input id="input-adhb-tw3" type="number" step="0.01"
+              class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 accent-ring" />
+          </div>
+          <div>
+            <label for="input-adhk-tw2" class="block font-semibold mb-1 text-slate-700 dark:text-slate-300">ADHK TW II (Triliun)</label>
+            <input id="input-adhk-tw2" type="number" step="0.01"
+              class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 accent-ring" />
+          </div>
+          <div>
+            <label for="input-adhk-tw3" class="block font-semibold mb-1 text-slate-700 dark:text-slate-300">ADHK TW III (Triliun)</label>
+            <input id="input-adhk-tw3" type="number" step="0.01"
+              class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 accent-ring" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2.5">
+          <div>
+            <label for="input-jabar-tw1" class="block font-semibold mb-1 text-slate-700 dark:text-slate-300">Jabar TW I (%)</label>
+            <input id="input-jabar-tw1" type="number" step="0.01"
+              class="w-full px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 accent-ring" />
+          </div>
+          <div>
+            <label for="input-jabar-tw2" class="block font-semibold mb-1 text-slate-700 dark:text-slate-300">Jabar TW II (%)</label>
+            <input id="input-jabar-tw2" type="number" step="0.01"
+              class="w-full px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 accent-ring" />
+          </div>
+          <div>
+            <label for="input-jabar-tw3" class="block font-semibold mb-1 text-slate-700 dark:text-slate-300">Jabar TW III (%)</label>
+            <input id="input-jabar-tw3" type="number" step="0.01"
+              class="w-full px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 accent-ring" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2.5">
+          <div>
+            <label for="input-nat-tw1" class="block font-semibold mb-1 text-slate-700 dark:text-slate-300">Nas. TW I (%)</label>
+            <input id="input-nat-tw1" type="number" step="0.01"
+              class="w-full px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 accent-ring" />
+          </div>
+          <div>
+            <label for="input-nat-tw2" class="block font-semibold mb-1 text-slate-700 dark:text-slate-300">Nas. TW II (%)</label>
+            <input id="input-nat-tw2" type="number" step="0.01"
+              class="w-full px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 accent-ring" />
+          </div>
+          <div>
+            <label for="input-nat-tw3" class="block font-semibold mb-1 text-slate-700 dark:text-slate-300">Nas. TW III (%)</label>
+            <input id="input-nat-tw3" type="number" step="0.01"
+              class="w-full px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 accent-ring" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Source of Growth & Konsumsi RT -->
+      <div class="space-y-3 pt-2 border-t border-slate-200 dark:border-slate-800">
+        <h3 class="font-bold uppercase tracking-wider text-[11px] accent-text">Sumber Pertumbuhan (SOG) &amp; PK-RT</h3>
+        <div class="grid grid-cols-3 gap-2.5">
+          <div>
+            <label for="input-sog-pkrt" class="block font-semibold mb-1 text-slate-700 dark:text-slate-300">SOG PK-RT (%)</label>
+            <input id="input-sog-pkrt" type="number" step="0.01"
+              class="w-full px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 accent-ring" />
+          </div>
+          <div>
+            <label for="input-sog-ind" class="block font-semibold mb-1 text-slate-700 dark:text-slate-300">SOG Industri (%)</label>
+            <input id="input-sog-ind" type="number" step="0.01"
+              class="w-full px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 accent-ring" />
+          </div>
+          <div>
+            <label for="input-pkrt-growth" class="block font-semibold mb-1 text-slate-700 dark:text-slate-300">PK-RT y-o-y (%)</label>
+            <input id="input-pkrt-growth" type="number" step="0.01"
+              class="w-full px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 accent-ring" />
+          </div>
+        </div>
+      </div>
+    </form>
+
+    <!-- Footer Drawer: Reset & Terapkan -->
+    <div class="p-4 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/90 flex items-center justify-between gap-2">
+      <button id="reset-data-btn" type="button"
+        class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition cursor-pointer">
+        Reset Data 2026
+      </button>
+      <button id="apply-data-btn" type="button"
+        class="px-4 py-2 rounded-xl text-xs font-semibold accent-bg accent-bg-hover text-white shadow-sm transition cursor-pointer">
+        Simpan &amp; Perbarui
+      </button>
+    </div>
+  </aside>
+
+  <!-- Kotak Notifikasi / Status Toast (Pengganti alert/confirm) -->
+  <div id="status-toast" role="status" aria-live="polite"
+    class="no-print fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden max-w-md w-[92%] sm:w-auto px-4 py-3 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs sm:text-sm font-medium shadow-xl border border-slate-700/50 dark:border-slate-200 flex items-center gap-2.5">
+    <span id="toast-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
+    <span id="toast-message">Siap.</span>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 4. LOGIKA APLIKASI, GRAFIK, KUSTOMISASI & EKSPOR PROPORSIONAL        -->
+  <!-- ===================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      // Data rujukan awal resmi BPS Provinsi Jawa Barat Tahun 2026
+      const INITIAL_STATE = {
+        themeMode: 'light', // 'light' | 'dark'
+        colorTheme: 'emerald', // 'emerald' | 'cobalt' | 'terracotta' | 'indigo'
+        kicker: 'Laporan Ekonomi Regional • Provinsi Jawa Barat',
+        periodBadge: 'Rujukan Rilis Triwulanan BPS 2026 (TW I – TW III)',
+        title: 'Ekonomi Jawa Barat 2026 Terakselerasi 5,89% di Triwulan III, Unggul di Atas Nasional',
+        subtitle: 'Konsumsi rumah tangga dan industri pengolahan tetap menjadi motor penggerak utama PDRB Jawa Barat sepanjang tahun 2026 dengan nilai ekonomi mencapai Rp 844,54 triliun (ADHB) pada Triwulan III-2026.',
+        storyNote: 'Laju pertumbuhan 5,89% (y-o-y) pada Triwulan III-2026 melampaui rata-rata nasional (5,47% y-o-y). Bagi masyarakat sehari-hari, kekuatan belanja rumah tangga (andil 3,50% SOG) dan denyut pabrik/industri pengolahan (andil 2,09% SOG) menandakan perputaran aktivitas ekonomi riil yang tetap solid meski dinamika global bergerak cepat.',
+        adhbTw2: 833.95,
+        adhbTw3: 844.54,
+        adhkTw2: 486.11,
+        adhkTw3: 489.11,
+        growthTw2Qtq: 2.25,
+        jabarGrowth: [5.79, 5.73, 5.89], // TW I, TW II, TW III 2026 (y-o-y)
+        nationalGrowth: [5.61, 5.29, 5.47], // Acuan pertumbuhan nasional y-o-y
+        sogPkrt: 3.50,
+        sogIndustri: 2.09,
+        pkrtGrowth: 5.93
+      };
+
+      // Definisi 4 variasi tema warna dengan kontras aman di mode terang & gelap
+      const COLOR_THEMES = {
+        emerald: {
+          primary: '#0f766e',
+          primaryHover: '#115e59',
+          textDarkMode: '#2dd4bf',
+          secondary: '#d97706',
+          chartLine: '#0d9488',
+          chartBar: '#0f766e'
+        },
+        cobalt: {
+          primary: '#1d4ed8',
+          primaryHover: '#1e40af',
+          textDarkMode: '#60a5fa',
+          secondary: '#ea580c',
+          chartLine: '#2563eb',
+          chartBar: '#1d4ed8'
+        },
+        terracotta: {
+          primary: '#c2410c',
+          primaryHover: '#9a3412',
+          textDarkMode: '#fb923c',
+          secondary: '#0f766e',
+          chartLine: '#ea580c',
+          chartBar: '#c2410c'
+        },
+        indigo: {
+          primary: '#4338ca',
+          primaryHover: '#3730a3',
+          textDarkMode: '#818cf8',
+          secondary: '#0d9488',
+          chartLine: '#4f46e5',
+          chartBar: '#4338ca'
+        }
+      };
+
+      // Dimensi kertas standar (mm) dan rasio aspek (lebar / tinggi) untuk ekspor proporsional
+      const PAPER_SPECS = {
+        A4: { widthMm: 210, heightMm: 297, jsPdfFormat: 'a4', label: 'A4 (210×297 mm)' },
+        A5: { widthMm: 148, heightMm: 210, jsPdfFormat: 'a5', label: 'A5 (148×210 mm)' },
+        B5: { widthMm: 176, heightMm: 250, jsPdfFormat: 'b5', label: 'B5 (176×250 mm)' }
+      };
+
+      let appState = cloneState(INITIAL_STATE);
+      let trendChartInstance = null;
+      let sogChartInstance = null;
+      let toastTimer = null;
+
+      function cloneState(obj) {
+        return JSON.parse(JSON.stringify(obj));
+      }
+
+      // Format angka desimal gaya Indonesia (koma sebagai pemisah desimal)
+      function fmtId(num, decimals = 2) {
+        const parsed = Number(num);
+        if (Number.isNaN(parsed)) return '0,00';
+        return parsed.toFixed(decimals).replace('.', ',');
+      }
+
+      // Menampilkan notifikasi status halus tanpa alert()
+      function showToast(message, isError = false) {
+        const toast = document.getElementById('status-toast');
+        const msgEl = document.getElementById('toast-message');
+        const dotEl = document.getElementById('toast-dot');
+        if (!toast || !msgEl) return;
+
+        msgEl.textContent = message;
+        dotEl.className = `w-2.5 h-2.5 rounded-full shrink-0 ${isError ? 'bg-rose-400' : 'bg-emerald-400'}`;
+        toast.classList.remove('hidden');
+
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.add('hidden');
+        }, 3600);
+      }
+
+      // Menerapkan Mode Gelap / Terang dan Variasi Warna
+      function applyTheme() {
+        const isDark = appState.themeMode === 'dark';
+        document.documentElement.classList.toggle('dark', isDark);
+
+        const sunIcon = document.getElementById('icon-sun');
+        const moonIcon = document.getElementById('icon-moon');
+        const modeLabel = document.getElementById('theme-mode-label');
+
+        if (sunIcon && moonIcon && modeLabel) {
+          sunIcon.classList.toggle('hidden', !isDark);
+          moonIcon.classList.toggle('hidden', isDark);
+          modeLabel.textContent = isDark ? 'Mode Terang' : 'Mode Gelap';
+        }
+
+        const palette = COLOR_THEMES[appState.colorTheme] || COLOR_THEMES.emerald;
+        const root = document.documentElement.style;
+        root.setProperty('--accent-primary', palette.primary);
+        root.setProperty('--accent-primary-hover', palette.primaryHover);
+        root.setProperty('--accent-text', isDark ? palette.textDarkMode : palette.primary);
+
+        // Perbarui indikator swatch aktif
+        document.querySelectorAll('.theme-swatch').forEach((btn) => {
+          const active = btn.getAttribute('data-theme-id') === appState.colorTheme;
+          btn.classList.toggle('opacity-75', !active);
+          btn.classList.toggle('ring-2', active);
+          btn.classList.toggle('ring-offset-1', active);
+          btn.classList.toggle('ring-slate-900', active && !isDark);
+          btn.classList.toggle('ring-white', active && isDark);
+        });
+      }
+
+      // Memperbarui seluruh teks, KPI, dan tabel pada halaman infografis
+      function renderInfographicContent() {
+        const setText = (id, text) => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = text;
+        };
+
+        setText('view-kicker', appState.kicker);
+        setText('view-period-badge', appState.periodBadge);
+        setText('view-title', appState.title);
+        setText('view-subtitle', appState.subtitle);
+        setText('view-story-note', appState.storyNote);
+
+        const jabarTw1 = fmtId(appState.jabarGrowth[0]);
+        const jabarTw2 = fmtId(appState.jabarGrowth[1]);
+        const jabarTw3 = fmtId(appState.jabarGrowth[2]);
+        const natTw3 = fmtId(appState.nationalGrowth[2]);
+
+        setText('kpi-growth-tw3', `${jabarTw3}%`);
+        setText('kpi-national-tw3', `${natTw3}%`);
+        setText('kpi-adhb-tw3', fmtId(appState.adhbTw3));
+        setText('kpi-adhb-tw2', `Rp ${fmtId(appState.adhbTw2)} T`);
+        setText('kpi-adhk-tw3', fmtId(appState.adhkTw3));
+        setText('kpi-adhk-tw2', `Rp ${fmtId(appState.adhkTw2)} T`);
+        setText('kpi-pkrt-growth', `${fmtId(appState.pkrtGrowth)}%`);
+        setText('kpi-pkrt-sog', `${fmtId(appState.sogPkrt)}%`);
+        setText('kpi-ind-sog', `${fmtId(appState.sogIndustri)}%`);
+
+        setText('summary-tw1', `${jabarTw1}% y-o-y`);
+        setText('summary-tw2', `${jabarTw2}% y-o-y`);
+        setText('summary-tw2-qtq', `${fmtId(appState.growthTw2Qtq)}% q-to-q`);
+        setText('summary-tw3', `${jabarTw3}% y-o-y`);
+        setText('summary-tw3-nat', `vs RI ${natTw3}%`);
+
+        setText('sog-text-pkrt', `${fmtId(appState.sogPkrt)}% (tumbuh ${fmtId(appState.pkrtGrowth)}% y-o-y)`);
+        setText('sog-text-ind', `${fmtId(appState.sogIndustri)}% (penopang produksi)`);
+
+        setText('tbl-adhb-tw2', `Rp ${fmtId(appState.adhbTw2)} T`);
+        setText('tbl-adhb-tw3', `Rp ${fmtId(appState.adhbTw3)} T`);
+        setText('tbl-adhk-tw2', `Rp ${fmtId(appState.adhkTw2)} T`);
+        setText('tbl-adhk-tw3', `Rp ${fmtId(appState.adhkTw3)} T`);
+        setText('tbl-yoy-tw2', `${jabarTw2}%`);
+        setText('tbl-yoy-tw3', `${jabarTw3}%`);
+        setText('tbl-yoy-note', `TW I-2026 tercatat ${jabarTw1}% y-o-y; TW III unggul atas RI (${natTw3}%)`);
+      }
+
+      // Render fallback batang CSS bila Chart.js tidak tersedia
+      function renderFallbackCharts() {
+        const trendFallback = document.getElementById('trendChartFallback');
+        const trendBars = document.getElementById('trendFallbackBars');
+        const sogFallback = document.getElementById('sogChartFallback');
+        const sogBars = document.getElementById('sogFallbackBars');
+
+        if (trendFallback && trendBars) {
+          trendFallback.classList.remove('hidden');
+          const labels = ['TW I-2026', 'TW II-2026', 'TW III-2026'];
+          trendBars.innerHTML = labels.map((lbl, idx) => {
+            const jVal = Number(appState.jabarGrowth[idx]) || 0;
+            const nVal = Number(appState.nationalGrowth[idx]) || 0;
+            const jWidth = Math.min(100, Math.max(8, (jVal / 8) * 100));
+            const nWidth = Math.min(100, Math.max(8, (nVal / 8) * 100));
+            return `
+              <div>
+                <div class="flex justify-between font-semibold mb-1">
+                  <span>${lbl}</span>
+                  <span>Jabar ${fmtId(jVal)}% • Nas ${fmtId(nVal)}%</span>
+                </div>
+                <div class="h-2 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden mb-1">
+                  <div class="h-full accent-bg rounded-full" style="width:${jWidth}%"></div>
+                </div>
+                <div class="h-1.5 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+                  <div class="h-full bg-slate-400 rounded-full" style="width:${nWidth}%"></div>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+
+        if (sogFallback && sogBars) {
+          sogFallback.classList.remove('hidden');
+          const items = [
+            { name: 'Konsumsi Rumah Tangga (PK-RT)', val: Number(appState.sogPkrt) || 0 },
+            { name: 'Industri Pengolahan', val: Number(appState.sogIndustri) || 0 }
+          ];
+          sogBars.innerHTML = items.map((it) => {
+            const pct = Math.min(100, Math.max(8, (it.val / 5) * 100));
+            return `
+              <div>
+                <div class="flex justify-between font-semibold mb-1">
+                  <span>${it.name}</span>
+                  <span>${fmtId(it.val)}%</span>
+                </div>
+                <div class="h-2.5 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+                  <div class="h-full accent-bg rounded-full" style="width:${pct}%"></div>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+      // Menggambar / memperbarui Chart.js
+      function renderCharts() {
+        const isDark = appState.themeMode === 'dark';
+        const palette = COLOR_THEMES[appState.colorTheme] || COLOR_THEMES.emerald;
+
+        if (typeof window.Chart === 'undefined') {
+          renderFallbackCharts();
+          return;
+        }
+
+        const gridColor = isDark ? 'rgba(148, 163, 184, 0.14)' : 'rgba(15, 23, 42, 0.08)';
+        const tickColor = isDark ? '#cbd5e1' : '#475569';
+        const jabarColor = isDark ? palette.textDarkMode : palette.chartLine;
+
+        // 1. Grafik Tren Pertumbuhan y-o-y
+        const trendCtx = document.getElementById('trendChartCanvas');
+        if (trendCtx) {
+          if (trendChartInstance) {
+            trendChartInstance.destroy();
+          }
+          trendChartInstance = new window.Chart(trendCtx, {
+            type: 'line',
+            data: {
+              labels: ['Triwulan I-2026', 'Triwulan II-2026', 'Triwulan III-2026'],
+              datasets: [
+                {
+                  label: 'Jawa Barat (y-o-y %)',
+                  data: appState.jabarGrowth,
+                  borderColor: jabarColor,
+                  backgroundColor: jabarColor,
+                  borderWidth: 3,
+                  pointRadius: 5,
+                  pointHoverRadius: 7,
+                  tension: 0.3
+                },
+                {
+                  label: 'Nasional (y-o-y %)',
+                  data: appState.nationalGrowth,
+                  borderColor: '#94a3b8',
+                  backgroundColor: '#94a3b8',
+                  borderWidth: 2.2,
+                  borderDash: [5, 5],
+                  pointRadius: 4,
+                  pointHoverRadius: 6,
+                  tension: 0.3
+                }
+              ]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              animation: { duration: 250 },
+              plugins: {
+                legend: { display: false },
+                tooltip: {
+                  callbacks: {
+                    label: (ctx) => ` ${ctx.dataset.label}: ${fmtId(ctx.parsed.y)}%`
+                  }
+                }
+              },
+              scales: {
+                x: {
+                  grid: { display: false },
+                  ticks: { color: tickColor, font: { family: 'Inter', size: 11, weight: '600' } }
+                },
+                y: {
+                  min: 4.5,
+                  max: 6.5,
+                  grid: { color: gridColor },
+                  ticks: {
+                    color: tickColor,
+                    font: { family: 'Inter', size: 11 },
+                    callback: (val) => `${fmtId(val, 1)}%`
+                  }
+                }
+              }
+            }
+          });
+        }
+
+        // 2. Grafik Source of Growth (SOG) TW III-2026
+        const sogCtx = document.getElementById('sogChartCanvas');
+        if (sogCtx) {
+          if (sogChartInstance) {
+            sogChartInstance.destroy();
+          }
+          sogChartInstance = new window.Chart(sogCtx, {
+            type: 'bar',
+            data: {
+              labels: ['Konsumsi RT (PK-RT)', 'Industri Pengolahan'],
+              datasets: [
+                {
+                  label: 'Andil Pertumbuhan (SOG %)',
+                  data: [appState.sogPkrt, appState.sogIndustri],
+                  backgroundColor: [palette.secondary, jabarColor],
+                  borderRadius: 10,
+                  maxBarThickness: 56
+                }
+              ]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              animation: { duration: 250 },
+              plugins: {
+                legend: { display: false },
+                tooltip: {
+                  callbacks: {
+                    label: (ctx) => ` Andil SOG: ${fmtId(ctx.parsed.y)}%`
+                  }
+                }
+              },
+              scales: {
+                x: {
+                  grid: { display: false },
+                  ticks: { color: tickColor, font: { family: 'Inter', size: 11, weight: '600' } }
+                },
+                y: {
+                  beginAtZero: true,
+                  max: 4.5,
+                  grid: { color: gridColor },
+                  ticks: {
+                    color: tickColor,
+                    font: { family: 'Inter', size: 11 },
+                    callback: (val) => `${fmtId(val, 1)}%`
+                  }
+                }
+              }
+            }
+          });
+        }
+      }
+
+      // Sinkronisasi nilai form drawer dengan state saat ini
+      function syncFormFromState() {
+        const setVal = (id, v) => {
+          const el = document.getElementById(id);
+          if (el) el.value = v;
+        };
+        setVal('input-title', appState.title);
+        setVal('input-subtitle', appState.subtitle);
+        setVal('input-story', appState.storyNote);
+        setVal('input-adhb-tw2', appState.adhbTw2);
+        setVal('input-adhb-tw3', appState.adhbTw3);
+        setVal('input-adhk-tw2', appState.adhkTw2);
+        setVal('input-adhk-tw3', appState.adhkTw3);
+        setVal('input-jabar-tw1', appState.jabarGrowth[0]);
+        setVal('input-jabar-tw2', appState.jabarGrowth[1]);
+        setVal('input-jabar-tw3', appState.jabarGrowth[2]);
+        setVal('input-nat-tw1', appState.nationalGrowth[0]);
+        setVal('input-nat-tw2', appState.nationalGrowth[1]);
+        setVal('input-nat-tw3', appState.nationalGrowth[2]);
+        setVal('input-sog-pkrt', appState.sogPkrt);
+        setVal('input-sog-ind', appState.sogIndustri);
+        setVal('input-pkrt-growth', appState.pkrtGrowth);
+      }
+
+      // Membaca perubahan form dan memperbarui state + tampilan
+      function applyFormToState() {
+        const getNum = (id, fallback) => {
+          const el = document.getElementById(id);
+          const n = parseFloat(el ? el.value : fallback);
+          return Number.isFinite(n) ? n : fallback;
+        };
+        const getStr = (id, fallback) => {
+          const el = document.getElementById(id);
+          return el && el.value.trim() !== '' ? el.value.trim() : fallback;
+        };
+
+        appState.title = getStr('input-title', appState.title);
+        appState.subtitle = getStr('input-subtitle', appState.subtitle);
+        appState.storyNote = getStr('input-story', appState.storyNote);
+
+        appState.adhbTw2 = getNum('input-adhb-tw2', appState.adhbTw2);
+        appState.adhbTw3 = getNum('input-adhb-tw3', appState.adhbTw3);
+        appState.adhkTw2 = getNum('input-adhk-tw2', appState.adhkTw2);
+        appState.adhkTw3 = getNum('input-adhk-tw3', appState.adhkTw3);
+
+        appState.jabarGrowth = [
+          getNum('input-jabar-tw1', appState.jabarGrowth[0]),
+          getNum('input-jabar-tw2', appState.jabarGrowth[1]),
+          getNum('input-jabar-tw3', appState.jabarGrowth[2])
+        ];
+        appState.nationalGrowth = [
+          getNum('input-nat-tw1', appState.nationalGrowth[0]),
+          getNum('input-nat-tw2', appState.nationalGrowth[1]),
+          getNum('input-nat-tw3', appState.nationalGrowth[2])
+        ];
+
+        appState.sogPkrt = getNum('input-sog-pkrt', appState.sogPkrt);
+        appState.sogIndustri = getNum('input-sog-ind', appState.sogIndustri);
+        appState.pkrtGrowth = getNum('input-pkrt-growth', appState.pkrtGrowth);
+
+        renderInfographicContent();
+        renderCharts();
+        showToast('Data dan narasi infografis berhasil diperbarui.');
+      }
+
+      // Mengatur buka/tutup drawer kustomisasi
+      function setCustomizerOpen(open) {
+        const drawer = document.getElementById('customizer-drawer');
+        const backdrop = document.getElementById('customizer-backdrop');
+        if (!drawer || !backdrop) return;
+
+        if (open) {
+          syncFormFromState();
+          backdrop.classList.remove('hidden');
+          requestAnimationFrame(() => {
+            drawer.classList.remove('translate-x-full');
+          });
+        } else {
+          drawer.classList.add('translate-x-full');
+          setTimeout(() => {
+            backdrop.classList.add('hidden');
+          }, 220);
+        }
+      }
+
+      // =====================================================================
+      // FUNGSI EKSPOR PROPORSIONAL KE PNG (A5, B5), PDF (A4, A5, B5), & HTML
+      // =====================================================================
+      async function captureProportionalCanvas(paperCode) {
+        const spec = PAPER_SPECS[paperCode] || PAPER_SPECS.A5;
+        const sourceEl = document.getElementById('infographic-canvas');
+        if (!sourceEl || typeof window.html2canvas === 'undefined') {
+          throw new Error('Pustaka html2canvas tidak tersedia.');
+        }
+
+        // Hitung rasio aspek kertas portrait (lebar / tinggi) dan siapkan lebar virtual proporsional
+        // agar tata letak elemen tertata rapi sesuai ukuran kertas target tanpa terpotong sembarangan.
+        const aspectRatio = spec.widthMm / spec.heightMm; // misal A5: 148/210 = 0.7047
+        const targetPageWidthPx = paperCode === 'A4' ? 1240 : paperCode === 'B5' ? 1050 : 900;
+        const targetPageHeightPx = Math.round(targetPageWidthPx / aspectRatio);
+
+        // Buat wadah luar berdimensi halaman kertas presisi di luar layar
+        const pageFrame = document.createElement('div');
+        const isDark = appState.themeMode === 'dark';
+        pageFrame.style.position = 'fixed';
+        pageFrame.style.left = '-99999px';
+        pageFrame.style.top = '0';
+        pageFrame.style.width = `${targetPageWidthPx}px`;
+        pageFrame.style.minHeight = `${targetPageHeightPx}px`;
+        pageFrame.style.padding = '36px';
+        pageFrame.style.boxSizing = 'border-box';
+        pageFrame.style.backgroundColor = isDark ? '#020617' : '#f8fafc';
+        pageFrame.style.color = isDark ? '#f1f5f9' : '#0f172a';
+        pageFrame.style.zIndex = '-1';
+
+        // Salin elemen infografis dan salin gambar canvas grafik agar ikut ter-render presisi
+        const clone = sourceEl.cloneNode(true);
+        clone.style.width = '100%';
+        clone.style.maxWidth = '100%';
+        clone.style.margin = '0';
+
+        const origCanvases = sourceEl.querySelectorAll('canvas');
+        const clonedCanvases = clone.querySelectorAll('canvas');
+        origCanvases.forEach((origCanvas, idx) => {
+          const targetCanvas = clonedCanvases[idx];
+          if (targetCanvas && origCanvas.width > 0 && origCanvas.height > 0) {
+            const img = document.createElement('img');
+            img.src = origCanvas.toDataURL('image/png');
+            img.style.width = '100%';
+            img.style.height = '100%';
+            img.style.objectFit = 'contain';
+            targetCanvas.replaceWith(img);
+          }
+        });
+
+        pageFrame.appendChild(clone);
+        document.body.appendChild(pageFrame);
+
+        // Sesuaikan skala vertikal jika tinggi konten sedikit melebihi rasio 1 halaman kertas
+        const measuredHeight = pageFrame.scrollHeight;
+        if (measuredHeight > targetPageHeightPx) {
+          const fitScale = targetPageHeightPx / measuredHeight;
+          clone.style.transformOrigin = 'top left';
+          clone.style.transform = `scale(${fitScale})`;
+          clone.style.width = `${(100 / fitScale).toFixed(2)}%`;
+          pageFrame.style.height = `${targetPageHeightPx}px`;
+          pageFrame.style.overflow = 'hidden';
+        } else {
+          pageFrame.style.height = `${targetPageHeightPx}px`;
+        }
+
+        try {
+          const canvas = await window.html2canvas(pageFrame, {
+            scale: 2,
+            useCORS: true,
+            backgroundColor: isDark ? '#020617' : '#f8fafc',
+            width: targetPageWidthPx,
+            height: targetPageHeightPx
+          });
+          return { canvas, spec };
+        } finally {
+          document.body.removeChild(pageFrame);
+        }
+      }
+
+      async function handleExportPng(paperCode) {
+        showToast(`Menyiapkan PNG ukuran ${paperCode}...`);
+        try {
+          const { canvas, spec } = await captureProportionalCanvas(paperCode);
+          const dataUrl = canvas.toDataURL('image/png');
+          const link = document.createElement('a');
+          link.download = `infografis-pdrb-jabar-2026-${paperCode.toLowerCase()}.png`;
+          link.href = dataUrl;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          showToast(`PNG ${spec.label} berhasil diunduh.`);
+        } catch (err) {
+          showToast('Gagal mengekspor PNG. Membuka dialog cetak sebagai alternatif.', true);
+          window.print();
+        }
+      }
+
+      async function handleExportPdf(paperCode) {
+        showToast(`Menyiapkan PDF ukuran ${paperCode}...`);
+        try {
+          const { canvas, spec } = await captureProportionalCanvas(paperCode);
+          const JsPdfCtor = window.jspdf && window.jspdf.jsPDF;
+          if (!JsPdfCtor) {
+            throw new Error('jsPDF tidak dimuat');
+          }
+
+          const pdf = new JsPdfCtor({
+            orientation: 'portrait',
+            unit: 'mm',
+            format: spec.jsPdfFormat
+          });
+
+          const imgData = canvas.toDataURL('image/png');
+          const pdfWidth = pdf.internal.pageSize.getWidth();
+          const pdfHeight = pdf.internal.pageSize.getHeight();
+
+          // Render tepat proporsional pada 1 halaman ukuran kertas terpilih
+          pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight, undefined, 'FAST');
+          pdf.save(`infografis-pdrb-jabar-2026-${paperCode.toLowerCase()}.pdf`);
+          showToast(`PDF ${spec.label} berhasil diunduh.`);
+        } catch (err) {
+          showToast('Pustaka PDF tidak tersedia, membuka mode cetak browser.', true);
+          window.print();
+        }
+      }
+
+      // Mengekspor halaman HTML5 mandiri beserta data & tema terbaru pengguna
+      function handleExportHtml() {
+        try {
+          const statePayload = JSON.stringify(appState);
+          let htmlSource = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+
+          // Suntikkan skrip inisialisasi state terbaru agar file .html hasil unduhan langsung memuat perubahan pengguna
+          const hydrateScript = `\n<script id="exported-state-hydration">window.__EXPORTED_APP_STATE__ = ${statePayload};</script>\n`;
+          htmlSource = htmlSource.replace('</body>', `${hydrateScript}</body>`);
+
+          const blob = new Blob([htmlSource], { type: 'text/html;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = 'infografis-pdrb-jabar-2026-tersesuaikan.html';
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          setTimeout(() => URL.revokeObjectURL(url), 1500);
+          showToast('File HTML mandiri beserta data & tema terbaru berhasil diunduh.');
+        } catch (err) {
+          showToast('Gagal mengunduh file HTML.', true);
+        }
+      }
+
+      // Mengikat seluruh event listener antarmuka
+      function bindEvents() {
+        // Toggle Mode Gelap / Terang
+        const modeBtn = document.getElementById('theme-mode-toggle');
+        if (modeBtn) {
+          modeBtn.addEventListener('click', () => {
+            appState.themeMode = appState.themeMode === 'dark' ? 'light' : 'dark';
+            applyTheme();
+            renderCharts();
+          });
+        }
+
+        // Pemilih 4 variasi tema warna
+        document.querySelectorAll('.theme-swatch').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const themeId = btn.getAttribute('data-theme-id');
+            if (themeId && COLOR_THEMES[themeId]) {
+              appState.colorTheme = themeId;
+              applyTheme();
+              renderCharts();
+            }
+          });
+        });
+
+        // Buka / tutup drawer kustomisasi
+        const openBtn = document.getElementById('toggle-customizer-btn');
+        const closeBtn = document.getElementById('close-customizer-btn');
+        const backdrop = document.getElementById('customizer-backdrop');
+        const applyBtn = document.getElementById('apply-data-btn');
+        const resetBtn = document.getElementById('reset-data-btn');
+
+        if (openBtn) openBtn.addEventListener('click', () => setCustomizerOpen(true));
+        if (closeBtn) closeBtn.addEventListener('click', () => setCustomizerOpen(false));
+        if (backdrop) backdrop.addEventListener('click', () => setCustomizerOpen(false));
+
+        if (applyBtn) {
+          applyBtn.addEventListener('click', () => {
+            applyFormToState();
+            setCustomizerOpen(false);
+          });
+        }
+
+        if (resetBtn) {
+          resetBtn.addEventListener('click', () => {
+            appState = cloneState(INITIAL_STATE);
+            syncFormFromState();
+            applyTheme();
+            renderInfographicContent();
+            renderCharts();
+            showToast('Data dikembalikan ke rujukan BPS Jawa Barat 2026.');
+          });
+        }
+
+        // Menu dropdown ekspor
+        const exportBtn = document.getElementById('export-menu-btn');
+        const exportPanel = document.getElementById('export-menu-panel');
+
+        if (exportBtn && exportPanel) {
+          exportBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const isHidden = exportPanel.classList.contains('hidden');
+            exportPanel.classList.toggle('hidden', !isHidden);
+            exportBtn.setAttribute('aria-expanded', String(isHidden));
+          });
+
+          document.addEventListener('click', (e) => {
+            if (!exportPanel.contains(e.target) && !exportBtn.contains(e.target)) {
+              exportPanel.classList.add('hidden');
+              exportBtn.setAttribute('aria-expanded', 'false');
+            }
+          });
+        }
+
+        // Aksi tombol ekspor PNG / PDF / HTML
+        document.querySelectorAll('.export-action').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const type = btn.getAttribute('data-export-type');
+            const paper = btn.getAttribute('data-paper');
+            if (exportPanel) {
+              exportPanel.classList.add('hidden');
+              if (exportBtn) exportBtn.setAttribute('aria-expanded', 'false');
+            }
+
+            if (type === 'png') {
+              await handleExportPng(paper);
+            } else if (type === 'pdf') {
+              await handleExportPdf(paper);
+            } else if (type === 'html') {
+              handleExportHtml();
+            }
+          });
+        });
+      }
+
+      // Inisialisasi saat DOM siap
+      window.addEventListener('DOMContentLoaded', () => {
+        if (window.__EXPORTED_APP_STATE__ && typeof window.__EXPORTED_APP_STATE__ === 'object') {
+          appState = Object.assign(cloneState(INITIAL_STATE), window.__EXPORTED_APP_STATE__);
+        }
+
+        applyTheme();
+        renderInfographicContent();
+        renderCharts();
+        bindEvents();
+      });
+    })();
+  </script>
+</body>
+</html>

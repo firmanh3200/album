@@ -1,0 +1,1674 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Infografis Statistik: Transportasi &amp; Komunikasi Provinsi Jawa Barat</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Chart.js for Interactive Data Visualizations -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+
+  <!-- html2canvas & jsPDF for Proportional A4 / A5 / B5 PNG & PDF Export -->
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            brand: {
+              50: 'var(--brand-50)',
+              100: 'var(--brand-100)',
+              200: 'var(--brand-200)',
+              500: 'var(--brand-500)',
+              600: 'var(--brand-600)',
+              700: 'var(--brand-700)',
+              800: 'var(--brand-800)',
+              900: 'var(--brand-900)',
+            },
+            accent: {
+              400: 'var(--accent-400)',
+              500: 'var(--accent-500)',
+              600: 'var(--accent-600)',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* =====================================================================
+       THEME TOKENS (Light/Dark + 4 Curated Color Palettes)
+       - Sunda Emerald (default): Forest/emerald primary + warm amber accent
+       - Nusantara Cobalt: Deep maritime cobalt + cyan-teal accent
+       - Priangan Terracotta: Warm highland terracotta + teal-slate accent
+       - Borealis Slate: Crisp slate-indigo + emerald accent
+       ===================================================================== */
+    :root,
+    [data-theme="sunda-emerald"] {
+      --brand-50: #ecfdf5;
+      --brand-100: #d1fae5;
+      --brand-200: #a7f3d0;
+      --brand-500: #10b981;
+      --brand-600: #059669;
+      --brand-700: #047857;
+      --brand-800: #065f46;
+      --brand-900: #064e3b;
+      --accent-400: #fbbf24;
+      --accent-500: #f59e0b;
+      --accent-600: #d97706;
+    }
+
+    [data-theme="nusantara-cobalt"] {
+      --brand-50: #eff6ff;
+      --brand-100: #dbeafe;
+      --brand-200: #bfdbfe;
+      --brand-500: #3b82f6;
+      --brand-600: #2563eb;
+      --brand-700: #1d4ed8;
+      --brand-800: #1e40af;
+      --brand-900: #1e3a8a;
+      --accent-400: #22d3ee;
+      --accent-500: #06b6d4;
+      --accent-600: #0891b2;
+    }
+
+    [data-theme="priangan-terracotta"] {
+      --brand-50: #fff7ed;
+      --brand-100: #ffedd5;
+      --brand-200: #fed7aa;
+      --brand-500: #ea580c;
+      --brand-600: #c2410c;
+      --brand-700: #9a3412;
+      --brand-800: #7c2d12;
+      --brand-900: #431407;
+      --accent-400: #2dd4bf;
+      --accent-500: #14b8a6;
+      --accent-600: #0d9488;
+    }
+
+    [data-theme="borealis-slate"] {
+      --brand-50: #f1f5f9;
+      --brand-100: #e2e8f0;
+      --brand-200: #cbd5e1;
+      --brand-500: #475569;
+      --brand-600: #334155;
+      --brand-700: #1e293b;
+      --brand-800: #0f172a;
+      --brand-900: #020617;
+      --accent-400: #34d399;
+      --accent-500: #10b981;
+      --accent-600: #059669;
+    }
+
+    body {
+      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+      overflow-x: hidden;
+    }
+
+    /* Subtle dot-grid data background for visual depth without clutter */
+    .data-grid-bg {
+      background-image: radial-gradient(currentColor 0.75px, transparent 0.75px);
+      background-size: 20px 20px;
+    }
+
+    /* Proportional Export Stage Overlay */
+    #exportStageModal {
+      backdrop-filter: blur(8px);
+    }
+
+    /* Print / PDF Media Styles */
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+      }
+      .infographic-card {
+        break-inside: avoid;
+        page-break-inside: avoid;
+        box-shadow: none !important;
+      }
+    }
+  </style>
+</head>
+
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 antialiased selection:bg-brand-600 selection:text-white">
+
+  <!-- =====================================================================
+       1. STICKY TOP HEADER (Brand, Light/Dark, Theme Switcher, Edit, Export)
+       ===================================================================== -->
+  <header id="stickyHeader" class="no-print sticky top-0 z-40 w-full border-b border-slate-200/90 dark:border-slate-800/90 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md transition-colors">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+      <div class="flex flex-wrap items-center justify-between gap-2 py-2.5 min-h-[64px]">
+
+        <!-- Brand & Title -->
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-brand-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+            <!-- Inline SVG Icon: Data & Mobility Compass -->
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 17l6-6 4 4 8-8" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 7h4v4" />
+              <circle cx="6" cy="6" r="2" />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="text-xs sm:text-sm font-extrabold tracking-tight text-slate-900 dark:text-white truncate">
+                Jabar TransKom Studio
+              </span>
+              <span class="hidden md:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-brand-100 text-brand-800 dark:bg-brand-900/60 dark:text-brand-200">
+                Jawa Barat dlm Angka 2026
+              </span>
+            </div>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+              Infografis Statistik Interaktif &amp; Siap Cetak (A4 / A5 / B5)
+            </p>
+          </div>
+        </div>
+
+        <!-- Controls Group: Theme Swatches, Dark Toggle, Edit Mode, Export -->
+        <div class="flex items-center flex-wrap gap-1.5 sm:gap-2">
+
+          <!-- Color Theme Selector -->
+          <div class="flex items-center gap-1 px-2 py-1 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700" title="Pilih Variasi Tema Warna">
+            <span class="hidden xl:inline text-[11px] font-medium text-slate-500 dark:text-slate-400 mr-1">Tema:</span>
+            <button type="button" data-theme-btn="sunda-emerald" aria-label="Tema Sunda Emerald" title="Sunda Emerald"
+              class="theme-swatch w-5 h-5 rounded-full bg-emerald-600 ring-2 ring-offset-1 ring-emerald-600 dark:ring-offset-slate-900 transition-transform active:scale-95"></button>
+            <button type="button" data-theme-btn="nusantara-cobalt" aria-label="Tema Nusantara Cobalt" title="Nusantara Cobalt"
+              class="theme-swatch w-5 h-5 rounded-full bg-blue-600 opacity-75 hover:opacity-100 transition-transform active:scale-95"></button>
+            <button type="button" data-theme-btn="priangan-terracotta" aria-label="Tema Priangan Terracotta" title="Priangan Terracotta"
+              class="theme-swatch w-5 h-5 rounded-full bg-orange-600 opacity-75 hover:opacity-100 transition-transform active:scale-95"></button>
+            <button type="button" data-theme-btn="borealis-slate" aria-label="Tema Borealis Slate" title="Borealis Slate"
+              class="theme-swatch w-5 h-5 rounded-full bg-slate-700 opacity-75 hover:opacity-100 transition-transform active:scale-95"></button>
+          </div>
+
+          <!-- Light / Dark Mode Toggle -->
+          <button id="darkModeBtn" type="button" aria-label="Ganti Mode Gelap atau Terang"
+            class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700/80 transition active:scale-95">
+            <!-- Sun Icon (shown in dark mode) -->
+            <svg id="sunIcon" class="w-4 h-4 hidden text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="4" />
+              <path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+            </svg>
+            <!-- Moon Icon (shown in light mode) -->
+            <svg id="moonIcon" class="w-4 h-4 text-slate-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" />
+            </svg>
+            <span id="darkModeLabel" class="hidden sm:inline">Gelap</span>
+          </button>
+
+          <!-- Live Edit Data Toggle -->
+          <button id="editModeBtn" type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border border-brand-600/30 bg-brand-50 dark:bg-brand-900/40 text-brand-700 dark:text-brand-200 hover:bg-brand-100 dark:hover:bg-brand-900/70 transition active:scale-95">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+            </svg>
+            <span id="editModeLabel">Mode Edit Data</span>
+          </button>
+
+          <!-- Open JSON/Form Editor Modal Button -->
+          <button id="openEditorModalBtn" type="button" title="Editor Lengkap &amp; JSON"
+            class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700/80 transition active:scale-95">
+            <svg class="w-4 h-4 text-brand-600 dark:text-brand-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h7" />
+            </svg>
+            <span>Form/JSON</span>
+          </button>
+
+          <!-- Export Menu Button -->
+          <div class="relative">
+            <button id="exportMenuBtn" type="button"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-brand-600 hover:bg-brand-700 text-white shadow-sm transition active:scale-95">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+              </svg>
+              <span>Ekspor</span>
+              <svg class="w-3.5 h-3.5 opacity-80" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+
+            <!-- Dropdown Export Options -->
+            <div id="exportDropdown" class="hidden absolute right-0 mt-2 w-72 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-xl p-2 z-50">
+              <div class="px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                Ekspor PNG Proporsional
+              </div>
+              <button type="button" data-export="png-A5" class="export-action w-full text-left px-3 py-2 rounded-xl text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-between">
+                <span>PNG Ukuran <strong>A5</strong> (148 × 210 mm)</span>
+                <span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-brand-50 dark:bg-brand-900/50 text-brand-700 dark:text-brand-300">HD</span>
+              </button>
+              <button type="button" data-export="png-B5" class="export-action w-full text-left px-3 py-2 rounded-xl text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-between">
+                <span>PNG Ukuran <strong>B5</strong> (176 × 250 mm)</span>
+                <span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-brand-50 dark:bg-brand-900/50 text-brand-700 dark:text-brand-300">HD</span>
+              </button>
+
+              <div class="my-1.5 border-t border-slate-100 dark:border-slate-800"></div>
+              <div class="px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                Ekspor PDF Proporsional
+              </div>
+              <button type="button" data-export="pdf-A4" class="export-action w-full text-left px-3 py-2 rounded-xl text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-between">
+                <span>PDF Ukuran <strong>A4</strong> (210 × 297 mm)</span>
+                <span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">ISO</span>
+              </button>
+              <button type="button" data-export="pdf-A5" class="export-action w-full text-left px-3 py-2 rounded-xl text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-between">
+                <span>PDF Ukuran <strong>A5</strong> (148 × 210 mm)</span>
+                <span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">ISO</span>
+              </button>
+              <button type="button" data-export="pdf-B5" class="export-action w-full text-left px-3 py-2 rounded-xl text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-between">
+                <span>PDF Ukuran <strong>B5</strong> (176 × 250 mm)</span>
+                <span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">JIS</span>
+              </button>
+
+              <div class="my-1.5 border-t border-slate-100 dark:border-slate-800"></div>
+              <button type="button" data-export="html" class="export-action w-full text-left px-3 py-2 rounded-xl text-xs font-semibold text-brand-700 dark:text-brand-300 hover:bg-brand-50 dark:hover:bg-brand-900/40 flex items-center justify-between">
+                <span>Unduh HTML Mandiri (.html)</span>
+                <span class="font-mono text-[10px]">Snapshot</span>
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- Live Edit Mode Banner (visible only when editMode is active) -->
+    <div id="editModeBanner" class="hidden bg-amber-50 dark:bg-amber-950/60 border-t border-amber-200 dark:border-amber-800/70 px-4 py-2 text-xs text-amber-900 dark:text-amber-200">
+      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="inline-block w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+          <span><strong>Mode Edit Aktif:</strong> Klik langsung pada teks berbingkai putus-putus atau angka KPI di infografis untuk mengubah data secara instan.</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="resetDataBtn" type="button" class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 border border-amber-300 dark:border-amber-700 font-semibold hover:bg-amber-100 dark:hover:bg-slate-700 transition">
+            Reset Default
+          </button>
+          <button id="doneEditBtn" type="button" class="px-2.5 py-1 rounded-lg bg-amber-600 text-white font-semibold hover:bg-amber-700 transition">
+            Selesai Mengedit
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast / Status Notification Banner -->
+  <div id="statusToast" class="no-print fixed bottom-4 right-4 z-50 max-w-sm hidden rounded-2xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 px-4 py-3 shadow-2xl border border-slate-700 dark:border-slate-300 text-xs font-medium flex items-start gap-2.5">
+    <span id="statusToastIcon" class="mt-0.5 w-2 h-2 rounded-full bg-brand-400 shrink-0"></span>
+    <span id="statusToastMessage">Status siap.</span>
+  </div>
+
+  <!-- =====================================================================
+       2. MAIN INFOGRAPHIC CANVAS (Exportable Target Container)
+       ===================================================================== -->
+  <main id="infographicCanvas" class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+
+    <!-- Data Provenance & Expert Design Pill Bar -->
+    <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 font-semibold text-slate-700 dark:text-slate-200">
+          <span class="w-2 h-2 rounded-full bg-brand-600"></span>
+          <span id="pubBadgeText" data-edit-path="meta.publication">Publikasi: Provinsi Jawa Barat Dalam Angka 2026</span>
+        </span>
+        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-50 dark:bg-amber-950/50 border border-amber-200/80 dark:border-amber-800/60 text-amber-800 dark:text-amber-300 font-medium">
+          Angka sampel/pratinjau siap disesuaikan dengan tabel rilis resmi
+        </span>
+      </div>
+      <div class="font-mono text-[11px] text-slate-400 dark:text-slate-500">
+        Prinsip: Tufte · Cairo · Knaflic · Lupi
+      </div>
+    </div>
+
+    <!-- HERO SUMMARY BANNER -->
+    <section class="infographic-card relative overflow-hidden rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-sm">
+      <div class="data-grid-bg absolute inset-0 text-slate-200/60 dark:text-slate-800/50 pointer-events-none"></div>
+      <div class="relative p-5 sm:p-8 lg:p-10 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
+
+        <div class="lg:col-span-8 space-y-3.5">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-50 dark:bg-brand-900/50 text-brand-700 dark:text-brand-300 text-xs font-bold">
+            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+            </svg>
+            <span id="heroEyebrow" data-edit-path="hero.eyebrow">RINGKASAN EKSEKUTIF • MOBILITAS &amp; KONEKTIVITAS DIGITAL</span>
+          </div>
+
+          <h1 id="heroTitle" data-edit-path="hero.title" class="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight">
+            Transportasi &amp; Komunikasi Jawa Barat: Nadi Pergerakan dan Ekonomi Digital
+          </h1>
+
+          <p id="heroSummary" data-edit-path="hero.summary" class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed max-w-3xl">
+            Jawa Barat menjadi simpul utama arus perjalanan darat, rel, laut, dan udara sekaligus pusat adopsi konektivitas digital di Pulau Jawa. Koridor tol, layanan kereta cepat, bandara, serta jaringan seluler-internet menghubungkan pusat pertumbuhan ekonomi dengan wilayah penyangga dan pedesaan.
+          </p>
+
+          <!-- Plain-Language Takeaway Pills -->
+          <div class="pt-1 flex flex-wrap gap-2 text-xs">
+            <span class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-medium">
+              🚗 Jalan raya &amp; tol menopang mobilitas harian warga
+            </span>
+            <span class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-medium">
+              ✈️ Arus udara &amp; perjalanan wisata menguat di 2026
+            </span>
+            <span class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-medium">
+              📶 Akses internet luas mendorong layanan &amp; usaha digital
+            </span>
+          </div>
+        </div>
+
+        <!-- Right Spotlight Box: Verified 2026 Context Card -->
+        <div class="lg:col-span-4 rounded-2xl bg-brand-700 dark:bg-brand-800 text-white p-5 sm:p-6 shadow-md space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-brand-100">Sorotan Konteks 2026</span>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-white/15 text-white">VERIFIED</span>
+          </div>
+          <p id="spotlightHeadline" data-edit-path="spotlight.headline" class="text-lg font-bold leading-snug">
+            Jawa Barat Jadi Simpul Utama Pergerakan &amp; Wisata
+          </p>
+          <p id="spotlightBody" data-edit-path="spotlight.body" class="text-xs text-brand-50/95 leading-relaxed">
+            Perjalanan wisatawan nusantara ke Jawa Barat menembus 182,84 juta perjalanan hingga Oktober 2026, penumpang udara domestik Jabar naik 10,04% (m-to-m) pada Oktober 2026, dan Jabar tercatat sebagai asal/tujuan terbesar pergerakan Nataru 2026/2027 (proyeksi 21,50 juta asal &amp; 17,53 juta tujuan).
+          </p>
+          <div class="pt-1 border-t border-white/15 text-[11px] text-brand-100 flex items-center justify-between">
+            <span>Koridor: Tol, Whoosh, Pelabuhan, Udara</span>
+            <span class="font-mono">2026</span>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         3. KPI STAT CARDS GRID (4 Primary Indicators with Delta & Context)
+         ===================================================================== -->
+    <section aria-label="Indikator Utama Transportasi dan Komunikasi" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+
+      <!-- KPI 1: Keberangkatan Udara Domestik Jabar (Agustus 2026) -->
+      <div class="infographic-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 p-5 shadow-sm flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              Penumpang Udara Domestik
+            </span>
+            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-300">
+              <span id="kpi1Delta" data-edit-path="kpis.0.delta">+10,04% Okt</span>
+            </span>
+          </div>
+          <div class="flex items-baseline gap-2">
+            <span id="kpi1Value" data-edit-path="kpis.0.value" class="text-2xl sm:text-3xl font-extrabold font-mono tracking-tight text-slate-900 dark:text-white">
+              11.085
+            </span>
+            <span id="kpi1Unit" data-edit-path="kpis.0.unit" class="text-xs font-semibold text-slate-500 dark:text-slate-400">
+              penumpang (Agt '26)
+            </span>
+          </div>
+        </div>
+        <p id="kpi1Desc" data-edit-path="kpis.0.desc" class="mt-3 text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+          Keberangkatan penumpang angkutan udara domestik di Jawa Barat pada Agustus 2026; volume domestik Jabar naik 10,04% (m-to-m) pada Oktober 2026.
+        </p>
+      </div>
+
+      <!-- KPI 2: Proyeksi Pergerakan Nataru 2026/2027 (Asal Jabar) -->
+      <div class="infographic-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 p-5 shadow-sm flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              Arus Asal Nataru 26/27
+            </span>
+            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-brand-100 text-brand-800 dark:bg-brand-900/60 dark:text-brand-300">
+              <span id="kpi2Delta" data-edit-path="kpis.1.delta">Tujuan 17,53 jt</span>
+            </span>
+          </div>
+          <div class="flex items-baseline gap-2">
+            <span id="kpi2Value" data-edit-path="kpis.1.value" class="text-2xl sm:text-3xl font-extrabold font-mono tracking-tight text-slate-900 dark:text-white">
+              21,50
+            </span>
+            <span id="kpi2Unit" data-edit-path="kpis.1.unit" class="text-xs font-semibold text-slate-500 dark:text-slate-400">
+              juta orang
+            </span>
+          </div>
+        </div>
+        <p id="kpi2Desc" data-edit-path="kpis.1.desc" class="mt-3 text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+          Potensi perjalanan berasal dari Jawa Barat pada survei Nataru 2026/2027, dengan dominasi moda mobil pribadi (66,15% nasional).
+        </p>
+      </div>
+
+      <!-- KPI 3: Akses Rumah Tangga ke Internet (Sampel Siap Edit) -->
+      <div class="infographic-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 p-5 shadow-sm flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              Akses Internet RT*
+            </span>
+            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-300">
+              <span id="kpi3Delta" data-edit-path="kpis.2.delta">+2,4 pts [Sampel]</span>
+            </span>
+          </div>
+          <div class="flex items-baseline gap-2">
+            <span id="kpi3Value" data-edit-path="kpis.2.value" class="text-2xl sm:text-3xl font-extrabold font-mono tracking-tight text-slate-900 dark:text-white">
+              89,4%
+            </span>
+            <span id="kpi3Unit" data-edit-path="kpis.2.unit" class="text-xs font-semibold text-slate-500 dark:text-slate-400">
+              rumah tangga
+            </span>
+          </div>
+        </div>
+        <p id="kpi3Desc" data-edit-path="kpis.2.desc" class="mt-3 text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+          *Angka pratinjau template: sesuaikan dengan tabel Teknologi Informasi &amp; Komunikasi pada Jawa Barat Dalam Angka 2026.
+        </p>
+      </div>
+
+      <!-- KPI 4: Kepadatan BTS / Menara Telekomunikasi (Sampel Siap Edit) -->
+      <div class="infographic-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 p-5 shadow-sm flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              Menara Telekomunikasi*
+            </span>
+            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-300">
+              <span id="kpi4Delta" data-edit-path="kpis.3.delta">+4,1% [Sampel]</span>
+            </span>
+          </div>
+          <div class="flex items-baseline gap-2">
+            <span id="kpi4Value" data-edit-path="kpis.3.value" class="text-2xl sm:text-3xl font-extrabold font-mono tracking-tight text-slate-900 dark:text-white">
+              34.820
+            </span>
+            <span id="kpi4Unit" data-edit-path="kpis.3.unit" class="text-xs font-semibold text-slate-500 dark:text-slate-400">
+              unit menara
+            </span>
+          </div>
+        </div>
+        <p id="kpi4Desc" data-edit-path="kpis.3.desc" class="mt-3 text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+          *Angka pratinjau template: perbarui sesuai rekap infrastruktur telekomunikasi &amp; pos pada publikasi 2026.
+        </p>
+      </div>
+
+    </section>
+
+    <!-- =====================================================================
+         4. INTERACTIVE CHARTS SECTION (Mode Breakdown & Connectivity Trend)
+         ===================================================================== -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+      <!-- Chart 1: Komposisi Moda & Koridor Pergerakan (Bar Chart) -->
+      <div class="infographic-card lg:col-span-7 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 p-5 sm:p-6 shadow-sm flex flex-col justify-between">
+        <div>
+          <div class="flex flex-wrap items-start justify-between gap-2 mb-1">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-brand-600 dark:text-brand-400">
+                Pola Pergerakan &amp; Moda
+              </span>
+              <h2 id="chart1Title" data-edit-path="charts.barTitle" class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
+                Pangsa Preferensi Moda Perjalanan (%) — Template &amp; Konteks
+              </h2>
+            </div>
+            <span class="text-[11px] font-mono px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+              Pangsa (%)
+            </span>
+          </div>
+          <p id="chart1Caption" data-edit-path="charts.barCaption" class="text-xs text-slate-500 dark:text-slate-400 mb-4">
+            Mobil pribadi mendominasi perjalanan darat antarwilayah, diikuti bus, kereta api/KCIC, sepeda motor, dan angkutan udara/penyeberangan.
+          </p>
+        </div>
+
+        <div class="relative w-full h-64 sm:h-72">
+          <canvas id="modeBarChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Chart 2: Pertumbuhan Konektivitas & Layanan Digital (Line Chart) -->
+      <div class="infographic-card lg:col-span-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 p-5 sm:p-6 shadow-sm flex flex-col justify-between">
+        <div>
+          <div class="flex flex-wrap items-start justify-between gap-2 mb-1">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-accent-600 dark:text-accent-400">
+                Tren Komunikasi Digital
+              </span>
+              <h2 id="chart2Title" data-edit-path="charts.lineTitle" class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
+                Indeks Akses Internet &amp; Pengguna Aktif (2022–2026*)
+              </h2>
+            </div>
+            <span class="text-[11px] font-mono px-2 py-1 rounded-lg bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300">
+              *Sampel
+            </span>
+          </div>
+          <p id="chart2Caption" data-edit-path="charts.lineCaption" class="text-xs text-slate-500 dark:text-slate-400 mb-4">
+            Tren ilustrasi pertumbuhan persentase penduduk pengguna internet dan rumah tangga berakses internet di Jawa Barat.
+          </p>
+        </div>
+
+        <div class="relative w-full h-64 sm:h-72">
+          <canvas id="commLineChart"></canvas>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- =====================================================================
+         5. COMPARATIVE CORRIDORS & COMMUNICATION HIGHLIGHTS
+         ===================================================================== -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+      <!-- Left: Koridor Transportasi Strategis Jawa Barat -->
+      <div class="infographic-card rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 p-5 sm:p-6 shadow-sm space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-brand-600 dark:text-brand-400">
+              Infrastruktur &amp; Simpul Mobilitas
+            </span>
+            <h2 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
+              Koridor Utama Transportasi Jawa Barat
+            </h2>
+          </div>
+          <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-brand-50 dark:bg-brand-900/50 text-brand-700 dark:text-brand-300">
+            4 Pilar
+          </span>
+        </div>
+
+        <div id="corridorsList" class="space-y-3">
+          <!-- Populated dynamically via JS from state.corridors so edits stay in sync -->
+        </div>
+      </div>
+
+      <!-- Right: Ekosistem Komunikasi, Pos & Informatika -->
+      <div class="infographic-card rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 p-5 sm:p-6 shadow-sm space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-accent-600 dark:text-accent-400">
+              Konektivitas &amp; Layanan Publik
+            </span>
+            <h2 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
+              Komunikasi, Broadband &amp; Pos
+            </h2>
+          </div>
+          <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300">
+            Siap Disesuaikan
+          </span>
+        </div>
+
+        <div id="commHighlightsList" class="space-y-3">
+          <!-- Populated dynamically via JS from state.commHighlights -->
+        </div>
+      </div>
+
+    </section>
+
+    <!-- =====================================================================
+         6. STRUCTURED STATISTICAL TABLE & SOURCE ATTRIBUTION BOX
+         ===================================================================== -->
+    <section class="infographic-card rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 p-5 sm:p-6 shadow-sm space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-brand-600 dark:text-brand-400">
+            Ringkasan Tabel Indikator
+          </span>
+          <h2 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
+            Matriks Indikator Transportasi &amp; Komunikasi (Dapat Diedit)
+          </h2>
+        </div>
+        <p class="text-xs text-slate-500 dark:text-slate-400">
+          Status <strong>Terverifikasi</strong> merujuk catatan 2026; status <strong>Sampel</strong> adalah angka awal siap ganti.
+        </p>
+      </div>
+
+      <div class="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-800">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="bg-slate-50 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 border-b border-slate-200 dark:border-slate-800">
+              <th class="py-3 px-4 font-bold">Indikator</th>
+              <th class="py-3 px-4 font-bold">Nilai / Capaian</th>
+              <th class="py-3 px-4 font-bold">Satuan</th>
+              <th class="py-3 px-4 font-bold">Status Data</th>
+              <th class="py-3 px-4 font-bold">Catatan Konteks</th>
+            </tr>
+          </thead>
+          <tbody id="indicatorTableBody" class="divide-y divide-slate-100 dark:divide-slate-800/80">
+            <!-- Populated dynamically via JS -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Source & Methodology Attribution Box -->
+      <div class="rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/70 p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="space-y-1 text-xs text-slate-600 dark:text-slate-300">
+          <p class="font-bold text-slate-900 dark:text-white">
+            Sumber &amp; Rujukan Publikasi:
+          </p>
+          <p id="sourceNoteText" data-edit-path="meta.sourceNote">
+            Badan Pusat Statistik (BPS) Provinsi Jawa Barat — <em>Provinsi Jawa Barat Dalam Angka 2026</em> &amp; Berita Resmi Statistik Transportasi/Pariwisata 2026; Survei Pergerakan Nataru Kemenhub/BPS/Komdigi 2026/2027. Seluruh angka bertanda [Sampel] merupakan nilai awal template dan dapat disesuaikan langsung oleh pengguna.
+          </p>
+        </div>
+        <div class="shrink-0 flex items-center gap-2">
+          <button id="quickOpenModalBottomBtn" type="button" class="no-print px-3.5 py-2 rounded-xl text-xs font-bold bg-brand-600 hover:bg-brand-700 text-white transition active:scale-95">
+            Sesuaikan Data
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =====================================================================
+       7. FULL FORM & JSON DATA EDITOR MODAL
+       ===================================================================== -->
+  <div id="dataEditorModal" class="no-print fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
+    <div class="w-full max-w-4xl max-h-[90vh] rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl flex flex-col overflow-hidden">
+
+      <!-- Modal Header -->
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <div>
+          <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
+            Penyesuai Data Infografis (Form &amp; JSON)
+          </h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">
+            Ubah nilai KPI, grafik, atau edit JSON mentah dari tabel Jawa Barat Dalam Angka 2026.
+          </p>
+        </div>
+        <button id="closeEditorModalBtn" type="button" aria-label="Tutup Editor" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Modal Tabs -->
+      <div class="px-5 pt-3 border-b border-slate-200 dark:border-slate-800 flex gap-2 text-xs font-bold">
+        <button id="tabFormBtn" type="button" class="px-4 py-2 rounded-t-xl bg-brand-50 dark:bg-brand-900/40 text-brand-700 dark:text-brand-300 border-b-2 border-brand-600">
+          Form Terstruktur
+        </button>
+        <button id="tabJsonBtn" type="button" class="px-4 py-2 rounded-t-xl text-slate-500 hover:text-slate-800 dark:hover:text-slate-200">
+          Editor JSON Langsung
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-5 overflow-y-auto space-y-4 flex-1">
+
+        <!-- Tab 1: Structured Form -->
+        <div id="formTabPanel" class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Judul Utama Infografis</label>
+              <input id="formHeroTitle" type="text" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Label Publikasi / Edisi</label>
+              <input id="formPubBadge" type="text" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Ringkasan Narasi (Bahasa Umum)</label>
+            <textarea id="formHeroSummary" rows="2" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs"></textarea>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3" id="formKpisContainer">
+            <!-- Dynamically generated KPI inputs -->
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Nilai Grafik Moda (pisahkan koma, 5 angka)</label>
+              <input id="formBarValues" type="text" class="w-full font-mono rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Tren Internet RT % (pisahkan koma, 5 angka)</label>
+              <input id="formLineValues" type="text" class="w-full font-mono rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 2: Raw JSON Editor -->
+        <div id="jsonTabPanel" class="hidden space-y-2">
+          <div class="flex items-center justify-between text-xs text-slate-500">
+            <span>Format JSON lengkap state infografis</span>
+            <button id="formatJsonBtn" type="button" class="text-brand-600 font-semibold hover:underline">Rapikan JSON</button>
+          </div>
+          <textarea id="rawJsonTextarea" rows="15" class="w-full font-mono text-xs rounded-2xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 p-3 text-slate-800 dark:text-slate-100"></textarea>
+          <p id="jsonErrorText" class="text-xs text-rose-600 font-semibold hidden"></p>
+        </div>
+
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="px-5 py-3.5 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/80 flex flex-wrap items-center justify-between gap-2">
+        <button id="modalResetBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800">
+          Kembalikan Data Awal
+        </button>
+        <div class="flex items-center gap-2">
+          <button id="cancelModalBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800">
+            Batal
+          </button>
+          <button id="applyModalChangesBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-bold bg-brand-600 hover:bg-brand-700 text-white shadow-sm">
+            Terapkan ke Infografis
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       8. PROPORTIONAL EXPORT STAGE MODAL (Exact A4 / A5 / B5 Rendering)
+       ===================================================================== -->
+  <div id="exportStageModal" class="no-print fixed inset-0 z-50 hidden bg-slate-950/75 flex items-center justify-center p-3 sm:p-6">
+    <div class="w-full max-w-4xl max-h-[92vh] rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl flex flex-col overflow-hidden">
+
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+        <div>
+          <h3 id="exportStageTitle" class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
+            Pratinjau Tata Letak Proporsional
+          </h3>
+          <p id="exportStageSubtitle" class="text-xs text-slate-500 dark:text-slate-400">
+            Menyusun proporsi halaman cetak agar seluruh elemen terbaca rapi tanpa terpotong.
+          </p>
+        </div>
+        <button id="closeExportStageBtn" type="button" aria-label="Tutup Pratinjau Ekspor" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Scrollable Preview Area -->
+      <div class="p-4 sm:p-6 overflow-auto bg-slate-100 dark:bg-slate-950 flex-1 flex items-start justify-center">
+        <!-- Proportional Sheet Wrapper (sized dynamically in JS according to A4/A5/B5 aspect ratio) -->
+        <div id="proportionalSheet" class="bg-white text-slate-900 shadow-2xl border border-slate-300 overflow-hidden transition-all origin-top">
+          <!-- Proportional layout injected cleanly by renderProportionalSheet() -->
+        </div>
+      </div>
+
+      <div class="px-5 py-3.5 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex flex-wrap items-center justify-between gap-2">
+        <span id="exportProgressText" class="text-xs text-slate-500 dark:text-slate-400">
+          Siap diunduh dalam rasio kertas proporsional.
+        </span>
+        <div class="flex items-center gap-2">
+          <button id="printNativeBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800">
+            Cetak / Save PDF Browser
+          </button>
+          <button id="confirmDownloadExportBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-bold bg-brand-600 hover:bg-brand-700 text-white shadow-sm">
+            Unduh File Sekarang
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       9. APPLICATION LOGIC (State, Charts, Inline Edit, Modal, Export)
+       ===================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      // Paper dimensions in millimeters (portrait)
+      const PAPER_SIZES_MM = {
+        A4: { width: 210, height: 297, label: 'A4 (210 × 297 mm)' },
+        A5: { width: 148, height: 210, label: 'A5 (148 × 210 mm)' },
+        B5: { width: 176, height: 250, label: 'B5 (176 × 250 mm)' }
+      };
+
+      // Default Infographic State (Provinsi Jawa Barat Dalam Angka 2026)
+      const DEFAULT_STATE = {
+        theme: 'sunda-emerald',
+        darkMode: false,
+        meta: {
+          publication: 'Publikasi: Provinsi Jawa Barat Dalam Angka 2026',
+          sourceNote: 'Badan Pusat Statistik (BPS) Provinsi Jawa Barat — Provinsi Jawa Barat Dalam Angka 2026 & Berita Resmi Statistik Transportasi/Pariwisata 2026; Survei Pergerakan Nataru Kemenhub/BPS/Komdigi 2026/2027. Angka bertanda [Sampel] merupakan nilai awal template yang mudah disesuaikan.'
+        },
+        hero: {
+          eyebrow: 'RINGKASAN EKSEKUTIF • MOBILITAS & KONEKTIVITAS DIGITAL',
+          title: 'Transportasi & Komunikasi Jawa Barat: Nadi Pergerakan dan Ekonomi Digital',
+          summary: 'Jawa Barat menjadi simpul utama arus perjalanan darat, rel, laut, dan udara sekaligus pusat adopsi konektivitas digital di Pulau Jawa. Koridor tol, layanan kereta cepat, bandara, serta jaringan seluler-internet menghubungkan pusat pertumbuhan ekonomi dengan wilayah penyangga dan pedesaan.'
+        },
+        spotlight: {
+          headline: 'Jawa Barat Jadi Simpul Utama Pergerakan & Wisata',
+          body: 'Perjalanan wisatawan nusantara ke Jawa Barat menembus 182,84 juta perjalanan hingga Oktober 2026, penumpang udara domestik Jabar naik 10,04% (m-to-m) pada Oktober 2026, dan Jabar tercatat sebagai asal/tujuan terbesar pergerakan Nataru 2026/2027 (proyeksi 21,50 juta asal & 17,53 juta tujuan).'
+        },
+        kpis: [
+          {
+            label: 'Penumpang Udara Domestik',
+            value: '11.085',
+            unit: "penumpang (Agt '26)",
+            delta: '+10,04% Okt',
+            desc: 'Keberangkatan penumpang angkutan udara domestik di Jawa Barat pada Agustus 2026; volume domestik Jabar naik 10,04% (m-to-m) pada Oktober 2026.'
+          },
+          {
+            label: 'Arus Asal Nataru 26/27',
+            value: '21,50',
+            unit: 'juta orang',
+            delta: 'Tujuan 17,53 jt',
+            desc: 'Potensi perjalanan berasal dari Jawa Barat pada survei Nataru 2026/2027, dengan dominasi moda mobil pribadi (66,15% nasional).'
+          },
+          {
+            label: 'Akses Internet RT*',
+            value: '89,4%',
+            unit: 'rumah tangga',
+            delta: '+2,4 pts [Sampel]',
+            desc: '*Angka pratinjau template: sesuaikan dengan tabel Teknologi Informasi & Komunikasi pada Jawa Barat Dalam Angka 2026.'
+          },
+          {
+            label: 'Menara Telekomunikasi*',
+            value: '34.820',
+            unit: 'unit menara',
+            delta: '+4,1% [Sampel]',
+            desc: '*Angka pratinjau template: perbarui sesuai rekap infrastruktur telekomunikasi & pos pada publikasi 2026.'
+          }
+        ],
+        charts: {
+          barTitle: 'Pangsa Preferensi Moda Perjalanan (%) — Template & Konteks',
+          barCaption: 'Mobil pribadi mendominasi perjalanan darat antarwilayah, diikuti bus, kereta api/KCIC, sepeda motor, dan angkutan udara/penyeberangan.',
+          barLabels: ['Mobil Pribadi', 'Bus & AKAP/AKDP', 'Kereta Api & Whoosh', 'Sepeda Motor', 'Udara & Laut'],
+          barValues: [66.15, 13.4, 9.8, 7.65, 3.0],
+          lineTitle: 'Indeks Akses Internet & Pengguna Aktif (2022–2026*)',
+          lineCaption: 'Tren ilustrasi pertumbuhan persentase penduduk pengguna internet dan rumah tangga berakses internet di Jawa Barat.',
+          lineYears: ['2022', '2023', '2024', '2025', '2026*'],
+          lineValues: [74.2, 78.5, 82.1, 87.0, 89.4]
+        },
+        corridors: [
+          {
+            title: 'Jaringan Jalan Tol & Arteri (Bodebek, Bandung Raya, Ciayumajakuning)',
+            badge: 'Tulang Punggung Darat',
+            detail: 'Menghubungkan kawasan industri, permukiman, dan pusat jasa; menjadi jalur utama mobil pribadi dan logistik antarkota.'
+          },
+          {
+            title: 'Koridor Kereta Api Antarkota & Kereta Cepat Whoosh',
+            badge: 'Rel & Transit Cepat',
+            detail: 'Mempercepat mobilitas penumpang antara Jakarta–Bekasi–Karawang–Bandung Raya serta konektivitas lintas kabupaten/kota.'
+          },
+          {
+            title: 'Simpul Udara & Pelabuhan/Penyeberangan',
+            badge: 'Konektivitas Regional',
+            detail: 'Mendukung perjalanan bisnis, wisata, dan distribusi barang; volume udara domestik Jabar mencatat kenaikan 10,04% (m-to-m) pada Oktober 2026.'
+          },
+          {
+            title: 'Mobilitas Wisata & Musiman (Wisnus & Nataru)',
+            badge: '182,84 Jt Wisnus (Okt)',
+            detail: 'Perjalanan wisatawan nusantara ke Jawa Barat mencapai 182,84 juta perjalanan hingga Oktober 2026, menggerakkan hotel, kuliner, dan transportasi lokal.'
+          }
+        ],
+        commHighlights: [
+          {
+            title: 'Penetrasi Internet & Rumah Tangga Terhubung [Sampel]',
+            badge: '89,4% RT*',
+            detail: 'Akses internet rumah tangga dan individu terus meluas hingga ke kecamatan penyangga, mendukung kerja hibrida, pembelajaran, dan layanan publik.'
+          },
+          {
+            title: 'Infrastruktur Seluler & Menara Telekomunikasi [Sampel]',
+            badge: '34.820 Menara*',
+            detail: 'Penguatan kapasitas BTS 4G/fiber optik menjaga kestabilan data di pusat perkotaan padat maupun kawasan wisata dan agribisnis.'
+          },
+          {
+            title: 'Layanan Pos, Kurir & Logistik E-Commerce [Sampel]',
+            badge: 'Ekosistem Digital',
+            detail: 'Kantor pos, titik layanan logistik, dan kurir berperan penting menghubungkan UMKM Jawa Barat dengan pasar domestik dan nasional.'
+          },
+          {
+            title: 'Kesiapan Adaptasi Data Publikasi 2026',
+            badge: 'Dapat Diedit',
+            detail: 'Seluruh angka bertanda [Sampel] dapat diganti langsung dengan angka resmi per kabupaten/kota pada Jawa Barat Dalam Angka 2026.'
+          }
+        ],
+        tableRows: [
+          {
+            indicator: 'Keberangkatan Penumpang Udara Domestik Jabar (Agt 2026)',
+            value: '11.085',
+            unit: 'Penumpang',
+            status: 'Terverifikasi',
+            note: 'Volume penumpang udara domestik Jabar naik 10,04% (m-to-m) pada Okt 2026'
+          },
+          {
+            indicator: 'Perjalanan Wisatawan Nusantara (Wisnus) ke Jabar (s.d. Okt 2026)',
+            value: '182,84',
+            unit: 'Juta Perjalanan',
+            status: 'Terverifikasi',
+            note: 'Akumulasi perjalanan wisnus tujuan Jawa Barat hingga Oktober 2026'
+          },
+          {
+            indicator: 'Proyeksi Asal / Tujuan Pergerakan Nataru 2026/2027',
+            value: '21,50 / 17,53',
+            unit: 'Juta Orang',
+            status: 'Terverifikasi',
+            note: 'Jawa Barat salah satu provinsi asal dan tujuan terbesar Nataru 2026/2027'
+          },
+          {
+            indicator: 'Persentase Rumah Tangga Mengakses Internet',
+            value: '89,4',
+            unit: '% RT',
+            status: 'Sampel',
+            note: 'Ganti dengan tabel TIK pada Jawa Barat Dalam Angka 2026'
+          },
+          {
+            indicator: 'Jumlah Menara Telekomunikasi / BTS Terdata',
+            value: '34.820',
+            unit: 'Unit',
+            status: 'Sampel',
+            note: 'Ganti dengan rekap infrastruktur telekomunikasi publikasi 2026'
+          }
+        ]
+      };
+
+      // Deep clone helper
+      function cloneState(obj) {
+        return JSON.parse(JSON.stringify(obj));
+      }
+
+      // Active state
+      let state = cloneState(DEFAULT_STATE);
+      let isEditMode = false;
+      let pendingExportType = null; // e.g., 'png-A5', 'pdf-A4', 'html'
+      let barChartInstance = null;
+      let lineChartInstance = null;
+
+      // DOM References
+      const exportDropdown = document.getElementById('exportDropdown');
+      const exportMenuBtn = document.getElementById('exportMenuBtn');
+      const editModeBtn = document.getElementById('editModeBtn');
+      const editModeLabel = document.getElementById('editModeLabel');
+      const editModeBanner = document.getElementById('editModeBanner');
+      const darkModeBtn = document.getElementById('darkModeBtn');
+      const sunIcon = document.getElementById('sunIcon');
+      const moonIcon = document.getElementById('moonIcon');
+      const darkModeLabel = document.getElementById('darkModeLabel');
+
+      // Toast helper
+      let toastTimer = null;
+      function showToast(message, isError = false) {
+        const toast = document.getElementById('statusToast');
+        const msgEl = document.getElementById('statusToastMessage');
+        const iconEl = document.getElementById('statusToastIcon');
+        if (!toast || !msgEl) return;
+
+        msgEl.textContent = message;
+        iconEl.className = `mt-0.5 w-2 h-2 rounded-full shrink-0 ${isError ? 'bg-rose-400' : 'bg-brand-400'}`;
+        toast.classList.remove('hidden');
+
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.add('hidden');
+        }, 3600);
+      }
+
+      // Path getter & setter for inline editing
+      function getByPath(obj, path) {
+        return path.split('.').reduce((acc, key) => (acc && acc[key] !== undefined ? acc[key] : ''), obj);
+      }
+
+      function setByPath(obj, path, value) {
+        const keys = path.split('.');
+        let curr = obj;
+        for (let i = 0; i < keys.length - 1; i++) {
+          if (curr[keys[i]] === undefined) return;
+          curr = curr[keys[i]];
+        }
+        curr[keys[keys.length - 1]] = value;
+      }
+
+      // Theme & Dark Mode Application
+      function applyThemeAndMode() {
+        document.documentElement.setAttribute('data-theme', state.theme || 'sunda-emerald');
+        document.documentElement.classList.toggle('dark', Boolean(state.darkMode));
+
+        if (state.darkMode) {
+          sunIcon.classList.remove('hidden');
+          moonIcon.classList.add('hidden');
+          darkModeLabel.textContent = 'Terang';
+        } else {
+          sunIcon.classList.add('hidden');
+          moonIcon.classList.remove('hidden');
+          darkModeLabel.textContent = 'Gelap';
+        }
+
+        // Update theme swatch active ring
+        document.querySelectorAll('.theme-swatch').forEach((btn) => {
+          const isActive = btn.getAttribute('data-theme-btn') === state.theme;
+          btn.classList.toggle('ring-2', isActive);
+          btn.classList.toggle('ring-offset-1', isActive);
+          btn.classList.toggle('opacity-100', isActive);
+          btn.classList.toggle('opacity-75', !isActive);
+        });
+
+        renderCharts();
+      }
+
+      // Get CSS variable color for Chart.js
+      function getCssVar(varName) {
+        return getComputedStyle(document.documentElement).getPropertyValue(varName).trim();
+      }
+
+      // Render Interactive Charts
+      function renderCharts() {
+        const barCanvas = document.getElementById('modeBarChart');
+        const lineCanvas = document.getElementById('commLineChart');
+        if (!barCanvas || !lineCanvas || typeof Chart === 'undefined') return;
+
+        const brand600 = getCssVar('--brand-600') || '#059669';
+        const brand500 = getCssVar('--brand-500') || '#10b981';
+        const accent500 = getCssVar('--accent-500') || '#f59e0b';
+        const isDark = Boolean(state.darkMode);
+        const gridColor = isDark ? 'rgba(148, 163, 184, 0.14)' : 'rgba(15, 23, 42, 0.08)';
+        const tickColor = isDark ? '#cbd5e1' : '#475569';
+
+        if (barChartInstance) {
+          barChartInstance.destroy();
+        }
+        if (lineChartInstance) {
+          lineChartInstance.destroy();
+        }
+
+        barChartInstance = new Chart(barCanvas.getContext('2d'), {
+          type: 'bar',
+          data: {
+            labels: state.charts.barLabels,
+            datasets: [{
+              label: 'Pangsa Moda (%)',
+              data: state.charts.barValues,
+              backgroundColor: [brand600, brand500, accent500, '#64748b', '#0ea5e9'],
+              borderRadius: 8,
+              maxBarThickness: 42
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  label: (ctx) => ` ${ctx.parsed.y}%`
+                }
+              }
+            },
+            scales: {
+              x: {
+                grid: { display: false },
+                ticks: { color: tickColor, font: { family: '"Plus Jakarta Sans", sans-serif', size: 11 } }
+              },
+              y: {
+                beginAtZero: true,
+                grid: { color: gridColor },
+                ticks: {
+                  color: tickColor,
+                  font: { family: '"JetBrains Mono", monospace', size: 11 },
+                  callback: (val) => `${val}%`
+                }
+              }
+            }
+          }
+        });
+
+        lineChartInstance = new Chart(lineCanvas.getContext('2d'), {
+          type: 'line',
+          data: {
+            labels: state.charts.lineYears,
+            datasets: [{
+              label: 'Akses Internet RT (%)',
+              data: state.charts.lineValues,
+              borderColor: brand600,
+              backgroundColor: isDark ? 'rgba(16, 185, 129, 0.16)' : 'rgba(5, 150, 105, 0.12)',
+              fill: true,
+              tension: 0.35,
+              pointRadius: 4,
+              pointBackgroundColor: accent500,
+              pointBorderColor: '#ffffff',
+              pointBorderWidth: 1.5
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  label: (ctx) => ` ${ctx.parsed.y}%`
+                }
+              }
+            },
+            scales: {
+              x: {
+                grid: { display: false },
+                ticks: { color: tickColor, font: { family: '"JetBrains Mono", monospace', size: 11 } }
+              },
+              y: {
+                suggestedMin: 60,
+                suggestedMax: 100,
+                grid: { color: gridColor },
+                ticks: {
+                  color: tickColor,
+                  font: { family: '"JetBrains Mono", monospace', size: 11 },
+                  callback: (val) => `${val}%`
+                }
+              }
+            }
+          }
+        });
+      }
+
+      // Render Dynamic Lists & Table
+      function renderDynamicSections() {
+        // Bind all [data-edit-path] text elements
+        document.querySelectorAll('[data-edit-path]').forEach((el) => {
+          const path = el.getAttribute('data-edit-path');
+          const val = getByPath(state, path);
+          if (val !== undefined && val !== null) {
+            el.textContent = String(val);
+          }
+          el.contentEditable = isEditMode ? 'true' : 'false';
+          el.classList.toggle('ring-2', isEditMode);
+          el.classList.toggle('ring-dashed', isEditMode);
+          el.classList.toggle('ring-amber-400', isEditMode);
+          el.classList.toggle('rounded-lg', isEditMode);
+          el.classList.toggle('px-1', isEditMode);
+        });
+
+        // Corridors list
+        const corridorsContainer = document.getElementById('corridorsList');
+        if (corridorsContainer) {
+          corridorsContainer.innerHTML = state.corridors.map((item, idx) => `
+            <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60">
+              <div class="flex items-start justify-between gap-2">
+                <h3 class="text-sm font-bold text-slate-900 dark:text-white ${isEditMode ? 'outline-dashed outline-1 outline-amber-400 rounded px-1' : ''}"
+                    ${isEditMode ? `contenteditable="true" data-corridor-idx="${idx}" data-field="title"` : ''}>
+                  ${escapeHtml(item.title)}
+                </h3>
+                <span class="shrink-0 text-[11px] font-mono font-semibold px-2 py-0.5 rounded-full bg-brand-100 dark:bg-brand-900/60 text-brand-800 dark:text-brand-200">
+                  ${escapeHtml(item.badge)}
+                </span>
+              </div>
+              <p class="mt-1 text-xs text-slate-600 dark:text-slate-300 leading-relaxed ${isEditMode ? 'outline-dashed outline-1 outline-amber-400 rounded px-1' : ''}"
+                 ${isEditMode ? `contenteditable="true" data-corridor-idx="${idx}" data-field="detail"` : ''}>
+                ${escapeHtml(item.detail)}
+              </p>
+            </div>
+          `).join('');
+        }
+
+        // Communication highlights list
+        const commContainer = document.getElementById('commHighlightsList');
+        if (commContainer) {
+          commContainer.innerHTML = state.commHighlights.map((item, idx) => `
+            <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60">
+              <div class="flex items-start justify-between gap-2">
+                <h3 class="text-sm font-bold text-slate-900 dark:text-white ${isEditMode ? 'outline-dashed outline-1 outline-amber-400 rounded px-1' : ''}"
+                    ${isEditMode ? `contenteditable="true" data-comm-idx="${idx}" data-field="title"` : ''}>
+                  ${escapeHtml(item.title)}
+                </h3>
+                <span class="shrink-0 text-[11px] font-mono font-semibold px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/60 text-amber-800 dark:text-amber-200">
+                  ${escapeHtml(item.badge)}
+                </span>
+              </div>
+              <p class="mt-1 text-xs text-slate-600 dark:text-slate-300 leading-relaxed ${isEditMode ? 'outline-dashed outline-1 outline-amber-400 rounded px-1' : ''}"
+                 ${isEditMode ? `contenteditable="true" data-comm-idx="${idx}" data-field="detail"` : ''}>
+                ${escapeHtml(item.detail)}
+              </p>
+            </div>
+          `).join('');
+        }
+
+        // Indicator Table
+        const tbody = document.getElementById('indicatorTableBody');
+        if (tbody) {
+          tbody.innerHTML = state.tableRows.map((row, rIdx) => {
+            const isVerified = String(row.status).toLowerCase().includes('verif');
+            const badgeClass = isVerified
+              ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-300'
+              : 'bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-300';
+            return `
+              <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors">
+                <td class="py-3 px-4 font-semibold text-slate-900 dark:text-white ${isEditMode ? 'outline-dashed outline-1 outline-amber-400' : ''}"
+                    ${isEditMode ? `contenteditable="true" data-row-idx="${rIdx}" data-col="indicator"` : ''}>${escapeHtml(row.indicator)}</td>
+                <td class="py-3 px-4 font-mono font-bold text-brand-700 dark:text-brand-300 ${isEditMode ? 'outline-dashed outline-1 outline-amber-400' : ''}"
+                    ${isEditMode ? `contenteditable="true" data-row-idx="${rIdx}" data-col="value"` : ''}>${escapeHtml(row.value)}</td>
+                <td class="py-3 px-4 text-slate-600 dark:text-slate-300 ${isEditMode ? 'outline-dashed outline-1 outline-amber-400' : ''}"
+                    ${isEditMode ? `contenteditable="true" data-row-idx="${rIdx}" data-col="unit"` : ''}>${escapeHtml(row.unit)}</td>
+                <td class="py-3 px-4">
+                  <span class="inline-flex px-2 py-0.5 rounded-full text-[11px] font-bold ${badgeClass}">${escapeHtml(row.status)}</span>
+                </td>
+                <td class="py-3 px-4 text-xs text-slate-500 dark:text-slate-400 ${isEditMode ? 'outline-dashed outline-1 outline-amber-400' : ''}"
+                    ${isEditMode ? `contenteditable="true" data-row-idx="${rIdx}" data-col="note"` : ''}>${escapeHtml(row.note)}</td>
+              </tr>
+            `;
+          }).join('');
+        }
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      // Sync inline edits back to state
+      document.addEventListener('input', (e) => {
+        if (!isEditMode) return;
+        const target = e.target;
+
+        if (target.hasAttribute('data-edit-path')) {
+          setByPath(state, target.getAttribute('data-edit-path'), target.textContent.trim());
+        } else if (target.hasAttribute('data-corridor-idx')) {
+          const idx = Number(target.getAttribute('data-corridor-idx'));
+          const field = target.getAttribute('data-field');
+          if (state.corridors[idx]) state.corridors[idx][field] = target.textContent.trim();
+        } else if (target.hasAttribute('data-comm-idx')) {
+          const idx = Number(target.getAttribute('data-comm-idx'));
+          const field = target.getAttribute('data-field');
+          if (state.commHighlights[idx]) state.commHighlights[idx][field] = target.textContent.trim();
+        } else if (target.hasAttribute('data-row-idx')) {
+          const idx = Number(target.getAttribute('data-row-idx'));
+          const col = target.getAttribute('data-col');
+          if (state.tableRows[idx]) state.tableRows[idx][col] = target.textContent.trim();
+        }
+      });
+
+      // Toggle Edit Mode
+      function setEditMode(active) {
+        isEditMode = active;
+        editModeLabel.textContent = active ? 'Mengedit...' : 'Mode Edit Data';
+        editModeBanner.classList.toggle('hidden', !active);
+        renderDynamicSections();
+        if (active) {
+          showToast('Mode edit aktif: klik teks atau angka pada halaman untuk mengubah.');
+        }
+      }
+
+      editModeBtn.addEventListener('click', () => setEditMode(!isEditMode));
+      document.getElementById('doneEditBtn').addEventListener('click', () => setEditMode(false));
+
+      function resetAllData() {
+        state = cloneState(DEFAULT_STATE);
+        setEditMode(false);
+        applyThemeAndMode();
+        renderDynamicSections();
+        showToast('Data dikembalikan ke template awal Jawa Barat 2026.');
+      }
+
+      document.getElementById('resetDataBtn').addEventListener('click', resetAllData);
+      document.getElementById('modalResetBtn').addEventListener('click', () => {
+        resetAllData();
+        populateFormFromState();
+      });
+
+      // Theme & Dark Mode Listeners
+      document.querySelectorAll('[data-theme-btn]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.theme = btn.getAttribute('data-theme-btn');
+          applyThemeAndMode();
+          showToast(`Tema warna diubah ke ${state.theme}.`);
+        });
+      });
+
+      darkModeBtn.addEventListener('click', () => {
+        state.darkMode = !state.darkMode;
+        applyThemeAndMode();
+      });
+
+      // =====================================================================
+      // MODAL EDITOR (Structured Form + Raw JSON)
+      // =====================================================================
+      const editorModal = document.getElementById('dataEditorModal');
+      const formTabPanel = document.getElementById('formTabPanel');
+      const jsonTabPanel = document.getElementById('jsonTabPanel');
+      const tabFormBtn = document.getElementById('tabFormBtn');
+      const tabJsonBtn = document.getElementById('tabJsonBtn');
+      const rawJsonTextarea = document.getElementById('rawJsonTextarea');
+      const jsonErrorText = document.getElementById('jsonErrorText');
+
+      function populateFormFromState() {
+        document.getElementById('formHeroTitle').value = state.hero.title;
+        document.getElementById('formPubBadge').value = state.meta.publication;
+        document.getElementById('formHeroSummary').value = state.hero.summary;
+        document.getElementById('formBarValues').value = state.charts.barValues.join(', ');
+        document.getElementById('formLineValues').value = state.charts.lineValues.join(', ');
+
+        const kpiWrap = document.getElementById('formKpisContainer');
+        kpiWrap.innerHTML = state.kpis.map((k, idx) => `
+          <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-2">
+            <div class="text-[11px] font-bold text-slate-500">KPI ${idx + 1}: ${escapeHtml(k.label)}</div>
+            <input type="text" data-kpi-input="${idx}" data-kpi-field="value" value="${escapeHtml(k.value)}"
+              placeholder="Nilai" class="w-full font-mono text-xs rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-2.5 py-1.5" />
+            <input type="text" data-kpi-input="${idx}" data-kpi-field="delta" value="${escapeHtml(k.delta)}"
+              placeholder="Delta / Badge" class="w-full text-xs rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-2.5 py-1.5" />
+          </div>
+        `).join('');
+
+        rawJsonTextarea.value = JSON.stringify(state, null, 2);
+        jsonErrorText.classList.add('hidden');
+      }
+
+      function openEditorModal() {
+        populateFormFromState();
+        editorModal.classList.remove('hidden');
+      }
+
+      function closeEditorModal() {
+        editorModal.classList.add('hidden');
+      }
+
+      document.getElementById('openEditorModalBtn').addEventListener('click', openEditorModal);
+      document.getElementById('quickOpenModalBottomBtn').addEventListener('click', openEditorModal);
+      document.getElementById('closeEditorModalBtn').addEventListener('click', closeEditorModal);
+      document.getElementById('cancelModalBtn').addEventListener('click', closeEditorModal);
+
+      tabFormBtn.addEventListener('click', () => {
+        formTabPanel.classList.remove('hidden');
+        jsonTabPanel.classList.add('hidden');
+        tabFormBtn.classList.add('bg-brand-50', 'dark:bg-brand-900/40', 'text-brand-700', 'dark:text-brand-300', 'border-b-2', 'border-brand-600');
+        tabJsonBtn.classList.remove('bg-brand-50', 'dark:bg-brand-900/40', 'text-brand-700', 'dark:text-brand-300', 'border-b-2', 'border-brand-600');
+      });
+
+      tabJsonBtn.addEventListener('click', () => {
+        rawJsonTextarea.value = JSON.stringify(state, null, 2);
+        jsonErrorText.classList.add('hidden');
+        jsonTabPanel.classList.remove('hidden');
+        formTabPanel.classList.add('hidden');
+        tabJsonBtn.classList.add('bg-brand-50', 'dark:bg-brand-900/40', 'text-brand-700', 'dark:text-brand-300', 'border-b-2', 'border-brand-600');
+        tabFormBtn.classList.remove('bg-brand-50', 'dark:bg-brand-900/40', 'text-brand-700', 'dark:text-brand-300', 'border-b-2', 'border-brand-600');
+      });
+
+      document.getElementById('formatJsonBtn').addEventListener('click', () => {
+        try {
+          const parsed = JSON.parse(rawJsonTextarea.value);
+          rawJsonTextarea.value = JSON.stringify(parsed, null, 2);
+          jsonErrorText.classList.add('hidden');
+        } catch (err) {
+          jsonErrorText.textContent = `JSON tidak valid: ${err.message}`;
+          jsonErrorText.classList.remove('hidden');
+        }
+      });
+
+      document.getElementById('applyModalChangesBtn').addEventListener('click', () => {
+        try {
+          if (!jsonTabPanel.classList.contains('hidden')) {
+            const parsed = JSON.parse(rawJsonTextarea.value);
+            state = Object.assign(cloneState(DEFAULT_STATE), parsed);
+            jsonErrorText.classList.add('hidden');
+          } else {
+            state.hero.title = document.getElementById('formHeroTitle').value.trim() || state.hero.title;
+            state.meta.publication = document.getElementById('formPubBadge').value.trim() || state.meta.publication;
+            state.hero.summary = document.getElementById('formHeroSummary').value.trim() || state.hero.summary;
+
+            document.querySelectorAll('[data-kpi-input]').forEach((inp) => {
+              const idx = Number(inp.getAttribute('data-kpi-input'));
+              const field = inp.getAttribute('data-kpi-field');
+              if (state.kpis[idx]) {
+                state.kpis[idx][field] = inp.value;
+              }
+            });
+
+            const parseNumList = (str, fallback) => {
+              const nums = str.split(',').map((s) => Number(s.trim())).filter((n) => !Number.isNaN(n));
+              return nums.length >= 2 ? nums : fallback;
+            };
+            state.charts.barValues = parseNumList(document.getElementById('formBarValues').value, state.charts.barValues);
+            state.charts.lineValues = parseNumList(document.getElementById('formLineValues').value, state.charts.lineValues);
+          }
+
+          applyThemeAndMode();
+          renderDynamicSections();
+          closeEditorModal();
+          showToast('Perubahan data berhasil diterapkan ke infografis.');
+        } catch (err) {
+          jsonErrorText.textContent = `Gagal menerapkan data: ${err.message}`;
+          jsonErrorText.classList.remove('hidden');
+        }
+      });
+
+      // =====================================================================
+      // EXPORT DROPDOWN & PROPORTIONAL A4 / A5 / B5 ENGINE (PNG, PDF, HTML)
+      // =====================================================================
+      exportMenuBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        exportDropdown.classList.toggle('hidden');
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!exportDropdown.contains(e.target) && !exportMenuBtn.contains(e.target)) {
+          exportDropdown.classList.add('hidden');
+        }
+      });
+
+      // Build an exact proportional sheet tailored for A4 / A5 / B5 aspect ratio
+      function buildProportionalSheet(paperKey) {
+        const spec = PAPER_SIZES_MM[paperKey] || PAPER_SIZES_MM.A5;
+        const sheet = document.getElementById('proportionalSheet');
+        const ratio = spec.width / spec.height;
+
+        // Fit preview cleanly inside modal while preserving exact mm aspect ratio
+        const maxPreviewW = Math.min(window.innerWidth - 96, 560);
+        const previewW = Math.max(280, Math.round(maxPreviewW));
+        const previewH = Math.round(previewW / ratio);
+
+        sheet.style.width = `${previewW}px`;
+        sheet.style.height = `${previewH}px`;
+        sheet.style.padding = paperKey === 'A5' ? '14px' : '18px';
+
+        const brandHex = getCssVar('--brand-700') || '#047857';
+        const brandLight = getCssVar('--brand-50') || '#ecfdf5';
+        const accentHex = getCssVar('--accent-500') || '#f59e0b';
+
+        // Proportional compact infographic layout designed specifically for A4/A5/B5 sheets
+        sheet.innerHTML = `
+          <div style="height:100%; display:flex; flex-direction:column; justify-content:space-between; gap:8px; font-family:'Plus Jakarta Sans',sans-serif;">
+            <!-- Top Header Bar -->
+            <div style="background:${brandHex}; color:#ffffff; border-radius:10px; padding:10px 12px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; font-size:8px; opacity:0.9; text-transform:uppercase; letter-spacing:0.06em;">
+                <span>${escapeHtml(state.meta.publication)}</span>
+                <span style="font-family:'JetBrains Mono',monospace;">${escapeHtml(spec.label)}</span>
+              </div>
+              <div style="font-size:12.5px; font-weight:800; line-height:1.25; margin-top:4px;">
+                ${escapeHtml(state.hero.title)}
+              </div>
+              <div style="font-size:8.5px; line-height:1.35; margin-top:4px; opacity:0.95;">
+                ${escapeHtml(state.hero.summary)}
+              </div>
+            </div>
+
+            <!-- 2x2 Proportional KPI Grid -->
+            <div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:6px;">
+              ${state.kpis.map((k) => `
+                <div style="background:${brandLight}; border:1px solid #cbd5e1; border-radius:8px; padding:7px 9px;">
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:4px;">
+                    <span style="font-size:7.5px; font-weight:700; color:#334155; text-transform:uppercase;">${escapeHtml(k.label)}</span>
+                    <span style="font-size:7px; font-weight:700; color:#92400e; background:#fef3c7; padding:1px 5px; border-radius:999px;">${escapeHtml(k.delta)}</span>
+                  </div>
+                  <div style="display:flex; align-items:baseline; gap:4px; margin-top:2px;">
+                    <span style="font-family:'JetBrains Mono',monospace; font-size:13px; font-weight:800; color:#0f172a;">${escapeHtml(k.value)}</span>
+                    <span style="font-size:7.5px; color:#475569;">${escapeHtml(k.unit)}</span>
+                  </div>
+                  <div style="font-size:7px; color:#475569; line-height:1.25; margin-top:2px;">${escapeHtml(k.desc)}</div>
+                </div>
+              `).join('')}
+            </div>
+
+            <!-- Middle Visual & Corridor Split -->
+            <div style="display:grid; grid-template-columns:1.1fr 0.9fr; gap:7px; flex:1; min-height:0;">
+              <!-- Moda Bars -->
+              <div style="border:1px solid #e2e8f0; border-radius:8px; padding:8px; display:flex; flex-direction:column; justify-content:space-between;">
+                <div style="font-size:8px; font-weight:700; color:#0f172a;">${escapeHtml(state.charts.barTitle)}</div>
+                <div style="display:flex; flex-direction:column; gap:5px; margin:4px 0;">
+                  ${state.charts.barLabels.map((lbl, i) => {
+                    const v = Number(state.charts.barValues[i] || 0);
+                    const pct = Math.max(4, Math.min(100, v));
+                    return `
+                      <div>
+                        <div style="display:flex; justify-content:space-between; font-size:7.5px; color:#334155; margin-bottom:1.5px;">
+                          <span>${escapeHtml(lbl)}</span>
+                          <span style="font-family:'JetBrains Mono',monospace; font-weight:700;">${v}%</span>
+                        </div>
+                        <div style="width:100%; height:6px; background:#f1f5f9; border-radius:999px; overflow:hidden;">
+                          <div style="width:${pct}%; height:100%; background:${i === 0 ? brandHex : (i === 2 ? accentHex : '#10b981')}; border-radius:999px;"></div>
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+                <div style="font-size:7px; color:#64748b; line-height:1.25;">${escapeHtml(state.charts.barCaption)}</div>
+              </div>
+
+              <!-- Corridors & Connectivity Summary -->
+              <div style="border:1px solid #e2e8f0; border-radius:8px; padding:8px; display:flex; flex-direction:column; justify-content:space-between; gap:4px;">
+                <div style="font-size:8px; font-weight:700; color:#0f172a;">Koridor &amp; Konektivitas</div>
+                ${state.corridors.slice(0, 3).map((c) => `
+                  <div style="background:#f8fafc; border-radius:6px; padding:5px 6px; border-left:2.5px solid ${brandHex};">
+                    <div style="font-size:7.5px; font-weight:700; color:#0f172a;">${escapeHtml(c.title)}</div>
+                    <div style="font-size:6.8px; color:#475569; line-height:1.25; margin-top:1px;">${escapeHtml(c.detail)}</div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Footer Attribution -->
+            <div style="border-top:1px solid #e2e8f0; padding-top:5px; display:flex; justify-content:space-between; align-items:flex-end; gap:8px; font-size:6.8px; color:#64748b;">
+              <span style="line-height:1.25;">${escapeHtml(state.meta.sourceNote)}</span>
+              <span style="font-family:'JetBrains Mono',monospace; white-space:nowrap;">Jabar 2026</span>
+            </div>
+          </div>
+        `;
+      }
+
+      // Trigger PNG or PDF Export from Proportional Sheet
+      async function executeVisualExport(mode) {
+        const progressEl = document.getElementById('exportProgressText');
+        const sheet = document.getElementById('proportionalSheet');
+        const [, paperKey] = mode.split('-');
+        const spec = PAPER_SIZES_MM[paperKey] || PAPER_SIZES_MM.A5;
+
+        if (typeof html2canvas === 'undefined') {
+          showToast('Pustaka html2canvas tidak tersedia. Gunakan fitur Cetak/PDF browser.', true);
+          return;
+        }
+
+        try {
+          progressEl.textContent = `Merender tata letak proporsional ${spec.label}...`;
+          const canvas = await html2canvas(sheet, {
+            scale: 3, // High DPI output
+            useCORS: true,
+            backgroundColor: '#ffffff'
+          });
+
+          const imgData = canvas.toDataURL('image/png');
+
+          if (mode.startsWith('png-')) {
+            const link = document.createElement('a');
+            link.download = `infografis-jabar-transkom-${paperKey}.png`;
+            link.href = imgData;
+            link.click();
+            progressEl.textContent = `PNG ${spec.label} berhasil diunduh.`;
+            showToast(`PNG proporsional ${spec.label} berhasil diunduh.`);
+          } else if (mode.startsWith('pdf-')) {
+            if (!window.jspdf || !window.jspdf.jsPDF) {
+              showToast('Pustaka jsPDF tidak tersedia. Membuka dialog cetak browser...', true);
+              window.print();
+              return;
+            }
+            const { jsPDF } = window.jspdf;
+            const pdf = new jsPDF({
+              orientation: 'portrait',
+              unit: 'mm',
+              format: [spec.width, spec.height]
+            });
+            pdf.addImage(imgData, 'PNG', 0, 0, spec.width, spec.height);
+            pdf.save(`infografis-jabar-transkom-${paperKey}.pdf`);
+            progressEl.textContent = `PDF ${spec.label} berhasil diunduh.`;
+            showToast(`PDF proporsional ${spec.label} berhasil diunduh.`);
+          }
+        } catch (err) {
+          progressEl.textContent = `Gagal mengekspor: ${err.message}`;
+          showToast(`Terjadi kesalahan saat ekspor: ${err.message}`, true);
+        }
+      }
+
+      // Export Standalone HTML Snapshot
+      function exportStandaloneHtml() {
+        try {
+          const cloneDoc = document.documentElement.cloneNode(true);
+          // Remove transient UI modals/dropdowns/edit outlines in exported snapshot
+          cloneDoc.querySelectorAll('.no-print').forEach((node) => node.remove());
+          cloneDoc.querySelectorAll('[contenteditable]').forEach((node) => {
+            node.removeAttribute('contenteditable');
+            node.classList.remove('ring-2', 'ring-dashed', 'ring-amber-400', 'outline-dashed', 'outline-1');
+          });
+
+          // Embed updated state script into snapshot so charts/state remain intact
+          const stateScript = cloneDoc.createElement('script');
+          stateScript.textContent = `window.__PRELOADED_JABAR_STATE__ = ${JSON.stringify(state)};`;
+          cloneDoc.body.appendChild(stateScript);
+
+          const htmlString = '<!DOCTYPE html>\n' + cloneDoc.outerHTML;
+          const blob = new Blob([htmlString], { type: 'text/html;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'infografis-transportasi-komunikasi-jabar-2026.html';
+          a.click();
+          URL.revokeObjectURL(url);
+          showToast('File HTML mandiri berhasil diunduh.');
+        } catch (err) {
+          showToast(`Gagal mengekspor HTML: ${err.message}`, true);
+        }
+      }
+
+      // Export Menu Clicks
+      document.querySelectorAll('.export-action').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const mode = btn.getAttribute('data-export');
+          exportDropdown.classList.add('hidden');
+
+          if (mode === 'html') {
+            exportStandaloneHtml();
+            return;
+          }
+
+          pendingExportType = mode;
+          const [, paperKey] = mode.split('-');
+          const spec = PAPER_SIZES_MM[paperKey] || PAPER_SIZES_MM.A5;
+          document.getElementById('exportStageTitle').textContent = `Pratinjau Ekspor ${mode.startsWith('png-') ? 'PNG' : 'PDF'} — ${spec.label}`;
+          document.getElementById('exportStageSubtitle').textContent = `Proporsi eksak ${spec.width}mm × ${spec.height}mm siap diunduh.`;
+          document.getElementById('exportProgressText').textContent = 'Periksa pratinjau tata letak lalu klik Unduh File Sekarang.';
+          buildProportionalSheet(paperKey);
+          document.getElementById('exportStageModal').classList.remove('hidden');
+        });
+      });
+
+      document.getElementById('closeExportStageBtn').addEventListener('click', () => {
+        document.getElementById('exportStageModal').classList.add('hidden');
+        pendingExportType = null;
+      });
+
+      document.getElementById('confirmDownloadExportBtn').addEventListener('click', () => {
+        if (pendingExportType) {
+          executeVisualExport(pendingExportType);
+        }
+      });
+
+      document.getElementById('printNativeBtn').addEventListener('click', () => {
+        window.print();
+      });
+
+      // Initialize Application
+      window.addEventListener('DOMContentLoaded', () => {
+        if (window.__PRELOADED_JABAR_STATE__) {
+          state = Object.assign(cloneState(DEFAULT_STATE), window.__PRELOADED_JABAR_STATE__);
+        }
+        applyThemeAndMode();
+        renderDynamicSections();
+      });
+    })();
+  </script>
+</body>
+</html>

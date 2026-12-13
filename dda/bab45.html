@@ -1,0 +1,2439 @@
+<!DOCTYPE html>
+<html lang="id" data-theme-mode="light" data-palette="samudra-terracotta">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agama & Sosial Lainnya — Provinsi Jawa Barat dalam Angka 2026</title>
+
+  <!-- Memuat Tailwind CSS via CDN untuk tata letak responsif -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Memuat Google Fonts: Plus Jakarta Sans, Inter, dan JetBrains Mono untuk tipografi editorial & angka statistik -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Memuat Chart.js untuk visualisasi data interaktif -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+
+  <!-- Memuat html2canvas dan jsPDF untuk ekspor PNG & PDF proporsional sesuai ukuran kertas -->
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+
+  <script>
+    // Konfigurasi Tailwind agar mendukung class/attribute mode gelap & keluarga font editorial
+    tailwind.config = {
+      darkMode: ['selector', '[data-theme-mode="dark"]'],
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            display: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* =========================================================================
+       VARIABEL TEMA & PALET WARNA (MODE TERANG & GELAP + 4 VARIASI TEMA)
+       Mengadopsi prinsip visualisasi data modern: kontras tinggi, hierarki jelas,
+       dan warna aksen terukur agar data tetap menjadi pusat perhatian.
+       ========================================================================= */
+    :root {
+      --bg-page: #f8f7f4;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f1efe9;
+      --bg-elevated: #fcfbf9;
+      --text-primary: #14181f;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --border-soft: rgba(20, 24, 31, 0.10);
+      --border-strong: rgba(20, 24, 31, 0.18);
+
+      /* Default Palette: Samudra & Terracotta */
+      --accent-primary: #0f4c5c;
+      --accent-primary-soft: rgba(15, 76, 92, 0.11);
+      --accent-primary-text: #0f4c5c;
+      --accent-secondary: #c85a32;
+      --accent-secondary-soft: rgba(200, 90, 50, 0.12);
+      --accent-tertiary: #2a7b6f;
+      --accent-quaternary: #d99b26;
+      --chart-grid: rgba(20, 24, 31, 0.07);
+      --shadow-card: 0 4px 20px -2px rgba(15, 23, 42, 0.05), 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+
+    html[data-theme-mode="dark"] {
+      --bg-page: #0d1117;
+      --bg-surface: #151b23;
+      --bg-subtle: #1c2430;
+      --bg-elevated: #19202a;
+      --text-primary: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --border-soft: rgba(241, 245, 249, 0.10);
+      --border-strong: rgba(241, 245, 249, 0.18);
+      --chart-grid: rgba(241, 245, 249, 0.08);
+      --shadow-card: 0 8px 24px -4px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Variasi Tema 1: Samudra & Terracotta */
+    html[data-palette="samudra-terracotta"] {
+      --accent-primary: #0f4c5c;
+      --accent-primary-soft: rgba(15, 76, 92, 0.12);
+      --accent-primary-text: #0f4c5c;
+      --accent-secondary: #c85a32;
+      --accent-secondary-soft: rgba(200, 90, 50, 0.14);
+      --accent-tertiary: #2b7a78;
+      --accent-quaternary: #d49a2a;
+    }
+    html[data-theme-mode="dark"][data-palette="samudra-terracotta"] {
+      --accent-primary: #38a3b8;
+      --accent-primary-soft: rgba(56, 163, 184, 0.16);
+      --accent-primary-text: #67c5d8;
+      --accent-secondary: #f07b52;
+      --accent-secondary-soft: rgba(240, 123, 82, 0.16);
+      --accent-tertiary: #4fd1c5;
+      --accent-quaternary: #ecc94b;
+    }
+
+    /* Variasi Tema 2: Hutan Pinus & Emas */
+    html[data-palette="hutan-emas"] {
+      --accent-primary: #1b4d3e;
+      --accent-primary-soft: rgba(27, 77, 62, 0.12);
+      --accent-primary-text: #1b4d3e;
+      --accent-secondary: #b97d10;
+      --accent-secondary-soft: rgba(185, 125, 16, 0.14);
+      --accent-tertiary: #3f7d58;
+      --accent-quaternary: #4a6fa5;
+    }
+    html[data-theme-mode="dark"][data-palette="hutan-emas"] {
+      --accent-primary: #48b88e;
+      --accent-primary-soft: rgba(72, 184, 142, 0.16);
+      --accent-primary-text: #7be0b9;
+      --accent-secondary: #eab308;
+      --accent-secondary-soft: rgba(234, 179, 8, 0.16);
+      --accent-tertiary: #68d391;
+      --accent-quaternary: #7fb3d5;
+    }
+
+    /* Variasi Tema 3: Senja Priangan */
+    html[data-palette="senja-priangan"] {
+      --accent-primary: #6d2e46;
+      --accent-primary-soft: rgba(109, 46, 70, 0.12);
+      --accent-primary-text: #6d2e46;
+      --accent-secondary: #d96b27;
+      --accent-secondary-soft: rgba(217, 107, 39, 0.14);
+      --accent-tertiary: #8c5e58;
+      --accent-quaternary: #2c6e7f;
+    }
+    html[data-theme-mode="dark"][data-palette="senja-priangan"] {
+      --accent-primary: #d9779c;
+      --accent-primary-soft: rgba(217, 119, 156, 0.16);
+      --accent-primary-text: #f3a4c2;
+      --accent-secondary: #f59e0b;
+      --accent-secondary-soft: rgba(245, 158, 11, 0.16);
+      --accent-tertiary: #c49a94;
+      --accent-quaternary: #56b4c9;
+    }
+
+    /* Variasi Tema 4: Monokrom Editorial */
+    html[data-palette="monokrom-editorial"] {
+      --accent-primary: #1e293b;
+      --accent-primary-soft: rgba(30, 41, 59, 0.10);
+      --accent-primary-text: #1e293b;
+      --accent-secondary: #475569;
+      --accent-secondary-soft: rgba(71, 85, 105, 0.12);
+      --accent-tertiary: #334155;
+      --accent-quaternary: #64748b;
+    }
+    html[data-theme-mode="dark"][data-palette="monokrom-editorial"] {
+      --accent-primary: #e2e8f0;
+      --accent-primary-soft: rgba(226, 232, 240, 0.14);
+      --accent-primary-text: #f8fafc;
+      --accent-secondary: #94a3b8;
+      --accent-secondary-soft: rgba(148, 163, 184, 0.14);
+      --accent-tertiary: #cbd5e1;
+      --accent-quaternary: #64748b;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      transition: background-color 0.25s ease, color 0.25s ease;
+      overflow-x: hidden;
+    }
+
+    .infographic-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-soft);
+      box-shadow: var(--shadow-card);
+      border-radius: 1rem;
+      transition: background-color 0.25s ease, border-color 0.25s ease, transform 0.2s ease;
+    }
+
+    .subtle-box {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-soft);
+      border-radius: 0.875rem;
+    }
+
+    .accent-text {
+      color: var(--accent-primary-text);
+    }
+
+    .accent-secondary-text {
+      color: var(--accent-secondary);
+    }
+
+    .accent-badge {
+      background-color: var(--accent-primary-soft);
+      color: var(--accent-primary-text);
+      border: 1px solid color-mix(in srgb, var(--accent-primary) 22%, transparent);
+    }
+
+    .secondary-badge {
+      background-color: var(--accent-secondary-soft);
+      color: var(--accent-secondary);
+      border: 1px solid color-mix(in srgb, var(--accent-secondary) 24%, transparent);
+    }
+
+    /* Mode khusus saat proses rendering ekspor PNG / PDF agar tata letak proporsional
+       sesuai ukuran kertas (A5, B5, A4) tanpa elemen UI melayang terpotong */
+    .export-staging-active {
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      border: none !important;
+    }
+
+    .export-staging-active .infographic-card {
+      box-shadow: none !important;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    /* Gaya cetak (@media print) untuk mencetak PDF langsung dari browser secara proporsional */
+    @media print {
+      .no-print,
+      #stickyHeader,
+      #customizerDrawer,
+      #customizerBackdrop,
+      #toastBanner {
+        display: none !important;
+      }
+
+      body {
+        background: #ffffff !important;
+        color: #14181f !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      #infographicCaptureRoot {
+        width: 100% !important;
+        max-width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+
+      .infographic-card {
+        break-inside: avoid;
+        page-break-inside: avoid;
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+      }
+    }
+
+    /* Scrollbar halus pada panel editor */
+    .custom-scroll::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.35);
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-[var(--accent-primary-soft)] selection:text-[var(--accent-primary-text)]">
+
+  <!-- ========================================================================
+       1. HEADER STICKY (POSITION: STICKY; TOP: 0; Z-INDEX: 50)
+       Menyediakan akses cepat ke Mode Terang/Gelap, 4 Tema Warna, Panel
+       Kustomisasi Data, serta Ekspor PNG (A5/B5), PDF (A4/A5/B5), & HTML.
+       ======================================================================== -->
+  <header id="stickyHeader" class="sticky top-0 z-50 border-b backdrop-blur-md transition-colors duration-200"
+    style="background-color: color-mix(in srgb, var(--bg-surface) 86%, transparent); border-color: var(--border-soft);">
+    <div class="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8">
+      <div class="flex min-h-[4.25rem] flex-wrap items-center justify-between gap-2.5 py-2">
+
+        <!-- Identitas Singkat Infografis di Header -->
+        <div class="flex min-w-0 items-center gap-3">
+          <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl font-display text-sm font-extrabold text-white shadow-sm"
+            style="background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));">
+            JB
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="truncate font-display text-sm sm:text-base font-bold tracking-tight">
+                Jabar dalam Angka 2026
+              </span>
+              <span class="accent-badge hidden md:inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold">
+                Agama &amp; Sosial
+              </span>
+            </div>
+            <p class="truncate text-xs" style="color: var(--text-muted);">
+              Infografis Statistik Interaktif • Siap Ekspor PNG, PDF &amp; HTML
+            </p>
+          </div>
+        </div>
+
+        <!-- Kontrol Interaktif: Tema Warna, Mode Gelap/Terang, Editor Data & Ekspor -->
+        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+
+          <!-- Pemilih 4 Variasi Tema Warna -->
+          <div class="flex items-center gap-1 rounded-xl p-1" style="background-color: var(--bg-subtle); border: 1px solid var(--border-soft);"
+            role="group" aria-label="Pilihan Variasi Tema Warna">
+            <button type="button" data-palette-btn="samudra-terracotta" title="Tema Samudra & Terracotta"
+              class="palette-swatch flex h-7 w-7 items-center justify-center rounded-lg transition-transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-offset-1"
+              aria-label="Samudra dan Terracotta">
+              <span class="h-4 w-4 rounded-full" style="background: linear-gradient(135deg, #0f4c5c 50%, #c85a32 50%);"></span>
+            </button>
+            <button type="button" data-palette-btn="hutan-emas" title="Tema Hutan Pinus & Emas"
+              class="palette-swatch flex h-7 w-7 items-center justify-center rounded-lg transition-transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-offset-1"
+              aria-label="Hutan Pinus dan Emas">
+              <span class="h-4 w-4 rounded-full" style="background: linear-gradient(135deg, #1b4d3e 50%, #b97d10 50%);"></span>
+            </button>
+            <button type="button" data-palette-btn="senja-priangan" title="Tema Senja Priangan"
+              class="palette-swatch flex h-7 w-7 items-center justify-center rounded-lg transition-transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-offset-1"
+              aria-label="Senja Priangan">
+              <span class="h-4 w-4 rounded-full" style="background: linear-gradient(135deg, #6d2e46 50%, #d96b27 50%);"></span>
+            </button>
+            <button type="button" data-palette-btn="monokrom-editorial" title="Tema Monokrom Editorial"
+              class="palette-swatch flex h-7 w-7 items-center justify-center rounded-lg transition-transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-offset-1"
+              aria-label="Monokrom Editorial">
+              <span class="h-4 w-4 rounded-full" style="background: linear-gradient(135deg, #1e293b 50%, #64748b 50%);"></span>
+            </button>
+          </div>
+
+          <!-- Tombol Toggle Mode Terang / Mode Gelap -->
+          <button id="themeModeToggle" type="button"
+            class="flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold transition hover:opacity-90 active:scale-[0.98]"
+            style="background-color: var(--bg-subtle); border: 1px solid var(--border-soft); color: var(--text-primary);"
+            title="Ganti Mode Terang / Mode Gelap">
+            <span id="themeModeIcon" aria-hidden="true">🌙</span>
+            <span id="themeModeLabel" class="hidden sm:inline">Mode Gelap</span>
+          </button>
+
+          <!-- Tombol Buka / Tutup Panel Kustomisasi Data & Teks -->
+          <button id="openCustomizerBtn" type="button"
+            class="flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold text-white shadow-sm transition hover:opacity-95 active:scale-[0.98]"
+            style="background-color: var(--accent-primary);">
+            <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+            </svg>
+            <span>Sesuaikan Data</span>
+          </button>
+
+          <!-- Dropdown / Menu Ekspor PNG, PDF, HTML -->
+          <div class="relative" id="exportMenuWrapper">
+            <button id="exportMenuBtn" type="button"
+              class="flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold transition hover:opacity-95 active:scale-[0.98]"
+              style="background-color: var(--accent-secondary); color: #ffffff;"
+              aria-expanded="false" aria-haspopup="true">
+              <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+              </svg>
+              <span>Ekspor</span>
+              <svg class="h-3.5 w-3.5 opacity-90" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+
+            <!-- Popover Pengaturan Ukuran Kertas & Format Ekspor -->
+            <div id="exportDropdown"
+              class="hidden absolute right-0 mt-2 w-80 sm:w-88 rounded-2xl p-4 shadow-2xl z-50"
+              style="background-color: var(--bg-surface); border: 1px solid var(--border-strong);">
+              <div class="mb-3 flex items-center justify-between">
+                <div>
+                  <h3 class="font-display text-sm font-bold">Ekspor Infografis</h3>
+                  <p class="text-[11px]" style="color: var(--text-muted);">Tata letak proporsional sesuai ukuran kertas</p>
+                </div>
+                <span class="accent-badge rounded-md px-2 py-0.5 font-mono text-[10px] font-semibold" id="exportRatioBadge">
+                  1 : 1.414
+                </span>
+              </div>
+
+              <!-- Pilihan Ukuran Kertas Proporsional -->
+              <div class="mb-3">
+                <label for="exportPaperSize" class="mb-1 block text-xs font-semibold" style="color: var(--text-secondary);">
+                  Ukuran Kertas Proporsional
+                </label>
+                <select id="exportPaperSize"
+                  class="w-full rounded-xl px-3 py-2 text-xs font-medium focus:outline-none focus:ring-2"
+                  style="background-color: var(--bg-subtle); border: 1px solid var(--border-soft); color: var(--text-primary);">
+                  <option value="A5">A5 (148 × 210 mm) — PNG &amp; PDF</option>
+                  <option value="B5">B5 (176 × 250 mm) — PNG &amp; PDF</option>
+                  <option value="A4">A4 (210 × 297 mm) — PDF (PNG memakai A5/B5)</option>
+                </select>
+                <p id="exportPaperHint" class="mt-1 text-[11px]" style="color: var(--text-muted);">
+                  PNG mendukung proporsi kertas A5 (148×210 mm) &amp; B5 (176×250 mm).
+                </p>
+              </div>
+
+              <!-- Pilihan Orientasi Kertas -->
+              <div class="mb-4">
+                <span class="mb-1 block text-xs font-semibold" style="color: var(--text-secondary);">Orientasi</span>
+                <div class="grid grid-cols-2 gap-1.5 rounded-xl p-1" style="background-color: var(--bg-subtle);">
+                  <button type="button" data-orientation-btn="portrait"
+                    class="orientation-opt rounded-lg py-1.5 text-xs font-semibold transition">
+                    Potret (Tegak)
+                  </button>
+                  <button type="button" data-orientation-btn="landscape"
+                    class="orientation-opt rounded-lg py-1.5 text-xs font-semibold transition">
+                    Lanskap (Mendatar)
+                  </button>
+                </div>
+              </div>
+
+              <!-- Tombol Eksekusi PNG, PDF, HTML -->
+              <div class="space-y-2">
+                <button id="exportPngBtn" type="button"
+                  class="flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-xs font-semibold text-white transition hover:opacity-95"
+                  style="background-color: var(--accent-primary);">
+                  <span>Unduh Gambar PNG (A5 / B5)</span>
+                  <span class="font-mono text-[10px] opacity-90">HD 2×</span>
+                </button>
+                <button id="exportPdfBtn" type="button"
+                  class="flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-xs font-semibold text-white transition hover:opacity-95"
+                  style="background-color: var(--accent-secondary);">
+                  <span>Unduh Dokumen PDF (A4 / A5 / B5)</span>
+                  <span class="font-mono text-[10px] opacity-90">PDF</span>
+                </button>
+                <button id="exportHtmlBtn" type="button"
+                  class="flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-xs font-semibold transition hover:opacity-90"
+                  style="background-color: var(--bg-subtle); border: 1px solid var(--border-strong); color: var(--text-primary);">
+                  <span>Unduh File HTML Mandiri (+ Data Anda)</span>
+                  <span class="font-mono text-[10px] opacity-75">.HTML</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Notifikasi / Toast Non-Alert -->
+  <div id="toastBanner"
+    class="pointer-events-none fixed bottom-5 right-5 z-[70] hidden max-w-sm rounded-2xl px-4 py-3 text-xs font-medium text-white shadow-xl transition-all duration-300"
+    style="background-color: var(--accent-primary);" role="status" aria-live="polite">
+  </div>
+
+  <!-- ========================================================================
+       2. KONTEN UTAMA INFOGRAFIS (AREA YANG DI-CAPTURE UNTUK PNG / PDF / CETAK)
+       Prinsip desain:
+       - Narasi insight diletakkan di atas angka mentah (headline-first storytelling).
+       - Rasio data-ink tinggi & ruang napas lega.
+       - Anotasi langsung & transparansi sumber/penyesuaian data.
+       ======================================================================== -->
+  <main id="infographicCaptureRoot" class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+
+    <!-- HERO / KEPALA INFOGRAFIS EDITORIAL -->
+    <section class="infographic-card mb-6 overflow-hidden p-5 sm:p-7 lg:p-8">
+      <div class="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
+        <div class="max-w-3xl space-y-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="accent-badge inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold">
+              <span class="h-2 w-2 rounded-full" style="background-color: var(--accent-primary);"></span>
+              <span id="viewBadgeText">Provinsi Jawa Barat dalam Angka 2026</span>
+            </span>
+            <span class="secondary-badge inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold">
+              Tema: Agama &amp; Sosial Lainnya
+            </span>
+          </div>
+
+          <h1 id="viewMainTitle" class="font-display text-2xl sm:text-3xl lg:text-[2.15rem] font-extrabold leading-[1.18] tracking-tight">
+            Di Tengah 51,16 Juta Penduduk Jawa Barat, Keberagaman Iman dan Dinamika Keluarga Membentuk Wajah Sosial 2026
+          </h1>
+
+          <p id="viewSubtitle" class="text-sm sm:text-base leading-relaxed" style="color: var(--text-secondary);">
+            Ringkasan statistik yang mudah dicerna masyarakat umum mengenai komposisi agama &amp; kepercayaan, kepadatan wilayah, kejadian nikah &amp; cerai, serta indikator sosial lainnya berdasarkan rilis BPS Provinsi Jawa Barat tahun 2026.
+          </p>
+        </div>
+
+        <!-- Ringkasan Metodologi & Transparansi Data -->
+        <div class="subtle-box w-full lg:w-80 shrink-0 p-4 text-xs leading-relaxed">
+          <div class="mb-1.5 flex items-center justify-between">
+            <span class="font-display text-xs font-bold uppercase tracking-wider accent-text">
+              Catatan Transparansi Data
+            </span>
+            <span class="font-mono text-[10px]" style="color: var(--text-muted);">2025–2026</span>
+          </div>
+          <p id="viewTransparencyNote" style="color: var(--text-secondary);">
+            Angka utama merujuk pada rilis <em>Provinsi Jawa Barat Dalam Angka 2026</em> (Katalog 1102001.32, Publikasi 32000.26003, terbit 27 Feb / rev. 10 Mar 2026) dan data kejadian nikah-cerai BPS. Seluruh angka, label, dan preset dapat Anda sesuaikan langsung lewat tombol <strong>Sesuaikan Data</strong>.
+          </p>
+        </div>
+      </div>
+
+      <!-- 4 KARTU KPI UTAMA (NARASI INSIGHT DI ATAS ANGKA MENTAH) -->
+      <div id="kpiGrid" class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <!-- Diisi dinamis oleh JavaScript dari state aplikasi -->
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         BAGIAN 1: KONTEKS KEPENDUDUKAN & KEPADATAN JAWA BARAT 2026
+         ====================================================================== -->
+    <section class="infographic-card mb-6 p-5 sm:p-7">
+      <div class="mb-5 flex flex-col justify-between gap-2 border-b pb-4 sm:flex-row sm:items-end" style="border-color: var(--border-soft);">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider accent-text">01 • Konteks Kependudukan</span>
+          <h2 class="mt-1 font-display text-xl sm:text-2xl font-bold tracking-tight">
+            Skala Populasi &amp; Kepadatan Ruang Hidup Jawa Barat
+          </h2>
+          <p class="mt-1 text-xs sm:text-sm" style="color: var(--text-secondary);">
+            Memahami jumlah dan sebaran penduduk membantu membaca mengapa pelayanan keagamaan, pencatatan sipil, dan ketahanan keluarga berskala besar di Jawa Barat.
+          </p>
+        </div>
+        <div class="text-xs font-mono" style="color: var(--text-muted);">
+          Laju Pertumbuhan: <strong id="viewGrowthRate" class="accent-text">1,02%</strong> / thn
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <!-- Komposisi Jenis Kelamin & Kepadatan (SVG Visualisasi Proporsi Presisi) -->
+        <div class="lg:col-span-7 flex flex-col justify-between space-y-4">
+          <div class="subtle-box p-4 sm:p-5">
+            <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="font-display text-sm sm:text-base font-bold">Proyeksi Penduduk Menurut Jenis Kelamin (2026)</h3>
+                <p class="text-xs" style="color: var(--text-muted);">Selisih relatif berimbang dengan sedikit lebih banyak penduduk laki-laki</p>
+              </div>
+              <span id="viewTotalPopBadge" class="accent-badge rounded-lg px-2.5 py-1 font-mono text-xs font-semibold">
+                51.163.890 Jiwa
+              </span>
+            </div>
+
+            <!-- Batang Proporsi Gender SVG -->
+            <div id="genderProportionSvgWrap" class="w-full"></div>
+
+            <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div class="rounded-xl p-3" style="background-color: var(--bg-surface); border: 1px solid var(--border-soft);">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="font-semibold" style="color: var(--text-secondary);">Penduduk Laki-laki</span>
+                  <span id="viewMalePct" class="font-mono font-bold accent-text">50,56%</span>
+                </div>
+                <div id="viewMaleCount" class="mt-1 font-mono text-lg font-bold">25.866.620</div>
+              </div>
+              <div class="rounded-xl p-3" style="background-color: var(--bg-surface); border: 1px solid var(--border-soft);">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="font-semibold" style="color: var(--text-secondary);">Penduduk Perempuan</span>
+                  <span id="viewFemalePct" class="font-mono font-bold accent-secondary-text">49,44%</span>
+                </div>
+                <div id="viewFemaleCount" class="mt-1 font-mono text-lg font-bold">25.297.270</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Perbandingan Kepadatan Penduduk (2024 vs 2026) + Insight Awam -->
+        <div class="lg:col-span-5 flex flex-col justify-between space-y-4">
+          <div class="subtle-box flex-1 p-4 sm:p-5">
+            <h3 class="font-display text-sm sm:text-base font-bold">Kepadatan Penduduk Meningkat</h3>
+            <p class="mt-1 text-xs leading-relaxed" style="color: var(--text-secondary);">
+              Dari <strong id="viewDensity2024" class="font-mono">1.359</strong> jiwa/km² pada 2024 menjadi <strong id="viewDensity2026" class="font-mono accent-text">1.381</strong> jiwa/km² pada 2026 (+<span id="viewDensityDelta" class="font-mono">22</span> jiwa/km²).
+            </p>
+            <div class="mt-4 h-44">
+              <canvas id="densityChartCanvas" aria-label="Grafik Kepadatan Penduduk Jawa Barat"></canvas>
+            </div>
+          </div>
+
+          <div class="rounded-xl p-3.5 text-xs leading-relaxed"
+            style="background-color: var(--accent-primary-soft); border-left: 4px solid var(--accent-primary); color: var(--text-primary);">
+            <strong>Makna bagi warga:</strong> Kepadatan yang tinggi menuntut ruang publik yang inklusif, layanan administrasi kependudukan yang mudah diakses, serta dialog lintas kelompok sosial yang terjaga.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         BAGIAN 2: KOMPOSISI AGAMA & KEPERCAYAAN (INTERAKTIF & BISA DIEDIT)
+         ====================================================================== -->
+    <section class="infographic-card mb-6 p-5 sm:p-7">
+      <div class="mb-5 flex flex-col justify-between gap-3 border-b pb-4 lg:flex-row lg:items-end" style="border-color: var(--border-soft);">
+        <div class="max-w-2xl">
+          <span class="text-xs font-bold uppercase tracking-wider accent-text">02 • Agama &amp; Kepercayaan</span>
+          <h2 class="mt-1 font-display text-xl sm:text-2xl font-bold tracking-tight">
+            Keberagaman Pemeluk Agama &amp; Penghayat Kepercayaan di Jawa Barat
+          </h2>
+          <p id="viewReligionNarrative" class="mt-1 text-xs sm:text-sm leading-relaxed" style="color: var(--text-secondary);">
+            Mayoritas penduduk Jawa Barat memeluk agama Islam, berdampingan dengan pemeluk Kristen Protestan, Katolik, Buddha, Hindu, Konghucu, serta Penghayat Kepercayaan/Adat. Klik filter kelompok di bawah untuk menyoroti detail angka.
+          </p>
+        </div>
+
+        <!-- Filter Interaktif Kelompok Agama / Kepercayaan -->
+        <div class="flex flex-wrap items-center gap-1.5" id="religionFilterBar" role="group" aria-label="Filter Kelompok Agama dan Kepercayaan">
+          <button type="button" data-rel-filter="all" class="rel-filter-btn rounded-lg px-3 py-1.5 text-xs font-semibold transition">
+            Semua
+          </button>
+          <button type="button" data-rel-filter="non-mayoritas" class="rel-filter-btn rounded-lg px-3 py-1.5 text-xs font-semibold transition">
+            Fokus Non-Mayoritas &amp; Kepercayaan
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <!-- Grafik Batang Horizontal & Donat Proporsi -->
+        <div class="lg:col-span-7 space-y-5">
+          <div class="subtle-box p-4 sm:p-5">
+            <div class="mb-2 flex items-center justify-between">
+              <h3 class="font-display text-sm sm:text-base font-bold">Sebaran Jumlah Jiwa per Kategori</h3>
+              <span class="text-[11px] font-mono" style="color: var(--text-muted);">Arahkan / ketuk batang untuk detail</span>
+            </div>
+            <div class="h-72 sm:h-80">
+              <canvas id="religionBarChartCanvas" aria-label="Grafik Batang Komposisi Agama dan Kepercayaan"></canvas>
+            </div>
+          </div>
+
+          <div class="subtle-box p-4 sm:p-5">
+            <h3 class="font-display text-sm sm:text-base font-bold">Proporsi Persentase (%)</h3>
+            <p class="text-xs mb-3" style="color: var(--text-muted);">Diperbarui otomatis saat Anda mengubah angka di panel kustomisasi</p>
+            <div class="grid grid-cols-1 items-center gap-4 sm:grid-cols-2">
+              <div class="h-52">
+                <canvas id="religionDoughnutCanvas" aria-label="Grafik Donat Proporsi Agama"></canvas>
+              </div>
+              <div id="religionLegendList" class="space-y-2 text-xs">
+                <!-- Diisi dinamis oleh JS -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tabel Rinci & Penjelasan Ramah Awam -->
+        <div class="lg:col-span-5 flex flex-col justify-between space-y-4">
+          <div class="subtle-box overflow-hidden p-4 sm:p-5">
+            <div class="mb-3 flex items-center justify-between">
+              <h3 class="font-display text-sm sm:text-base font-bold">Rincian Kategori &amp; Porsi</h3>
+              <span id="religionTotalSumLabel" class="font-mono text-xs font-semibold accent-text">Total: —</span>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs">
+                <thead>
+                  <tr class="border-b" style="border-color: var(--border-strong); color: var(--text-muted);">
+                    <th class="pb-2 font-semibold">Kategori</th>
+                    <th class="pb-2 text-right font-semibold">Jumlah</th>
+                    <th class="pb-2 text-right font-semibold">Porsi</th>
+                  </tr>
+                </thead>
+                <tbody id="religionTableBody" class="divide-y" style="border-color: var(--border-soft);">
+                  <!-- Diisi dinamis oleh JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Penjelasan Kerukunan Sosial & Penghayat Kepercayaan -->
+          <div class="rounded-2xl p-4 sm:p-5 text-xs leading-relaxed space-y-2.5"
+            style="background-color: var(--bg-elevated); border: 1px solid var(--border-soft);">
+            <div class="flex items-center gap-2">
+              <span class="inline-flex h-6 w-6 items-center justify-center rounded-lg text-sm"
+                style="background-color: var(--accent-secondary-soft); color: var(--accent-secondary);">✦</span>
+              <h4 class="font-display text-sm font-bold">Membaca Angka Keberagaman dengan Bijak</h4>
+            </div>
+            <p style="color: var(--text-secondary);">
+              Persentase kecil pada kelompok tertentu bukan berarti perannya kecil. Di tingkat desa, kelurahan, dan kota, rumah ibadah, majelis taklim, gereja, vihara, pura, kelenteng, serta komunitas adat/penghayat kepercayaan menjadi simpul gotong royong dan penguatan nilai moral warga.
+            </p>
+            <p class="rounded-xl p-2.5" style="background-color: var(--bg-subtle); color: var(--text-muted);">
+              <strong>Tips Kustomisasi:</strong> Buka <em>Sesuaikan Data → Agama &amp; Kepercayaan</em> untuk memasukkan angka persis dari tabel publikasi BPS Jawa Barat Dalam Angka 2026 atau data Dukcapil terbaru.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         BAGIAN 3: DINAMIKA SOSIAL & KELUARGA (KEJADIAN NIKAH & CERAI 2025)
+         ====================================================================== -->
+    <section class="infographic-card mb-6 p-5 sm:p-7">
+      <div class="mb-5 flex flex-col justify-between gap-3 border-b pb-4 lg:flex-row lg:items-end" style="border-color: var(--border-soft);">
+        <div class="max-w-2xl">
+          <span class="text-xs font-bold uppercase tracking-wider accent-secondary-text">03 • Dinamika Sosial &amp; Keluarga</span>
+          <h2 class="mt-1 font-display text-xl sm:text-2xl font-bold tracking-tight">
+            Kejadian Nikah &amp; Perceraian di Jawa Barat (Data BPS 2025 / Rilis 2026)
+          </h2>
+          <p id="viewMarriageNarrative" class="mt-1 text-xs sm:text-sm leading-relaxed" style="color: var(--text-secondary);">
+            Sepanjang 2025 tercatat 292.119 kejadian nikah dan 21.281 kejadian cerai di Jawa Barat. Perbandingan antarwilayah memperlihatkan bahwa jumlah absolut sangat dipengaruhi ukuran penduduk dan dinamika sosial-ekonomi setempat.
+          </p>
+        </div>
+
+        <!-- Filter Urutan Wilayah -->
+        <div class="flex flex-wrap items-center gap-1.5" id="regionSortBar">
+          <button type="button" data-region-sort="nikah" class="region-sort-btn rounded-lg px-3 py-1.5 text-xs font-semibold transition">
+            Urutkan: Nikah Tertinggi
+          </button>
+          <button type="button" data-region-sort="cerai" class="region-sort-btn rounded-lg px-3 py-1.5 text-xs font-semibold transition">
+            Urutkan: Cerai Tertinggi
+          </button>
+          <button type="button" data-region-sort="rasio" class="region-sort-btn rounded-lg px-3 py-1.5 text-xs font-semibold transition">
+            Urutkan: Rasio Cerai/Nikah
+          </button>
+        </div>
+      </div>
+
+      <!-- Ringkasan Angka Provinsi -->
+      <div class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div class="subtle-box p-4">
+          <p class="text-xs font-semibold" style="color: var(--text-muted);">Total Kejadian Nikah (Jabar)</p>
+          <div id="viewTotalNikah" class="mt-1 font-mono text-2xl font-extrabold accent-text">292.119</div>
+          <p class="mt-1 text-xs" style="color: var(--text-secondary);">Kejadian tercatat sepanjang tahun 2025</p>
+        </div>
+        <div class="subtle-box p-4">
+          <p class="text-xs font-semibold" style="color: var(--text-muted);">Total Kejadian Cerai (Jabar)</p>
+          <div id="viewTotalCerai" class="mt-1 font-mono text-2xl font-extrabold accent-secondary-text">21.281</div>
+          <p class="mt-1 text-xs" style="color: var(--text-secondary);">Kejadian tercatat sepanjang tahun 2025</p>
+        </div>
+        <div class="subtle-box p-4">
+          <p class="text-xs font-semibold" style="color: var(--text-muted);">Rasio Cerai terhadap Nikah</p>
+          <div id="viewMarriageRatio" class="mt-1 font-mono text-2xl font-extrabold">7,29%</div>
+          <p class="mt-1 text-xs" style="color: var(--text-secondary);">Sekitar 1 kejadian cerai per 13,7 kejadian nikah</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <!-- Grafik Perbandingan Wilayah -->
+        <div class="lg:col-span-7 subtle-box p-4 sm:p-5">
+          <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-display text-sm sm:text-base font-bold">Perbandingan Kejadian Nikah &amp; Cerai per Wilayah Contoh</h3>
+            <span class="text-[11px]" style="color: var(--text-muted);">Kab. Bogor, Kab. Bandung, Sukabumi, Cianjur (+ preset lain)</span>
+          </div>
+          <div class="h-72 sm:h-80">
+            <canvas id="marriageRegionChartCanvas" aria-label="Grafik Perbandingan Kejadian Nikah dan Cerai per Wilayah"></canvas>
+          </div>
+        </div>
+
+        <!-- Kartu & Tabel Detail Wilayah -->
+        <div class="lg:col-span-5 space-y-3">
+          <div id="regionCardsContainer" class="space-y-2.5">
+            <!-- Diisi dinamis oleh JS -->
+          </div>
+          <div class="rounded-xl p-3.5 text-xs leading-relaxed" style="background-color: var(--bg-subtle); color: var(--text-secondary);">
+            <strong>Catatan pembacaan:</strong> Wilayah dengan jumlah penduduk besar seperti Kabupaten Bogor dan Kabupaten Bandung secara alami mencatat volume peristiwa yang lebih tinggi. Konsultasi pranikah, penguatan ekonomi keluarga, dan dukungan komunitas sosial menjadi kunci ketahanan rumah tangga.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         BAGIAN 4: INDIKATOR SOSIAL LAINNYA & KESIAPAN PENYESUAIAN PENGGUNA
+         ====================================================================== -->
+    <section class="infographic-card p-5 sm:p-7">
+      <div class="mb-5 flex flex-col justify-between gap-2 border-b pb-4 sm:flex-row sm:items-end" style="border-color: var(--border-soft);">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider accent-text">04 • Sosial Lainnya &amp; Kustomisasi</span>
+          <h2 class="mt-1 font-display text-xl sm:text-2xl font-bold tracking-tight">
+            Indikator Sosial Lainnya di Jawa Barat (Dapat Disesuaikan Langsung)
+          </h2>
+          <p class="mt-1 text-xs sm:text-sm" style="color: var(--text-secondary);">
+            Gunakan kartu dan grafik di bawah ini sebagai ringkasan indikator sosial tambahan (administrasi kependudukan, inklusi penyandang disabilitas, mobilitas/migrasi, dan kerukunan sosial). Semua nilai bisa Anda ubah sesuai tabel rinci publikasi.
+          </p>
+        </div>
+        <button type="button" onclick="openCustomizer('social')"
+          class="self-start sm:self-auto rounded-xl px-3.5 py-2 text-xs font-semibold transition hover:opacity-90"
+          style="background-color: var(--accent-primary-soft); color: var(--accent-primary-text);">
+          + Edit Indikator Sosial
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <div class="lg:col-span-7 grid grid-cols-1 gap-4 sm:grid-cols-2" id="socialIndicatorsGrid">
+          <!-- Diisi dinamis oleh JS -->
+        </div>
+
+        <div class="lg:col-span-5 subtle-box p-4 sm:p-5 flex flex-col justify-between">
+          <div>
+            <h3 class="font-display text-sm sm:text-base font-bold">Profil Indikator Sosial Terpilih (%)</h3>
+            <p class="text-xs mb-3" style="color: var(--text-muted);">Visualisasi capaian/indeks indikator sosial (skala 0–100%)</p>
+          </div>
+          <div class="h-56">
+            <canvas id="socialChartCanvas" aria-label="Grafik Indikator Sosial Lainnya"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer Sumber & Hak Cipta Template -->
+      <footer class="mt-6 flex flex-col justify-between gap-3 border-t pt-4 text-xs sm:flex-row sm:items-center"
+        style="border-color: var(--border-soft); color: var(--text-muted);">
+        <div>
+          <strong style="color: var(--text-secondary);">Sumber Rujukan:</strong> Badan Pusat Statistik (BPS) Provinsi Jawa Barat — <em>Provinsi Jawa Barat Dalam Angka 2026</em> &amp; Statistik Nikah/Cerai.
+        </div>
+        <div class="font-mono text-[11px]">
+          Template Infografis Interaktif • Ekspor A4 / A5 / B5 &amp; HTML
+        </div>
+      </footer>
+    </section>
+
+  </main>
+
+  <!-- ========================================================================
+       3. PANEL KUSTOMISASI DATA & TEKS (SLIDE-OVER DRAWER)
+       Memungkinkan pengguna mengedit teks, KPI, data agama & kepercayaan,
+       data nikah & cerai per wilayah, indikator sosial lainnya, serta
+       export/import preset JSON atau reset ke bawaan.
+       ======================================================================== -->
+  <div id="customizerBackdrop" class="fixed inset-0 z-[60] hidden bg-black/50 backdrop-blur-xs transition-opacity"></div>
+
+  <aside id="customizerDrawer"
+    class="fixed inset-y-0 right-0 z-[65] hidden w-full max-w-2xl flex-col shadow-2xl transition-transform duration-300"
+    style="background-color: var(--bg-surface); border-left: 1px solid var(--border-strong);"
+    aria-label="Panel Kustomisasi Data dan Teks Infografis">
+
+    <!-- Header Panel Editor -->
+    <div class="flex items-center justify-between border-b px-5 py-4" style="border-color: var(--border-soft);">
+      <div>
+        <h2 class="font-display text-base sm:text-lg font-bold">Sesuaikan Data &amp; Narasi Infografis</h2>
+        <p class="text-xs" style="color: var(--text-muted);">Perubahan langsung tampil di grafik, kartu, dan hasil ekspor</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="resetAllDataBtn" type="button"
+          class="rounded-xl px-3 py-1.5 text-xs font-semibold transition hover:opacity-85"
+          style="background-color: var(--bg-subtle); border: 1px solid var(--border-soft); color: var(--text-secondary);">
+          Reset Bawaan
+        </button>
+        <button id="closeCustomizerBtn" type="button"
+          class="flex h-9 w-9 items-center justify-center rounded-xl transition hover:opacity-80"
+          style="background-color: var(--bg-subtle); color: var(--text-primary);"
+          aria-label="Tutup Panel Kustomisasi">
+          ✕
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigasi Tab Editor -->
+    <div class="flex flex-wrap gap-1 border-b px-5 py-2.5 text-xs font-semibold"
+      style="background-color: var(--bg-elevated); border-color: var(--border-soft);" role="tablist">
+      <button type="button" data-editor-tab="general" class="editor-tab-btn rounded-lg px-3 py-1.5 transition">
+        Umum &amp; Populasi
+      </button>
+      <button type="button" data-editor-tab="religion" class="editor-tab-btn rounded-lg px-3 py-1.5 transition">
+        Agama &amp; Kepercayaan
+      </button>
+      <button type="button" data-editor-tab="marriage" class="editor-tab-btn rounded-lg px-3 py-1.5 transition">
+        Nikah &amp; Cerai
+      </button>
+      <button type="button" data-editor-tab="social" class="editor-tab-btn rounded-lg px-3 py-1.5 transition">
+        Sosial Lainnya
+      </button>
+      <button type="button" data-editor-tab="json" class="editor-tab-btn rounded-lg px-3 py-1.5 transition">
+        Preset JSON
+      </button>
+    </div>
+
+    <!-- Isi Tab Editor (Scrollable) -->
+    <div class="custom-scroll flex-1 overflow-y-auto p-5 space-y-5">
+
+      <!-- TAB 1: UMUM & POPULASI -->
+      <div id="editorTab-general" class="editor-panel space-y-4">
+        <div>
+          <label class="mb-1 block text-xs font-semibold" style="color: var(--text-secondary);">Badge / Label Publikasi</label>
+          <input id="editBadgeText" type="text" class="w-full rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2"
+            style="background-color: var(--bg-subtle); border: 1px solid var(--border-soft);" />
+        </div>
+        <div>
+          <label class="mb-1 block text-xs font-semibold" style="color: var(--text-secondary);">Judul Utama Infografis</label>
+          <textarea id="editMainTitle" rows="2" class="w-full rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2"
+            style="background-color: var(--bg-subtle); border: 1px solid var(--border-soft);"></textarea>
+        </div>
+        <div>
+          <label class="mb-1 block text-xs font-semibold" style="color: var(--text-secondary);">Subjudul / Ringkasan Narasi</label>
+          <textarea id="editSubtitle" rows="3" class="w-full rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2"
+            style="background-color: var(--bg-subtle); border: 1px solid var(--border-soft);"></textarea>
+        </div>
+        <div>
+          <label class="mb-1 block text-xs font-semibold" style="color: var(--text-secondary);">Catatan Transparansi &amp; Sumber</label>
+          <textarea id="editTransparencyNote" rows="3" class="w-full rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2"
+            style="background-color: var(--bg-subtle); border: 1px solid var(--border-soft);"></textarea>
+        </div>
+
+        <div class="subtle-box p-4 space-y-3">
+          <h3 class="font-display text-sm font-bold">Data Kependudukan &amp; Kepadatan Jawa Barat</h3>
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div>
+              <label class="mb-1 block text-xs font-medium" style="color: var(--text-muted);">Penduduk Laki-laki (Jiwa)</label>
+              <input id="editMalePop" type="number" min="0" step="1" class="w-full rounded-xl px-3 py-2 font-mono text-xs"
+                style="background-color: var(--bg-surface); border: 1px solid var(--border-soft);" />
+            </div>
+            <div>
+              <label class="mb-1 block text-xs font-medium" style="color: var(--text-muted);">Penduduk Perempuan (Jiwa)</label>
+              <input id="editFemalePop" type="number" min="0" step="1" class="w-full rounded-xl px-3 py-2 font-mono text-xs"
+                style="background-color: var(--bg-surface); border: 1px solid var(--border-soft);" />
+            </div>
+            <div>
+              <label class="mb-1 block text-xs font-medium" style="color: var(--text-muted);">Laju Pertumbuhan Penduduk (%)</label>
+              <input id="editGrowthRate" type="number" min="0" step="0.01" class="w-full rounded-xl px-3 py-2 font-mono text-xs"
+                style="background-color: var(--bg-surface); border: 1px solid var(--border-soft);" />
+            </div>
+            <div>
+              <label class="mb-1 block text-xs font-medium" style="color: var(--text-muted);">Kepadatan 2024 (Jiwa/km²)</label>
+              <input id="editDensity2024" type="number" min="0" step="1" class="w-full rounded-xl px-3 py-2 font-mono text-xs"
+                style="background-color: var(--bg-surface); border: 1px solid var(--border-soft);" />
+            </div>
+            <div>
+              <label class="mb-1 block text-xs font-medium" style="color: var(--text-muted);">Kepadatan 2026 (Jiwa/km²)</label>
+              <input id="editDensity2026" type="number" min="0" step="1" class="w-full rounded-xl px-3 py-2 font-mono text-xs"
+                style="background-color: var(--bg-surface); border: 1px solid var(--border-soft);" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: AGAMA & KEPERCAYAAN -->
+      <div id="editorTab-religion" class="editor-panel hidden space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="font-display text-sm font-bold">Komposisi Agama &amp; Penghayat Kepercayaan</h3>
+            <p class="text-xs" style="color: var(--text-muted);">Ubah jumlah jiwa atau tambah kategori baru sesuai tabel publikasi</p>
+          </div>
+          <button id="addReligionRowBtn" type="button"
+            class="rounded-xl px-3 py-1.5 text-xs font-semibold text-white"
+            style="background-color: var(--accent-primary);">
+            + Tambah Kategori
+          </button>
+        </div>
+
+        <div>
+          <label class="mb-1 block text-xs font-semibold" style="color: var(--text-secondary);">Narasi Insight Bagian Agama</label>
+          <textarea id="editReligionNarrative" rows="2" class="w-full rounded-xl px-3 py-2 text-xs"
+            style="background-color: var(--bg-subtle); border: 1px solid var(--border-soft);"></textarea>
+        </div>
+
+        <div id="religionEditorRows" class="space-y-2.5">
+          <!-- Diisi dinamis oleh JS -->
+        </div>
+      </div>
+
+      <!-- TAB 3: NIKAH & CERAI -->
+      <div id="editorTab-marriage" class="editor-panel hidden space-y-4">
+        <div class="subtle-box p-4 space-y-3">
+          <h3 class="font-display text-sm font-bold">Angka Provinsi Jawa Barat (2025)</h3>
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div>
+              <label class="mb-1 block text-xs font-medium" style="color: var(--text-muted);">Total Kejadian Nikah (Provinsi)</label>
+              <input id="editTotalNikah" type="number" min="0" step="1" class="w-full rounded-xl px-3 py-2 font-mono text-xs"
+                style="background-color: var(--bg-surface); border: 1px solid var(--border-soft);" />
+            </div>
+            <div>
+              <label class="mb-1 block text-xs font-medium" style="color: var(--text-muted);">Total Kejadian Cerai (Provinsi)</label>
+              <input id="editTotalCerai" type="number" min="0" step="1" class="w-full rounded-xl px-3 py-2 font-mono text-xs"
+                style="background-color: var(--bg-surface); border: 1px solid var(--border-soft);" />
+            </div>
+          </div>
+          <div>
+            <label class="mb-1 block text-xs font-medium" style="color: var(--text-muted);">Narasi Insight Nikah &amp; Cerai</label>
+            <textarea id="editMarriageNarrative" rows="2" class="w-full rounded-xl px-3 py-2 text-xs"
+              style="background-color: var(--bg-surface); border: 1px solid var(--border-soft);"></textarea>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between">
+          <h3 class="font-display text-sm font-bold">Data per Kabupaten / Kota</h3>
+          <button id="addRegionRowBtn" type="button"
+            class="rounded-xl px-3 py-1.5 text-xs font-semibold text-white"
+            style="background-color: var(--accent-secondary);">
+            + Tambah Wilayah
+          </button>
+        </div>
+
+        <div id="regionEditorRows" class="space-y-2.5">
+          <!-- Diisi dinamis oleh JS -->
+        </div>
+      </div>
+
+      <!-- TAB 4: SOSIAL LAINNYA -->
+      <div id="editorTab-social" class="editor-panel hidden space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="font-display text-sm font-bold">Indikator Sosial Lainnya</h3>
+            <p class="text-xs" style="color: var(--text-muted);">Sesuaikan metrik tambahan (nilai % untuk grafik &amp; label tampilan bebas)</p>
+          </div>
+          <button id="addSocialRowBtn" type="button"
+            class="rounded-xl px-3 py-1.5 text-xs font-semibold text-white"
+            style="background-color: var(--accent-primary);">
+            + Tambah Indikator
+          </button>
+        </div>
+
+        <div id="socialEditorRows" class="space-y-2.5">
+          <!-- Diisi dinamis oleh JS -->
+        </div>
+      </div>
+
+      <!-- TAB 5: PRESET JSON -->
+      <div id="editorTab-json" class="editor-panel hidden space-y-3">
+        <p class="text-xs leading-relaxed" style="color: var(--text-secondary);">
+          Salin atau tempelkan konfigurasi data JSON di bawah ini untuk mencadangkan preset, berbagi data antarrekan, atau memuat ulang set data kustom.
+        </p>
+        <div class="flex flex-wrap gap-2">
+          <button id="refreshJsonBoxBtn" type="button"
+            class="rounded-xl px-3 py-1.5 text-xs font-semibold"
+            style="background-color: var(--bg-subtle); border: 1px solid var(--border-soft);">
+            Muat JSON Saat Ini
+          </button>
+          <button id="copyJsonBoxBtn" type="button"
+            class="rounded-xl px-3 py-1.5 text-xs font-semibold"
+            style="background-color: var(--bg-subtle); border: 1px solid var(--border-soft);">
+            Salin JSON
+          </button>
+          <button id="applyJsonBoxBtn" type="button"
+            class="rounded-xl px-3 py-1.5 text-xs font-semibold text-white"
+            style="background-color: var(--accent-primary);">
+            Terapkan JSON ke Infografis
+          </button>
+        </div>
+        <textarea id="jsonPresetTextarea" rows="15"
+          class="w-full rounded-xl p-3 font-mono text-[11px] leading-relaxed focus:outline-none focus:ring-2"
+          style="background-color: var(--bg-subtle); border: 1px solid var(--border-soft);"></textarea>
+        <p id="jsonFeedbackMsg" class="text-xs font-medium"></p>
+      </div>
+
+    </div>
+
+    <!-- Footer Panel Editor -->
+    <div class="flex items-center justify-between border-t px-5 py-3.5"
+      style="background-color: var(--bg-elevated); border-color: var(--border-soft);">
+      <span class="text-[11px]" style="color: var(--text-muted);">Perubahan tersimpan otomatis di memori halaman</span>
+      <button id="doneCustomizerBtn" type="button"
+        class="rounded-xl px-4 py-2 text-xs font-semibold text-white shadow-sm"
+        style="background-color: var(--accent-primary);">
+        Selesai &amp; Lihat Hasil
+      </button>
+    </div>
+  </aside>
+
+  <!-- ========================================================================
+       4. LOGIKA APLIKASI, VISUALISASI GRAFIK, KUSTOMISASI & EKSPOR (PNG/PDF/HTML)
+       ======================================================================== -->
+  <script>
+    /**
+     * Data bawaan berbasis rilis BPS Provinsi Jawa Barat ("Provinsi Jawa Barat Dalam Angka 2026"
+     * & statistik nikah/cerai) beserta struktur preset yang mudah diedit pengguna.
+     */
+    const DEFAULT_STATE = {
+      themeMode: 'light',
+      palette: 'samudra-terracotta',
+      exportPaperSize: 'A5',
+      exportOrientation: 'portrait',
+
+      meta: {
+        badgeText: 'Provinsi Jawa Barat dalam Angka 2026',
+        mainTitle: 'Di Tengah 51,16 Juta Penduduk Jawa Barat, Keberagaman Iman dan Dinamika Keluarga Membentuk Wajah Sosial 2026',
+        subtitle: 'Ringkasan statistik yang mudah dicerna masyarakat umum mengenai komposisi agama & kepercayaan, kepadatan wilayah, kejadian nikah & cerai, serta indikator sosial lainnya berdasarkan rilis BPS Provinsi Jawa Barat tahun 2026.',
+        transparencyNote: 'Angka utama merujuk pada rilis Provinsi Jawa Barat Dalam Angka 2026 (Katalog 1102001.32, Publikasi 32000.26003, terbit 27 Feb / rev. 10 Mar 2026) dan data kejadian nikah-cerai BPS. Seluruh angka, label, dan preset dapat Anda sesuaikan langsung lewat tombol Sesuaikan Data.'
+      },
+
+      population: {
+        male: 25866620,
+        female: 25297270,
+        growthRate: 1.02,
+        density2024: 1359,
+        density2026: 1381
+      },
+
+      religionNarrative: 'Mayoritas penduduk Jawa Barat memeluk agama Islam, berdampingan dengan pemeluk Kristen Protestan, Katolik, Buddha, Hindu, Konghucu, serta Penghayat Kepercayaan/Adat. Klik filter kelompok di bawah untuk menyoroti detail angka.',
+      religion: [
+        { id: 'islam', label: 'Islam', count: 49156524, isMajority: true, note: 'Mayoritas pemeluk di Jawa Barat' },
+        { id: 'protestan', label: 'Kristen Protestan', count: 894880, isMajority: false, note: 'Kelompok keagamaan terbesar kedua' },
+        { id: 'katolik', label: 'Katolik', count: 306322, isMajority: false, note: 'Tersebar di kawasan perkotaan & penyangga' },
+        { id: 'buddha', label: 'Buddha', count: 98505, isMajority: false, note: 'Komunitas keagamaan di berbagai kota/kabupaten' },
+        { id: 'hindu', label: 'Hindu', count: 17413, isMajority: false, note: 'Termasuk komunitas pura & penganut tradisi' },
+        { id: 'konghucu', label: 'Konghucu', count: 12279, isMajority: false, note: 'Bagian dari mozaik budaya & keagamaan' },
+        { id: 'kepercayaan', label: 'Penghayat Kepercayaan / Adat', count: 3285, isMajority: false, note: 'Penghayat kepercayaan terhadap Tuhan YME & tradisi adat' }
+      ],
+
+      marriage: {
+        totalNikah: 292119,
+        totalCerai: 21281,
+        narrative: 'Sepanjang 2025 tercatat 292.119 kejadian nikah dan 21.281 kejadian cerai di Jawa Barat. Perbandingan antarwilayah memperlihatkan bahwa jumlah absolut sangat dipengaruhi ukuran penduduk dan dinamika sosial-ekonomi setempat.',
+        regions: [
+          { id: 'kab-bogor', name: 'Kabupaten Bogor', nikah: 30731, cerai: 6556 },
+          { id: 'kab-bandung', name: 'Kabupaten Bandung', nikah: 25785, cerai: 7974 },
+          { id: 'cianjur', name: 'Cianjur', nikah: 15117, cerai: 4779 },
+          { id: 'sukabumi', name: 'Sukabumi', nikah: 15100, cerai: 3098 }
+        ]
+      },
+
+      socialIndicators: [
+        {
+          id: 'dukcapil',
+          title: 'Kepemilikan Dokumen Kependudukan',
+          valuePct: 96.4,
+          displayValue: '96,4%',
+          desc: 'Cakupan penduduk ber-KTP-el / identitas resmi (preset dapat disesuaikan).'
+        },
+        {
+          id: 'kerukunan',
+          title: 'Indeks Kerukunan & Partisipasi Sosial',
+          valuePct: 82.5,
+          displayValue: '82,5 / 100',
+          desc: 'Gotong royong warga dan partisipasi kegiatan kemasyarakatan (preset).'
+        },
+        {
+          id: 'inklusi-disabilitas',
+          title: 'Akses Layanan Dasar Ramah Inklusi',
+          valuePct: 74.0,
+          displayValue: '74,0%',
+          desc: 'Indikator dukungan sosial & aksesibilitas bagi kelompok rentan/disabilitas.'
+        },
+        {
+          id: 'migrasi-sosial',
+          title: 'Mobilitas & Dinamika Urbanisasi',
+          valuePct: 68.2,
+          displayValue: '68,2%',
+          desc: 'Perpindahan penduduk antarkabupaten/kota yang memengaruhi struktur sosial.'
+        }
+      ]
+    };
+
+    // Menyimpan state aktif yang dapat disuntikkan saat ekspor HTML mandiri
+    let appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+
+    // State filter & pengurutan interaktif di UI
+    let religionFilterMode = 'all';
+    let regionSortMode = 'nikah';
+
+    // Referensi instance Chart.js agar dapat diperbarui tanpa tumpang tindih
+    const charts = {
+      density: null,
+      religionBar: null,
+      religionDoughnut: null,
+      marriageRegion: null,
+      social: null
+    };
+
+    // Utilitas format angka Indonesia
+    function formatNum(num) {
+      const n = Number(num) || 0;
+      return Math.round(n).toLocaleString('id-ID');
+    }
+
+    function formatDecimal(num, decimals = 2) {
+      const n = Number(num) || 0;
+      return n.toLocaleString('id-ID', {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals
+      });
+    }
+
+    function showToast(message, isError = false) {
+      const el = document.getElementById('toastBanner');
+      if (!el) return;
+      el.textContent = message;
+      el.style.backgroundColor = isError ? '#b91c1c' : 'var(--accent-primary)';
+      el.classList.remove('hidden');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => {
+        el.classList.add('hidden');
+      }, 3400);
+    }
+
+    // Membaca variabel CSS aktif untuk menyelaraskan warna grafik dengan tema & mode
+    function getThemeColors() {
+      const styles = getComputedStyle(document.documentElement);
+      const primary = styles.getPropertyValue('--accent-primary').trim() || '#0f4c5c';
+      const secondary = styles.getPropertyValue('--accent-secondary').trim() || '#c85a32';
+      const tertiary = styles.getPropertyValue('--accent-tertiary').trim() || '#2b7a78';
+      const quaternary = styles.getPropertyValue('--accent-quaternary').trim() || '#d49a2a';
+      const textPrimary = styles.getPropertyValue('--text-primary').trim() || '#14181f';
+      const textMuted = styles.getPropertyValue('--text-muted').trim() || '#64748b';
+      const gridColor = styles.getPropertyValue('--chart-grid').trim() || 'rgba(0,0,0,0.08)';
+      const surface = styles.getPropertyValue('--bg-surface').trim() || '#ffffff';
+
+      return {
+        primary,
+        secondary,
+        tertiary,
+        quaternary,
+        textPrimary,
+        textMuted,
+        gridColor,
+        surface,
+        series: [primary, secondary, tertiary, quaternary, '#6366f1', '#ec4899', '#14b8a6', '#84cc16']
+      };
+    }
+
+    /* ========================================================================
+       PENERAPAN MODE TERANG/GELAP, TEMA WARNA & PENGATURAN EKSPOR
+       ======================================================================== */
+    function applyThemeAndPalette() {
+      const html = document.documentElement;
+      html.setAttribute('data-theme-mode', appState.themeMode);
+      html.setAttribute('data-palette', appState.palette);
+
+      const isDark = appState.themeMode === 'dark';
+      const iconEl = document.getElementById('themeModeIcon');
+      const labelEl = document.getElementById('themeModeLabel');
+      if (iconEl) iconEl.textContent = isDark ? '☀️' : '🌙';
+      if (labelEl) labelEl.textContent = isDark ? 'Mode Terang' : 'Mode Gelap';
+
+      // Menandai swatch tema warna aktif
+      document.querySelectorAll('.palette-swatch').forEach((btn) => {
+        const isActive = btn.getAttribute('data-palette-btn') === appState.palette;
+        btn.style.outline = isActive ? '2px solid var(--accent-primary)' : 'none';
+        btn.style.outlineOffset = isActive ? '1px' : '0px';
+        btn.style.backgroundColor = isActive ? 'var(--bg-surface)' : 'transparent';
+      });
+
+      syncExportControlsUI();
+      renderAllCharts();
+    }
+
+    function syncExportControlsUI() {
+      const sizeSelect = document.getElementById('exportPaperSize');
+      const hintEl = document.getElementById('exportPaperHint');
+      const ratioBadge = document.getElementById('exportRatioBadge');
+
+      if (sizeSelect) sizeSelect.value = appState.exportPaperSize;
+
+      // Rasio proporsional standar ukuran kertas (mm)
+      const paperDims = {
+        A4: { w: 210, h: 297, label: 'A4 (210×297 mm)' },
+        A5: { w: 148, h: 210, label: 'A5 (148×210 mm)' },
+        B5: { w: 176, h: 250, label: 'B5 (176×250 mm)' }
+      };
+
+      const dim = paperDims[appState.exportPaperSize] || paperDims.A5;
+      const isLandscape = appState.exportOrientation === 'landscape';
+      const activeW = isLandscape ? dim.h : dim.w;
+      const activeH = isLandscape ? dim.w : dim.h;
+      const ratioVal = (Math.max(activeW, activeH) / Math.min(activeW, activeH)).toFixed(3);
+
+      if (ratioBadge) {
+        ratioBadge.textContent = isLandscape ? `${ratioVal} : 1` : `1 : ${ratioVal}`;
+      }
+
+      if (hintEl) {
+        if (appState.exportPaperSize === 'A4') {
+          hintEl.textContent = 'PDF menggunakan proporsi A4 (210×297 mm). Untuk ekspor PNG, otomatis memakai proporsi B5/A5.';
+        } else {
+          hintEl.textContent = `PNG & PDF menggunakan proporsi kertas ${dim.label} (${isLandscape ? 'Lanskap' : 'Potret'}).`;
+        }
+      }
+
+      document.querySelectorAll('.orientation-opt').forEach((btn) => {
+        const active = btn.getAttribute('data-orientation-btn') === appState.exportOrientation;
+        btn.style.backgroundColor = active ? 'var(--accent-primary)' : 'transparent';
+        btn.style.color = active ? '#ffffff' : 'var(--text-secondary)';
+      });
+    }
+
+    /* ========================================================================
+       RENDER KONTEN TEKS, KPI, KEPENDUDUKAN, AGAMA, NIKAH-CERAI & SOSIAL
+       ======================================================================== */
+    function renderAll() {
+      const { meta, population, religion, marriage, socialIndicators } = appState;
+
+      // 1. Kepala & Narasi
+      document.getElementById('viewBadgeText').textContent = meta.badgeText;
+      document.getElementById('viewMainTitle').textContent = meta.mainTitle;
+      document.getElementById('viewSubtitle').textContent = meta.subtitle;
+      document.getElementById('viewTransparencyNote').textContent = meta.transparencyNote;
+
+      // 2. Kependudukan
+      const totalPop = (Number(population.male) || 0) + (Number(population.female) || 0);
+      const popMillions = (totalPop / 1000000).toLocaleString('id-ID', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+      const malePct = totalPop > 0 ? ((population.male / totalPop) * 100).toFixed(2).replace('.', ',') : '0,00';
+      const femalePct = totalPop > 0 ? ((population.female / totalPop) * 100).toFixed(2).replace('.', ',') : '0,00';
+      const densityDelta = (Number(population.density2026) || 0) - (Number(population.density2024) || 0);
+
+      document.getElementById('viewGrowthRate').textContent = `${formatDecimal(population.growthRate, 2)}%`;
+      document.getElementById('viewTotalPopBadge').textContent = `${formatNum(totalPop)} Jiwa`;
+      document.getElementById('viewMalePct').textContent = `${malePct}%`;
+      document.getElementById('viewFemalePct').textContent = `${femalePct}%`;
+      document.getElementById('viewMaleCount').textContent = formatNum(population.male);
+      document.getElementById('viewFemaleCount').textContent = formatNum(population.female);
+      document.getElementById('viewDensity2024').textContent = formatNum(population.density2024);
+      document.getElementById('viewDensity2026').textContent = formatNum(population.density2026);
+      document.getElementById('viewDensityDelta').textContent = formatNum(densityDelta);
+
+      renderGenderProportionSvg(population.male, population.female, totalPop);
+
+      // 3. Agama & Kepercayaan
+      document.getElementById('viewReligionNarrative').textContent = appState.religionNarrative;
+      const totalReligion = religion.reduce((acc, item) => acc + (Number(item.count) || 0), 0);
+      document.getElementById('religionTotalSumLabel').textContent = `Total: ${formatNum(totalReligion)}`;
+
+      const filteredReligion = religion.filter((item) => {
+        if (religionFilterMode === 'non-mayoritas') return !item.isMajority;
+        return true;
+      });
+
+      renderReligionTableAndLegend(filteredReligion, totalReligion);
+      updateFilterButtonStyles();
+
+      // 4. Nikah & Cerai
+      const totalNikah = Number(marriage.totalNikah) || 0;
+      const totalCerai = Number(marriage.totalCerai) || 0;
+      const ratioPct = totalNikah > 0 ? ((totalCerai / totalNikah) * 100).toFixed(2).replace('.', ',') : '0,00';
+      const perNikah = totalCerai > 0 ? (totalNikah / totalCerai).toFixed(1).replace('.', ',') : '0';
+
+      document.getElementById('viewMarriageNarrative').textContent = marriage.narrative;
+      document.getElementById('viewTotalNikah').textContent = formatNum(totalNikah);
+      document.getElementById('viewTotalCerai').textContent = formatNum(totalCerai);
+      document.getElementById('viewMarriageRatio').textContent = `${ratioPct}%`;
+
+      const sortedRegions = getSortedRegions(marriage.regions);
+      renderRegionCards(sortedRegions);
+      updateSortButtonStyles();
+
+      // 5. KPI Grid (4 Kartu Utama di atas)
+      const islamItem = religion.find((r) => r.id === 'islam') || religion[0];
+      const islamPct = islamItem && totalReligion > 0
+        ? ((islamItem.count / totalReligion) * 100).toFixed(2).replace('.', ',')
+        : '97,36';
+
+      const kpiItems = [
+        {
+          insight: 'Populasi terbesar di pulau Jawa dengan laju tumbuh terukur',
+          value: `${popMillions} Juta`,
+          sub: `Kepadatan ${formatNum(population.density2026)} jiwa/km² • Pertumbuhan ${formatDecimal(population.growthRate, 2)}%`,
+          accent: 'primary'
+        },
+        {
+          insight: 'Keberagaman iman & penghayat kepercayaan hidup berdampingan',
+          value: `${islamPct}% ${islamItem ? islamItem.label : 'Islam'}`,
+          sub: `${religion.length} kategori agama & kepercayaan tercatat dalam data`,
+          accent: 'tertiary'
+        },
+        {
+          insight: 'Ratusan ribu akad nikah menandai pembentukan keluarga baru',
+          value: formatNum(totalNikah),
+          sub: `Kejadian nikah Jawa Barat (2025) • Rasio cerai ${ratioPct}%`,
+          accent: 'secondary'
+        },
+        {
+          insight: 'Perkara perceraian memerlukan penguatan ketahanan keluarga',
+          value: formatNum(totalCerai),
+          sub: `Kejadian cerai Jawa Barat (2025) • ~1 cerai tiap ${perNikah} nikah`,
+          accent: 'quaternary'
+        }
+      ];
+
+      const kpiGrid = document.getElementById('kpiGrid');
+      kpiGrid.innerHTML = kpiItems.map((k) => {
+        const colorVar = k.accent === 'secondary'
+          ? 'var(--accent-secondary)'
+          : k.accent === 'tertiary'
+          ? 'var(--accent-tertiary)'
+          : k.accent === 'quaternary'
+          ? 'var(--accent-quaternary)'
+          : 'var(--accent-primary)';
+
+        return `
+          <div class="subtle-box flex flex-col justify-between p-4 transition hover:-translate-y-0.5">
+            <p class="text-xs font-medium leading-snug" style="color: var(--text-secondary);">${escapeHtml(k.insight)}</p>
+            <div class="mt-3">
+              <div class="font-mono text-2xl sm:text-[1.65rem] font-extrabold tracking-tight" style="color: ${colorVar};">
+                ${escapeHtml(k.value)}
+              </div>
+              <p class="mt-1 text-[11px]" style="color: var(--text-muted);">${escapeHtml(k.sub)}</p>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // 6. Sosial Lainnya
+      renderSocialIndicators(socialIndicators);
+
+      // 7. Grafik Interaktif
+      renderAllCharts();
+    }
+
+    // SVG Proporsi Gender tajam di segala resolusi
+    function renderGenderProportionSvg(male, female, total) {
+      const wrap = document.getElementById('genderProportionSvgWrap');
+      if (!wrap) return;
+      const safeTotal = total > 0 ? total : 1;
+      const maleW = Math.max(2, (male / safeTotal) * 100);
+      const femaleW = Math.max(2, 100 - maleW);
+
+      wrap.innerHTML = `
+        <svg viewBox="0 0 800 56" class="h-12 w-full rounded-xl overflow-hidden" role="img" aria-label="Proporsi Laki-laki dan Perempuan">
+          <rect x="0" y="0" width="${(maleW * 8).toFixed(2)}" height="56" fill="var(--accent-primary)"></rect>
+          <rect x="${(maleW * 8).toFixed(2)}" y="0" width="${(femaleW * 8).toFixed(2)}" height="56" fill="var(--accent-secondary)"></rect>
+          <line x1="${(maleW * 8).toFixed(2)}" y1="0" x2="${(maleW * 8).toFixed(2)}" y2="56" stroke="var(--bg-surface)" stroke-width="3"></line>
+        </svg>
+      `;
+    }
+
+    function renderReligionTableAndLegend(items, totalAll) {
+      const tbody = document.getElementById('religionTableBody');
+      const legend = document.getElementById('religionLegendList');
+      const colors = getThemeColors().series;
+      const denom = totalAll > 0 ? totalAll : 1;
+
+      if (tbody) {
+        tbody.innerHTML = items.map((item) => {
+          const pct = ((item.count / denom) * 100).toFixed(2).replace('.', ',');
+          return `
+            <tr class="hover:bg-[var(--bg-elevated)]">
+              <td class="py-2.5 pr-2">
+                <div class="font-semibold">${escapeHtml(item.label)}</div>
+                <div class="text-[11px]" style="color: var(--text-muted);">${escapeHtml(item.note || '')}</div>
+              </td>
+              <td class="py-2.5 px-2 text-right font-mono font-semibold">${formatNum(item.count)}</td>
+              <td class="py-2.5 pl-2 text-right font-mono font-semibold accent-text">${pct}%</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      if (legend) {
+        legend.innerHTML = items.map((item, idx) => {
+          const pct = ((item.count / denom) * 100).toFixed(2).replace('.', ',');
+          const c = colors[idx % colors.length];
+          return `
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="h-3 w-3 shrink-0 rounded-full" style="background-color: ${c};"></span>
+                <span class="truncate font-medium">${escapeHtml(item.label)}</span>
+              </div>
+              <span class="font-mono font-semibold shrink-0">${pct}%</span>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    function updateFilterButtonStyles() {
+      document.querySelectorAll('.rel-filter-btn').forEach((btn) => {
+        const mode = btn.getAttribute('data-rel-filter');
+        const active = mode === religionFilterMode;
+        btn.style.backgroundColor = active ? 'var(--accent-primary)' : 'var(--bg-subtle)';
+        btn.style.color = active ? '#ffffff' : 'var(--text-secondary)';
+        btn.style.border = active ? '1px solid transparent' : '1px solid var(--border-soft)';
+      });
+    }
+
+    function getSortedRegions(regions) {
+      const list = [...regions];
+      if (regionSortMode === 'cerai') {
+        list.sort((a, b) => (b.cerai || 0) - (a.cerai || 0));
+      } else if (regionSortMode === 'rasio') {
+        list.sort((a, b) => {
+          const rA = a.nikah > 0 ? a.cerai / a.nikah : 0;
+          const rB = b.nikah > 0 ? b.cerai / b.nikah : 0;
+          return rB - rA;
+        });
+      } else {
+        list.sort((a, b) => (b.nikah || 0) - (a.nikah || 0));
+      }
+      return list;
+    }
+
+    function updateSortButtonStyles() {
+      document.querySelectorAll('.region-sort-btn').forEach((btn) => {
+        const mode = btn.getAttribute('data-region-sort');
+        const active = mode === regionSortMode;
+        btn.style.backgroundColor = active ? 'var(--accent-secondary)' : 'var(--bg-subtle)';
+        btn.style.color = active ? '#ffffff' : 'var(--text-secondary)';
+        btn.style.border = active ? '1px solid transparent' : '1px solid var(--border-soft)';
+      });
+    }
+
+    function renderRegionCards(regions) {
+      const wrap = document.getElementById('regionCardsContainer');
+      if (!wrap) return;
+
+      wrap.innerHTML = regions.map((reg) => {
+        const nikah = Number(reg.nikah) || 0;
+        const cerai = Number(reg.cerai) || 0;
+        const ratio = nikah > 0 ? ((cerai / nikah) * 100).toFixed(1).replace('.', ',') : '0,0';
+
+        return `
+          <div class="subtle-box flex flex-wrap items-center justify-between gap-3 p-3.5">
+            <div>
+              <div class="font-display text-sm font-bold">${escapeHtml(reg.name)}</div>
+              <div class="mt-0.5 text-xs" style="color: var(--text-muted);">
+                Nikah: <strong class="font-mono accent-text">${formatNum(nikah)}</strong> • Cerai: <strong class="font-mono accent-secondary-text">${formatNum(cerai)}</strong>
+              </div>
+            </div>
+            <div class="text-right">
+              <span class="secondary-badge inline-block rounded-lg px-2.5 py-1 font-mono text-xs font-bold">
+                Rasio ${ratio}%
+              </span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderSocialIndicators(indicators) {
+      const grid = document.getElementById('socialIndicatorsGrid');
+      if (!grid) return;
+
+      grid.innerHTML = indicators.map((item) => {
+        const clamped = Math.max(0, Math.min(100, Number(item.valuePct) || 0));
+        return `
+          <div class="subtle-box flex flex-col justify-between p-4">
+            <div>
+              <div class="flex items-start justify-between gap-2">
+                <h3 class="font-display text-sm font-bold leading-snug">${escapeHtml(item.title)}</h3>
+                <span class="accent-badge shrink-0 rounded-lg px-2 py-0.5 font-mono text-xs font-bold">
+                  ${escapeHtml(item.displayValue || (clamped + '%'))}
+                </span>
+              </div>
+              <p class="mt-2 text-xs leading-relaxed" style="color: var(--text-secondary);">${escapeHtml(item.desc)}</p>
+            </div>
+            <div class="mt-4">
+              <div class="h-2 w-full overflow-hidden rounded-full" style="background-color: var(--border-strong);">
+                <div class="h-full rounded-full transition-all duration-300"
+                  style="width: ${clamped}%; background-color: var(--accent-primary);"></div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /* ========================================================================
+       GRAFIK INTERAKTIF (CHART.JS)
+       ======================================================================== */
+    function destroyChart(key) {
+      if (charts[key]) {
+        charts[key].destroy();
+        charts[key] = null;
+      }
+    }
+
+    function renderAllCharts() {
+      const tc = getThemeColors();
+      Chart.defaults.color = tc.textMuted;
+      Chart.defaults.font.family = "'Inter', sans-serif";
+
+      // 1. Grafik Kepadatan Penduduk (2024 vs 2026)
+      destroyChart('density');
+      const densityCtx = document.getElementById('densityChartCanvas');
+      if (densityCtx) {
+        charts.density = new Chart(densityCtx, {
+          type: 'bar',
+          data: {
+            labels: ['Tahun 2024', 'Tahun 2026'],
+            datasets: [{
+              label: 'Jiwa per km²',
+              data: [Number(appState.population.density2024) || 0, Number(appState.population.density2026) || 0],
+              backgroundColor: [tc.tertiary, tc.primary],
+              borderRadius: 10,
+              maxBarThickness: 68
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  label: (ctx) => `${formatNum(ctx.raw)} jiwa/km²`
+                }
+              }
+            },
+            scales: {
+              x: { grid: { display: false }, ticks: { font: { weight: '600' } } },
+              y: {
+                beginAtZero: false,
+                grid: { color: tc.gridColor },
+                ticks: { callback: (v) => formatNum(v) }
+              }
+            }
+          }
+        });
+      }
+
+      // 2. Grafik Batang Komposisi Agama & Kepercayaan
+      destroyChart('religionBar');
+      const filteredReligion = appState.religion.filter((item) =>
+        religionFilterMode === 'non-mayoritas' ? !item.isMajority : true
+      );
+      const totalRelAll = appState.religion.reduce((a, b) => a + (Number(b.count) || 0), 0) || 1;
+
+      const relBarCtx = document.getElementById('religionBarChartCanvas');
+      if (relBarCtx) {
+        charts.religionBar = new Chart(relBarCtx, {
+          type: 'bar',
+          data: {
+            labels: filteredReligion.map((r) => r.label),
+            datasets: [{
+              label: 'Jumlah Jiwa',
+              data: filteredReligion.map((r) => Number(r.count) || 0),
+              backgroundColor: filteredReligion.map((_, idx) => tc.series[idx % tc.series.length]),
+              borderRadius: 8,
+              maxBarThickness: 34
+            }]
+          },
+          options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  label: (ctx) => {
+                    const val = Number(ctx.raw) || 0;
+                    const pct = ((val / totalRelAll) * 100).toFixed(2).replace('.', ',');
+                    return ` ${formatNum(val)} jiwa (${pct}%)`;
+                  }
+                }
+              }
+            },
+            scales: {
+              x: {
+                grid: { color: tc.gridColor },
+                ticks: {
+                  callback: (v) => {
+                    if (v >= 1000000) return `${(v / 1000000).toFixed(1).replace('.', ',')} jt`;
+                    if (v >= 1000) return `${Math.round(v / 1000)} rb`;
+                    return formatNum(v);
+                  }
+                }
+              },
+              y: {
+                grid: { display: false },
+                ticks: { color: tc.textPrimary, font: { weight: '600', size: 11 } }
+              }
+            }
+          }
+        });
+      }
+
+      // 3. Grafik Donat Proporsi Agama
+      destroyChart('religionDoughnut');
+      const relDoughnutCtx = document.getElementById('religionDoughnutCanvas');
+      if (relDoughnutCtx) {
+        charts.religionDoughnut = new Chart(relDoughnutCtx, {
+          type: 'doughnut',
+          data: {
+            labels: filteredReligion.map((r) => r.label),
+            datasets: [{
+              data: filteredReligion.map((r) => Number(r.count) || 0),
+              backgroundColor: filteredReligion.map((_, idx) => tc.series[idx % tc.series.length]),
+              borderColor: tc.surface,
+              borderWidth: 2
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '62%',
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  label: (ctx) => {
+                    const val = Number(ctx.raw) || 0;
+                    const pct = ((val / totalRelAll) * 100).toFixed(2).replace('.', ',');
+                    return ` ${ctx.label}: ${pct}% (${formatNum(val)})`;
+                  }
+                }
+              }
+            }
+          }
+        });
+      }
+
+      // 4. Grafik Nikah & Cerai per Wilayah
+      destroyChart('marriageRegion');
+      const sortedRegs = getSortedRegions(appState.marriage.regions);
+      const marCtx = document.getElementById('marriageRegionChartCanvas');
+      if (marCtx) {
+        charts.marriageRegion = new Chart(marCtx, {
+          type: 'bar',
+          data: {
+            labels: sortedRegs.map((r) => r.name),
+            datasets: [
+              {
+                label: 'Kejadian Nikah',
+                data: sortedRegs.map((r) => Number(r.nikah) || 0),
+                backgroundColor: tc.primary,
+                borderRadius: 8,
+                maxBarThickness: 32
+              },
+              {
+                label: 'Kejadian Cerai',
+                data: sortedRegs.map((r) => Number(r.cerai) || 0),
+                backgroundColor: tc.secondary,
+                borderRadius: 8,
+                maxBarThickness: 32
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: {
+                position: 'top',
+                labels: { color: tc.textPrimary, boxWidth: 12, usePointStyle: true }
+              },
+              tooltip: {
+                callbacks: {
+                  label: (ctx) => ` ${ctx.dataset.label}: ${formatNum(ctx.raw)} kejadian`
+                }
+              }
+            },
+            scales: {
+              x: { grid: { display: false }, ticks: { color: tc.textPrimary, font: { weight: '600', size: 11 } } },
+              y: { grid: { color: tc.gridColor }, ticks: { callback: (v) => formatNum(v) } }
+            }
+          }
+        });
+      }
+
+      // 5. Grafik Indikator Sosial Lainnya
+      destroyChart('social');
+      const socCtx = document.getElementById('socialChartCanvas');
+      if (socCtx) {
+        charts.social = new Chart(socCtx, {
+          type: 'bar',
+          data: {
+            labels: appState.socialIndicators.map((s) => s.title),
+            datasets: [{
+              label: 'Skor / Persentase (%)',
+              data: appState.socialIndicators.map((s) => Number(s.valuePct) || 0),
+              backgroundColor: tc.tertiary,
+              borderRadius: 8,
+              maxBarThickness: 26
+            }]
+          },
+          options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  label: (ctx) => ` ${formatDecimal(ctx.raw, 1)}%`
+                }
+              }
+            },
+            scales: {
+              x: {
+                min: 0,
+                max: 100,
+                grid: { color: tc.gridColor },
+                ticks: { callback: (v) => `${v}%` }
+              },
+              y: {
+                grid: { display: false },
+                ticks: { color: tc.textPrimary, font: { size: 11, weight: '600' } }
+              }
+            }
+          }
+        });
+      }
+    }
+
+    /* ========================================================================
+       PANEL KUSTOMISASI DATA & TEKS (DRAWER & FORM DINAMIS)
+       ======================================================================== */
+    function openCustomizer(initialTab = 'general') {
+      const backdrop = document.getElementById('customizerBackdrop');
+      const drawer = document.getElementById('customizerDrawer');
+      populateEditorInputs();
+      switchEditorTab(initialTab);
+      backdrop.classList.remove('hidden');
+      drawer.classList.remove('hidden');
+    }
+
+    function closeCustomizer() {
+      const backdrop = document.getElementById('customizerBackdrop');
+      const drawer = document.getElementById('customizerDrawer');
+      backdrop.classList.add('hidden');
+      drawer.classList.add('hidden');
+    }
+
+    function switchEditorTab(tabName) {
+      document.querySelectorAll('.editor-tab-btn').forEach((btn) => {
+        const active = btn.getAttribute('data-editor-tab') === tabName;
+        btn.style.backgroundColor = active ? 'var(--accent-primary)' : 'transparent';
+        btn.style.color = active ? '#ffffff' : 'var(--text-secondary)';
+      });
+
+      document.querySelectorAll('.editor-panel').forEach((panel) => {
+        panel.classList.toggle('hidden', panel.id !== `editorTab-${tabName}`);
+      });
+
+      if (tabName === 'json') {
+        refreshJsonEditorBox();
+      }
+    }
+
+    function populateEditorInputs() {
+      document.getElementById('editBadgeText').value = appState.meta.badgeText;
+      document.getElementById('editMainTitle').value = appState.meta.mainTitle;
+      document.getElementById('editSubtitle').value = appState.meta.subtitle;
+      document.getElementById('editTransparencyNote').value = appState.meta.transparencyNote;
+
+      document.getElementById('editMalePop').value = appState.population.male;
+      document.getElementById('editFemalePop').value = appState.population.female;
+      document.getElementById('editGrowthRate').value = appState.population.growthRate;
+      document.getElementById('editDensity2024').value = appState.population.density2024;
+      document.getElementById('editDensity2026').value = appState.population.density2026;
+
+      document.getElementById('editReligionNarrative').value = appState.religionNarrative;
+      document.getElementById('editTotalNikah').value = appState.marriage.totalNikah;
+      document.getElementById('editTotalCerai').value = appState.marriage.totalCerai;
+      document.getElementById('editMarriageNarrative').value = appState.marriage.narrative;
+
+      renderReligionEditorRows();
+      renderRegionEditorRows();
+      renderSocialEditorRows();
+    }
+
+    function renderReligionEditorRows() {
+      const wrap = document.getElementById('religionEditorRows');
+      wrap.innerHTML = appState.religion.map((item, idx) => `
+        <div class="subtle-box grid grid-cols-1 gap-2.5 p-3 sm:grid-cols-12 sm:items-center">
+          <div class="sm:col-span-4">
+            <label class="block text-[10px] font-semibold uppercase" style="color: var(--text-muted);">Kategori</label>
+            <input type="text" value="${escapeAttr(item.label)}" data-rel-idx="${idx}" data-rel-field="label"
+              class="rel-input mt-0.5 w-full rounded-lg px-2.5 py-1.5 text-xs font-medium"
+              style="background-color: var(--bg-surface); border: 1px solid var(--border-soft);" />
+          </div>
+          <div class="sm:col-span-4">
+            <label class="block text-[10px] font-semibold uppercase" style="color: var(--text-muted);">Jumlah Jiwa</label>
+            <input type="number" min="0" step="1" value="${Number(item.count) || 0}" data-rel-idx="${idx}" data-rel-field="count"
+              class="rel-input mt-0.5 w-full rounded-lg px-2.5 py-1.5 font-mono text-xs"
+              style="background-color: var(--bg-surface); border: 1px solid var(--border-soft);" />
+          </div>
+          <div class="sm:col-span-3 flex items-center gap-1.5 pt-3 sm:pt-4">
+            <input type="checkbox" id="relMaj-${idx}" ${item.isMajority ? 'checked' : ''} data-rel-idx="${idx}" data-rel-field="isMajority"
+              class="rel-input h-4 w-4 rounded" />
+            <label for="relMaj-${idx}" class="text-[11px]" style="color: var(--text-secondary);">Mayoritas</label>
+          </div>
+          <div class="sm:col-span-1 flex justify-end pt-3 sm:pt-4">
+            <button type="button" data-del-rel="${idx}" title="Hapus kategori"
+              class="del-rel-btn rounded-lg px-2 py-1 text-xs font-bold text-red-600 hover:bg-red-500/10">✕</button>
+          </div>
+        </div>
+      `).join('');
+
+      wrap.querySelectorAll('.rel-input').forEach((el) => {
+        el.addEventListener('input', (e) => {
+          const idx = Number(e.target.getAttribute('data-rel-idx'));
+          const field = e.target.getAttribute('data-rel-field');
+          if (field === 'isMajority') {
+            appState.religion[idx][field] = e.target.checked;
+          } else if (field === 'count') {
+            appState.religion[idx][field] = Math.max(0, Number(e.target.value) || 0);
+          } else {
+            appState.religion[idx][field] = e.target.value;
+          }
+          renderAll();
+        });
+      });
+
+      wrap.querySelectorAll('.del-rel-btn').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          const idx = Number(e.currentTarget.getAttribute('data-del-rel'));
+          if (appState.religion.length <= 1) {
+            showToast('Minimal harus ada 1 kategori agama/kepercayaan.', true);
+            return;
+          }
+          appState.religion.splice(idx, 1);
+          renderReligionEditorRows();
+          renderAll();
+        });
+      });
+    }
+
+    function renderRegionEditorRows() {
+      const wrap = document.getElementById('regionEditorRows');
+      wrap.innerHTML = appState.marriage.regions.map((reg, idx) => `
+        <div class="subtle-box grid grid-cols-1 gap-2.5 p-3 sm:grid-cols-12 sm:items-center">
+          <div class="sm:col-span-5">
+            <label class="block text-[10px] font-semibold uppercase" style="color: var(--text-muted);">Kabupaten / Kota</label>
+            <input type="text" value="${escapeAttr(reg.name)}" data-reg-idx="${idx}" data-reg-field="name"
+              class="reg-input mt-0.5 w-full rounded-lg px-2.5 py-1.5 text-xs font-medium"
+              style="background-color: var(--bg-surface); border: 1px solid var(--border-soft);" />
+          </div>
+          <div class="sm:col-span-3">
+            <label class="block text-[10px] font-semibold uppercase" style="color: var(--text-muted);">Nikah</label>
+            <input type="number" min="0" step="1" value="${Number(reg.nikah) || 0}" data-reg-idx="${idx}" data-reg-field="nikah"
+              class="reg-input mt-0.5 w-full rounded-lg px-2.5 py-1.5 font-mono text-xs"
+              style="background-color: var(--bg-surface); border: 1px solid var(--border-soft);" />
+          </div>
+          <div class="sm:col-span-3">
+            <label class="block text-[10px] font-semibold uppercase" style="color: var(--text-muted);">Cerai</label>
+            <input type="number" min="0" step="1" value="${Number(reg.cerai) || 0}" data-reg-idx="${idx}" data-reg-field="cerai"
+              class="reg-input mt-0.5 w-full rounded-lg px-2.5 py-1.5 font-mono text-xs"
+              style="background-color: var(--bg-surface); border: 1px solid var(--border-soft);" />
+          </div>
+          <div class="sm:col-span-1 flex justify-end pt-3 sm:pt-4">
+            <button type="button" data-del-reg="${idx}" title="Hapus wilayah"
+              class="del-reg-btn rounded-lg px-2 py-1 text-xs font-bold text-red-600 hover:bg-red-500/10">✕</button>
+          </div>
+        </div>
+      `).join('');
+
+      wrap.querySelectorAll('.reg-input').forEach((el) => {
+        el.addEventListener('input', (e) => {
+          const idx = Number(e.target.getAttribute('data-reg-idx'));
+          const field = e.target.getAttribute('data-reg-field');
+          if (field === 'name') {
+            appState.marriage.regions[idx][field] = e.target.value;
+          } else {
+            appState.marriage.regions[idx][field] = Math.max(0, Number(e.target.value) || 0);
+          }
+          renderAll();
+        });
+      });
+
+      wrap.querySelectorAll('.del-reg-btn').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          const idx = Number(e.currentTarget.getAttribute('data-del-reg'));
+          appState.marriage.regions.splice(idx, 1);
+          renderRegionEditorRows();
+          renderAll();
+        });
+      });
+    }
+
+    function renderSocialEditorRows() {
+      const wrap = document.getElementById('socialEditorRows');
+      wrap.innerHTML = appState.socialIndicators.map((item, idx) => `
+        <div class="subtle-box space-y-2.5 p-3">
+          <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-12">
+            <div class="sm:col-span-5">
+              <label class="block text-[10px] font-semibold uppercase" style="color: var(--text-muted);">Nama Indikator</label>
+              <input type="text" value="${escapeAttr(item.title)}" data-soc-idx="${idx}" data-soc-field="title"
+                class="soc-input mt-0.5 w-full rounded-lg px-2.5 py-1.5 text-xs font-medium"
+                style="background-color: var(--bg-surface); border: 1px solid var(--border-soft);" />
+            </div>
+            <div class="sm:col-span-3">
+              <label class="block text-[10px] font-semibold uppercase" style="color: var(--text-muted);">Skor Grafik (0–100)</label>
+              <input type="number" min="0" max="100" step="0.1" value="${Number(item.valuePct) || 0}" data-soc-idx="${idx}" data-soc-field="valuePct"
+                class="soc-input mt-0.5 w-full rounded-lg px-2.5 py-1.5 font-mono text-xs"
+                style="background-color: var(--bg-surface); border: 1px solid var(--border-soft);" />
+            </div>
+            <div class="sm:col-span-3">
+              <label class="block text-[10px] font-semibold uppercase" style="color: var(--text-muted);">Label Angka</label>
+              <input type="text" value="${escapeAttr(item.displayValue || '')}" data-soc-idx="${idx}" data-soc-field="displayValue"
+                class="soc-input mt-0.5 w-full rounded-lg px-2.5 py-1.5 font-mono text-xs"
+                style="background-color: var(--bg-surface); border: 1px solid var(--border-soft);" />
+            </div>
+            <div class="sm:col-span-1 flex items-end justify-end">
+              <button type="button" data-del-soc="${idx}" title="Hapus indikator"
+                class="del-soc-btn rounded-lg px-2 py-1.5 text-xs font-bold text-red-600 hover:bg-red-500/10">✕</button>
+            </div>
+          </div>
+          <div>
+            <label class="block text-[10px] font-semibold uppercase" style="color: var(--text-muted);">Keterangan Singkat</label>
+            <input type="text" value="${escapeAttr(item.desc || '')}" data-soc-idx="${idx}" data-soc-field="desc"
+              class="soc-input mt-0.5 w-full rounded-lg px-2.5 py-1.5 text-xs"
+              style="background-color: var(--bg-surface); border: 1px solid var(--border-soft);" />
+          </div>
+        </div>
+      `).join('');
+
+      wrap.querySelectorAll('.soc-input').forEach((el) => {
+        el.addEventListener('input', (e) => {
+          const idx = Number(e.target.getAttribute('data-soc-idx'));
+          const field = e.target.getAttribute('data-soc-field');
+          if (field === 'valuePct') {
+            appState.socialIndicators[idx][field] = Math.max(0, Math.min(100, Number(e.target.value) || 0));
+          } else {
+            appState.socialIndicators[idx][field] = e.target.value;
+          }
+          renderAll();
+        });
+      });
+
+      wrap.querySelectorAll('.del-soc-btn').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          const idx = Number(e.currentTarget.getAttribute('data-del-soc'));
+          appState.socialIndicators.splice(idx, 1);
+          renderSocialEditorRows();
+          renderAll();
+        });
+      });
+    }
+
+    function refreshJsonEditorBox() {
+      const box = document.getElementById('jsonPresetTextarea');
+      if (box) {
+        box.value = JSON.stringify(appState, null, 2);
+      }
+      const msg = document.getElementById('jsonFeedbackMsg');
+      if (msg) msg.textContent = '';
+    }
+
+    /* ========================================================================
+       EKSPOR KE PNG (A5 / B5), PDF (A4 / A5 / B5), & HTML MANDIRI
+       ======================================================================== */
+
+    /**
+     * Merender elemen infografis ke kanvas dengan proporsi kertas target (A5 atau B5)
+     * agar tata letak elemen tetap rapi dan proporsional saat diunduh menjadi PNG atau PDF.
+     */
+    async function renderPropCanvas(paperCode, orientation, scaleFactor = 2) {
+      // Untuk PNG, jika pengguna memilih A4 di dropdown, arahkan ke B5 agar tetap proporsional A5/B5
+      const effectivePaper = (paperCode === 'A4') ? 'B5' : paperCode;
+
+      const dimsMm = {
+        A5: { w: 148, h: 210 },
+        B5: { w: 176, h: 250 },
+        A4: { w: 210, h: 297 }
+      };
+      const base = dimsMm[effectivePaper] || dimsMm.A5;
+      const targetWmm = orientation === 'landscape' ? base.h : base.w;
+      const targetHmm = orientation === 'landscape' ? base.w : base.h;
+
+      // Lebar viewport staging proporsional terhadap rasio kertas
+      const ratio = targetHmm / targetWmm;
+      const stageWidthPx = orientation === 'landscape' ? 1120 : 820;
+      const minStageHeightPx = Math.round(stageWidthPx * ratio);
+
+      const targetEl = document.getElementById('infographicCaptureRoot');
+      const prevStyle = {
+        width: targetEl.style.width,
+        maxWidth: targetEl.style.maxWidth,
+        minHeight: targetEl.style.minHeight,
+        margin: targetEl.style.margin,
+        padding: targetEl.style.padding,
+        backgroundColor: targetEl.style.backgroundColor
+      };
+
+      targetEl.classList.add('export-staging-active');
+      targetEl.style.width = `${stageWidthPx}px`;
+      targetEl.style.maxWidth = `${stageWidthPx}px`;
+      targetEl.style.minHeight = `${minStageHeightPx}px`;
+      targetEl.style.margin = '0 auto';
+      targetEl.style.padding = '28px';
+      targetEl.style.backgroundColor = getComputedStyle(document.documentElement).getPropertyValue('--bg-page').trim();
+
+      // Memperbarui ukuran Chart.js setelah lebar kontainer diubah
+      Object.values(charts).forEach((ch) => {
+        if (ch && typeof ch.resize === 'function') ch.resize();
+      });
+      await new Promise((r) => setTimeout(r, 180));
+
+      try {
+        const captured = await html2canvas(targetEl, {
+          scale: scaleFactor,
+          useCORS: true,
+          backgroundColor: getComputedStyle(document.documentElement).getPropertyValue('--bg-page').trim(),
+          logging: false
+        });
+
+        // Menyesuaikan kanvas akhir agar proporsinya presisi terhadap rasio kertas (A5/B5)
+        const finalCanvas = document.createElement('canvas');
+        const expectedHeight = Math.round(captured.width * ratio);
+        finalCanvas.width = captured.width;
+        finalCanvas.height = Math.max(captured.height, expectedHeight);
+
+        const ctx = finalCanvas.getContext('2d');
+        ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--bg-page').trim();
+        ctx.fillRect(0, 0, finalCanvas.width, finalCanvas.height);
+
+        // Menskalakan secara proporsional jika tinggi melebihi rasio 1 lembar kertas
+        if (captured.height > expectedHeight) {
+          const fitRatio = expectedHeight / captured.height;
+          const drawW = Math.round(captured.width * fitRatio);
+          const offsetX = Math.round((finalCanvas.width - drawW) / 2);
+          finalCanvas.height = expectedHeight;
+          ctx.fillRect(0, 0, finalCanvas.width, finalCanvas.height);
+          ctx.drawImage(captured, 0, 0, captured.width, captured.height, offsetX, 0, drawW, expectedHeight);
+        } else {
+          ctx.drawImage(captured, 0, 0);
+        }
+
+        return { canvas: finalCanvas, effectivePaper };
+      } finally {
+        targetEl.classList.remove('export-staging-active');
+        targetEl.style.width = prevStyle.width;
+        targetEl.style.maxWidth = prevStyle.maxWidth;
+        targetEl.style.minHeight = prevStyle.minHeight;
+        targetEl.style.margin = prevStyle.margin;
+        targetEl.style.padding = prevStyle.padding;
+        targetEl.style.backgroundColor = prevStyle.backgroundColor;
+
+        Object.values(charts).forEach((ch) => {
+          if (ch && typeof ch.resize === 'function') ch.resize();
+        });
+      }
+    }
+
+    async function handleExportPng() {
+      const btn = document.getElementById('exportPngBtn');
+      const originalText = btn.firstElementChild.textContent;
+      try {
+        btn.disabled = true;
+        btn.firstElementChild.textContent = 'Menyiapkan PNG...';
+
+        const { canvas, effectivePaper } = await renderPropCanvas(
+          appState.exportPaperSize,
+          appState.exportOrientation,
+          2
+        );
+
+        const link = document.createElement('a');
+        link.download = `infografis-jabar-2026-${effectivePaper.toLowerCase()}-${appState.exportOrientation}.png`;
+        link.href = canvas.toDataURL('image/png', 1.0);
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+
+        showToast(`PNG berhasil diunduh dengan tata letak proporsional kertas ${effectivePaper}.`);
+      } catch (err) {
+        console.error(err);
+        showToast('Gagal mengekspor PNG. Coba ulangi beberapa saat lagi.', true);
+      } finally {
+        btn.disabled = false;
+        btn.firstElementChild.textContent = originalText;
+      }
+    }
+
+    async function handleExportPdf() {
+      const btn = document.getElementById('exportPdfBtn');
+      const originalText = btn.firstElementChild.textContent;
+      try {
+        btn.disabled = true;
+        btn.firstElementChild.textContent = 'Menyiapkan PDF...';
+
+        const paper = appState.exportPaperSize; // A4, A5, atau B5
+        const orientation = appState.exportOrientation;
+
+        const { canvas } = await renderPropCanvas(paper, orientation, 2);
+        const imgData = canvas.toDataURL('image/jpeg', 0.94);
+
+        const { jsPDF } = window.jspdf;
+        const paperFormat = paper.toLowerCase(); // 'a4', 'a5', atau 'b5'
+        const pdf = new jsPDF({
+          orientation: orientation === 'landscape' ? 'l' : 'p',
+          unit: 'mm',
+          format: paperFormat
+        });
+
+        const pageW = pdf.internal.pageSize.getWidth();
+        const pageH = pdf.internal.pageSize.getHeight();
+        const margin = paper === 'A5' ? 6 : 8;
+        const printableW = pageW - margin * 2;
+        const printableH = pageH - margin * 2;
+
+        // Menjaga rasio aspek gambar agar proporsional penuh di dalam margin halaman
+        const imgRatio = canvas.width / canvas.height;
+        let renderW = printableW;
+        let renderH = renderW / imgRatio;
+        if (renderH > printableH) {
+          renderH = printableH;
+          renderW = renderH * imgRatio;
+        }
+        const xPos = margin + (printableW - renderW) / 2;
+        const yPos = margin + (printableH - renderH) / 2;
+
+        pdf.addImage(imgData, 'JPEG', xPos, yPos, renderW, renderH, undefined, 'FAST');
+        pdf.save(`infografis-jabar-2026-${paperFormat}-${orientation}.pdf`);
+
+        showToast(`PDF berhasil diunduh pada ukuran kertas ${paper} (${orientation}).`);
+      } catch (err) {
+        console.error(err);
+        showToast('Gagal mengekspor PDF. Periksa koneksi CDN atau coba cetak via browser.', true);
+      } finally {
+        btn.disabled = false;
+        btn.firstElementChild.textContent = originalText;
+      }
+    }
+
+    /**
+     * Mengekspor dokumen HTML mandiri (.html) yang menyertakan seluruh data & preferensi
+     * pengguna terkini sehingga ketika dibuka kembali tetap membawa hasil penyesuaian.
+     */
+    function handleExportStandaloneHtml() {
+      try {
+        const clonedDoc = document.documentElement.cloneNode(true);
+
+        // Membersihkan status sementara UI seperti popover terbuka
+        const exportedDropdown = clonedDoc.querySelector('#exportDropdown');
+        if (exportedDropdown) exportedDropdown.classList.add('hidden');
+        const exportedDrawer = clonedDoc.querySelector('#customizerDrawer');
+        if (exportedDrawer) exportedDrawer.classList.add('hidden');
+        const exportedBackdrop = clonedDoc.querySelector('#customizerBackdrop');
+        if (exportedBackdrop) exportedBackdrop.classList.add('hidden');
+
+        // Menyisipkan script inisialisasi state yang sudah disesuaikan pengguna
+        const stateInjectionScript = clonedDoc.createElement('script');
+        stateInjectionScript.id = 'injectedUserStateScript';
+        stateInjectionScript.textContent = `
+          window.__PRELOADED_INFOGRAPHIC_STATE__ = ${JSON.stringify(appState)};
+        `;
+
+        const bodyEl = clonedDoc.querySelector('body');
+        if (bodyEl) {
+          bodyEl.prepend(stateInjectionScript);
+        }
+
+        const htmlString = '<!DOCTYPE html>\n' + clonedDoc.outerHTML;
+        const blob = new Blob([htmlString], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'infografis-jabar-2026-tersimpan.html';
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+
+        showToast('File HTML mandiri berhasil diunduh beserta data yang telah disesuaikan.');
+      } catch (err) {
+        console.error(err);
+        showToast('Gagal mengekspor file HTML.', true);
+      }
+    }
+
+    // Utilitas keamanan string HTML/Atribut
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function escapeAttr(str) {
+      return escapeHtml(str).replace(/'/g, '&#39;');
+    }
+
+    /* ========================================================================
+       INISIALISASI EVENT LISTENERS
+       ======================================================================== */
+    function bindEvents() {
+      // Toggle Mode Terang / Gelap
+      document.getElementById('themeModeToggle').addEventListener('click', () => {
+        appState.themeMode = appState.themeMode === 'dark' ? 'light' : 'dark';
+        applyThemeAndPalette();
+      });
+
+      // Pilihan 4 Tema Warna
+      document.querySelectorAll('.palette-swatch').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          appState.palette = btn.getAttribute('data-palette-btn');
+          applyThemeAndPalette();
+        });
+      });
+
+      // Buka / Tutup Menu Ekspor
+      const exportBtn = document.getElementById('exportMenuBtn');
+      const exportDropdown = document.getElementById('exportDropdown');
+      exportBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isHidden = exportDropdown.classList.contains('hidden');
+        exportDropdown.classList.toggle('hidden', !isHidden);
+        exportBtn.setAttribute('aria-expanded', String(isHidden));
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!document.getElementById('exportMenuWrapper').contains(e.target)) {
+          exportDropdown.classList.add('hidden');
+          exportBtn.setAttribute('aria-expanded', 'false');
+        }
+      });
+
+      // Pengaturan Kertas & Orientasi Ekspor
+      document.getElementById('exportPaperSize').addEventListener('change', (e) => {
+        appState.exportPaperSize = e.target.value;
+        syncExportControlsUI();
+      });
+
+      document.querySelectorAll('.orientation-opt').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          appState.exportOrientation = btn.getAttribute('data-orientation-btn');
+          syncExportControlsUI();
+        });
+      });
+
+      document.getElementById('exportPngBtn').addEventListener('click', handleExportPng);
+      document.getElementById('exportPdfBtn').addEventListener('click', handleExportPdf);
+      document.getElementById('exportHtmlBtn').addEventListener('click', handleExportStandaloneHtml);
+
+      // Buka / Tutup Panel Kustomisasi
+      document.getElementById('openCustomizerBtn').addEventListener('click', () => openCustomizer('general'));
+      document.getElementById('closeCustomizerBtn').addEventListener('click', closeCustomizer);
+      document.getElementById('doneCustomizerBtn').addEventListener('click', closeCustomizer);
+      document.getElementById('customizerBackdrop').addEventListener('click', closeCustomizer);
+
+      document.querySelectorAll('.editor-tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          switchEditorTab(btn.getAttribute('data-editor-tab'));
+        });
+      });
+
+      // Input Umum & Populasi
+      const generalMap = [
+        ['editBadgeText', (v) => { appState.meta.badgeText = v; }],
+        ['editMainTitle', (v) => { appState.meta.mainTitle = v; }],
+        ['editSubtitle', (v) => { appState.meta.subtitle = v; }],
+        ['editTransparencyNote', (v) => { appState.meta.transparencyNote = v; }],
+        ['editMalePop', (v) => { appState.population.male = Math.max(0, Number(v) || 0); }],
+        ['editFemalePop', (v) => { appState.population.female = Math.max(0, Number(v) || 0); }],
+        ['editGrowthRate', (v) => { appState.population.growthRate = Math.max(0, Number(v) || 0); }],
+        ['editDensity2024', (v) => { appState.population.density2024 = Math.max(0, Number(v) || 0); }],
+        ['editDensity2026', (v) => { appState.population.density2026 = Math.max(0, Number(v) || 0); }],
+        ['editReligionNarrative', (v) => { appState.religionNarrative = v; }],
+        ['editTotalNikah', (v) => { appState.marriage.totalNikah = Math.max(0, Number(v) || 0); }],
+        ['editTotalCerai', (v) => { appState.marriage.totalCerai = Math.max(0, Number(v) || 0); }],
+        ['editMarriageNarrative', (v) => { appState.marriage.narrative = v; }]
+      ];
+
+      generalMap.forEach(([id, setter]) => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.addEventListener('input', (e) => {
+            setter(e.target.value);
+            renderAll();
+          });
+        }
+      });
+
+      // Tambah baris Agama, Wilayah, Sosial
+      document.getElementById('addReligionRowBtn').addEventListener('click', () => {
+        appState.religion.push({
+          id: 'rel-' + Date.now(),
+          label: 'Kategori Baru',
+          count: 1000,
+          isMajority: false,
+          note: 'Kategori tambahan pengguna'
+        });
+        renderReligionEditorRows();
+        renderAll();
+      });
+
+      document.getElementById('addRegionRowBtn').addEventListener('click', () => {
+        appState.marriage.regions.push({
+          id: 'reg-' + Date.now(),
+          name: 'Kabupaten / Kota Baru',
+          nikah: 10000,
+          cerai: 2000
+        });
+        renderRegionEditorRows();
+        renderAll();
+      });
+
+      document.getElementById('addSocialRowBtn').addEventListener('click', () => {
+        appState.socialIndicators.push({
+          id: 'soc-' + Date.now(),
+          title: 'Indikator Sosial Baru',
+          valuePct: 75,
+          displayValue: '75,0%',
+          desc: 'Deskripsi singkat indikator sosial.'
+        });
+        renderSocialEditorRows();
+        renderAll();
+      });
+
+      // Reset ke data bawaan
+      document.getElementById('resetAllDataBtn').addEventListener('click', () => {
+        appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+        religionFilterMode = 'all';
+        regionSortMode = 'nikah';
+        applyThemeAndPalette();
+        populateEditorInputs();
+        refreshJsonEditorBox();
+        renderAll();
+        showToast('Seluruh data & tampilan dikembalikan ke bawaan.');
+      });
+
+      // JSON Preset actions
+      document.getElementById('refreshJsonBoxBtn').addEventListener('click', refreshJsonEditorBox);
+
+      document.getElementById('copyJsonBoxBtn').addEventListener('click', () => {
+        const box = document.getElementById('jsonPresetTextarea');
+        box.select();
+        document.execCommand('copy');
+        showToast('JSON preset disalin ke clipboard.');
+      });
+
+      document.getElementById('applyJsonBoxBtn').addEventListener('click', () => {
+        const box = document.getElementById('jsonPresetTextarea');
+        const msg = document.getElementById('jsonFeedbackMsg');
+        try {
+          const parsed = JSON.parse(box.value);
+          appState = {
+            ...JSON.parse(JSON.stringify(DEFAULT_STATE)),
+            ...parsed,
+            meta: { ...DEFAULT_STATE.meta, ...(parsed.meta || {}) },
+            population: { ...DEFAULT_STATE.population, ...(parsed.population || {}) },
+            marriage: {
+              ...DEFAULT_STATE.marriage,
+              ...(parsed.marriage || {}),
+              regions: Array.isArray(parsed.marriage?.regions) ? parsed.marriage.regions : DEFAULT_STATE.marriage.regions
+            },
+            religion: Array.isArray(parsed.religion) ? parsed.religion : DEFAULT_STATE.religion,
+            socialIndicators: Array.isArray(parsed.socialIndicators) ? parsed.socialIndicators : DEFAULT_STATE.socialIndicators
+          };
+          applyThemeAndPalette();
+          populateEditorInputs();
+          renderAll();
+          msg.style.color = 'var(--accent-primary-text)';
+          msg.textContent = '✓ JSON berhasil diterapkan ke seluruh grafik dan kartu.';
+          showToast('Preset JSON berhasil diterapkan.');
+        } catch (err) {
+          msg.style.color = '#dc2626';
+          msg.textContent = '✗ Format JSON tidak valid: ' + err.message;
+        }
+      });
+
+      // Filter Agama & Sort Wilayah
+      document.querySelectorAll('.rel-filter-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          religionFilterMode = btn.getAttribute('data-rel-filter');
+          renderAll();
+        });
+      });
+
+      document.querySelectorAll('.region-sort-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          regionSortMode = btn.getAttribute('data-region-sort');
+          renderAll();
+        });
+      });
+    }
+
+    // Memulai aplikasi setelah dokumen siap
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.__PRELOADED_INFOGRAPHIC_STATE__ && typeof window.__PRELOADED_INFOGRAPHIC_STATE__ === 'object') {
+        const pre = window.__PRELOADED_INFOGRAPHIC_STATE__;
+        appState = {
+          ...JSON.parse(JSON.stringify(DEFAULT_STATE)),
+          ...pre,
+          meta: { ...DEFAULT_STATE.meta, ...(pre.meta || {}) },
+          population: { ...DEFAULT_STATE.population, ...(pre.population || {}) },
+          marriage: {
+            ...DEFAULT_STATE.marriage,
+            ...(pre.marriage || {}),
+            regions: Array.isArray(pre.marriage?.regions) ? pre.marriage.regions : DEFAULT_STATE.marriage.regions
+          },
+          religion: Array.isArray(pre.religion) ? pre.religion : DEFAULT_STATE.religion,
+          socialIndicators: Array.isArray(pre.socialIndicators) ? pre.socialIndicators : DEFAULT_STATE.socialIndicators
+        };
+      }
+
+      bindEvents();
+      applyThemeAndPalette();
+      renderAll();
+    });
+  </script>
+</body>
+</html>

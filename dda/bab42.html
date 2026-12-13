@@ -1,0 +1,1570 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Infografis Statistik Kesehatan Jawa Barat 2026 — Template Data-Driven</title>
+
+  <!-- Font Inter untuk keterbacaan editorial & angka statistik yang jelas -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Chart.js untuk visualisasi statistik -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- html2canvas & jsPDF untuk ekspor PNG & PDF proporsional -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+          },
+          fontFeatureSettings: {
+            numeric: '"tnum" 1, "lnum" 1',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Variabel CSS dinamis untuk variasi tema warna */
+    :root {
+      --accent-primary: #059669;
+      --accent-primary-hover: #047857;
+      --accent-secondary: #0284c7;
+      --accent-soft-bg: rgba(5, 150, 105, 0.10);
+      --accent-soft-border: rgba(5, 150, 105, 0.25);
+      --accent-text: #047857;
+    }
+
+    html.dark {
+      --accent-soft-bg: rgba(16, 185, 129, 0.14);
+      --accent-soft-border: rgba(16, 185, 129, 0.28);
+      --accent-text: #34d399;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums lining-nums;
+    }
+
+    /* Aksen tema dinamis */
+    .theme-accent-bg {
+      background-color: var(--accent-primary);
+    }
+    .theme-accent-bg:hover {
+      background-color: var(--accent-primary-hover);
+    }
+    .theme-accent-text {
+      color: var(--accent-text);
+    }
+    .theme-accent-soft {
+      background-color: var(--accent-soft-bg);
+      border-color: var(--accent-soft-border);
+    }
+    .theme-accent-border {
+      border-color: var(--accent-primary);
+    }
+
+    /* Scrollbar halus untuk panel editor */
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.45);
+      border-radius: 9999px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: rgba(100, 116, 139, 0.65);
+    }
+
+    /* Area staging tersembunyi untuk mencetak PNG/PDF proporsional kertas A4, A5, B5 */
+    #print-staging-host {
+      position: fixed;
+      left: -12000px;
+      top: 0;
+      z-index: -10;
+      pointer-events: none;
+      opacity: 0;
+    }
+
+    .print-sheet {
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-300 antialiased selection:bg-emerald-500/20 selection:text-emerald-700 dark:selection:text-emerald-300">
+
+  <!-- ===================================================================== -->
+  <!-- 1. HEADER STICKY & TOOLBAR KONTROL                                    -->
+  <!-- ===================================================================== -->
+  <header id="sticky-header" class="no-print sticky top-0 z-50 w-full border-b border-slate-200/80 dark:border-slate-800/80 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md transition-colors duration-300">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-2.5">
+        <!-- Identitas Template & Status -->
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl theme-accent-bg text-white flex items-center justify-center shadow-sm shrink-0">
+            <i data-lucide="activity" class="w-5 h-5"></i>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="text-xs sm:text-sm font-bold tracking-tight truncate">Studio Infografis Data</span>
+              <span class="hidden md:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium theme-accent-soft theme-accent-text border">
+                Jawa Barat 2026
+              </span>
+            </div>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+              Standar Tufte • Knaflic • Lupi • Siap Kustomisasi &amp; Cetak
+            </p>
+          </div>
+        </div>
+
+        <!-- Kontrol Tema, Warna, Editor, dan Ekspor -->
+        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+          <!-- Pilihan Variasi Tema Warna -->
+          <div class="flex items-center gap-1 px-2 py-1 rounded-xl bg-slate-100 dark:bg-slate-800/90 border border-slate-200/70 dark:border-slate-700/70" title="Pilih Variasi Tema Warna">
+            <span class="hidden xl:inline text-[11px] font-medium text-slate-500 dark:text-slate-400 mr-1">Tema:</span>
+            <button type="button" data-theme-id="emerald" aria-label="Tema Emerald Nusantara" title="Emerald Nusantara" class="theme-swatch w-5 h-5 rounded-full bg-emerald-600 ring-2 ring-offset-1 ring-slate-900/40 dark:ring-white/60 dark:ring-offset-slate-800 transition-transform hover:scale-110"></button>
+            <button type="button" data-theme-id="cobalt" aria-label="Tema Cobalt Civic" title="Cobalt Civic" class="theme-swatch w-5 h-5 rounded-full bg-blue-600 opacity-75 hover:opacity-100 transition-transform hover:scale-110"></button>
+            <button type="button" data-theme-id="terracotta" aria-label="Tema Terracotta Warmth" title="Terracotta Warmth" class="theme-swatch w-5 h-5 rounded-full bg-orange-600 opacity-75 hover:opacity-100 transition-transform hover:scale-110"></button>
+            <button type="button" data-theme-id="teal" aria-label="Tema Teal Clinical" title="Teal Clinical" class="theme-swatch w-5 h-5 rounded-full bg-teal-600 opacity-75 hover:opacity-100 transition-transform hover:scale-110"></button>
+          </div>
+
+          <!-- Toggle Mode Gelap / Terang -->
+          <button
+            id="btn-theme-mode"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700 transition-colors"
+            aria-label="Ganti Mode Gelap atau Terang"
+          >
+            <i id="icon-theme-mode" data-lucide="moon" class="w-4 h-4"></i>
+            <span id="label-theme-mode" class="hidden sm:inline">Gelap</span>
+          </button>
+
+          <!-- Tombol Buka/Tutup Panel Editor Data -->
+          <button
+            id="btn-toggle-editor"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold theme-accent-bg text-white shadow-sm transition-all"
+          >
+            <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+            <span>Edit Data</span>
+          </button>
+
+          <!-- Kontrol Ekspor PNG (A5 / B5) -->
+          <div class="flex items-center rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 overflow-hidden">
+            <select
+              id="select-png-size"
+              aria-label="Ukuran Kertas PNG"
+              class="bg-transparent text-xs font-semibold text-slate-700 dark:text-slate-200 pl-2.5 pr-1 py-2 focus:outline-none cursor-pointer"
+            >
+              <option value="A5" class="bg-white dark:bg-slate-900">PNG A5</option>
+              <option value="B5" class="bg-white dark:bg-slate-900">PNG B5</option>
+            </select>
+            <button
+              id="btn-export-png"
+              type="button"
+              class="inline-flex items-center gap-1 px-2.5 py-2 text-xs font-semibold text-slate-800 dark:text-slate-100 hover:bg-slate-200/80 dark:hover:bg-slate-700 border-l border-slate-200 dark:border-slate-700 transition-colors"
+              title="Unduh PNG proporsional kertas A5 atau B5"
+            >
+              <i data-lucide="image" class="w-3.5 h-3.5 theme-accent-text"></i>
+              <span>PNG</span>
+            </button>
+          </div>
+
+          <!-- Kontrol Ekspor PDF (A4 / A5 / B5) -->
+          <div class="flex items-center rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 overflow-hidden">
+            <select
+              id="select-pdf-size"
+              aria-label="Ukuran Kertas PDF"
+              class="bg-transparent text-xs font-semibold text-slate-700 dark:text-slate-200 pl-2.5 pr-1 py-2 focus:outline-none cursor-pointer"
+            >
+              <option value="A4" class="bg-white dark:bg-slate-900">PDF A4</option>
+              <option value="A5" class="bg-white dark:bg-slate-900">PDF A5</option>
+              <option value="B5" class="bg-white dark:bg-slate-900">PDF B5</option>
+            </select>
+            <button
+              id="btn-export-pdf"
+              type="button"
+              class="inline-flex items-center gap-1 px-2.5 py-2 text-xs font-semibold text-slate-800 dark:text-slate-100 hover:bg-slate-200/80 dark:hover:bg-slate-700 border-l border-slate-200 dark:border-slate-700 transition-colors"
+              title="Unduh PDF proporsional kertas A4, A5, atau B5"
+            >
+              <i data-lucide="file-text" class="w-3.5 h-3.5 theme-accent-text"></i>
+              <span>PDF</span>
+            </button>
+          </div>
+
+          <!-- Tombol Ekspor Snapshot HTML Mandiri -->
+          <button
+            id="btn-export-html"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700 transition-colors"
+            title="Unduh snapshot HTML5 mandiri termasuk perubahan tema & data"
+          >
+            <i data-lucide="download" class="w-3.5 h-3.5 theme-accent-text"></i>
+            <span class="hidden sm:inline">HTML</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Bar Status / Notifikasi Non-Blocking -->
+      <div id="status-banner" class="hidden mt-2 pt-2 border-t border-slate-200/70 dark:border-slate-800 flex items-center justify-between gap-3 text-xs">
+        <div class="flex items-center gap-2 font-medium" id="status-banner-content">
+          <i data-lucide="info" class="w-4 h-4 theme-accent-text shrink-0"></i>
+          <span id="status-banner-text">Siap digunakan.</span>
+        </div>
+        <button id="btn-close-status" type="button" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1 rounded-lg">
+          <i data-lucide="x" class="w-3.5 h-3.5"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- 2. LAYOUT UTAMA: KONTEN INFOGRAFIS + PANEL EDITOR DATA KUSTOMISASI     -->
+  <!-- ===================================================================== -->
+  <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-6 sm:py-8">
+    <div id="main-workspace" class="grid grid-cols-1 gap-6 items-start transition-all duration-300">
+
+      <!-- ================================================================= -->
+      <!-- KONTEN INFOGRAFIS UTAMA (SIAP CETAK & INTERAKTIF)                 -->
+      <!-- ================================================================= -->
+      <main id="infographic-canvas" class="space-y-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 p-5 sm:p-8 lg:p-10 shadow-sm transition-colors duration-300">
+
+        <!-- Keterangan Validitas Data & Legenda Sumber -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100 dark:border-slate-800 text-xs">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-semibold bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
+              <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+              Data Terkonfirmasi BPS Jabar 2026
+            </span>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-semibold bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/20">
+              <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+              Contoh Pelengkap Template (Dapat Diedit)
+            </span>
+          </div>
+          <span id="display-periode-badge" class="text-slate-500 dark:text-slate-400 font-medium">
+            Edisi Data: Jawa Barat Dalam Angka / Rilis 2026
+          </span>
+        </div>
+
+        <!-- HEADLINE TAKEAWAY BERBASIS INSIGHT (Prinsip Cole Nussbaumer Knaflic) -->
+        <section class="space-y-3">
+          <div class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider theme-accent-text">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+            <span>Ringkasan Utama Kesehatan Warga</span>
+          </div>
+          <h1 id="display-headline" class="text-2xl sm:text-3xl lg:text-[2.15rem] font-extrabold tracking-tight leading-[1.18] text-slate-900 dark:text-white">
+            Umur Harapan Hidup Jawa Barat Tembus 75,80 Tahun pada 2026, Naik 1,15 Tahun Sejak 2022
+          </h1>
+          <p id="display-subtitle" class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed max-w-4xl">
+            Peningkatan umur panjang warga Jawa Barat berjalan seiring menguatnya Indeks Pembangunan Manusia (IPM) menjadi 76,62 pada 2026, menandakan perbaikan kualitas hidup yang semakin merata di berbagai daerah.
+          </p>
+        </section>
+
+        <!-- KOTAK NARASI BAHASA AWAM (Prinsip Kemudahan Cerna Umum & Giorgia Lupi) -->
+        <section class="rounded-2xl p-4 sm:p-5 theme-accent-soft border transition-colors">
+          <div class="flex items-start gap-3">
+            <div class="w-8 h-8 rounded-xl theme-accent-bg text-white flex items-center justify-center shrink-0 mt-0.5">
+              <i data-lucide="message-square-heart" class="w-4 h-4"></i>
+            </div>
+            <div class="space-y-1">
+              <h2 class="text-xs sm:text-sm font-bold uppercase tracking-wide theme-accent-text">
+                Baca Cepat: Apa Kabar Kesehatan Kita?
+              </h2>
+              <p id="display-layman-summary" class="text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
+                Secara sederhana, rata-rata bayi yang lahir di Jawa Barat pada 2026 diproyeksikan dapat hidup hingga usia 75,80 tahun—bertambah sekitar 1 tahun lebih lama dibanding 2022 (74,65 tahun) dan naik 0,27 tahun dari 2025 (75,53 tahun). Angka ini menjadi cerminan membaiknya kondisi kesehatan dasar serta kualitas hidup masyarakat.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- BARIS KARTU KPI UTAMA (Dengan Konteks Perubahan & Benchmark) -->
+        <section aria-label="Indikator Utama Kesehatan">
+          <div id="kpi-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <!-- Di-render secara dinamis lewat JavaScript agar selalu sinkron dengan state -->
+          </div>
+        </section>
+
+        <!-- AREA GRAFIK UTAMA (Prinsip Tufte: Data-Ink Ratio Tinggi, Grid Halus, Label Jelas) -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 pt-1">
+          <!-- Grafik 1: Tren Umur Harapan Hidup (UHH) 2022–2026 (7 kolom di desktop) -->
+          <div class="lg:col-span-7 rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/50 p-4 sm:p-5 flex flex-col justify-between">
+            <div class="space-y-1 mb-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-300">
+                  BPS Jabar 2026
+                </span>
+                <span class="text-[11px] text-slate-500 dark:text-slate-400">Satuan: Tahun</span>
+              </div>
+              <h3 id="display-trend-title" class="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-snug">
+                Tren Kenaikan Umur Harapan Hidup (UHH) Saat Lahir, 2022–2026
+              </h3>
+              <p id="display-trend-caption" class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                Kenaikan konsisten setiap tahun: 74,65 (2022) → 74,91 (2023) → 75,16 (2024) → 75,53 (2025) → 75,80 tahun (2026).
+              </p>
+            </div>
+            <div class="relative w-full h-64 sm:h-72">
+              <canvas id="chart-uhh-trend"></canvas>
+            </div>
+          </div>
+
+          <!-- Grafik 2: Indikator Pendukung & Komposisi Contoh Template (5 kolom di desktop) -->
+          <div class="lg:col-span-5 rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/50 p-4 sm:p-5 flex flex-col justify-between">
+            <div class="space-y-1 mb-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-700 dark:text-amber-300">
+                  Contoh Pelengkap (Dapat Diedit)
+                </span>
+                <span class="text-[11px] text-slate-500 dark:text-slate-400">Persentase (%)</span>
+              </div>
+              <h3 id="display-comp-title" class="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-snug">
+                Ilustrasi Cakupan Layanan &amp; Keluhan Kesehatan Warga
+              </h3>
+              <p id="display-comp-caption" class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                Data contoh untuk memudahkan penyesuaian indikator kesehatan daerah, puskesmas, atau program publik.
+              </p>
+            </div>
+            <div class="relative w-full h-64 sm:h-72">
+              <canvas id="chart-health-comp"></canvas>
+            </div>
+          </div>
+        </section>
+
+        <!-- BAGIAN "APA ARTINYA BAGI WARGA?" & CATATAN METODOLOGI / SUMBER -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-5 pt-2">
+          <!-- Apa Artinya bagi Warga? -->
+          <div class="lg:col-span-7 rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 p-5">
+            <div class="flex items-center gap-2 mb-3">
+              <i data-lucide="users" class="w-4 h-4 theme-accent-text"></i>
+              <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
+                Apa Artinya bagi Warga Jawa Barat?
+              </h3>
+            </div>
+            <ul id="display-citizen-points" class="space-y-2.5 text-xs sm:text-sm text-slate-700 dark:text-slate-300">
+              <!-- Di-render secara dinamis -->
+            </ul>
+          </div>
+
+          <!-- Catatan Metodologi & Sumber Data -->
+          <div class="lg:col-span-5 rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 p-5 flex flex-col justify-between space-y-4">
+            <div class="space-y-2.5">
+              <div class="flex items-center gap-2">
+                <i data-lucide="book-open-check" class="w-4 h-4 theme-accent-text"></i>
+                <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
+                  Sumber Data &amp; Catatan Metodologi
+                </h3>
+              </div>
+              <p id="display-source" class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                <strong>Sumber Utama:</strong> Badan Pusat Statistik (BPS) Provinsi Jawa Barat — Indeks Pembangunan Manusia (IPM) &amp; Umur Harapan Hidup (UHH) Saat Lahir Tahun 2026 (Hasil Long Form SP2020 / Rilis November 2026).
+              </p>
+              <p id="display-methodology" class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                <strong>Catatan:</strong> UHH (75,80 tahun) dan IPM Jabar (76,62; naik 0,72 poin dari 75,90 pada 2025) merujuk pada rilis resmi BPS 2026. Indikator cakupan layanan/keluhan pada grafik kanan &amp; kartu contoh berlabel <em>Contoh Template</em> dan dapat diubah bebas melalui panel <strong>Edit Data</strong>.
+              </p>
+            </div>
+            <div class="pt-3 border-t border-slate-200/80 dark:border-slate-700/80 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+              <span>Template Infografis Interaktif</span>
+              <span id="display-footer-tag" class="font-medium">Jabar Sehat • 2026</span>
+            </div>
+          </div>
+        </section>
+
+      </main>
+
+      <!-- ================================================================= -->
+      <!-- PANEL EDITOR DATA & PENYESUAIAN (BISA DIBUKA / DITUTUP)           -->
+      <!-- ================================================================= -->
+      <aside id="editor-panel" class="hidden rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-lg overflow-hidden">
+        <div class="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 bg-slate-50/80 dark:bg-slate-950/60">
+          <div class="flex items-center gap-2">
+            <i data-lucide="sliders-horizontal" class="w-4 h-4 theme-accent-text"></i>
+            <h2 class="text-sm font-bold text-slate-900 dark:text-white">Panel Editor Data &amp; Penyesuaian</h2>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button
+              id="btn-reset-data"
+              type="button"
+              class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-amber-700 dark:text-amber-300 bg-amber-500/10 hover:bg-amber-500/20 transition-colors"
+              title="Kembalikan seluruh data ke nilai awal Jawa Barat 2026"
+            >
+              <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+              <span>Reset Awal</span>
+            </button>
+            <button
+              id="btn-close-editor"
+              type="button"
+              class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition-colors"
+              aria-label="Tutup Panel Editor"
+            >
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="p-4 sm:p-5 space-y-6 max-h-[78vh] overflow-y-auto custom-scrollbar text-xs">
+          <!-- 1. Teks Utama & Narasi -->
+          <div class="space-y-3">
+            <h3 class="font-bold uppercase tracking-wider text-[11px] text-slate-500 dark:text-slate-400">
+              1. Judul, Ringkasan &amp; Narasi Warga
+            </h3>
+
+            <div>
+              <label for="input-headline" class="block font-semibold mb-1 text-slate-700 dark:text-slate-300">Headline Utama (Insight)</label>
+              <textarea id="input-headline" rows="2" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+            </div>
+
+            <div>
+              <label for="input-subtitle" class="block font-semibold mb-1 text-slate-700 dark:text-slate-300">Subjudul Konteks</label>
+              <textarea id="input-subtitle" rows="2" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+            </div>
+
+            <div>
+              <label for="input-layman" class="block font-semibold mb-1 text-slate-700 dark:text-slate-300">Ringkasan Bahasa Awam ("Apa Kabar Kesehatan Kita?")</label>
+              <textarea id="input-layman" rows="3" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+            </div>
+
+            <div>
+              <label for="input-citizen-points" class="block font-semibold mb-1 text-slate-700 dark:text-slate-300">Poin "Apa Artinya bagi Warga?" (1 poin per baris)</label>
+              <textarea id="input-citizen-points" rows="3" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+            </div>
+          </div>
+
+          <!-- 2. Metrik KPI Utama (Bisa Ubah & Tambah) -->
+          <div class="space-y-3 pt-4 border-t border-slate-200 dark:border-slate-800">
+            <div class="flex items-center justify-between">
+              <h3 class="font-bold uppercase tracking-wider text-[11px] text-slate-500 dark:text-slate-400">
+                2. Kartu Metrik KPI
+              </h3>
+              <button
+                id="btn-add-kpi"
+                type="button"
+                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg font-semibold theme-accent-bg text-white text-[11px] transition-opacity hover:opacity-95"
+              >
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                <span>Tambah KPI</span>
+              </button>
+            </div>
+            <div id="editor-kpi-list" class="space-y-3">
+              <!-- Di-render dinamis -->
+            </div>
+          </div>
+
+          <!-- 3. Data Seri Tren UHH -->
+          <div class="space-y-3 pt-4 border-t border-slate-200 dark:border-slate-800">
+            <h3 class="font-bold uppercase tracking-wider text-[11px] text-slate-500 dark:text-slate-400">
+              3. Data Grafik Tren (Tahun &amp; Nilai)
+            </h3>
+            <div id="editor-trend-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <!-- Di-render dinamis -->
+            </div>
+          </div>
+
+          <!-- 4. Data Grafik Komposisi / Contoh Pelengkap -->
+          <div class="space-y-3 pt-4 border-t border-slate-200 dark:border-slate-800">
+            <h3 class="font-bold uppercase tracking-wider text-[11px] text-slate-500 dark:text-slate-400">
+              4. Data Grafik Komposisi / Contoh (%)
+            </h3>
+            <div id="editor-comp-list" class="space-y-2">
+              <!-- Di-render dinamis -->
+            </div>
+          </div>
+
+          <!-- 5. Sumber Data & Metodologi -->
+          <div class="space-y-3 pt-4 border-t border-slate-200 dark:border-slate-800">
+            <h3 class="font-bold uppercase tracking-wider text-[11px] text-slate-500 dark:text-slate-400">
+              5. Sumber &amp; Catatan Metodologi
+            </h3>
+            <div>
+              <label for="input-source" class="block font-semibold mb-1 text-slate-700 dark:text-slate-300">Sumber Data</label>
+              <textarea id="input-source" rows="2" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+            </div>
+            <div>
+              <label for="input-methodology" class="block font-semibold mb-1 text-slate-700 dark:text-slate-300">Catatan Metodologi</label>
+              <textarea id="input-methodology" rows="2" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 3. AREA STAGING CETAK TERSEMBUNYI UNTUK PNG (A5, B5) & PDF (A4, A5, B5) -->
+  <!-- ===================================================================== -->
+  <div id="print-staging-host" aria-hidden="true"></div>
+
+  <!-- ===================================================================== -->
+  <!-- 4. LOGIKA APLIKASI, VISUALISASI CHART.JS, EDITOR & EKSPOR PNG/PDF/HTML  -->
+  <!-- ===================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      // -----------------------------------------------------------------------
+      // KONFIGURASI VARIASI TEMA WARNA (4 TEMA KONSISTEN UNTUK UI & CHART.JS)
+      // -----------------------------------------------------------------------
+      const COLOR_THEMES = {
+        emerald: {
+          name: 'Emerald Nusantara',
+          primary: '#059669',
+          primaryHover: '#047857',
+          secondary: '#0284c7',
+          softBg: 'rgba(5, 150, 105, 0.10)',
+          softBorder: 'rgba(5, 150, 105, 0.25)',
+          textDark: '#047857',
+          textLight: '#34d399',
+          chartLine: '#059669',
+          chartLineDark: '#34d399',
+          chartFill: 'rgba(5, 150, 105, 0.14)',
+          chartFillDark: 'rgba(52, 211, 153, 0.16)',
+          chartBars: ['#059669', '#0ea5e9', '#14b8a6', '#f59e0b'],
+        },
+        cobalt: {
+          name: 'Cobalt Civic',
+          primary: '#2563eb',
+          primaryHover: '#1d4ed8',
+          secondary: '#0d9488',
+          softBg: 'rgba(37, 99, 235, 0.10)',
+          softBorder: 'rgba(37, 99, 235, 0.25)',
+          textDark: '#1d4ed8',
+          textLight: '#60a5fa',
+          chartLine: '#2563eb',
+          chartLineDark: '#60a5fa',
+          chartFill: 'rgba(37, 99, 235, 0.14)',
+          chartFillDark: 'rgba(96, 165, 250, 0.16)',
+          chartBars: ['#2563eb', '#0ea5e9', '#6366f1', '#f59e0b'],
+        },
+        terracotta: {
+          name: 'Terracotta Warmth',
+          primary: '#ea580c',
+          primaryHover: '#c2410c',
+          secondary: '#0f766e',
+          softBg: 'rgba(234, 88, 12, 0.10)',
+          softBorder: 'rgba(234, 88, 12, 0.25)',
+          textDark: '#c2410c',
+          textLight: '#fb923c',
+          chartLine: '#ea580c',
+          chartLineDark: '#fb923c',
+          chartFill: 'rgba(234, 88, 12, 0.14)',
+          chartFillDark: 'rgba(251, 146, 60, 0.16)',
+          chartBars: ['#ea580c', '#0d9488', '#d97706', '#64748b'],
+        },
+        teal: {
+          name: 'Teal Clinical',
+          primary: '#0d9488',
+          primaryHover: '#0f766e',
+          secondary: '#2563eb',
+          softBg: 'rgba(13, 148, 136, 0.10)',
+          softBorder: 'rgba(13, 148, 136, 0.25)',
+          textDark: '#0f766e',
+          textLight: '#2dd4bf',
+          chartLine: '#0d9488',
+          chartLineDark: '#2dd4bf',
+          chartFill: 'rgba(13, 148, 136, 0.14)',
+          chartFillDark: 'rgba(45, 212, 191, 0.16)',
+          chartBars: ['#0d9488', '#0284c7', '#10b981', '#f59e0b'],
+        },
+      };
+
+      // Dimensi kertas standar (mm) dan rasio cetak (px pada 96 DPI untuk kanvas proporsional)
+      const PAPER_SPECS = {
+        A4: { widthMm: 210, heightMm: 297, pxWidth: 794, pxHeight: 1123 },
+        A5: { widthMm: 148, heightMm: 210, pxWidth: 559, pxHeight: 794 },
+        B5: { widthMm: 176, heightMm: 250, pxWidth: 665, pxHeight: 945 },
+      };
+
+      // -----------------------------------------------------------------------
+      // DATA AWAL TERKONFIRMASI JAWA BARAT 2026 & CONTOH PELENGKAP TEMPLATE
+      // -----------------------------------------------------------------------
+      function createInitialData() {
+        return {
+          periodeBadge: 'Edisi Data: Jawa Barat Dalam Angka / Rilis BPS 2026',
+          headline: 'Umur Harapan Hidup Jawa Barat Tembus 75,80 Tahun pada 2026, Naik 1,15 Tahun Sejak 2022',
+          subtitle: 'Peningkatan umur panjang warga Jawa Barat berjalan seiring menguatnya Indeks Pembangunan Manusia (IPM) menjadi 76,62 pada 2026, menandakan perbaikan kualitas hidup yang semakin merata di berbagai daerah.',
+          laymanSummary: 'Secara sederhana, rata-rata bayi yang lahir di Jawa Barat pada 2026 diproyeksikan dapat hidup hingga usia 75,80 tahun—bertambah sekitar 1 tahun lebih lama dibanding 2022 (74,65 tahun) dan naik 0,27 tahun dari 2025 (75,53 tahun). Angka ini menjadi cerminan membaiknya kondisi kesehatan dasar serta kualitas hidup masyarakat.',
+          sourceText: 'Sumber Utama: Badan Pusat Statistik (BPS) Provinsi Jawa Barat — Indeks Pembangunan Manusia (IPM) & Umur Harapan Hidup (UHH) Saat Lahir Tahun 2026 (Hasil Long Form SP2020 / Rilis November 2026).',
+          methodologyText: 'Catatan: UHH (75,80 tahun) dan IPM Jabar (76,62; naik 0,72 poin dari 75,90 pada 2025) merujuk pada rilis resmi BPS 2026. Indikator cakupan layanan/keluhan pada grafik kanan & kartu contoh berlabel "Contoh Template" dan dapat diubah bebas melalui panel Edit Data.',
+          footerTag: 'Jabar Sehat • 2026',
+          citizenPoints: [
+            'Peluang hidup lebih panjang dan sehat: Kenaikan UHH +1,15 tahun sejak 2022 menunjukkan perbaikan kumulatif pada kesehatan ibu-anak, gizi, serta pencegahan penyakit.',
+            'Pembangunan manusia yang lebih merata: Seluruh kabupaten/kota di Jawa Barat pada 2026 telah berada pada kategori pembangunan manusia "Tinggi" (IPM ≥ 70), dengan rentang 70,64 hingga 85,44.',
+            'Fleksibel untuk program daerah/instansi: Gunakan panel "Edit Data" untuk menyesuaikan indikator puskesmas, cakupan imunisasi, atau target kesehatan unit kerja Anda.',
+          ],
+          kpis: [
+            {
+              id: 'kpi-uhh',
+              label: 'Umur Harapan Hidup (UHH) 2026',
+              value: '75,80',
+              unit: 'tahun',
+              delta: '+0,27 thn vs 2025 (+1,15 thn vs 2022)',
+              positive: true,
+              badgeType: 'verified',
+              badgeText: 'BPS Jabar 2026',
+            },
+            {
+              id: 'kpi-ipm',
+              label: 'IPM Jawa Barat 2026',
+              value: '76,62',
+              unit: 'poin',
+              delta: '+0,72 poin dibanding 2025 (75,90)',
+              positive: true,
+              badgeType: 'verified',
+              badgeText: 'BPS Jabar 2026',
+            },
+            {
+              id: 'kpi-jkn',
+              label: 'Akses Jaminan Kesehatan',
+              value: '88,4%',
+              unit: 'warga',
+              delta: '+2,1% contoh target cakupan layanan',
+              positive: true,
+              badgeType: 'sample',
+              badgeText: 'Contoh Template',
+            },
+            {
+              id: 'kpi-keluhan',
+              label: 'Keluhan Kesehatan Sebulan',
+              value: '26,8%',
+              unit: 'penduduk',
+              delta: '-1,4% contoh penurunan keluhan',
+              positive: true,
+              badgeType: 'sample',
+              badgeText: 'Contoh Template',
+            },
+          ],
+          trendTitle: 'Tren Kenaikan Umur Harapan Hidup (UHH) Saat Lahir, 2022–2026',
+          trendCaption: 'Kenaikan konsisten setiap tahun: 74,65 (2022) → 74,91 (2023) → 75,16 (2024) → 75,53 (2025) → 75,80 tahun (2026).',
+          trendSeries: [
+            { year: '2022', value: 74.65 },
+            { year: '2023', value: 74.91 },
+            { year: '2024', value: 75.16 },
+            { year: '2025', value: 75.53 },
+            { year: '2026', value: 75.80 },
+          ],
+          compTitle: 'Ilustrasi Cakupan Layanan & Keluhan Kesehatan Warga',
+          compCaption: 'Data contoh untuk memudahkan penyesuaian indikator kesehatan daerah, puskesmas, atau program publik.',
+          compSeries: [
+            { label: 'Kepesertaan JKN / Asuransi', value: 88.4 },
+            { label: 'Akses Faskes Dasar < 30 Menit', value: 82.0 },
+            { label: 'Balita Terpantau Posyandu', value: 79.5 },
+            { label: 'Melapor Keluhan Kesehatan', value: 26.8 },
+          ],
+        };
+      }
+
+      // -----------------------------------------------------------------------
+      // STATE APLIKASI
+      // -----------------------------------------------------------------------
+      let appState = {
+        darkMode: false,
+        colorTheme: 'emerald',
+        editorOpen: false,
+        data: createInitialData(),
+      };
+
+      let trendChartInstance = null;
+      let compChartInstance = null;
+
+      // -----------------------------------------------------------------------
+      // UTILITAS FORMAT & NOTIFIKASI NON-BLOCKING
+      // -----------------------------------------------------------------------
+      function formatIdNumber(num, decimals = 2) {
+        const parsed = Number(num);
+        if (Number.isNaN(parsed)) return String(num);
+        return parsed.toLocaleString('id-ID', {
+          minimumFractionDigits: decimals,
+          maximumFractionDigits: decimals,
+        });
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#039;');
+      }
+
+      let statusTimeout = null;
+      function showStatus(message, type = 'info') {
+        const banner = document.getElementById('status-banner');
+        const textEl = document.getElementById('status-banner-text');
+        const iconContainer = document.getElementById('status-banner-content');
+        if (!banner || !textEl) return;
+
+        textEl.textContent = message;
+        banner.classList.remove('hidden');
+
+        if (iconContainer) {
+          const iconName = type === 'error' ? 'alert-circle' : type === 'success' ? 'check-circle-2' : 'info';
+          iconContainer.innerHTML = `<i data-lucide="${iconName}" class="w-4 h-4 ${type === 'error' ? 'text-rose-500' : 'theme-accent-text'} shrink-0"></i><span id="status-banner-text">${escapeHtml(message)}</span>`;
+          if (window.lucide) window.lucide.createIcons();
+        }
+
+        if (statusTimeout) clearTimeout(statusTimeout);
+        statusTimeout = setTimeout(() => {
+          banner.classList.add('hidden');
+        }, 5500);
+      }
+
+      // -----------------------------------------------------------------------
+      // PENERAPAN MODE GELAP/TERANG & VARIASI WARNA
+      // -----------------------------------------------------------------------
+      function applyVisualTheme() {
+        const htmlEl = document.documentElement;
+        if (appState.darkMode) {
+          htmlEl.classList.add('dark');
+        } else {
+          htmlEl.classList.remove('dark');
+        }
+
+        const themeObj = COLOR_THEMES[appState.colorTheme] || COLOR_THEMES.emerald;
+        const root = document.documentElement;
+        root.style.setProperty('--accent-primary', themeObj.primary);
+        root.style.setProperty('--accent-primary-hover', themeObj.primaryHover);
+        root.style.setProperty('--accent-secondary', themeObj.secondary);
+        root.style.setProperty('--accent-soft-bg', themeObj.softBg);
+        root.style.setProperty('--accent-soft-border', themeObj.softBorder);
+        root.style.setProperty('--accent-text', appState.darkMode ? themeObj.textLight : themeObj.textDark);
+
+        // Perbarui label & ikon tombol mode gelap/terang
+        const modeLabel = document.getElementById('label-theme-mode');
+        const modeIcon = document.getElementById('icon-theme-mode');
+        if (modeLabel) {
+          modeLabel.textContent = appState.darkMode ? 'Terang' : 'Gelap';
+        }
+        if (modeIcon) {
+          modeIcon.setAttribute('data-lucide', appState.darkMode ? 'sun' : 'moon');
+        }
+
+        // Perbarui indikator aktif swatch tema warna
+        document.querySelectorAll('.theme-swatch').forEach((btn) => {
+          const id = btn.getAttribute('data-theme-id');
+          if (id === appState.colorTheme) {
+            btn.classList.remove('opacity-75');
+            btn.classList.add('ring-2', 'ring-offset-1', 'ring-slate-900/50', 'dark:ring-white/80', 'dark:ring-offset-slate-800', 'scale-105');
+          } else {
+            btn.classList.add('opacity-75');
+            btn.classList.remove('ring-2', 'ring-offset-1', 'ring-slate-900/50', 'dark:ring-white/80', 'dark:ring-offset-slate-800', 'scale-105');
+          }
+        });
+
+        if (window.lucide) window.lucide.createIcons();
+        updateCharts();
+      }
+
+      // -----------------------------------------------------------------------
+      // RENDER KONTEN INFOGRAFIS KE DOM
+      // -----------------------------------------------------------------------
+      function renderInfographic() {
+        const d = appState.data;
+
+        document.getElementById('display-periode-badge').textContent = d.periodeBadge;
+        document.getElementById('display-headline').textContent = d.headline;
+        document.getElementById('display-subtitle').textContent = d.subtitle;
+        document.getElementById('display-layman-summary').textContent = d.laymanSummary;
+        document.getElementById('display-trend-title').textContent = d.trendTitle;
+        document.getElementById('display-trend-caption').textContent = d.trendCaption;
+        document.getElementById('display-comp-title').textContent = d.compTitle;
+        document.getElementById('display-comp-caption').textContent = d.compCaption;
+        document.getElementById('display-source').innerHTML = `<strong>Sumber Utama:</strong> ${escapeHtml(d.sourceText.replace(/^Sumber Utama:\s*/i, ''))}`;
+        document.getElementById('display-methodology').innerHTML = `<strong>Catatan:</strong> ${escapeHtml(d.methodologyText.replace(/^Catatan:\s*/i, ''))}`;
+        document.getElementById('display-footer-tag').textContent = d.footerTag;
+
+        // Render kartu KPI
+        const kpiGrid = document.getElementById('kpi-grid');
+        kpiGrid.innerHTML = d.kpis.map((kpi) => {
+          const isVerified = kpi.badgeType === 'verified';
+          const badgeClasses = isVerified
+            ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/20'
+            : 'bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/20';
+          const deltaColor = kpi.positive
+            ? 'text-emerald-700 dark:text-emerald-300'
+            : 'text-rose-600 dark:text-rose-400';
+
+          return `
+            <article class="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/50 p-4 sm:p-5 flex flex-col justify-between transition-colors">
+              <div class="flex items-start justify-between gap-2 mb-2">
+                <span class="text-xs font-semibold text-slate-600 dark:text-slate-300 leading-snug">${escapeHtml(kpi.label)}</span>
+                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full border shrink-0 ${badgeClasses}">${escapeHtml(kpi.badgeText)}</span>
+              </div>
+              <div class="my-1.5 flex items-baseline gap-1.5">
+                <span class="text-2xl sm:text-3xl font-extrabold tracking-tight tabular-nums text-slate-900 dark:text-white">${escapeHtml(kpi.value)}</span>
+                <span class="text-xs font-medium text-slate-500 dark:text-slate-400">${escapeHtml(kpi.unit)}</span>
+              </div>
+              <p class="text-[11px] font-medium ${deltaColor} leading-snug mt-1">
+                ${escapeHtml(kpi.delta)}
+              </p>
+            </article>
+          `;
+        }).join('');
+
+        // Render poin "Apa Artinya bagi Warga?"
+        const pointsList = document.getElementById('display-citizen-points');
+        pointsList.innerHTML = d.citizenPoints.map((pt) => {
+          const colonIdx = pt.indexOf(':');
+          let formatted = escapeHtml(pt);
+          if (colonIdx > 0 && colonIdx < 55) {
+            const head = escapeHtml(pt.slice(0, colonIdx));
+            const rest = escapeHtml(pt.slice(colonIdx + 1));
+            formatted = `<strong class="font-semibold text-slate-900 dark:text-white">${head}:</strong>${rest}`;
+          }
+          return `
+            <li class="flex items-start gap-2.5">
+              <span class="w-2 h-2 rounded-full theme-accent-bg mt-1.5 shrink-0"></span>
+              <span class="leading-relaxed">${formatted}</span>
+            </li>
+          `;
+        }).join('');
+
+        if (window.lucide) window.lucide.createIcons();
+        updateCharts();
+      }
+
+      // -----------------------------------------------------------------------
+      // INISIALISASI & PEMBARUAN GRAFIK CHART.JS
+      // -----------------------------------------------------------------------
+      function getChartColors() {
+        const themeObj = COLOR_THEMES[appState.colorTheme] || COLOR_THEMES.emerald;
+        const isDark = appState.darkMode;
+        return {
+          text: isDark ? '#cbd5e1' : '#334155',
+          mutedText: isDark ? '#94a3b8' : '#64748b',
+          grid: isDark ? 'rgba(148, 163, 184, 0.14)' : 'rgba(15, 23, 42, 0.07)',
+          line: isDark ? themeObj.chartLineDark : themeObj.chartLine,
+          fill: isDark ? themeObj.chartFillDark : themeObj.chartFill,
+          pointBg: isDark ? '#0f172a' : '#ffffff',
+          bars: themeObj.chartBars,
+        };
+      }
+
+      function updateCharts() {
+        if (typeof Chart === 'undefined') return;
+        const colors = getChartColors();
+        const trendData = appState.data.trendSeries;
+        const compData = appState.data.compSeries;
+
+        // Hitung rentang sumbu Y dinamis agar kenaikan kecil tetap terlihat bermakna namun proporsional
+        const trendVals = trendData.map((item) => Number(item.value) || 0);
+        const minTrend = Math.min(...trendVals);
+        const maxTrend = Math.max(...trendVals);
+        const padding = Math.max(0.25, (maxTrend - minTrend) * 0.35);
+        const yMin = Number((minTrend - padding).toFixed(1));
+        const yMax = Number((maxTrend + padding).toFixed(1));
+
+        // 1. Chart Tren UHH (Line Chart)
+        const trendCtx = document.getElementById('chart-uhh-trend');
+        if (trendCtx) {
+          if (trendChartInstance) {
+            trendChartInstance.destroy();
+          }
+          trendChartInstance = new Chart(trendCtx, {
+            type: 'line',
+            data: {
+              labels: trendData.map((item) => item.year),
+              datasets: [
+                {
+                  label: 'UHH Saat Lahir (Tahun)',
+                  data: trendVals,
+                  borderColor: colors.line,
+                  backgroundColor: colors.fill,
+                  pointBackgroundColor: colors.pointBg,
+                  pointBorderColor: colors.line,
+                  pointBorderWidth: 2.5,
+                  pointRadius: 5,
+                  pointHoverRadius: 7,
+                  borderWidth: 3,
+                  tension: 0.25,
+                  fill: true,
+                },
+              ],
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              animation: { duration: 350 },
+              plugins: {
+                legend: { display: false },
+                tooltip: {
+                  backgroundColor: appState.darkMode ? '#1e293b' : '#0f172a',
+                  titleColor: '#f8fafc',
+                  bodyColor: '#f8fafc',
+                  padding: 10,
+                  cornerRadius: 10,
+                  callbacks: {
+                    label: (ctx) => ` ${formatIdNumber(ctx.parsed.y, 2)} tahun`,
+                  },
+                },
+              },
+              scales: {
+                x: {
+                  grid: { display: false },
+                  border: { display: false },
+                  ticks: {
+                    color: colors.text,
+                    font: { family: 'Inter', weight: '600', size: 12 },
+                  },
+                },
+                y: {
+                  min: yMin,
+                  max: yMax,
+                  grid: { color: colors.grid },
+                  border: { display: false, dash: [4, 4] },
+                  ticks: {
+                    color: colors.mutedText,
+                    font: { family: 'Inter', size: 11 },
+                    callback: (val) => formatIdNumber(val, 1),
+                  },
+                },
+              },
+            },
+          });
+        }
+
+        // 2. Chart Komposisi / Contoh Pelengkap (Horizontal Bar Chart)
+        const compCtx = document.getElementById('chart-health-comp');
+        if (compCtx) {
+          if (compChartInstance) {
+            compChartInstance.destroy();
+          }
+          compChartInstance = new Chart(compCtx, {
+            type: 'bar',
+            data: {
+              labels: compData.map((item) => item.label),
+              datasets: [
+                {
+                  label: 'Persentase (%)',
+                  data: compData.map((item) => Number(item.value) || 0),
+                  backgroundColor: compData.map((_, idx) => colors.bars[idx % colors.bars.length]),
+                  borderRadius: 8,
+                  maxBarThickness: 28,
+                },
+              ],
+            },
+            options: {
+              indexAxis: 'y',
+              responsive: true,
+              maintainAspectRatio: false,
+              animation: { duration: 350 },
+              plugins: {
+                legend: { display: false },
+                tooltip: {
+                  backgroundColor: appState.darkMode ? '#1e293b' : '#0f172a',
+                  titleColor: '#f8fafc',
+                  bodyColor: '#f8fafc',
+                  padding: 10,
+                  cornerRadius: 10,
+                  callbacks: {
+                    label: (ctx) => ` ${formatIdNumber(ctx.parsed.x, 1)}%`,
+                  },
+                },
+              },
+              scales: {
+                x: {
+                  beginAtZero: true,
+                  max: 100,
+                  grid: { color: colors.grid },
+                  border: { display: false },
+                  ticks: {
+                    color: colors.mutedText,
+                    font: { family: 'Inter', size: 11 },
+                    callback: (val) => `${val}%`,
+                  },
+                },
+                y: {
+                  grid: { display: false },
+                  border: { display: false },
+                  ticks: {
+                    color: colors.text,
+                    font: { family: 'Inter', weight: '600', size: 11 },
+                  },
+                },
+              },
+            },
+          });
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // SINKRONISASI PANEL EDITOR DATA
+      // -----------------------------------------------------------------------
+      function syncEditorInputs() {
+        const d = appState.data;
+        document.getElementById('input-headline').value = d.headline;
+        document.getElementById('input-subtitle').value = d.subtitle;
+        document.getElementById('input-layman').value = d.laymanSummary;
+        document.getElementById('input-citizen-points').value = d.citizenPoints.join('\n');
+        document.getElementById('input-source').value = d.sourceText;
+        document.getElementById('input-methodology').value = d.methodologyText;
+
+        renderEditorKpis();
+        renderEditorTrend();
+        renderEditorComp();
+      }
+
+      function renderEditorKpis() {
+        const container = document.getElementById('editor-kpi-list');
+        container.innerHTML = appState.data.kpis.map((kpi, idx) => `
+          <div class="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-950/50 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-[11px] theme-accent-text">KPI #${idx + 1}</span>
+              ${appState.data.kpis.length > 1 ? `
+                <button type="button" data-remove-kpi="${idx}" class="text-rose-500 hover:text-rose-600 text-[11px] font-semibold inline-flex items-center gap-0.5">
+                  <i data-lucide="trash-2" class="w-3 h-3"></i> Hapus
+                </button>
+              ` : ''}
+            </div>
+            <input type="text" data-kpi-field="label" data-kpi-idx="${idx}" value="${escapeHtml(kpi.label)}" placeholder="Nama indikator" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-1.5 text-xs" />
+            <div class="grid grid-cols-2 gap-2">
+              <input type="text" data-kpi-field="value" data-kpi-idx="${idx}" value="${escapeHtml(kpi.value)}" placeholder="Nilai (mis. 75,80)" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-1.5 text-xs" />
+              <input type="text" data-kpi-field="unit" data-kpi-idx="${idx}" value="${escapeHtml(kpi.unit)}" placeholder="Satuan (tahun / %)" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-1.5 text-xs" />
+            </div>
+            <input type="text" data-kpi-field="delta" data-kpi-idx="${idx}" value="${escapeHtml(kpi.delta)}" placeholder="Konteks perubahan / benchmark" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-1.5 text-xs" />
+            <div class="flex items-center justify-between gap-2">
+              <select data-kpi-field="badgeType" data-kpi-idx="${idx}" class="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 py-1 text-[11px]">
+                <option value="verified" ${kpi.badgeType === 'verified' ? 'selected' : ''}>Data Terkonfirmasi</option>
+                <option value="sample" ${kpi.badgeType === 'sample' ? 'selected' : ''}>Contoh Template</option>
+              </select>
+              <input type="text" data-kpi-field="badgeText" data-kpi-idx="${idx}" value="${escapeHtml(kpi.badgeText)}" placeholder="Label badge" class="w-1/2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 py-1 text-[11px]" />
+            </div>
+          </div>
+        `).join('');
+
+        container.querySelectorAll('[data-kpi-field]').forEach((el) => {
+          el.addEventListener('input', (e) => {
+            const idx = Number(e.target.getAttribute('data-kpi-idx'));
+            const field = e.target.getAttribute('data-kpi-field');
+            appState.data.kpis[idx][field] = e.target.value;
+            renderInfographic();
+          });
+        });
+
+        container.querySelectorAll('[data-remove-kpi]').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            const idx = Number(e.currentTarget.getAttribute('data-remove-kpi'));
+            appState.data.kpis.splice(idx, 1);
+            renderEditorKpis();
+            renderInfographic();
+          });
+        });
+
+        if (window.lucide) window.lucide.createIcons();
+      }
+
+      function renderEditorTrend() {
+        const container = document.getElementById('editor-trend-list');
+        container.innerHTML = appState.data.trendSeries.map((pt, idx) => `
+          <div class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-950/50 flex items-center gap-1.5">
+            <input type="text" data-trend-field="year" data-trend-idx="${idx}" value="${escapeHtml(pt.year)}" aria-label="Tahun" class="w-16 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 py-1 text-xs font-semibold" />
+            <input type="number" step="0.01" data-trend-field="value" data-trend-idx="${idx}" value="${escapeHtml(pt.value)}" aria-label="Nilai UHH" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 py-1 text-xs tabular-nums" />
+          </div>
+        `).join('');
+
+        container.querySelectorAll('[data-trend-field]').forEach((el) => {
+          el.addEventListener('input', (e) => {
+            const idx = Number(e.target.getAttribute('data-trend-idx'));
+            const field = e.target.getAttribute('data-trend-field');
+            if (field === 'value') {
+              const num = parseFloat(e.target.value);
+              appState.data.trendSeries[idx].value = Number.isNaN(num) ? 0 : num;
+            } else {
+              appState.data.trendSeries[idx].year = e.target.value;
+            }
+            updateCharts();
+          });
+        });
+      }
+
+      function renderEditorComp() {
+        const container = document.getElementById('editor-comp-list');
+        container.innerHTML = appState.data.compSeries.map((item, idx) => `
+          <div class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-950/50 flex items-center gap-2">
+            <input type="text" data-comp-field="label" data-comp-idx="${idx}" value="${escapeHtml(item.label)}" aria-label="Label kategori" class="flex-1 min-w-0 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-1 text-xs" />
+            <input type="number" step="0.1" min="0" max="100" data-comp-field="value" data-comp-idx="${idx}" value="${escapeHtml(item.value)}" aria-label="Persentase" class="w-20 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 py-1 text-xs tabular-nums" />
+          </div>
+        `).join('');
+
+        container.querySelectorAll('[data-comp-field]').forEach((el) => {
+          el.addEventListener('input', (e) => {
+            const idx = Number(e.target.getAttribute('data-comp-idx'));
+            const field = e.target.getAttribute('data-comp-field');
+            if (field === 'value') {
+              const num = parseFloat(e.target.value);
+              appState.data.compSeries[idx].value = Number.isNaN(num) ? 0 : num;
+            } else {
+              appState.data.compSeries[idx].label = e.target.value;
+            }
+            updateCharts();
+          });
+        });
+      }
+
+      function bindStaticEditorInputs() {
+        const mapInputs = [
+          { id: 'input-headline', key: 'headline' },
+          { id: 'input-subtitle', key: 'subtitle' },
+          { id: 'input-layman', key: 'laymanSummary' },
+          { id: 'input-source', key: 'sourceText' },
+          { id: 'input-methodology', key: 'methodologyText' },
+        ];
+
+        mapInputs.forEach(({ id, key }) => {
+          const el = document.getElementById(id);
+          el.addEventListener('input', (e) => {
+            appState.data[key] = e.target.value;
+            renderInfographic();
+          });
+        });
+
+        document.getElementById('input-citizen-points').addEventListener('input', (e) => {
+          const lines = e.target.value
+            .split('\n')
+            .map((line) => line.trim())
+            .filter(Boolean);
+          appState.data.citizenPoints = lines.length ? lines : ['Sesuaikan poin dampak bagi warga di sini.'];
+          renderInfographic();
+        });
+
+        document.getElementById('btn-add-kpi').addEventListener('click', () => {
+          appState.data.kpis.push({
+            id: `kpi-${Date.now()}`,
+            label: 'Indikator Kesehatan Baru',
+            value: '0,0',
+            unit: '%',
+            delta: 'Catatan perubahan atau target',
+            positive: true,
+            badgeType: 'sample',
+            badgeText: 'Contoh Template',
+          });
+          renderEditorKpis();
+          renderInfographic();
+        });
+
+        document.getElementById('btn-reset-data').addEventListener('click', () => {
+          appState.data = createInitialData();
+          syncEditorInputs();
+          renderInfographic();
+          showStatus('Data berhasil dikembalikan ke nilai awal Jawa Barat 2026.', 'success');
+        });
+      }
+
+      // -----------------------------------------------------------------------
+      // MESIN EKSPOR PROPORSIONAL PNG (A5, B5) & PDF (A4, A5, B5)
+      // -----------------------------------------------------------------------
+      /**
+       * Membangun lembar cetak tersembunyi dengan rasio aspek & margin proporsional
+       * ukuran kertas target (A4, A5, atau B5) serta merender grafik tajam di dalamnya.
+       */
+      async function buildPrintSheetElement(paperSize) {
+        const spec = PAPER_SPECS[paperSize] || PAPER_SPECS.A5;
+        const d = appState.data;
+        const themeObj = COLOR_THEMES[appState.colorTheme] || COLOR_THEMES.emerald;
+        const isDark = appState.darkMode;
+
+        const host = document.getElementById('print-staging-host');
+        host.innerHTML = '';
+
+        // Margin proporsional ~6.5% dari lebar kertas
+        const padPx = Math.round(spec.pxWidth * 0.065);
+
+        const sheet = document.createElement('div');
+        sheet.className = 'print-sheet';
+        sheet.style.width = `${spec.pxWidth}px`;
+        sheet.style.height = `${spec.pxHeight}px`;
+        sheet.style.padding = `${padPx}px`;
+        sheet.style.backgroundColor = isDark ? '#0f172a' : '#ffffff';
+        sheet.style.color = isDark ? '#f8fafc' : '#0f172a';
+        sheet.style.fontFamily = "'Inter', system-ui, sans-serif";
+
+        const cardBg = isDark ? '#1e293b' : '#f8fafc';
+        const borderCol = isDark ? '#334155' : '#e2e8f0';
+        const mutedCol = isDark ? '#94a3b8' : '#64748b';
+        const accentCol = isDark ? themeObj.textLight : themeObj.textDark;
+
+        const kpiCardsHtml = d.kpis.slice(0, 4).map((kpi) => {
+          const isVerified = kpi.badgeType === 'verified';
+          const bBg = isVerified ? 'rgba(16,185,129,0.14)' : 'rgba(245,158,11,0.14)';
+          const bCol = isVerified ? (isDark ? '#6ee7b7' : '#047857') : (isDark ? '#fcd34d' : '#b45309');
+          return `
+            <div style="background:${cardBg};border:1px solid ${borderCol};border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;justify-content:space-between;">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px;">
+                <span style="font-size:10px;font-weight:700;line-height:1.25;color:${isDark ? '#e2e8f0' : '#334155'};">${escapeHtml(kpi.label)}</span>
+                <span style="font-size:8.5px;font-weight:700;padding:2px 6px;border-radius:999px;background:${bBg};color:${bCol};white-space:nowrap;">${escapeHtml(kpi.badgeText)}</span>
+              </div>
+              <div style="margin:6px 0 3px;display:flex;align-items:baseline;gap:4px;">
+                <span style="font-size:18px;font-weight:800;letter-spacing:-0.02em;font-variant-numeric:tabular-nums;">${escapeHtml(kpi.value)}</span>
+                <span style="font-size:9.5px;color:${mutedCol};">${escapeHtml(kpi.unit)}</span>
+              </div>
+              <div style="font-size:9px;font-weight:600;color:${accentCol};line-height:1.25;">${escapeHtml(kpi.delta)}</div>
+            </div>
+          `;
+        }).join('');
+
+        const pointsHtml = d.citizenPoints.slice(0, 3).map((pt) => `
+          <li style="margin-bottom:5px;line-height:1.38;font-size:10px;color:${isDark ? '#cbd5e1' : '#334155'};">${escapeHtml(pt)}</li>
+        `).join('');
+
+        sheet.innerHTML = `
+          <div>
+            <!-- Header Lembar -->
+            <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:8px;margin-bottom:10px;border-bottom:1.5px solid ${borderCol};">
+              <span style="font-size:9.5px;font-weight:800;letter-spacing:0.04em;text-transform:uppercase;color:${accentCol};">${escapeHtml(d.periodeBadge)}</span>
+              <span style="font-size:9px;font-weight:600;color:${mutedCol};">Format ${paperSize} (${spec.widthMm}×${spec.heightMm} mm)</span>
+            </div>
+
+            <!-- Headline & Subjudul -->
+            <h1 style="font-size:${paperSize === 'A5' ? '15.5px' : '18.5px'};font-weight:800;line-height:1.2;letter-spacing:-0.02em;margin:0 0 6px;">${escapeHtml(d.headline)}</h1>
+            <p style="font-size:10.5px;line-height:1.42;color:${mutedCol};margin:0 0 10px;">${escapeHtml(d.subtitle)}</p>
+
+            <!-- Ringkasan Bahasa Awam -->
+            <div style="background:${themeObj.softBg};border:1px solid ${themeObj.softBorder};border-radius:12px;padding:9px 12px;margin-bottom:11px;">
+              <div style="font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:0.04em;color:${accentCol};margin-bottom:3px;">Baca Cepat: Apa Kabar Kesehatan Kita?</div>
+              <p style="font-size:10px;line-height:1.42;margin:0;color:${isDark ? '#e2e8f0' : '#1e293b'};">${escapeHtml(d.laymanSummary)}</p>
+            </div>
+
+            <!-- Grid KPI -->
+            <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px;">
+              ${kpiCardsHtml}
+            </div>
+
+            <!-- Area Dua Grafik -->
+            <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:11px;">
+              <div style="background:${cardBg};border:1px solid ${borderCol};border-radius:12px;padding:10px;">
+                <div style="font-size:10px;font-weight:700;margin-bottom:2px;line-height:1.25;">${escapeHtml(d.trendTitle)}</div>
+                <div style="font-size:8.5px;color:${mutedCol};margin-bottom:6px;line-height:1.3;">${escapeHtml(d.trendCaption)}</div>
+                <div style="height:${paperSize === 'A5' ? '125px' : '155px'};position:relative;">
+                  <canvas id="print-chart-trend"></canvas>
+                </div>
+              </div>
+              <div style="background:${cardBg};border:1px solid ${borderCol};border-radius:12px;padding:10px;">
+                <div style="font-size:10px;font-weight:700;margin-bottom:2px;line-height:1.25;">${escapeHtml(d.compTitle)}</div>
+                <div style="font-size:8.5px;color:${mutedCol};margin-bottom:6px;line-height:1.3;">${escapeHtml(d.compCaption)}</div>
+                <div style="height:${paperSize === 'A5' ? '125px' : '155px'};position:relative;">
+                  <canvas id="print-chart-comp"></canvas>
+                </div>
+              </div>
+            </div>
+
+            <!-- Dampak Warga -->
+            <div style="background:${cardBg};border:1px solid ${borderCol};border-radius:12px;padding:10px 12px;">
+              <div style="font-size:10px;font-weight:800;color:${accentCol};margin-bottom:4px;">Apa Artinya bagi Warga?</div>
+              <ul style="margin:0;padding-left:14px;">${pointsHtml}</ul>
+            </div>
+          </div>
+
+          <!-- Footer Sumber & Metodologi -->
+          <div style="padding-top:8px;border-top:1px solid ${borderCol};font-size:8.5px;color:${mutedCol};line-height:1.35;">
+            <div>${escapeHtml(d.sourceText)}</div>
+            <div style="margin-top:2px;">${escapeHtml(d.methodologyText)}</div>
+          </div>
+        `;
+
+        host.appendChild(sheet);
+
+        // Render ulang grafik di dalam kanvas cetak agar tidak terdistorsi
+        const colors = getChartColors();
+        const trendVals = d.trendSeries.map((item) => Number(item.value) || 0);
+        const minTrend = Math.min(...trendVals);
+        const maxTrend = Math.max(...trendVals);
+        const padY = Math.max(0.25, (maxTrend - minTrend) * 0.35);
+
+        const pTrendCanvas = document.getElementById('print-chart-trend');
+        const pCompCanvas = document.getElementById('print-chart-comp');
+
+        const c1 = new Chart(pTrendCanvas, {
+          type: 'line',
+          data: {
+            labels: d.trendSeries.map((i) => i.year),
+            datasets: [{
+              data: trendVals,
+              borderColor: colors.line,
+              backgroundColor: colors.fill,
+              pointBackgroundColor: colors.pointBg,
+              pointBorderColor: colors.line,
+              pointBorderWidth: 2,
+              pointRadius: 3.5,
+              borderWidth: 2.5,
+              tension: 0.25,
+              fill: true,
+            }],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { grid: { display: false }, ticks: { color: colors.text, font: { size: 9, weight: '600' } } },
+              y: {
+                min: Number((minTrend - padY).toFixed(1)),
+                max: Number((maxTrend + padY).toFixed(1)),
+                grid: { color: colors.grid },
+                ticks: { color: colors.mutedText, font: { size: 8.5 }, callback: (v) => formatIdNumber(v, 1) },
+              },
+            },
+          },
+        });
+
+        const c2 = new Chart(pCompCanvas, {
+          type: 'bar',
+          data: {
+            labels: d.compSeries.map((i) => i.label),
+            datasets: [{
+              data: d.compSeries.map((i) => Number(i.value) || 0),
+              backgroundColor: d.compSeries.map((_, idx) => colors.bars[idx % colors.bars.length]),
+              borderRadius: 5,
+            }],
+          },
+          options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { beginAtZero: true, max: 100, grid: { color: colors.grid }, ticks: { color: colors.mutedText, font: { size: 8.5 }, callback: (v) => `${v}%` } },
+              y: { grid: { display: false }, ticks: { color: colors.text, font: { size: 8.5, weight: '600' } } },
+            },
+          },
+        });
+
+        // Tunggu sebentar agar layout & canvas stabil
+        await new Promise((resolve) => setTimeout(resolve, 120));
+
+        const canvasShot = await html2canvas(sheet, {
+          scale: 2,
+          useCORS: true,
+          backgroundColor: isDark ? '#0f172a' : '#ffffff',
+          logging: false,
+        });
+
+        c1.destroy();
+        c2.destroy();
+        host.innerHTML = '';
+
+        return canvasShot;
+      }
+
+      async function exportAsPng(paperSize) {
+        if (typeof html2canvas === 'undefined') {
+          showStatus('Pustaka html2canvas belum termuat. Periksa koneksi internet Anda.', 'error');
+          return;
+        }
+        try {
+          showStatus(`Menyiapkan gambar PNG proporsional ukuran ${paperSize}...`, 'info');
+          const canvasShot = await buildPrintSheetElement(paperSize);
+          const dataUrl = canvasShot.toDataURL('image/png', 1.0);
+          const link = document.createElement('a');
+          link.download = `infografis-kesehatan-jabar-2026-${paperSize.toLowerCase()}.png`;
+          link.href = dataUrl;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          showStatus(`Berhasil mengunduh PNG ukuran ${paperSize} (${PAPER_SPECS[paperSize].widthMm}×${PAPER_SPECS[paperSize].heightMm} mm).`, 'success');
+        } catch (err) {
+          console.error(err);
+          showStatus('Terjadi kendala saat mengekspor PNG. Silakan coba kembali.', 'error');
+        }
+      }
+
+      async function exportAsPdf(paperSize) {
+        if (typeof html2canvas === 'undefined' || !window.jspdf || !window.jspdf.jsPDF) {
+          showStatus('Pustaka html2canvas atau jsPDF belum termuat.', 'error');
+          return;
+        }
+        try {
+          showStatus(`Menyiapkan dokumen PDF proporsional ukuran ${paperSize}...`, 'info');
+          const canvasShot = await buildPrintSheetElement(paperSize);
+          const spec = PAPER_SPECS[paperSize] || PAPER_SPECS.A4;
+          const imgData = canvasShot.toDataURL('image/jpeg', 0.96);
+
+          const { jsPDF } = window.jspdf;
+          const pdf = new jsPDF({
+            orientation: 'portrait',
+            unit: 'mm',
+            format: [spec.widthMm, spec.heightMm],
+          });
+
+          // Tata letak proporsional penuh sesuai ukuran kertas A4/A5/B5 tanpa terpotong
+          pdf.addImage(imgData, 'JPEG', 0, 0, spec.widthMm, spec.heightMm, undefined, 'FAST');
+          pdf.save(`infografis-kesehatan-jabar-2026-${paperSize.toLowerCase()}.pdf`);
+          showStatus(`Berhasil mengunduh PDF ukuran ${paperSize} (${spec.widthMm}×${spec.heightMm} mm).`, 'success');
+        } catch (err) {
+          console.error(err);
+          showStatus('Terjadi kendala saat mengekspor PDF. Silakan coba kembali.', 'error');
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // EKSPOR SNAPSHOT HTML5 MANDIRI (TERMASUK TEMA, WARNA & DATA TERKINI)
+      // -----------------------------------------------------------------------
+      function exportStandaloneHtml() {
+        try {
+          const serializedState = JSON.stringify({
+            darkMode: appState.darkMode,
+            colorTheme: appState.colorTheme,
+            data: appState.data,
+          });
+
+          let docHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+          const stateScriptTag = `<script id="embedded-snapshot-state">window.__INITIAL_SNAPSHOT_STATE__ = ${serializedState};<\/script>`;
+
+          // Sisipkan state snapshot tepat sebelum penutup </body>
+          if (docHtml.includes('</body>')) {
+            docHtml = docHtml.replace('</body>', `${stateScriptTag}\n</body>`);
+          } else {
+            docHtml += stateScriptTag;
+          }
+
+          const blob = new Blob([docHtml], { type: 'text/html;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = 'infografis-kesehatan-jabar-2026-snapshot.html';
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          setTimeout(() => URL.revokeObjectURL(url), 1500);
+
+          showStatus('Snapshot HTML5 mandiri berhasil diunduh beserta data & tema terkini.', 'success');
+        } catch (err) {
+          console.error(err);
+          showStatus('Gagal mengekspor snapshot HTML.', 'error');
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // EVENT LISTENERS & INISIALISASI APLIKASI
+      // -----------------------------------------------------------------------
+      function bindUiEvents() {
+        // Mode Gelap / Terang
+        document.getElementById('btn-theme-mode').addEventListener('click', () => {
+          appState.darkMode = !appState.darkMode;
+          applyVisualTheme();
+        });
+
+        // Variasi Tema Warna
+        document.querySelectorAll('.theme-swatch').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const themeId = btn.getAttribute('data-theme-id');
+            if (COLOR_THEMES[themeId]) {
+              appState.colorTheme = themeId;
+              applyVisualTheme();
+              showStatus(`Tema warna diubah ke ${COLOR_THEMES[themeId].name}.`, 'info');
+            }
+          });
+        });
+
+        // Buka / Tutup Panel Editor Data
+        const workspace = document.getElementById('main-workspace');
+        const infographicCanvas = document.getElementById('infographic-canvas');
+        const editorPanel = document.getElementById('editor-panel');
+
+        function setEditorVisibility(open) {
+          appState.editorOpen = open;
+          if (open) {
+            editorPanel.classList.remove('hidden');
+            workspace.classList.remove('grid-cols-1');
+            workspace.classList.add('lg:grid-cols-12');
+            infographicCanvas.classList.add('lg:col-span-7', 'xl:col-span-8');
+            editorPanel.classList.add('lg:col-span-5', 'xl:col-span-4');
+            syncEditorInputs();
+          } else {
+            editorPanel.classList.add('hidden');
+            workspace.classList.remove('lg:grid-cols-12');
+            workspace.classList.add('grid-cols-1');
+            infographicCanvas.classList.remove('lg:col-span-7', 'xl:col-span-8');
+            editorPanel.classList.remove('lg:col-span-5', 'xl:col-span-4');
+          }
+          setTimeout(() => updateCharts(), 150);
+        }
+
+        document.getElementById('btn-toggle-editor').addEventListener('click', () => {
+          setEditorVisibility(!appState.editorOpen);
+        });
+
+        document.getElementById('btn-close-editor').addEventListener('click', () => {
+          setEditorVisibility(false);
+        });
+
+        // Tombol Ekspor PNG, PDF, dan HTML
+        document.getElementById('btn-export-png').addEventListener('click', () => {
+          const size = document.getElementById('select-png-size').value;
+          exportAsPng(size);
+        });
+
+        document.getElementById('btn-export-pdf').addEventListener('click', () => {
+          const size = document.getElementById('select-pdf-size').value;
+          exportAsPdf(size);
+        });
+
+        document.getElementById('btn-export-html').addEventListener('click', () => {
+          exportStandaloneHtml();
+        });
+
+        // Tutup banner status
+        document.getElementById('btn-close-status').addEventListener('click', () => {
+          document.getElementById('status-banner').classList.add('hidden');
+        });
+      }
+
+      document.addEventListener('DOMContentLoaded', () => {
+        // Muat snapshot apabila file HTML dibuka dari hasil ekspor snapshot sebelumnya
+        if (window.__INITIAL_SNAPSHOT_STATE__ && typeof window.__INITIAL_SNAPSHOT_STATE__ === 'object') {
+          const snap = window.__INITIAL_SNAPSHOT_STATE__;
+          appState.darkMode = Boolean(snap.darkMode);
+          if (snap.colorTheme && COLOR_THEMES[snap.colorTheme]) {
+            appState.colorTheme = snap.colorTheme;
+          }
+          if (snap.data && typeof snap.data === 'object') {
+            appState.data = { ...createInitialData(), ...snap.data };
+          }
+        }
+
+        bindStaticEditorInputs();
+        bindUiEvents();
+        applyVisualTheme();
+        renderInfographic();
+        syncEditorInputs();
+
+        if (window.lucide) {
+          window.lucide.createIcons();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

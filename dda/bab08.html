@@ -1,0 +1,2083 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Statistik Pariwisata Jawa Barat 2026 — Infografis Interaktif</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans, Inter, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Chart.js for Interactive Data Visualizations -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+
+  <!-- html2canvas & jsPDF for Proportional PNG & PDF Export -->
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
+            sans: ['Inter', '"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* =====================================================================
+       DESIGN TOKENS & THEME PALETTES (Tufte / Knaflic / Cairo / Lupi)
+       ===================================================================== */
+    :root {
+      --bg-page: #f6f8f7;
+      --bg-surface: #ffffff;
+      --bg-subtle: #eef3f0;
+      --bg-elevated: #f8faf9;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --border-hairline: rgba(15, 23, 42, 0.10);
+      --border-strong: rgba(15, 23, 42, 0.18);
+
+      /* Default Theme: Sunda Emerald */
+      --accent-primary: #0f766e;
+      --accent-primary-hover: #115e59;
+      --accent-primary-soft: rgba(15, 118, 110, 0.11);
+      --accent-secondary: #d97706;
+      --accent-secondary-soft: rgba(217, 119, 6, 0.12);
+      --accent-tertiary: #2563eb;
+      --accent-tertiary-soft: rgba(37, 99, 235, 0.11);
+
+      --chart-grid: rgba(15, 23, 42, 0.07);
+      --chart-tick: #475569;
+      --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px -12px rgba(15, 23, 42, 0.08);
+      --shadow-sticky: 0 4px 20px -4px rgba(15, 23, 42, 0.08);
+    }
+
+    html.dark {
+      --bg-page: #0b1115;
+      --bg-surface: #121b21;
+      --bg-subtle: #18232b;
+      --bg-elevated: #162027;
+      --text-primary: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --border-hairline: rgba(226, 232, 240, 0.10);
+      --border-strong: rgba(226, 232, 240, 0.20);
+
+      --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.25), 0 10px 28px -14px rgba(0, 0, 0, 0.55);
+      --shadow-sticky: 0 6px 24px -6px rgba(0, 0, 0, 0.55);
+    }
+
+    /* Theme 1: Sunda Emerald */
+    html[data-palette="sunda-emerald"] {
+      --accent-primary: #0f766e;
+      --accent-primary-hover: #115e59;
+      --accent-primary-soft: rgba(15, 118, 110, 0.12);
+      --accent-secondary: #d97706;
+      --accent-secondary-soft: rgba(217, 119, 6, 0.13);
+      --accent-tertiary: #0284c7;
+      --accent-tertiary-soft: rgba(2, 132, 199, 0.12);
+    }
+    html.dark[data-palette="sunda-emerald"] {
+      --accent-primary: #2dd4bf;
+      --accent-primary-hover: #5eead4;
+      --accent-primary-soft: rgba(45, 212, 191, 0.14);
+      --accent-secondary: #fbbf24;
+      --accent-secondary-soft: rgba(251, 191, 36, 0.14);
+      --accent-tertiary: #38bdf8;
+      --accent-tertiary-soft: rgba(56, 189, 248, 0.14);
+    }
+
+    /* Theme 2: Kertajati Indigo */
+    html[data-palette="kertajati-indigo"] {
+      --accent-primary: #3730a3;
+      --accent-primary-hover: #312e81;
+      --accent-primary-soft: rgba(55, 48, 163, 0.11);
+      --accent-secondary: #0d9488;
+      --accent-secondary-soft: rgba(13, 148, 136, 0.12);
+      --accent-tertiary: #e11d48;
+      --accent-tertiary-soft: rgba(225, 29, 72, 0.11);
+    }
+    html.dark[data-palette="kertajati-indigo"] {
+      --accent-primary: #818cf8;
+      --accent-primary-hover: #a5b4fc;
+      --accent-primary-soft: rgba(129, 140, 248, 0.15);
+      --accent-secondary: #2dd4bf;
+      --accent-secondary-soft: rgba(45, 212, 191, 0.14);
+      --accent-tertiary: #fb7185;
+      --accent-tertiary-soft: rgba(251, 113, 133, 0.14);
+    }
+
+    /* Theme 3: Priangan Terracotta */
+    html[data-palette="priangan-terracotta"] {
+      --accent-primary: #b45309;
+      --accent-primary-hover: #92400e;
+      --accent-primary-soft: rgba(180, 83, 9, 0.12);
+      --accent-secondary: #1d4ed8;
+      --accent-secondary-soft: rgba(29, 78, 216, 0.11);
+      --accent-tertiary: #047857;
+      --accent-tertiary-soft: rgba(4, 120, 87, 0.12);
+    }
+    html.dark[data-palette="priangan-terracotta"] {
+      --accent-primary: #fb923c;
+      --accent-primary-hover: #fdba74;
+      --accent-primary-soft: rgba(251, 146, 60, 0.15);
+      --accent-secondary: #60a5fa;
+      --accent-secondary-soft: rgba(96, 165, 250, 0.14);
+      --accent-tertiary: #34d399;
+      --accent-tertiary-soft: rgba(52, 211, 153, 0.14);
+    }
+
+    /* Theme 4: Bandung Slate */
+    html[data-palette="bandung-slate"] {
+      --accent-primary: #1e3a5f;
+      --accent-primary-hover: #172554;
+      --accent-primary-soft: rgba(30, 58, 95, 0.12);
+      --accent-secondary: #c2410c;
+      --accent-secondary-soft: rgba(194, 65, 12, 0.12);
+      --accent-tertiary: #0e7490;
+      --accent-tertiary-soft: rgba(14, 116, 144, 0.12);
+    }
+    html.dark[data-palette="bandung-slate"] {
+      --accent-primary: #7dd3fc;
+      --accent-primary-hover: #bae6fd;
+      --accent-primary-soft: rgba(125, 211, 252, 0.14);
+      --accent-secondary: #f97316;
+      --accent-secondary-soft: rgba(249, 115, 22, 0.15);
+      --accent-tertiary: #5eead4;
+      --accent-tertiary-soft: rgba(94, 234, 212, 0.14);
+    }
+
+    body {
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      font-family: 'Inter', 'Plus Jakarta Sans', sans-serif;
+      overflow-x: hidden;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .surface-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      box-shadow: var(--shadow-card);
+    }
+
+    .surface-subtle {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+    }
+
+    .accent-text {
+      color: var(--accent-primary);
+    }
+
+    .accent-bg {
+      background-color: var(--accent-primary);
+    }
+
+    .accent-soft-bg {
+      background-color: var(--accent-primary-soft);
+    }
+
+    .secondary-text {
+      color: var(--accent-secondary);
+    }
+
+    .secondary-soft-bg {
+      background-color: var(--accent-secondary-soft);
+    }
+
+    .tabular-nums-strict {
+      font-variant-numeric: tabular-nums lining-nums;
+    }
+
+    /* Custom Scrollbar for Drawer / Tables */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--border-strong);
+      border-radius: 9999px;
+    }
+
+    /* Print / Export Staging Container */
+    #export-staging-root {
+      position: fixed;
+      left: -10000px;
+      top: 0;
+      z-index: -50;
+      pointer-events: none;
+      background: #ffffff;
+      color: #0f172a;
+    }
+
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+      }
+    }
+  </style>
+</head>
+
+<body class="antialiased selection:bg-[var(--accent-primary-soft)] selection:text-[var(--accent-primary)]">
+  <!-- =====================================================================
+       STICKY TOP HEADER WITH THEME, DARK/LIGHT, DATA EDITOR & EXPORTS
+       ===================================================================== -->
+  <header
+    id="sticky-header"
+    class="no-print sticky top-0 z-40 w-full backdrop-blur-md border-b transition-all duration-200"
+    style="background-color: color-mix(in srgb, var(--bg-surface) 88%, transparent); border-color: var(--border-hairline); box-shadow: var(--shadow-sticky);"
+  >
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2.5 sm:py-3">
+      <div class="flex flex-wrap items-center justify-between gap-2.5">
+        <!-- Title & Subtitle Badge -->
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div
+            class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 font-mono font-bold text-sm"
+            style="background-color: var(--accent-primary-soft); color: var(--accent-primary); border: 1px solid var(--border-hairline);"
+            aria-hidden="true"
+          >
+            JB26
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span
+                class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold tracking-wide"
+                style="background-color: var(--accent-primary-soft); color: var(--accent-primary);"
+              >
+                Template Infografis Interaktif • Data Pariwisata Jawa Barat 2026
+              </span>
+            </div>
+            <p class="text-xs truncate mt-0.5" style="color: var(--text-muted);">
+              Prinsip visualisasi editorial • Siap sunting &amp; ekspor A4 / A5 / B5
+            </p>
+          </div>
+        </div>
+
+        <!-- Controls Cluster -->
+        <div class="flex items-center flex-wrap gap-1.5 sm:gap-2">
+          <!-- Color Theme Switcher -->
+          <div
+            class="flex items-center gap-1 p-1 rounded-xl"
+            style="background-color: var(--bg-subtle); border: 1px solid var(--border-hairline);"
+            title="Pilih Variasi Tema Warna"
+          >
+            <button
+              type="button"
+              data-palette-btn="sunda-emerald"
+              class="palette-btn px-2 py-1 rounded-lg text-[11px] font-medium flex items-center gap-1.5 transition cursor-pointer"
+              aria-label="Tema Sunda Emerald"
+            >
+              <span class="w-2.5 h-2.5 rounded-full bg-teal-600 dark:bg-teal-400"></span>
+              <span class="hidden xl:inline">Sunda Emerald</span>
+            </button>
+            <button
+              type="button"
+              data-palette-btn="kertajati-indigo"
+              class="palette-btn px-2 py-1 rounded-lg text-[11px] font-medium flex items-center gap-1.5 transition cursor-pointer"
+              aria-label="Tema Kertajati Indigo"
+            >
+              <span class="w-2.5 h-2.5 rounded-full bg-indigo-700 dark:bg-indigo-400"></span>
+              <span class="hidden xl:inline">Kertajati Indigo</span>
+            </button>
+            <button
+              type="button"
+              data-palette-btn="priangan-terracotta"
+              class="palette-btn px-2 py-1 rounded-lg text-[11px] font-medium flex items-center gap-1.5 transition cursor-pointer"
+              aria-label="Tema Priangan Terracotta"
+            >
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-700 dark:bg-orange-400"></span>
+              <span class="hidden xl:inline">Priangan Terracotta</span>
+            </button>
+            <button
+              type="button"
+              data-palette-btn="bandung-slate"
+              class="palette-btn px-2 py-1 rounded-lg text-[11px] font-medium flex items-center gap-1.5 transition cursor-pointer"
+              aria-label="Tema Bandung Slate"
+            >
+              <span class="w-2.5 h-2.5 rounded-full bg-slate-800 dark:bg-sky-300"></span>
+              <span class="hidden xl:inline">Bandung Slate</span>
+            </button>
+          </div>
+
+          <!-- Light / Dark Toggle -->
+          <button
+            id="theme-toggle-btn"
+            type="button"
+            class="px-2.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer"
+            style="background-color: var(--bg-subtle); color: var(--text-primary); border: 1px solid var(--border-hairline);"
+            aria-label="Ganti Mode Gelap atau Terang"
+          >
+            <span id="theme-toggle-icon" aria-hidden="true">🌙</span>
+            <span id="theme-toggle-label" class="hidden sm:inline">Mode Gelap</span>
+          </button>
+
+          <!-- Mode Edit Data Button -->
+          <button
+            id="toggle-editor-btn"
+            type="button"
+            class="px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer"
+            style="background-color: var(--accent-primary); color: #ffffff;"
+          >
+            <span aria-hidden="true">✏️</span>
+            <span>Mode Edit Data</span>
+          </button>
+
+          <!-- Export Controls Dropdown / Compact Bar -->
+          <div class="relative flex items-center gap-1.5">
+            <button
+              id="open-export-modal-btn"
+              type="button"
+              class="px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer"
+              style="background-color: var(--bg-subtle); color: var(--text-primary); border: 1px solid var(--border-strong);"
+            >
+              <span aria-hidden="true">⬇️</span>
+              <span>Ekspor (PNG / PDF / HTML)</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       TOAST NOTIFICATION BANNER (NO ALERT / CONFIRM)
+       ===================================================================== -->
+  <div
+    id="toast-container"
+    class="no-print fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"
+    aria-live="polite"
+  ></div>
+
+  <!-- =====================================================================
+       COLLAPSIBLE DATA EDITOR DRAWER / PANEL
+       ===================================================================== -->
+  <aside
+    id="data-editor-drawer"
+    class="no-print fixed inset-y-0 right-0 z-50 w-full max-w-xl transform translate-x-full transition-transform duration-300 ease-out flex flex-col shadow-2xl"
+    style="background-color: var(--bg-surface); border-left: 1px solid var(--border-strong);"
+    aria-label="Panel Mode Edit Data"
+  >
+    <!-- Drawer Header -->
+    <div
+      class="px-5 py-4 flex items-center justify-between border-b shrink-0"
+      style="border-color: var(--border-hairline); background-color: var(--bg-elevated);"
+    >
+      <div>
+        <span
+          class="text-[11px] font-mono uppercase tracking-wider font-semibold"
+          style="color: var(--accent-primary);"
+        >
+          Penyuntingan Langsung • Real-Time
+        </span>
+        <h2 class="text-base font-bold font-display">Mode Edit Data Infografis</h2>
+      </div>
+      <button
+        id="close-editor-btn"
+        type="button"
+        class="w-8 h-8 rounded-lg flex items-center justify-center text-sm font-bold cursor-pointer transition"
+        style="background-color: var(--bg-subtle); color: var(--text-secondary);"
+        aria-label="Tutup Panel Edit Data"
+      >
+        ✕
+      </button>
+    </div>
+
+    <!-- Drawer Body -->
+    <div class="flex-1 overflow-y-auto p-5 space-y-6 text-sm">
+      <!-- Section 1: Metadata & Header Text -->
+      <div class="space-y-3">
+        <h3 class="text-xs font-bold uppercase tracking-wider" style="color: var(--text-muted);">
+          1. Judul, Ringkasan &amp; Catatan Sumber
+        </h3>
+        <div>
+          <label class="block text-xs font-semibold mb-1" for="edit-main-title">Judul Utama Infografis</label>
+          <input
+            id="edit-main-title"
+            type="text"
+            class="w-full px-3 py-2 rounded-xl text-sm outline-none transition"
+            style="background-color: var(--bg-subtle); border: 1px solid var(--border-hairline); color: var(--text-primary);"
+          />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1" for="edit-subtitle">Subjudul / Narasi Pengantar</label>
+          <textarea
+            id="edit-subtitle"
+            rows="2"
+            class="w-full px-3 py-2 rounded-xl text-sm outline-none transition"
+            style="background-color: var(--bg-subtle); border: 1px solid var(--border-hairline); color: var(--text-primary);"
+          ></textarea>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1" for="edit-source-note">Catatan Sumber &amp; Metodologi</label>
+          <textarea
+            id="edit-source-note"
+            rows="2"
+            class="w-full px-3 py-2 rounded-xl text-xs outline-none transition"
+            style="background-color: var(--bg-subtle); border: 1px solid var(--border-hairline); color: var(--text-primary);"
+          ></textarea>
+        </div>
+      </div>
+
+      <!-- Section 2: Hero KPI Cards -->
+      <div class="space-y-3">
+        <h3 class="text-xs font-bold uppercase tracking-wider" style="color: var(--text-muted);">
+          2. Indikator Utama (Hero KPIs)
+        </h3>
+        <div id="editor-kpi-list" class="grid grid-cols-1 gap-3"></div>
+      </div>
+
+      <!-- Section 3: Monthly Dataset Editor -->
+      <div class="space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-bold uppercase tracking-wider" style="color: var(--text-muted);">
+            3. Dataset Bulanan Wisnus, TPK &amp; Kertajati (2026)
+          </h3>
+          <button
+            id="add-month-row-btn"
+            type="button"
+            class="px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer"
+            style="background-color: var(--accent-primary-soft); color: var(--accent-primary);"
+          >
+            + Tambah Periode
+          </button>
+        </div>
+        <div class="overflow-x-auto rounded-xl border" style="border-color: var(--border-hairline);">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead>
+              <tr style="background-color: var(--bg-subtle); color: var(--text-secondary);">
+                <th class="p-2 font-semibold">Bulan</th>
+                <th class="p-2 font-semibold">Wisnus Tujuan (Juta)</th>
+                <th class="p-2 font-semibold">Wisnus Asal JB (Juta)</th>
+                <th class="p-2 font-semibold">TPK Gab (%)</th>
+                <th class="p-2 font-semibold">Bintang (%)</th>
+                <th class="p-2 font-semibold">Nonbintang (%)</th>
+                <th class="p-2 font-semibold">Kertajati</th>
+                <th class="p-2 font-semibold text-center">Hapus</th>
+              </tr>
+            </thead>
+            <tbody id="editor-monthly-tbody" class="divide-y" style="border-color: var(--border-hairline);"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Section 4: Insight Takeaways ("So What?") -->
+      <div class="space-y-3">
+        <h3 class="text-xs font-bold uppercase tracking-wider" style="color: var(--text-muted);">
+          4. Wawasan Utama ("So What?")
+        </h3>
+        <div id="editor-insights-list" class="space-y-3"></div>
+      </div>
+    </div>
+
+    <!-- Drawer Footer Actions -->
+    <div
+      class="px-5 py-3.5 border-t flex items-center justify-between gap-2 shrink-0 flex-wrap"
+      style="border-color: var(--border-hairline); background-color: var(--bg-elevated);"
+    >
+      <button
+        id="reset-data-btn"
+        type="button"
+        class="px-3 py-2 rounded-xl text-xs font-semibold cursor-pointer transition"
+        style="background-color: var(--bg-subtle); color: var(--text-secondary); border: 1px solid var(--border-hairline);"
+      >
+        ↺ Reset ke Data Awal
+      </button>
+
+      <div class="flex items-center gap-2">
+        <button
+          id="save-data-btn"
+          type="button"
+          class="px-4 py-2 rounded-xl text-xs font-bold text-white cursor-pointer transition shadow-sm"
+          style="background-color: var(--accent-primary);"
+        >
+          ✓ Simpan Perubahan
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Drawer Backdrop -->
+  <div
+    id="drawer-backdrop"
+    class="no-print fixed inset-0 z-40 bg-slate-950/40 backdrop-blur-[1px] hidden"
+  ></div>
+
+  <!-- =====================================================================
+       EXPORT MODAL (PNG A5/B5, PDF A4/A5/B5, STANDALONE HTML)
+       ===================================================================== -->
+  <div
+    id="export-modal"
+    class="no-print fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/55 backdrop-blur-xs"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="export-modal-title"
+  >
+    <div
+      class="w-full max-w-lg rounded-2xl p-5 sm:p-6 shadow-2xl space-y-5"
+      style="background-color: var(--bg-surface); border: 1px solid var(--border-strong);"
+    >
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span
+            class="text-[11px] font-mono uppercase tracking-wider font-semibold"
+            style="color: var(--accent-primary);"
+          >
+            Tata Letak Proporsional Cetak &amp; Digital
+          </span>
+          <h2 id="export-modal-title" class="text-lg font-bold font-display mt-0.5">
+            Ekspor Infografis Jawa Barat 2026
+          </h2>
+        </div>
+        <button
+          id="close-export-modal-btn"
+          type="button"
+          class="w-8 h-8 rounded-lg flex items-center justify-center text-sm font-bold cursor-pointer"
+          style="background-color: var(--bg-subtle); color: var(--text-secondary);"
+          aria-label="Tutup Jendela Ekspor"
+        >
+          ✕
+        </button>
+      </div>
+
+      <!-- Format Type Selector -->
+      <div class="space-y-2">
+        <label class="block text-xs font-bold uppercase tracking-wider" style="color: var(--text-muted);">
+          Pilih Format Berkas
+        </label>
+        <div class="grid grid-cols-3 gap-2">
+          <button
+            type="button"
+            data-export-format="png"
+            class="export-format-btn p-3 rounded-xl text-left border transition cursor-pointer"
+          >
+            <div class="font-bold text-sm">PNG</div>
+            <div class="text-[11px] mt-0.5" style="color: var(--text-muted);">Kertas A5 / B5</div>
+          </button>
+          <button
+            type="button"
+            data-export-format="pdf"
+            class="export-format-btn p-3 rounded-xl text-left border transition cursor-pointer"
+          >
+            <div class="font-bold text-sm">PDF</div>
+            <div class="text-[11px] mt-0.5" style="color: var(--text-muted);">Kertas A4 / A5 / B5</div>
+          </button>
+          <button
+            type="button"
+            data-export-format="html"
+            class="export-format-btn p-3 rounded-xl text-left border transition cursor-pointer"
+          >
+            <div class="font-bold text-sm">HTML</div>
+            <div class="text-[11px] mt-0.5" style="color: var(--text-muted);">Mandiri + Data Anda</div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Paper Size & Orientation Options (Shown for PNG & PDF) -->
+      <div id="paper-options-panel" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider mb-2" style="color: var(--text-muted);">
+            Ukuran Kertas Proporsional
+          </label>
+          <div id="paper-size-buttons" class="grid grid-cols-3 gap-2"></div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider mb-2" style="color: var(--text-muted);">
+            Orientasi Halaman
+          </label>
+          <div class="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              data-orientation="portrait"
+              class="orientation-btn py-2 px-3 rounded-xl text-xs font-semibold border cursor-pointer transition"
+            >
+              📄 Potret (Portrait)
+            </button>
+            <button
+              type="button"
+              data-orientation="landscape"
+              class="orientation-btn py-2 px-3 rounded-xl text-xs font-semibold border cursor-pointer transition"
+            >
+              🖼️ Lanskap (Landscape)
+            </button>
+          </div>
+        </div>
+
+        <div
+          class="p-3 rounded-xl text-xs leading-relaxed"
+          style="background-color: var(--bg-subtle); color: var(--text-secondary);"
+        >
+          <strong>Jaminan Tata Letak Proporsional:</strong> Sistem merender ulang infografis pada kanvas cetak khusus sesuai dimensi milimeter kertas terpilih (A4: 210×297 mm, A5: 148×210 mm, B5: 176×250 mm) dengan penskalaan tipografi &amp; jarak antarblok agar tidak terpotong atau saling tindih.
+        </div>
+      </div>
+
+      <!-- HTML Export Info -->
+      <div
+        id="html-options-panel"
+        class="hidden p-3.5 rounded-xl text-xs leading-relaxed space-y-1.5"
+        style="background-color: var(--bg-subtle); color: var(--text-secondary);"
+      >
+        <div class="font-bold" style="color: var(--text-primary);">Ekspor HTML Mandiri (.html)</div>
+        <p>
+          Mengunduh satu berkas HTML utuh yang sudah menanamkan seluruh data hasil suntingan Anda, tema warna terpilih, serta mode terang/gelap saat ini. Saat dibuka kembali di browser mana pun, perubahan Anda tetap tersimpan.
+        </p>
+      </div>
+
+      <!-- Action Footer -->
+      <div class="flex items-center justify-end gap-2 pt-2 border-t" style="border-color: var(--border-hairline);">
+        <button
+          id="cancel-export-btn"
+          type="button"
+          class="px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer"
+          style="background-color: var(--bg-subtle); color: var(--text-secondary);"
+        >
+          Batal
+        </button>
+        <button
+          id="run-export-btn"
+          type="button"
+          class="px-4 py-2 rounded-xl text-xs font-bold text-white cursor-pointer flex items-center gap-2 shadow-sm"
+          style="background-color: var(--accent-primary);"
+        >
+          <span id="export-spinner" class="hidden animate-spin">⏳</span>
+          <span id="run-export-label">Unduh Sekarang</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MAIN INFOGRAPHIC DOCUMENT CONTAINER
+       ===================================================================== -->
+  <main id="infographic-canvas" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-8 sm:space-y-10">
+
+    <!-- -------------------------------------------------------------------
+         SECTION 1: HERO & EXECUTIVE SUMMARY
+         ------------------------------------------------------------------- -->
+    <section aria-labelledby="hero-heading" class="surface-card rounded-3xl p-5 sm:p-8 lg:p-10 relative overflow-hidden">
+      <!-- Subtle Editorial Accent Strip -->
+      <div
+        class="absolute top-0 left-0 right-0 h-1.5"
+        style="background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary), var(--accent-tertiary));"
+      ></div>
+
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-7 border-b" style="border-color: var(--border-hairline);">
+        <div class="max-w-3xl space-y-3">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold accent-soft-bg accent-text">
+            <span>📍 Provinsi Jawa Barat • Publikasi &amp; Rilis Statistik 2026</span>
+          </div>
+          <h1
+            id="hero-heading"
+            class="text-2xl sm:text-4xl lg:text-[2.65rem] font-extrabold font-display tracking-tight leading-[1.15]"
+          >
+            Statistik Pariwisata Jawa Barat 2026
+          </h1>
+          <p id="hero-subtitle" class="text-sm sm:text-base leading-relaxed" style="color: var(--text-secondary);">
+            Pergerakan wisatawan nusantara tetap menjadi mesin utama mobilitas dan ekonomi daerah, sementara tingkat hunian kamar hotel bintang memimpin pemulihan akomodasi dan gerbang udara Kertajati menunjukkan dinamika kunjungan mancanegara langsung.
+          </p>
+        </div>
+
+        <div
+          class="surface-subtle rounded-2xl p-4 sm:p-5 lg:w-80 shrink-0 space-y-1.5"
+        >
+          <div class="text-[11px] font-mono uppercase tracking-wider font-semibold" style="color: var(--accent-primary);">
+            Ringkasan Eksekutif
+          </div>
+          <p class="text-xs sm:text-[13px] leading-relaxed" style="color: var(--text-secondary);">
+            Jawa Barat bukan sekadar <strong style="color: var(--text-primary);">tujuan wisata</strong> favorit nusantara, tetapi juga <strong style="color: var(--text-primary);">provinsi asal perjalanan wisnus terbesar</strong> secara nasional—menciptakan arus wisata intra-provinsi dan lintas-wilayah yang kuat.
+          </p>
+        </div>
+      </div>
+
+      <!-- 4 Scannable KPI Cards -->
+      <div id="kpi-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5 pt-7"></div>
+    </section>
+
+    <!-- -------------------------------------------------------------------
+         SECTION 2: VISUALISASI UTAMA (CHARTS + KERTAJATI & DESTINASI)
+         ------------------------------------------------------------------- -->
+    <section aria-labelledby="viz-heading" class="space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div>
+          <span class="text-xs font-mono uppercase tracking-wider font-semibold accent-text">
+            01 • Visualisasi Data Interaktif
+          </span>
+          <h2 id="viz-heading" class="text-xl sm:text-2xl font-bold font-display tracking-tight mt-0.5">
+            Dinamika Wisnus, Okupansi Hotel &amp; Gerbang Kertajati
+          </h2>
+        </div>
+        <p class="text-xs sm:text-sm" style="color: var(--text-muted);">
+          Arahkan kursor atau sentuh titik data untuk melihat rincian bulanan.
+        </p>
+      </div>
+
+      <!-- Primary 2-Column Analytical Chart Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6">
+        <!-- Chart 1: Wisnus Trend (7 cols) -->
+        <article class="lg:col-span-7 surface-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-start justify-between gap-3 flex-wrap">
+              <div>
+                <h3 class="text-base sm:text-lg font-bold font-display">
+                  Tren Perjalanan Wisatawan Nusantara (Wisnus) 2026
+                </h3>
+                <p class="text-xs sm:text-sm mt-0.5" style="color: var(--text-secondary);">
+                  Perjalanan tujuan ke Jawa Barat (juta) vs asal perjalanan dari Jawa Barat (juta)
+                </p>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg text-[11px] font-mono font-semibold accent-soft-bg accent-text">
+                Satuan: Juta Perjalanan
+              </span>
+            </div>
+
+            <!-- Contextual Annotation Callout -->
+            <div
+              class="mt-3.5 px-3.5 py-2.5 rounded-xl text-xs leading-relaxed flex items-start gap-2"
+              style="background-color: var(--bg-subtle); color: var(--text-secondary);"
+            >
+              <span class="font-bold accent-text shrink-0">Catatan Konteks:</span>
+              <span>
+                Awal 2026 mencatat rekor puncak 5 tahun terakhir untuk periode Januari, disusul dorongan mobilitas sekitar Maret (22,48 juta pada rilis terkait) dan stabilitas tinggi Mei–Agustus (18,67–19,52 juta tujuan Jabar; Juli mencatat asal Jabar 19,45 juta).
+              </span>
+            </div>
+          </div>
+
+          <div class="relative w-full h-64 sm:h-72 mt-4">
+            <canvas id="wisnusTrendChart"></canvas>
+          </div>
+        </article>
+
+        <!-- Chart 2: TPK Hotel Bintang vs Nonbintang (5 cols) -->
+        <article class="lg:col-span-5 surface-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-start justify-between gap-3 flex-wrap">
+              <div>
+                <h3 class="text-base sm:text-lg font-bold font-display">
+                  Tingkat Penghunian Kamar (TPK) Hotel 2026
+                </h3>
+                <p class="text-xs sm:text-sm mt-0.5" style="color: var(--text-secondary);">
+                  Perbandingan Hotel Bintang, Nonbintang, dan Gabungan (%)
+                </p>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg text-[11px] font-mono font-semibold secondary-soft-bg secondary-text">
+                Satuan: Persen (%)
+              </span>
+            </div>
+
+            <div
+              class="mt-3.5 px-3.5 py-2.5 rounded-xl text-xs leading-relaxed flex items-start gap-2"
+              style="background-color: var(--bg-subtle); color: var(--text-secondary);"
+            >
+              <span class="font-bold secondary-text shrink-0">Kesenjangan Segmen:</span>
+              <span>
+                Okupansi hotel bintang konsisten di kisaran ~47–51% (Mei 48,21%; Agustus 47,99%), hampir dua kali lipat hotel nonbintang (~24–26%).
+              </span>
+            </div>
+          </div>
+
+          <div class="relative w-full h-64 sm:h-72 mt-4">
+            <canvas id="tpkHotelChart"></canvas>
+          </div>
+        </article>
+      </div>
+
+      <!-- Secondary Row: Kertajati Wisman Chart + Sorotan Destinasi & Aksesibilitas -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6">
+        <!-- Chart 3: Kunjungan Wisman Langsung Kertajati (6 cols) -->
+        <article class="lg:col-span-6 surface-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-start justify-between gap-3 flex-wrap">
+              <div>
+                <h3 class="text-base sm:text-lg font-bold font-display">
+                  Wisman Langsung via Bandara Internasional Kertajati (2026)
+                </h3>
+                <p class="text-xs sm:text-sm mt-0.5" style="color: var(--text-secondary);">
+                  Jumlah kunjungan wisatawan mancanegara langsung per bulan (kunjungan)
+                </p>
+              </div>
+              <span
+                class="px-2.5 py-1 rounded-lg text-[11px] font-mono font-semibold"
+                style="background-color: var(--accent-tertiary-soft); color: var(--accent-tertiary);"
+              >
+                Kunjungan Langsung
+              </span>
+            </div>
+          </div>
+
+          <div class="relative w-full h-56 sm:h-64 mt-4">
+            <canvas id="kertajatiChart"></canvas>
+          </div>
+
+          <p class="text-xs mt-3 leading-relaxed" style="color: var(--text-muted);">
+            Sorotan: Kunjungan langsung melalui Kertajati bergerak dinamis sepanjang 2026—termasuk 241 kunjungan pada Mei 2026 dan meningkat menjadi 308 kunjungan pada Agustus 2026—seiring penguatan konektivitas regional dan akses darat/rel di Jawa Barat.
+          </p>
+        </article>
+
+        <!-- Sorotan Destinasi & Aksesibilitas (6 cols) -->
+        <article class="lg:col-span-6 surface-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between space-y-4">
+          <div>
+            <span class="text-[11px] font-mono uppercase tracking-wider font-semibold accent-text">
+              Peta Kekuatan Spasial &amp; Konektivitas
+            </span>
+            <h3 class="text-base sm:text-lg font-bold font-display mt-0.5">
+              Sorotan Destinasi &amp; Aksesibilitas Jawa Barat
+            </h3>
+            <p class="text-xs sm:text-sm mt-1" style="color: var(--text-secondary);">
+              Mengapa Jawa Barat mempertahankan volume perjalanan terbesar di Pulau Jawa?
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div class="surface-subtle rounded-2xl p-4 space-y-1.5">
+              <div class="text-xs font-bold flex items-center gap-1.5">
+                <span>🏔️</span>
+                <span>Klaster Alam &amp; Pegunungan</span>
+              </div>
+              <p class="text-xs leading-relaxed" style="color: var(--text-secondary);">
+                Bandung Raya, Puncak–Bogor, Garut, dan Ciwidey–Pengalengan menjadi magnet perjalanan akhir pekan &amp; liburan keluarga.
+              </p>
+            </div>
+
+            <div class="surface-subtle rounded-2xl p-4 space-y-1.5">
+              <div class="text-xs font-bold flex items-center gap-1.5">
+                <span>🚄</span>
+                <span>Koridor Transit &amp; Akses Cepat</span>
+              </div>
+              <p class="text-xs leading-relaxed" style="color: var(--text-secondary);">
+                Integrasi tol Trans-Jawa, akses menuju Bandara Kertajati, serta koridor kereta cepat memperpendek waktu tempuh Jabodetabek–Bandung.
+              </p>
+            </div>
+
+            <div class="surface-subtle rounded-2xl p-4 space-y-1.5">
+              <div class="text-xs font-bold flex items-center gap-1.5">
+                <span>🕌</span>
+                <span>Wisata Budaya, Sejarah &amp; Religi</span>
+              </div>
+              <p class="text-xs leading-relaxed" style="color: var(--text-secondary);">
+                Cirebon, Sumedang, Cianjur, dan kawasan pesisir memperkuat keragaman produk wisata di luar puncak liburan sekolah.
+              </p>
+            </div>
+
+            <div class="surface-subtle rounded-2xl p-4 space-y-1.5">
+              <div class="text-xs font-bold flex items-center gap-1.5">
+                <span>🍽️</span>
+                <span>Ekonomi Kreatif &amp; Kuliner</span>
+              </div>
+              <p class="text-xs leading-relaxed" style="color: var(--text-secondary);">
+                Belanja kuliner, kriya, dan fesyen menyerap pengeluaran wisnus harian bahkan ketika sebagian pelancong menginap singkat atau pulang-pergi.
+              </p>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- -------------------------------------------------------------------
+         SECTION 3: WAWASAN UTAMA ("SO WHAT?")
+         ------------------------------------------------------------------- -->
+    <section aria-labelledby="insights-heading" class="space-y-5">
+      <div>
+        <span class="text-xs font-mono uppercase tracking-wider font-semibold accent-text">
+          02 • Interpretasi &amp; Implikasi Praktis
+        </span>
+        <h2 id="insights-heading" class="text-xl sm:text-2xl font-bold font-display tracking-tight mt-0.5">
+          Wawasan Utama: Apa Maknanya bagi Setiap Peran? ("So What?")
+        </h2>
+      </div>
+
+      <div id="insights-grid" class="grid grid-cols-1 md:grid-cols-3 gap-5"></div>
+    </section>
+
+    <!-- -------------------------------------------------------------------
+         SECTION 4: TABEL DATA TERSTRUKTUR & CATATAN SUMBER
+         ------------------------------------------------------------------- -->
+    <section aria-labelledby="table-heading" class="surface-card rounded-3xl p-5 sm:p-7 space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <span class="text-xs font-mono uppercase tracking-wider font-semibold accent-text">
+            03 • Transparansi &amp; Verifikasi Angka
+          </span>
+          <h2 id="table-heading" class="text-xl sm:text-2xl font-bold font-display tracking-tight mt-0.5">
+            Tabel Data Terstruktur Pariwisata Jawa Barat 2026
+          </h2>
+        </div>
+        <button
+          type="button"
+          onclick="document.getElementById('toggle-editor-btn').click()"
+          class="self-start sm:self-auto px-3.5 py-2 rounded-xl text-xs font-semibold cursor-pointer transition"
+          style="background-color: var(--accent-primary-soft); color: var(--accent-primary);"
+        >
+          ✏️ Sesuaikan Nilai di Mode Edit Data
+        </button>
+      </div>
+
+      <div class="overflow-x-auto rounded-2xl border" style="border-color: var(--border-hairline);">
+        <table class="w-full text-xs sm:text-sm text-left border-collapse tabular-nums-strict">
+          <thead>
+            <tr style="background-color: var(--bg-subtle); color: var(--text-secondary);">
+              <th class="py-3 px-4 font-semibold">Periode (2026)</th>
+              <th class="py-3 px-4 font-semibold">Wisnus Tujuan Jabar (Juta)</th>
+              <th class="py-3 px-4 font-semibold">Wisnus Asal Jabar (Juta)</th>
+              <th class="py-3 px-4 font-semibold">TPK Gabungan (%)</th>
+              <th class="py-3 px-4 font-semibold">TPK Hotel Bintang (%)</th>
+              <th class="py-3 px-4 font-semibold">TPK Nonbintang (%)</th>
+              <th class="py-3 px-4 font-semibold">Wisman Kertajati</th>
+            </tr>
+          </thead>
+          <tbody id="structured-data-tbody" class="divide-y" style="border-color: var(--border-hairline);"></tbody>
+        </table>
+      </div>
+
+      <!-- Methodology & Source Transparency Note -->
+      <div
+        class="rounded-2xl p-4 sm:p-5 text-xs sm:text-[13px] leading-relaxed space-y-2"
+        style="background-color: var(--bg-subtle); color: var(--text-secondary);"
+      >
+        <div class="font-bold flex items-center gap-2" style="color: var(--text-primary);">
+          <span>📌</span>
+          <span>Catatan Metodologi &amp; Transparansi Publikasi</span>
+        </div>
+        <p id="methodology-source-text">
+          Data bawaan disusun dari rilis statistik periodik Badan Pusat Statistik (BPS / BPS Provinsi Jawa Barat), Kementerian Pariwisata (Kemenpar), dan kanal informasi resmi Pemprov Jawa Barat tahun 2026 (termasuk Wisnus tujuan Jabar Mei 19,52 juta, Juni 18,67 juta, Juli 18,86 juta, Agustus 18,71 juta; Wisnus asal Jabar Juli 19,45 juta; rilis terkait Maret 22,48 juta &amp; rekor puncak Januari 5 tahun terakhir; TPK gabungan Mei 39,06%, Juli 40,58%, Agustus 38,15% dengan Bintang 47,99% &amp; Nonbintang 24,38%; serta Wisman langsung Kertajati Mei 241 dan Agustus 308 kunjungan). Beberapa sel bulanan pelengkap disusun sebagai kerangka seri waktu yang dapat disesuaikan langsung oleh pengguna di Mode Edit Data agar selaras dengan tabel final publikasi tahunan/bulanan yang Anda rujuk.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <!-- =====================================================================
+       PROPORTIONAL PRINT / EXPORT STAGING CONTAINER (OFFSCREEN)
+       ===================================================================== -->
+  <div id="export-staging-root" aria-hidden="true"></div>
+
+  <!-- =====================================================================
+       APPLICATION STATE, CHARTS, EDITOR & PROPORTIONAL EXPORT ENGINE
+       ===================================================================== -->
+  <script>
+    /**
+     * Default Dataset & State for West Java Tourism Infographic 2026
+     */
+    const DEFAULT_STATE = {
+      meta: {
+        title: "Statistik Pariwisata Jawa Barat 2026",
+        subtitle:
+          "Pergerakan wisatawan nusantara tetap menjadi mesin utama mobilitas dan ekonomi daerah, sementara tingkat hunian kamar hotel bintang memimpin pemulihan akomodasi dan gerbang udara Kertajati menunjukkan dinamika kunjungan mancanegara langsung.",
+        sourceNote:
+          "Data bawaan disusun dari rilis statistik periodik Badan Pusat Statistik (BPS / BPS Provinsi Jawa Barat), Kementerian Pariwisata (Kemenpar), dan kanal informasi resmi Pemprov Jawa Barat tahun 2026 (termasuk Wisnus tujuan Jabar Mei 19,52 juta, Juni 18,67 juta, Juli 18,86 juta, Agustus 18,71 juta; Wisnus asal Jabar Juli 19,45 juta; rilis terkait Maret 22,48 juta & rekor puncak Januari 5 tahun terakhir; TPK gabungan Mei 39,06%, Juli 40,58%, Agustus 38,15% dengan Bintang 47,99% & Nonbintang 24,38%; serta Wisman langsung Kertajati Mei 241 dan Agustus 308 kunjungan). Beberapa sel bulanan pelengkap disusun sebagai kerangka seri waktu yang dapat disesuaikan langsung oleh pengguna di Mode Edit Data agar selaras dengan tabel final publikasi tahunan/bulanan yang Anda rujuk.",
+      },
+      ui: {
+        darkMode: false,
+        palette: "sunda-emerald",
+        exportFormat: "png",
+        paperSize: "A5",
+        orientation: "portrait",
+      },
+      kpis: [
+        {
+          id: "wisnus-tujuan",
+          label: "Wisnus Tujuan Jabar (Mei–Agu '26)",
+          value: "18,71 – 19,52",
+          unit: "Juta / bln",
+          delta: "Rekor Jan (5 thn) • Mar 22,48 jt*",
+          deltaPositive: true,
+          explanation:
+            "Arus kunjungan domestik ke Jawa Barat sangat konsisten di kisaran belasan hingga dua puluhan juta perjalanan per bulan sepanjang 2026.",
+        },
+        {
+          id: "wisnus-asal",
+          label: "Provinsi Asal Wisnus (Juli 2026)",
+          value: "19,45",
+          unit: "Juta perjalanan",
+          delta: "#1 Nasional",
+          deltaPositive: true,
+          explanation:
+            "Warga Jawa Barat merupakan pengirim perjalanan wisnus terbesar di Indonesia, memperkuat perputaran wisata domestik lintas daerah.",
+        },
+        {
+          id: "tpk-hotel",
+          label: "TPK Hotel Gabungan (Agt 2026)",
+          value: "38,15%",
+          unit: "Bintang 47,99%",
+          delta: "Puncak Juli 40,58%",
+          deltaPositive: true,
+          explanation:
+            "Okupansi hotel bintang (47,99% Agu; 48,21% Mei) jauh melampaui hotel nonbintang (24,38% Agu; 26,19% Mei).",
+        },
+        {
+          id: "wisman-kertajati",
+          label: "Wisman Langsung Kertajati",
+          value: "308",
+          unit: "Kunjungan (Agu '26)",
+          delta: "Dari 241 (Mei '26)",
+          deltaPositive: true,
+          explanation:
+            "Kunjungan langsung mancanegara via Bandara Kertajati naik dari 241 (Mei 2026) menjadi 308 kunjungan (Agustus 2026).",
+        },
+      ],
+      monthly: [
+        { month: "Jan 2026", wisnusTarget: 18.95, wisnusOrigin: 18.40, tpkCombined: 37.76, tpkStar: 47.39, tpkNonStar: 24.10, kertajatiWisman: 179 },
+        { month: "Feb 2026", wisnusTarget: 17.80, wisnusOrigin: 17.65, tpkCombined: 36.40, tpkStar: 45.20, tpkNonStar: 23.50, kertajatiWisman: 162 },
+        { month: "Mar 2026", wisnusTarget: 22.48, wisnusOrigin: 20.10, tpkCombined: 38.90, tpkStar: 48.60, tpkNonStar: 25.10, kertajatiWisman: 205 },
+        { month: "Apr 2026", wisnusTarget: 17.60, wisnusOrigin: 17.90, tpkCombined: 37.20, tpkStar: 46.50, tpkNonStar: 23.27, kertajatiWisman: 190 },
+        { month: "Mei 2026", wisnusTarget: 19.52, wisnusOrigin: 18.90, tpkCombined: 39.06, tpkStar: 48.21, tpkNonStar: 26.19, kertajatiWisman: 241 },
+        { month: "Jun 2026", wisnusTarget: 18.67, wisnusOrigin: 18.80, tpkCombined: 40.44, tpkStar: 51.05, tpkNonStar: 25.56, kertajatiWisman: 477 },
+        { month: "Jul 2026", wisnusTarget: 18.86, wisnusOrigin: 19.45, tpkCombined: 40.58, tpkStar: 50.20, tpkNonStar: 25.80, kertajatiWisman: 295 },
+        { month: "Agu 2026", wisnusTarget: 18.71, wisnusOrigin: 18.95, tpkCombined: 38.15, tpkStar: 47.99, tpkNonStar: 24.38, kertajatiWisman: 308 },
+      ],
+      insights: [
+        {
+          audience: "Bagi Pembuat Kebijakan & Dinas Pariwisata",
+          title: "Fokuskan pemerataan lama menginap & daya serap nonbintang",
+          body: "Volume wisnus sudah sangat besar, namun celah okupansi antara hotel bintang (~48%) dan nonbintang (~24%) menunjukkan perlunya penguatan paket wisata berbasis desa wisata, event daerah, dan promosi akomodasi lokal.",
+        },
+        {
+          audience: "Bagi Pelaku Usaha & Pengelola Akomodasi",
+          title: "Sesuaikan paket layanan dengan pola perjalanan singkat & akhir pekan",
+          body: "Karena sebagian besar perjalanan wisnus berasal dari jarak dekat/regional (termasuk asal Jawa Barat sendiri), penawaran bundling kuliner, keluarga, dan MICE/korporasi sangat efektif menjaga okupansi di luar puncak liburan.",
+        },
+        {
+          audience: "Bagi Wisatawan & Perencana Perjalanan",
+          title: "Manfaatkan variasi musim & konektivitas multi-moda",
+          body: "Kunjungan di luar puncak libur sekolah (seperti Mei dan Agustus) menawarkan pengalaman destinasi yang lebih leluasa dengan dukungan akses tol, rel, dan Bandara Internasional Kertajati.",
+        },
+      ],
+    };
+
+    // Deep-clone helper
+    function cloneState(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    // Check for embedded state injected during standalone HTML export
+    let appState = (function loadInitialState() {
+      try {
+        if (window.__EMBEDDED_INFOGRAPHIC_STATE__) {
+          return Object.assign(cloneState(DEFAULT_STATE), window.__EMBEDDED_INFOGRAPHIC_STATE__);
+        }
+        const saved = localStorage.getItem("jabar_tourism_2026_state_v1");
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          return {
+            meta: { ...DEFAULT_STATE.meta, ...(parsed.meta || {}) },
+            ui: { ...DEFAULT_STATE.ui, ...(parsed.ui || {}) },
+            kpis: Array.isArray(parsed.kpis) && parsed.kpis.length ? parsed.kpis : cloneState(DEFAULT_STATE.kpis),
+            monthly: Array.isArray(parsed.monthly) && parsed.monthly.length ? parsed.monthly : cloneState(DEFAULT_STATE.monthly),
+            insights: Array.isArray(parsed.insights) && parsed.insights.length ? parsed.insights : cloneState(DEFAULT_STATE.insights),
+          };
+        }
+      } catch (err) {
+        console.warn("Gagal memuat state tersimpan, menggunakan data awal:", err);
+      }
+      return cloneState(DEFAULT_STATE);
+    })();
+
+    // Chart instances registry
+    const charts = {
+      wisnus: null,
+      tpk: null,
+      kertajati: null,
+    };
+
+    /* =====================================================================
+       TOAST HELPER (REPLACEMENT FOR ALERT)
+       ===================================================================== */
+    function showToast(message, type = "info") {
+      try {
+        const container = document.getElementById("toast-container");
+        if (!container) return;
+        const toast = document.createElement("div");
+        const bg =
+          type === "success"
+            ? "var(--accent-primary)"
+            : type === "error"
+            ? "#dc2626"
+            : "var(--bg-surface)";
+        const fg = type === "success" || type === "error" ? "#ffffff" : "var(--text-primary)";
+
+        toast.className =
+          "px-4 py-3 rounded-2xl text-xs sm:text-sm font-medium shadow-xl border flex items-center gap-2.5 transition-all duration-300";
+        toast.style.backgroundColor = bg;
+        toast.style.color = fg;
+        toast.style.borderColor = "var(--border-strong)";
+        toast.textContent = message;
+
+        container.appendChild(toast);
+        setTimeout(() => {
+          toast.style.opacity = "0";
+          toast.style.transform = "translateY(8px)";
+          setTimeout(() => toast.remove(), 300);
+        }, 3200);
+      } catch (e) {
+        console.log(message);
+      }
+    }
+
+    /* =====================================================================
+       THEME & PALETTE APPLICATION
+       ===================================================================== */
+    function applyThemeAndPalette() {
+      const htmlEl = document.documentElement;
+      if (appState.ui.darkMode) {
+        htmlEl.classList.add("dark");
+      } else {
+        htmlEl.classList.remove("dark");
+      }
+      htmlEl.setAttribute("data-palette", appState.ui.palette || "sunda-emerald");
+
+      const iconEl = document.getElementById("theme-toggle-icon");
+      const labelEl = document.getElementById("theme-toggle-label");
+      if (iconEl && labelEl) {
+        if (appState.ui.darkMode) {
+          iconEl.textContent = "☀️";
+          labelEl.textContent = "Mode Terang";
+        } else {
+          iconEl.textContent = "🌙";
+          labelEl.textContent = "Mode Gelap";
+        }
+      }
+
+      // Highlight active palette button
+      document.querySelectorAll(".palette-btn").forEach((btn) => {
+        const active = btn.getAttribute("data-palette-btn") === appState.ui.palette;
+        btn.style.backgroundColor = active ? "var(--bg-surface)" : "transparent";
+        btn.style.color = active ? "var(--accent-primary)" : "var(--text-secondary)";
+        btn.style.boxShadow = active ? "0 1px 3px rgba(0,0,0,0.08)" : "none";
+      });
+    }
+
+    function getCssVar(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    /* =====================================================================
+       RENDERING SECTIONS (HERO, KPIS, INSIGHTS, TABLE, CHARTS)
+       ===================================================================== */
+    function renderHeroAndMeta() {
+      document.getElementById("hero-heading").textContent = appState.meta.title;
+      document.getElementById("hero-subtitle").textContent = appState.meta.subtitle;
+      document.getElementById("methodology-source-text").textContent = appState.meta.sourceNote;
+    }
+
+    function renderKpis() {
+      const grid = document.getElementById("kpi-grid");
+      grid.innerHTML = "";
+
+      appState.kpis.forEach((kpi) => {
+        const card = document.createElement("div");
+        card.className = "surface-subtle rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-3 transition";
+
+        card.innerHTML = `
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold" style="color: var(--text-secondary);">${escapeHtml(kpi.label)}</span>
+            </div>
+            <div class="mt-2 flex items-baseline gap-2 flex-wrap tabular-nums-strict">
+              <span class="text-2xl sm:text-3xl font-extrabold font-display tracking-tight" style="color: var(--text-primary);">
+                ${escapeHtml(kpi.value)}
+              </span>
+              <span class="text-xs font-mono font-medium" style="color: var(--text-muted);">
+                ${escapeHtml(kpi.unit)}
+              </span>
+            </div>
+            <div class="mt-2">
+              <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold accent-soft-bg accent-text">
+                ${escapeHtml(kpi.delta)}
+              </span>
+            </div>
+          </div>
+          <p class="text-xs leading-relaxed pt-2 border-t" style="color: var(--text-secondary); border-color: var(--border-hairline);">
+            ${escapeHtml(kpi.explanation)}
+          </p>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function renderInsights() {
+      const grid = document.getElementById("insights-grid");
+      grid.innerHTML = "";
+
+      appState.insights.forEach((item, idx) => {
+        const card = document.createElement("article");
+        card.className = "surface-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between gap-3";
+        card.innerHTML = `
+          <div class="space-y-2.5">
+            <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full text-[11px] font-semibold accent-soft-bg accent-text">
+              <span>0${idx + 1} • ${escapeHtml(item.audience)}</span>
+            </div>
+            <h3 class="text-base sm:text-lg font-bold font-display leading-snug">
+              ${escapeHtml(item.title)}
+            </h3>
+            <p class="text-xs sm:text-sm leading-relaxed" style="color: var(--text-secondary);">
+              ${escapeHtml(item.body)}
+            </p>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function renderStructuredTable() {
+      const tbody = document.getElementById("structured-data-tbody");
+      tbody.innerHTML = "";
+
+      appState.monthly.forEach((row) => {
+        const tr = document.createElement("tr");
+        tr.className = "hover:bg-[var(--bg-subtle)]/60 transition";
+        tr.innerHTML = `
+          <td class="py-2.5 px-4 font-semibold whitespace-nowrap">${escapeHtml(row.month)}</td>
+          <td class="py-2.5 px-4 font-mono">${formatNum(row.wisnusTarget, 2)} jt</td>
+          <td class="py-2.5 px-4 font-mono">${formatNum(row.wisnusOrigin, 2)} jt</td>
+          <td class="py-2.5 px-4 font-mono font-semibold accent-text">${formatNum(row.tpkCombined, 2)}%</td>
+          <td class="py-2.5 px-4 font-mono">${formatNum(row.tpkStar, 2)}%</td>
+          <td class="py-2.5 px-4 font-mono">${formatNum(row.tpkNonStar, 2)}%</td>
+          <td class="py-2.5 px-4 font-mono">${Math.round(Number(row.kertajatiWisman) || 0)}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderCharts() {
+      if (typeof Chart === "undefined") return;
+
+      const primary = getCssVar("--accent-primary");
+      const secondary = getCssVar("--accent-secondary");
+      const tertiary = getCssVar("--accent-tertiary");
+      const textSecondary = getCssVar("--text-secondary");
+      const gridColor = appState.ui.darkMode ? "rgba(226, 232, 240, 0.08)" : "rgba(15, 23, 42, 0.07)";
+
+      const labels = appState.monthly.map((d) => d.month);
+      const wisnusTarget = appState.monthly.map((d) => Number(d.wisnusTarget) || 0);
+      const wisnusOrigin = appState.monthly.map((d) => Number(d.wisnusOrigin) || 0);
+      const tpkCombined = appState.monthly.map((d) => Number(d.tpkCombined) || 0);
+      const tpkStar = appState.monthly.map((d) => Number(d.tpkStar) || 0);
+      const tpkNonStar = appState.monthly.map((d) => Number(d.tpkNonStar) || 0);
+      const kertajati = appState.monthly.map((d) => Number(d.kertajatiWisman) || 0);
+
+      // Destroy existing instances cleanly
+      ["wisnus", "tpk", "kertajati"].forEach((key) => {
+        if (charts[key]) {
+          charts[key].destroy();
+          charts[key] = null;
+        }
+      });
+
+      // 1. Wisnus Trend Chart
+      const ctxWisnus = document.getElementById("wisnusTrendChart").getContext("2d");
+      charts.wisnus = new Chart(ctxWisnus, {
+        type: "line",
+        data: {
+          labels,
+          datasets: [
+            {
+              label: "Wisnus Tujuan Jawa Barat (Juta)",
+              data: wisnusTarget,
+              borderColor: primary,
+              backgroundColor: primary,
+              borderWidth: 2.75,
+              tension: 0.3,
+              pointRadius: 4,
+              pointHoverRadius: 6,
+            },
+            {
+              label: "Wisnus Asal Jawa Barat (Juta)",
+              data: wisnusOrigin,
+              borderColor: secondary,
+              backgroundColor: secondary,
+              borderWidth: 2.25,
+              borderDash: [5, 4],
+              tension: 0.3,
+              pointRadius: 3.5,
+              pointHoverRadius: 5.5,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: "index", intersect: false },
+          plugins: {
+            legend: {
+              labels: { color: textSecondary, font: { family: "Inter", size: 11 }, usePointStyle: true },
+            },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => `${ctx.dataset.label}: ${Number(ctx.parsed.y).toFixed(2)} juta`,
+              },
+            },
+          },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: textSecondary, font: { size: 11 } } },
+            y: {
+              grid: { color: gridColor },
+              ticks: {
+                color: textSecondary,
+                font: { family: "JetBrains Mono", size: 11 },
+                callback: (v) => `${v} jt`,
+              },
+            },
+          },
+        },
+      });
+
+      // 2. TPK Hotel Bintang vs Nonbintang vs Gabungan
+      const ctxTpk = document.getElementById("tpkHotelChart").getContext("2d");
+      charts.tpk = new Chart(ctxTpk, {
+        type: "bar",
+        data: {
+          labels,
+          datasets: [
+            {
+              label: "Hotel Bintang (%)",
+              data: tpkStar,
+              backgroundColor: primary,
+              borderRadius: 5,
+            },
+            {
+              label: "TPK Gabungan (%)",
+              data: tpkCombined,
+              backgroundColor: tertiary,
+              borderRadius: 5,
+            },
+            {
+              label: "Hotel Nonbintang (%)",
+              data: tpkNonStar,
+              backgroundColor: secondary,
+              borderRadius: 5,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: "index", intersect: false },
+          plugins: {
+            legend: {
+              labels: { color: textSecondary, font: { family: "Inter", size: 11 }, usePointStyle: true },
+            },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => `${ctx.dataset.label}: ${Number(ctx.parsed.y).toFixed(2)}%`,
+              },
+            },
+          },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: textSecondary, font: { size: 11 } } },
+            y: {
+              beginAtZero: true,
+              grid: { color: gridColor },
+              ticks: {
+                color: textSecondary,
+                font: { family: "JetBrains Mono", size: 11 },
+                callback: (v) => `${v}%`,
+              },
+            },
+          },
+        },
+      });
+
+      // 3. Kertajati Wisman Direct Visits
+      const ctxKertajati = document.getElementById("kertajatiChart").getContext("2d");
+      charts.kertajati = new Chart(ctxKertajati, {
+        type: "bar",
+        data: {
+          labels,
+          datasets: [
+            {
+              label: "Kunjungan Wisman Langsung (Kertajati)",
+              data: kertajati,
+              backgroundColor: tertiary,
+              borderRadius: 6,
+              maxBarThickness: 34,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              labels: { color: textSecondary, font: { family: "Inter", size: 11 }, usePointStyle: true },
+            },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => `${ctx.dataset.label}: ${Math.round(ctx.parsed.y)} kunjungan`,
+              },
+            },
+          },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: textSecondary, font: { size: 11 } } },
+            y: {
+              beginAtZero: true,
+              grid: { color: gridColor },
+              ticks: {
+                color: textSecondary,
+                font: { family: "JetBrains Mono", size: 11 },
+              },
+            },
+          },
+        },
+      });
+    }
+
+    function renderAll() {
+      applyThemeAndPalette();
+      renderHeroAndMeta();
+      renderKpis();
+      renderInsights();
+      renderStructuredTable();
+      renderCharts();
+    }
+
+    /* =====================================================================
+       DATA EDITOR DRAWER LOGIC (REAL-TIME RE-RENDER + SAVE + RESET)
+       ===================================================================== */
+    function openEditorDrawer() {
+      populateEditorInputs();
+      document.getElementById("data-editor-drawer").classList.remove("translate-x-full");
+      document.getElementById("drawer-backdrop").classList.remove("hidden");
+    }
+
+    function closeEditorDrawer() {
+      document.getElementById("data-editor-drawer").classList.add("translate-x-full");
+      document.getElementById("drawer-backdrop").classList.add("hidden");
+    }
+
+    function populateEditorInputs() {
+      document.getElementById("edit-main-title").value = appState.meta.title;
+      document.getElementById("edit-subtitle").value = appState.meta.subtitle;
+      document.getElementById("edit-source-note").value = appState.meta.sourceNote;
+
+      // KPI inputs
+      const kpiContainer = document.getElementById("editor-kpi-list");
+      kpiContainer.innerHTML = "";
+      appState.kpis.forEach((kpi, idx) => {
+        const box = document.createElement("div");
+        box.className = "p-3 rounded-xl space-y-2";
+        box.style.backgroundColor = "var(--bg-subtle)";
+        box.innerHTML = `
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[11px] font-semibold mb-0.5">Label KPI ${idx + 1}</label>
+              <input data-kpi-idx="${idx}" data-kpi-field="label" type="text" value="${escapeAttr(kpi.label)}" class="kpi-input w-full px-2.5 py-1.5 rounded-lg text-xs" style="background: var(--bg-surface); border: 1px solid var(--border-hairline); color: var(--text-primary);" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold mb-0.5">Nilai Utama</label>
+              <input data-kpi-idx="${idx}" data-kpi-field="value" type="text" value="${escapeAttr(kpi.value)}" class="kpi-input w-full px-2.5 py-1.5 rounded-lg text-xs font-mono" style="background: var(--bg-surface); border: 1px solid var(--border-hairline); color: var(--text-primary);" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold mb-0.5">Satuan / Sub-label</label>
+              <input data-kpi-idx="${idx}" data-kpi-field="unit" type="text" value="${escapeAttr(kpi.unit)}" class="kpi-input w-full px-2.5 py-1.5 rounded-lg text-xs" style="background: var(--bg-surface); border: 1px solid var(--border-hairline); color: var(--text-primary);" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold mb-0.5">Tag / Delta</label>
+              <input data-kpi-idx="${idx}" data-kpi-field="delta" type="text" value="${escapeAttr(kpi.delta)}" class="kpi-input w-full px-2.5 py-1.5 rounded-lg text-xs" style="background: var(--bg-surface); border: 1px solid var(--border-hairline); color: var(--text-primary);" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold mb-0.5">Penjelasan Singkat</label>
+            <input data-kpi-idx="${idx}" data-kpi-field="explanation" type="text" value="${escapeAttr(kpi.explanation)}" class="kpi-input w-full px-2.5 py-1.5 rounded-lg text-xs" style="background: var(--bg-surface); border: 1px solid var(--border-hairline); color: var(--text-primary);" />
+          </div>
+        `;
+        kpiContainer.appendChild(box);
+      });
+
+      // Monthly table inputs
+      const tbody = document.getElementById("editor-monthly-tbody");
+      tbody.innerHTML = "";
+      appState.monthly.forEach((row, rIdx) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td class="p-1.5"><input data-r="${rIdx}" data-f="month" type="text" value="${escapeAttr(row.month)}" class="m-input w-20 px-2 py-1 rounded text-xs" style="background: var(--bg-subtle); border: 1px solid var(--border-hairline); color: var(--text-primary);" /></td>
+          <td class="p-1.5"><input data-r="${rIdx}" data-f="wisnusTarget" type="number" step="0.01" value="${row.wisnusTarget}" class="m-input w-16 px-1.5 py-1 rounded text-xs font-mono" style="background: var(--bg-subtle); border: 1px solid var(--border-hairline); color: var(--text-primary);" /></td>
+          <td class="p-1.5"><input data-r="${rIdx}" data-f="wisnusOrigin" type="number" step="0.01" value="${row.wisnusOrigin}" class="m-input w-16 px-1.5 py-1 rounded text-xs font-mono" style="background: var(--bg-subtle); border: 1px solid var(--border-hairline); color: var(--text-primary);" /></td>
+          <td class="p-1.5"><input data-r="${rIdx}" data-f="tpkCombined" type="number" step="0.01" value="${row.tpkCombined}" class="m-input w-16 px-1.5 py-1 rounded text-xs font-mono" style="background: var(--bg-subtle); border: 1px solid var(--border-hairline); color: var(--text-primary);" /></td>
+          <td class="p-1.5"><input data-r="${rIdx}" data-f="tpkStar" type="number" step="0.01" value="${row.tpkStar}" class="m-input w-16 px-1.5 py-1 rounded text-xs font-mono" style="background: var(--bg-subtle); border: 1px solid var(--border-hairline); color: var(--text-primary);" /></td>
+          <td class="p-1.5"><input data-r="${rIdx}" data-f="tpkNonStar" type="number" step="0.01" value="${row.tpkNonStar}" class="m-input w-16 px-1.5 py-1 rounded text-xs font-mono" style="background: var(--bg-subtle); border: 1px solid var(--border-hairline); color: var(--text-primary);" /></td>
+          <td class="p-1.5"><input data-r="${rIdx}" data-f="kertajatiWisman" type="number" step="1" value="${row.kertajatiWisman}" class="m-input w-16 px-1.5 py-1 rounded text-xs font-mono" style="background: var(--bg-subtle); border: 1px solid var(--border-hairline); color: var(--text-primary);" /></td>
+          <td class="p-1.5 text-center">
+            <button type="button" data-del-row="${rIdx}" class="del-row-btn px-2 py-1 rounded text-xs font-bold text-red-600 hover:bg-red-500/10 cursor-pointer" title="Hapus Baris">✕</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      // Insights inputs
+      const insList = document.getElementById("editor-insights-list");
+      insList.innerHTML = "";
+      appState.insights.forEach((ins, iIdx) => {
+        const div = document.createElement("div");
+        div.className = "p-3 rounded-xl space-y-2";
+        div.style.backgroundColor = "var(--bg-subtle)";
+        div.innerHTML = `
+          <div>
+            <label class="block text-[11px] font-semibold mb-0.5">Kelompok Sasaran ${iIdx + 1}</label>
+            <input data-ins-idx="${iIdx}" data-ins-field="audience" type="text" value="${escapeAttr(ins.audience)}" class="ins-input w-full px-2.5 py-1.5 rounded-lg text-xs" style="background: var(--bg-surface); border: 1px solid var(--border-hairline); color: var(--text-primary);" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold mb-0.5">Judul Wawasan</label>
+            <input data-ins-idx="${iIdx}" data-ins-field="title" type="text" value="${escapeAttr(ins.title)}" class="ins-input w-full px-2.5 py-1.5 rounded-lg text-xs font-semibold" style="background: var(--bg-surface); border: 1px solid var(--border-hairline); color: var(--text-primary);" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold mb-0.5">Uraian ("So What?")</label>
+            <textarea data-ins-idx="${iIdx}" data-ins-field="body" rows="2" class="ins-input w-full px-2.5 py-1.5 rounded-lg text-xs" style="background: var(--bg-surface); border: 1px solid var(--border-hairline); color: var(--text-primary);">${escapeHtml(ins.body)}</textarea>
+          </div>
+        `;
+        insList.appendChild(div);
+      });
+
+      bindLiveEditorListeners();
+    }
+
+    function bindLiveEditorListeners() {
+      document.getElementById("edit-main-title").oninput = (e) => {
+        appState.meta.title = e.target.value;
+        renderHeroAndMeta();
+      };
+      document.getElementById("edit-subtitle").oninput = (e) => {
+        appState.meta.subtitle = e.target.value;
+        renderHeroAndMeta();
+      };
+      document.getElementById("edit-source-note").oninput = (e) => {
+        appState.meta.sourceNote = e.target.value;
+        renderHeroAndMeta();
+      };
+
+      document.querySelectorAll(".kpi-input").forEach((inp) => {
+        inp.oninput = (e) => {
+          const idx = Number(e.target.getAttribute("data-kpi-idx"));
+          const field = e.target.getAttribute("data-kpi-field");
+          if (appState.kpis[idx]) {
+            appState.kpis[idx][field] = e.target.value;
+            renderKpis();
+          }
+        };
+      });
+
+      document.querySelectorAll(".m-input").forEach((inp) => {
+        inp.oninput = (e) => {
+          const r = Number(e.target.getAttribute("data-r"));
+          const f = e.target.getAttribute("data-f");
+          if (appState.monthly[r]) {
+            appState.monthly[r][f] = f === "month" ? e.target.value : Number(e.target.value) || 0;
+            renderStructuredTable();
+            renderCharts();
+          }
+        };
+      });
+
+      document.querySelectorAll(".del-row-btn").forEach((btn) => {
+        btn.onclick = (e) => {
+          if (appState.monthly.length <= 1) {
+            showToast("Minimal harus ada 1 baris periode data.", "error");
+            return;
+          }
+          const r = Number(e.currentTarget.getAttribute("data-del-row"));
+          appState.monthly.splice(r, 1);
+          populateEditorInputs();
+          renderStructuredTable();
+          renderCharts();
+        };
+      });
+
+      document.querySelectorAll(".ins-input").forEach((inp) => {
+        inp.oninput = (e) => {
+          const idx = Number(e.target.getAttribute("data-ins-idx"));
+          const field = e.target.getAttribute("data-ins-field");
+          if (appState.insights[idx]) {
+            appState.insights[idx][field] = e.target.value;
+            renderInsights();
+          }
+        };
+      });
+    }
+
+    function saveStateToStorage() {
+      try {
+        localStorage.setItem("jabar_tourism_2026_state_v1", JSON.stringify(appState));
+        showToast("Perubahan data & pengaturan berhasil disimpan.", "success");
+      } catch (err) {
+        showToast("Tidak dapat menyimpan ke penyimpanan lokal browser.", "error");
+      }
+    }
+
+    function resetToDefaultState() {
+      appState = cloneState(DEFAULT_STATE);
+      try {
+        localStorage.removeItem("jabar_tourism_2026_state_v1");
+      } catch (e) {}
+      renderAll();
+      populateEditorInputs();
+      showToast("Seluruh data dikembalikan ke nilai bawaan 2026.", "info");
+    }
+
+    /* =====================================================================
+       EXPORT ENGINE: PROPORTIONAL PNG (A5/B5), PDF (A4/A5/B5) & HTML
+       ===================================================================== */
+    const PAPER_SPECS = {
+      A4: { name: "A4", mmW: 210, mmH: 297, pxBaseW: 794 },
+      A5: { name: "A5", mmW: 148, mmH: 210, pxBaseW: 560 },
+      B5: { name: "B5", mmW: 176, mmH: 250, pxBaseW: 665 },
+    };
+
+    function openExportModal() {
+      syncExportModalUI();
+      const modal = document.getElementById("export-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeExportModal() {
+      const modal = document.getElementById("export-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function syncExportModalUI() {
+      const fmt = appState.ui.exportFormat || "png";
+      document.querySelectorAll(".export-format-btn").forEach((btn) => {
+        const active = btn.getAttribute("data-export-format") === fmt;
+        btn.style.borderColor = active ? "var(--accent-primary)" : "var(--border-hairline)";
+        btn.style.backgroundColor = active ? "var(--accent-primary-soft)" : "var(--bg-subtle)";
+        btn.style.color = active ? "var(--accent-primary)" : "var(--text-primary)";
+      });
+
+      const paperPanel = document.getElementById("paper-options-panel");
+      const htmlPanel = document.getElementById("html-options-panel");
+      if (fmt === "html") {
+        paperPanel.classList.add("hidden");
+        htmlPanel.classList.remove("hidden");
+      } else {
+        paperPanel.classList.remove("hidden");
+        htmlPanel.classList.add("hidden");
+      }
+
+      // Allowed paper sizes per format: PNG -> A5, B5; PDF -> A4, A5, B5
+      const allowedSizes = fmt === "png" ? ["A5", "B5"] : ["A4", "A5", "B5"];
+      if (!allowedSizes.includes(appState.ui.paperSize)) {
+        appState.ui.paperSize = allowedSizes[0];
+      }
+
+      const sizeContainer = document.getElementById("paper-size-buttons");
+      sizeContainer.innerHTML = "";
+      allowedSizes.forEach((sz) => {
+        const spec = PAPER_SPECS[sz];
+        const active = appState.ui.paperSize === sz;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "py-2.5 px-3 rounded-xl text-xs font-semibold border cursor-pointer transition text-center";
+        btn.style.borderColor = active ? "var(--accent-primary)" : "var(--border-hairline)";
+        btn.style.backgroundColor = active ? "var(--accent-primary-soft)" : "var(--bg-subtle)";
+        btn.style.color = active ? "var(--accent-primary)" : "var(--text-primary)";
+        btn.innerHTML = `<div class="font-bold">${sz}</div><div class="text-[10px] opacity-80">${spec.mmW}×${spec.mmH} mm</div>`;
+        btn.onclick = () => {
+          appState.ui.paperSize = sz;
+          syncExportModalUI();
+        };
+        sizeContainer.appendChild(btn);
+      });
+
+      document.querySelectorAll(".orientation-btn").forEach((btn) => {
+        const ori = btn.getAttribute("data-orientation");
+        const active = appState.ui.orientation === ori;
+        btn.style.borderColor = active ? "var(--accent-primary)" : "var(--border-hairline)";
+        btn.style.backgroundColor = active ? "var(--accent-primary-soft)" : "var(--bg-subtle)";
+        btn.style.color = active ? "var(--accent-primary)" : "var(--text-primary)";
+      });
+    }
+
+    /**
+     * Builds a clean, high-resolution, print-proportioned staging node tailored to
+     * the chosen paper format (A4/A5/B5) and orientation (portrait/landscape).
+     */
+    function buildProportionalStagingSheet(paperSize, orientation) {
+      const spec = PAPER_SPECS[paperSize] || PAPER_SPECS.A5;
+      const isLandscape = orientation === "landscape";
+      const pageWmm = isLandscape ? spec.mmH : spec.mmW;
+      const pageHmm = isLandscape ? spec.mmW : spec.mmH;
+
+      // Render width scaled proportionally by paper format so typography & spacing stay crisp
+      const scaleFactor = paperSize === "A4" ? 1.15 : paperSize === "B5" ? 0.98 : 0.84;
+      const sheetWidthPx = isLandscape
+        ? Math.round(spec.pxBaseW * 1.28 * scaleFactor)
+        : Math.round(spec.pxBaseW * scaleFactor);
+
+      const primary = getCssVar("--accent-primary");
+      const secondary = getCssVar("--accent-secondary");
+
+      const staging = document.getElementById("export-staging-root");
+      staging.innerHTML = "";
+
+      const sheet = document.createElement("div");
+      sheet.id = "print-sheet-node";
+      sheet.style.width = `${sheetWidthPx}px`;
+      sheet.style.padding = `${Math.round(28 * scaleFactor)}px`;
+      sheet.style.backgroundColor = "#ffffff";
+      sheet.style.color = "#0f172a";
+      sheet.style.fontFamily = "'Inter', 'Plus Jakarta Sans', sans-serif";
+      sheet.style.boxSizing = "border-box";
+
+      const kpiHtml = appState.kpis
+        .map(
+          (k) => `
+          <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px;">
+            <div style="font-size:${Math.round(10 * scaleFactor)}px;color:#475569;font-weight:600;">${escapeHtml(k.label)}</div>
+            <div style="font-size:${Math.round(19 * scaleFactor)}px;font-weight:800;color:#0f172a;margin-top:4px;font-family:'Plus Jakarta Sans',sans-serif;">
+              ${escapeHtml(k.value)} <span style="font-size:${Math.round(10 * scaleFactor)}px;font-weight:500;color:#64748b;">${escapeHtml(k.unit)}</span>
+            </div>
+            <div style="font-size:${Math.round(9.5 * scaleFactor)}px;color:${primary};font-weight:700;margin-top:4px;">${escapeHtml(k.delta)}</div>
+            <div style="font-size:${Math.round(9.5 * scaleFactor)}px;color:#475569;margin-top:6px;line-height:1.35;">${escapeHtml(k.explanation)}</div>
+          </div>
+        `
+        )
+        .join("");
+
+      const rowsHtml = appState.monthly
+        .map(
+          (r) => `
+          <tr style="border-bottom:1px solid #e2e8f0;">
+            <td style="padding:5px 6px;font-weight:600;">${escapeHtml(r.month)}</td>
+            <td style="padding:5px 6px;font-family:'JetBrains Mono',monospace;">${formatNum(r.wisnusTarget, 2)} jt</td>
+            <td style="padding:5px 6px;font-family:'JetBrains Mono',monospace;">${formatNum(r.wisnusOrigin, 2)} jt</td>
+            <td style="padding:5px 6px;font-family:'JetBrains Mono',monospace;font-weight:700;color:${primary};">${formatNum(r.tpkCombined, 2)}%</td>
+            <td style="padding:5px 6px;font-family:'JetBrains Mono',monospace;">${formatNum(r.tpkStar, 2)}%</td>
+            <td style="padding:5px 6px;font-family:'JetBrains Mono',monospace;">${formatNum(r.tpkNonStar, 2)}%</td>
+            <td style="padding:5px 6px;font-family:'JetBrains Mono',monospace;">${Math.round(Number(r.kertajatiWisman) || 0)}</td>
+          </tr>
+        `
+        )
+        .join("");
+
+      const insightsHtml = appState.insights
+        .map(
+          (ins) => `
+          <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:11px;">
+            <div style="font-size:${Math.round(9 * scaleFactor)}px;font-weight:700;color:${primary};text-transform:uppercase;">${escapeHtml(ins.audience)}</div>
+            <div style="font-size:${Math.round(11.5 * scaleFactor)}px;font-weight:700;color:#0f172a;margin-top:3px;">${escapeHtml(ins.title)}</div>
+            <div style="font-size:${Math.round(9.5 * scaleFactor)}px;color:#475569;margin-top:4px;line-height:1.4;">${escapeHtml(ins.body)}</div>
+          </div>
+        `
+        )
+        .join("");
+
+      sheet.innerHTML = `
+        <div style="border-top:4px solid ${primary};padding-top:12px;margin-bottom:14px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <span style="font-size:${Math.round(9.5 * scaleFactor)}px;font-weight:700;color:${primary};background:#f1f5f9;padding:3px 8px;border-radius:999px;">
+              INFOGRAFIS PARIWISATA JAWA BARAT 2026
+            </span>
+            <span style="font-size:${Math.round(9 * scaleFactor)}px;font-family:'JetBrains Mono',monospace;color:#64748b;">
+              Format ${paperSize} (${pageWmm}×${pageHmm} mm • ${isLandscape ? "Lanskap" : "Potret"})
+            </span>
+          </div>
+          <h1 style="font-size:${Math.round(20 * scaleFactor)}px;font-weight:800;color:#0f172a;margin:8px 0 4px;line-height:1.2;font-family:'Plus Jakarta Sans',sans-serif;">
+            ${escapeHtml(appState.meta.title)}
+          </h1>
+          <p style="font-size:${Math.round(10.5 * scaleFactor)}px;color:#475569;line-height:1.45;margin:0;">
+            ${escapeHtml(appState.meta.subtitle)}
+          </p>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(${isLandscape ? 4 : 2},minmax(0,1fr));gap:10px;margin-bottom:14px;">
+          ${kpiHtml}
+        </div>
+
+        <div style="margin-bottom:14px;">
+          <div style="font-size:${Math.round(11 * scaleFactor)}px;font-weight:700;color:#0f172a;margin-bottom:6px;">
+            Ringkasan Data Bulanan Wisnus, TPK Hotel &amp; Kertajati (2026)
+          </div>
+          <table style="width:100%;border-collapse:collapse;font-size:${Math.round(9.5 * scaleFactor)}px;color:#0f172a;">
+            <thead>
+              <tr style="background:#f1f5f9;color:#334155;text-align:left;">
+                <th style="padding:6px;">Bulan</th>
+                <th style="padding:6px;">Wisnus Tujuan</th>
+                <th style="padding:6px;">Wisnus Asal</th>
+                <th style="padding:6px;">TPK Gab</th>
+                <th style="padding:6px;">Bintang</th>
+                <th style="padding:6px;">Nonbintang</th>
+                <th style="padding:6px;">Kertajati</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>
+
+        <div style="margin-bottom:14px;">
+          <div style="font-size:${Math.round(11 * scaleFactor)}px;font-weight:700;color:#0f172a;margin-bottom:6px;">
+            Wawasan Utama ("So What?")
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(${isLandscape ? 3 : 1},minmax(0,1fr));gap:8px;">
+            ${insightsHtml}
+          </div>
+        </div>
+
+        <div style="background:#f8fafc;border-left:3px solid ${secondary};padding:9px 11px;border-radius:6px;font-size:${Math.round(8.8 * scaleFactor)}px;color:#475569;line-height:1.4;">
+          <strong style="color:#0f172a;">Sumber &amp; Catatan:</strong> ${escapeHtml(appState.meta.sourceNote)}
+        </div>
+      `;
+
+      staging.appendChild(sheet);
+      return { sheet, pageWmm, pageHmm };
+    }
+
+    async function executeExport() {
+      const fmt = appState.ui.exportFormat || "png";
+      const paperSize = appState.ui.paperSize || "A5";
+      const orientation = appState.ui.orientation || "portrait";
+
+      if (fmt === "html") {
+        downloadStandaloneHtml();
+        return;
+      }
+
+      if (typeof html2canvas === "undefined") {
+        showToast("Pustaka html2canvas belum termuat. Gunakan Cetak Browser (Ctrl/Cmd+P).", "error");
+        return;
+      }
+
+      const spinner = document.getElementById("export-spinner");
+      const label = document.getElementById("run-export-label");
+      spinner.classList.remove("hidden");
+      label.textContent = "Memproses...";
+
+      try {
+        const { sheet, pageWmm, pageHmm } = buildProportionalStagingSheet(paperSize, orientation);
+        await new Promise((r) => setTimeout(r, 80));
+
+        const canvas = await html2canvas(sheet, {
+          scale: 2,
+          useCORS: true,
+          backgroundColor: "#ffffff",
+          logging: false,
+        });
+
+        const fileBase = `infografis-pariwisata-jabar-2026-${paperSize.toLowerCase()}-${orientation}`;
+
+        if (fmt === "png") {
+          const dataUrl = canvas.toDataURL("image/png", 1.0);
+          const link = document.createElement("a");
+          link.download = `${fileBase}.png`;
+          link.href = dataUrl;
+          link.click();
+          showToast(`PNG proporsional (${paperSize} ${orientation}) berhasil diunduh.`, "success");
+        } else if (fmt === "pdf") {
+          if (!window.jspdf || !window.jspdf.jsPDF) {
+            showToast("Pustaka jsPDF tidak tersedia. Membuka dialog cetak browser.", "info");
+            window.print();
+          } else {
+            const { jsPDF } = window.jspdf;
+            const pdf = new jsPDF({
+              orientation: orientation === "landscape" ? "l" : "p",
+              unit: "mm",
+              format: [pageWmm, pageHmm],
+            });
+
+            const margin = 6;
+            const usableW = pageWmm - margin * 2;
+            const usableH = pageHmm - margin * 2;
+            const imgW = usableW;
+            const imgH = (canvas.height * imgW) / canvas.width;
+
+            const imgData = canvas.toDataURL("image/jpeg", 0.95);
+
+            if (imgH <= usableH) {
+              pdf.addImage(imgData, "JPEG", margin, margin, imgW, imgH);
+            } else {
+              // Multi-page proportional slicing so no block is squished
+              const pageCanvasH = Math.floor((usableH * canvas.width) / imgW);
+              let yOffset = 0;
+              let pageIndex = 0;
+
+              while (yOffset < canvas.height) {
+                const sliceH = Math.min(pageCanvasH, canvas.height - yOffset);
+                const sliceCanvas = document.createElement("canvas");
+                sliceCanvas.width = canvas.width;
+                sliceCanvas.height = sliceH;
+                const sCtx = sliceCanvas.getContext("2d");
+                sCtx.drawImage(canvas, 0, yOffset, canvas.width, sliceH, 0, 0, canvas.width, sliceH);
+
+                const sliceImg = sliceCanvas.toDataURL("image/jpeg", 0.95);
+                const sliceMmH = (sliceH * imgW) / canvas.width;
+                if (pageIndex > 0) pdf.addPage([pageWmm, pageHmm], orientation === "landscape" ? "l" : "p");
+                pdf.addImage(sliceImg, "JPEG", margin, margin, imgW, sliceMmH);
+
+                yOffset += sliceH;
+                pageIndex++;
+              }
+            }
+
+            pdf.save(`${fileBase}.pdf`);
+            showToast(`PDF (${paperSize} ${orientation}) berhasil dibuat dan diunduh.`, "success");
+          }
+        }
+
+        document.getElementById("export-staging-root").innerHTML = "";
+        closeExportModal();
+      } catch (err) {
+        console.error("Kesalahan ekspor:", err);
+        showToast("Terjadi kendala saat mengekspor berkas.", "error");
+      } finally {
+        spinner.classList.add("hidden");
+        label.textContent = "Unduh Sekarang";
+      }
+    }
+
+    function downloadStandaloneHtml() {
+      try {
+        const clonedDoc = document.documentElement.cloneNode(true);
+
+        // Reset transient UI states inside cloned document
+        const drawer = clonedDoc.querySelector("#data-editor-drawer");
+        if (drawer) drawer.classList.add("translate-x-full");
+        const backdrop = clonedDoc.querySelector("#drawer-backdrop");
+        if (backdrop) backdrop.classList.add("hidden");
+        const modal = clonedDoc.querySelector("#export-modal");
+        if (modal) {
+          modal.classList.add("hidden");
+          modal.classList.remove("flex");
+        }
+        const staging = clonedDoc.querySelector("#export-staging-root");
+        if (staging) staging.innerHTML = "";
+
+        // Remove any previous embedded state script
+        clonedDoc.querySelectorAll("script[data-embedded-state]").forEach((el) => el.remove());
+
+        const stateScript = document.createElement("script");
+        stateScript.setAttribute("data-embedded-state", "true");
+        stateScript.textContent = `window.__EMBEDDED_INFOGRAPHIC_STATE__ = ${JSON.stringify(appState)};`;
+
+        const bodyEl = clonedDoc.querySelector("body");
+        if (bodyEl) {
+          bodyEl.insertBefore(stateScript, bodyEl.firstChild);
+        }
+
+        const htmlString = "<!DOCTYPE html>\n" + clonedDoc.outerHTML;
+        const blob = new Blob([htmlString], { type: "text/html;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "infografis-pariwisata-jabar-2026-custom.html";
+        a.click();
+        URL.revokeObjectURL(url);
+
+        closeExportModal();
+        showToast("Berkas HTML mandiri beserta data Anda berhasil diunduh.", "success");
+      } catch (err) {
+        console.error("Gagal mengekspor HTML:", err);
+        showToast("Gagal membuat berkas HTML mandiri.", "error");
+      }
+    }
+
+    /* =====================================================================
+       UTILITY & EVENT BINDINGS
+       ===================================================================== */
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function escapeAttr(str) {
+      return escapeHtml(str);
+    }
+
+    function formatNum(val, decimals = 2) {
+      const n = Number(val);
+      if (Number.isNaN(n)) return "0.00";
+      return n.toLocaleString("id-ID", {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals,
+      });
+    }
+
+    function initEvents() {
+      // Dark / Light Toggle
+      document.getElementById("theme-toggle-btn").addEventListener("click", () => {
+        appState.ui.darkMode = !appState.ui.darkMode;
+        applyThemeAndPalette();
+        renderCharts();
+      });
+
+      // Palette Buttons
+      document.querySelectorAll(".palette-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          appState.ui.palette = btn.getAttribute("data-palette-btn");
+          applyThemeAndPalette();
+          renderCharts();
+        });
+      });
+
+      // Editor Drawer Controls
+      document.getElementById("toggle-editor-btn").addEventListener("click", openEditorDrawer);
+      document.getElementById("close-editor-btn").addEventListener("click", closeEditorDrawer);
+      document.getElementById("drawer-backdrop").addEventListener("click", closeEditorDrawer);
+      document.getElementById("save-data-btn").addEventListener("click", saveStateToStorage);
+      document.getElementById("reset-data-btn").addEventListener("click", resetToDefaultState);
+
+      document.getElementById("add-month-row-btn").addEventListener("click", () => {
+        appState.monthly.push({
+          month: `Bln ${appState.monthly.length + 1}`,
+          wisnusTarget: 18.0,
+          wisnusOrigin: 17.5,
+          tpkCombined: 38.5,
+          tpkStar: 48.0,
+          tpkNonStar: 25.0,
+          kertajatiWisman: 250,
+        });
+        populateEditorInputs();
+        renderStructuredTable();
+        renderCharts();
+      });
+
+      // Export Modal Controls
+      document.getElementById("open-export-modal-btn").addEventListener("click", openExportModal);
+      document.getElementById("close-export-modal-btn").addEventListener("click", closeExportModal);
+      document.getElementById("cancel-export-btn").addEventListener("click", closeExportModal);
+
+      document.querySelectorAll(".export-format-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          appState.ui.exportFormat = btn.getAttribute("data-export-format");
+          syncExportModalUI();
+        });
+      });
+
+      document.querySelectorAll(".orientation-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          appState.ui.orientation = btn.getAttribute("data-orientation");
+          syncExportModalUI();
+        });
+      });
+
+      document.getElementById("run-export-btn").addEventListener("click", executeExport);
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      initEvents();
+      renderAll();
+    });
+  </script>
+</body>
+</html>
