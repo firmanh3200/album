@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Panduan Santai Edit File InDesign (IDML) di Affinity</title>
+<style>
+  :root {
+    --bg: #f6f7fb;
+    --surface: #ffffff;
+    --surface-2: #edf1f8;
+    --text: #111827;
+    --muted: #4b5563;
+    --border: #d1d5db;
+    --primary: #2563eb;
+    --primary-soft: rgba(37, 99, 235, 0.1);
+    --teal: #0d9488;
+    --teal-soft: rgba(13, 148, 136, 0.12);
+    --amber: #d97706;
+    --amber-soft: rgba(217, 119, 6, 0.12);
+    --green: #16a34a;
+    --green-soft: rgba(22, 163, 74, 0.12);
+    --shadow: 0 8px 22px rgba(17, 24, 39, 0.06);
+    --radius: 14px;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+
+  [data-theme="dark"] {
+    --bg: #0f172a;
+    --surface: #1e293b;
+    --surface-2: #334155;
+    --text: #f8fafc;
+    --muted: #cbd5e1;
+    --border: #475569;
+    --primary: #60a5fa;
+    --primary-soft: rgba(96, 165, 250, 0.16);
+    --teal: #2dd4bf;
+    --teal-soft: rgba(45, 212, 191, 0.16);
+    --amber: #fbbf24;
+    --amber-soft: rgba(251, 191, 36, 0.16);
+    --green: #4ade80;
+    --green-soft: rgba(74, 222, 128, 0.16);
+    --shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.65;
+    transition: background 0.2s, color 0.2s;
+  }
+
+  /* Sticky Header */
+  .sticky-header {
+    position: sticky;
+    top: 0;
+    z-index: 900;
+    background: color-mix(in srgb, var(--surface) 92%, transparent);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+  }
+  .header-inner {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 0.7rem 1.2rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.7rem;
+  }
+  .logo-area {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+  }
+  .logo-box {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #2563eb, #0d9488);
+    color: #fff;
+    font-weight: 800;
+    display: grid;
+    place-items: center;
+    font-size: 0.9rem;
+  }
+  .logo-title { font-weight: 800; font-size: 0.98rem; }
+  .logo-sub { font-size: 0.75rem; color: var(--muted); }
+
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    flex-wrap: wrap;
+    flex: 1;
+    justify-content: flex-end;
+    min-width: 250px;
+  }
+  .search-box {
+    position: relative;
+    flex: 1;
+    max-width: 300px;
+    min-width: 180px;
+  }
+  .search-box input {
+    width: 100%;
+    padding: 0.46rem 2rem 0.46rem 2rem;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 0.85rem;
+    outline: none;
+  }
+  .search-box input:focus { border-color: var(--primary); }
+  .search-ico {
+    position: absolute;
+    left: 0.7rem;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+  .clear-btn {
+    position: absolute;
+    right: 0.5rem;
+    top: 50%;
+    transform: translateY(-50%);
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    display: none;
+    font-size: 0.95rem;
+  }
+
+  .chip-prog {
+    background: var(--teal-soft);
+    color: var(--teal);
+    border: 1px solid color-mix(in srgb, var(--teal) 35%, transparent);
+    padding: 0.4rem 0.75rem;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .btn-pill {
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 0.45rem 0.8rem;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .btn-pill:hover { border-color: var(--primary); color: var(--primary); }
+
+  .quick-nav {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 0.3rem 1.2rem 0.55rem;
+    display: flex;
+    gap: 0.35rem;
+    overflow-x: auto;
+  }
+  .quick-nav a {
+    text-decoration: none;
+    color: var(--muted);
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 0.3rem 0.65rem;
+    border-radius: 8px;
+    white-space: nowrap;
+  }
+  .quick-nav a:hover { background: var(--primary-soft); color: var(--primary); }
+
+  /* Main Container */
+  .wrap {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 1.4rem 1.2rem 3.5rem;
+  }
+
+  .intro-box {
+    background: linear-gradient(135deg, #1e3a8a, #0f766e);
+    color: #fff;
+    border-radius: 18px;
+    padding: 1.8rem;
+    margin-bottom: 1.5rem;
+    box-shadow: var(--shadow);
+  }
+  .intro-box h1 {
+    margin: 0.4rem 0 0.6rem;
+    font-size: clamp(1.35rem, 2.5vw, 1.95rem);
+    line-height: 1.25;
+  }
+  .intro-box p { margin: 0; color: #e2e8f0; max-width: 820px; font-size: 0.95rem; }
+  .pill-white {
+    display: inline-block;
+    background: rgba(255,255,255,0.16);
+    padding: 0.25rem 0.75rem;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 700;
+  }
+
+  .note-box {
+    background: var(--amber-soft);
+    border-left: 4px solid var(--amber);
+    border-radius: 0 12px 12px 0;
+    padding: 0.9rem 1.1rem;
+    margin-bottom: 1.6rem;
+    font-size: 0.9rem;
+  }
+
+  /* Step Cards */
+  .step-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.35rem;
+    margin-bottom: 1.4rem;
+    box-shadow: var(--shadow);
+    scroll-margin-top: 115px;
+  }
+  .step-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.6rem;
+    padding-bottom: 0.8rem;
+    margin-bottom: 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .step-badge {
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--primary);
+    background: var(--primary-soft);
+    padding: 0.2rem 0.6rem;
+    border-radius: 6px;
+  }
+  .step-card h2 { margin: 0.25rem 0 0; font-size: 1.15rem; }
+
+  .step-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.15fr;
+    gap: 1.25rem;
+    align-items: start;
+  }
+  @media (max-width: 900px) { .step-grid { grid-template-columns: 1fr; } }
+
+  .step-card ol { margin: 0; padding-left: 1.2rem; font-size: 0.92rem; }
+  .step-card li { margin-bottom: 0.6rem; }
+  code {
+    font-family: var(--mono);
+    font-size: 0.82em;
+    background: var(--surface-2);
+    padding: 0.1rem 0.35rem;
+    border-radius: 4px;
+  }
+
+  /* Mockup UI & Hotspots */
+  .ui-frame {
+    background: #181c24;
+    border: 1px solid #334155;
+    border-radius: 12px;
+    overflow: hidden;
+    color: #e2e8f0;
+  }
+  .ui-bar {
+    background: #0f131a;
+    padding: 0.45rem 0.8rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-size: 0.74rem;
+    color: #94a3b8;
+  }
+  .btn-zoom {
+    background: #2563eb;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    padding: 0.22rem 0.55rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .ui-canvas {
+    position: relative;
+    padding: 0.65rem;
+    background: #1e2430;
+  }
+  .ui-canvas svg { width: 100%; height: auto; display: block; border-radius: 6px; }
+
+  .pin {
+    position: absolute;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #f59e0b;
+    color: #0f172a;
+    font-weight: 900;
+    font-size: 0.75rem;
+    border: 2px solid #fff;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    transform: translate(-50%, -50%);
+    transition: transform 0.15s, background 0.15s;
+  }
+  .pin:hover, .pin.active { transform: translate(-50%, -50%) scale(1.15); background: #38bdf8; }
+
+  .pin-note {
+    background: #0f131a;
+    padding: 0.6rem 0.85rem;
+    font-size: 0.8rem;
+    color: #e2e8f0;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .pin-tag {
+    background: #f59e0b;
+    color: #0f172a;
+    font-weight: 800;
+    font-size: 0.7rem;
+    padding: 0.12rem 0.45rem;
+    border-radius: 5px;
+    flex-shrink: 0;
+  }
+
+  /* Copy Helper */
+  .copy-strip {
+    margin-top: 0.75rem;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.65rem 0.85rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-size: 0.82rem;
+  }
+  .btn-copy {
+    background: var(--primary-soft);
+    color: var(--primary);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 0.25rem 0.55rem;
+    font-size: 0.74rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  /* Checklist */
+  .chk-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+    gap: 0.6rem;
+  }
+  .chk-box {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.55rem;
+    padding: 0.6rem 0.75rem;
+    border-radius: 10px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    cursor: pointer;
+    font-size: 0.85rem;
+  }
+  .chk-box.done {
+    background: var(--green-soft);
+    text-decoration: line-through;
+    color: var(--muted);
+  }
+  .chk-box input { margin-top: 0.2rem; accent-color: var(--primary); }
+
+  /* Modal Zoom */
+  .modal-bg {
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.85);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    z-index: 2000;
+  }
+  .modal-bg.open { display: flex; }
+  .modal-box {
+    background: #141820;
+    border: 1px solid #334155;
+    border-radius: 14px;
+    max-width: 1000px;
+    width: 100%;
+    overflow: hidden;
+    color: #fff;
+  }
+  .modal-top {
+    padding: 0.75rem 1rem;
+    background: #0f131a;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .modal-body { padding: 1rem; }
+  .modal-body svg { width: 100%; height: auto; display: block; }
+  .btn-x {
+    background: #ef4444;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    padding: 0.35rem 0.7rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  mark.hl { background: #fde047; color: #0f172a; padding: 0 2px; border-radius: 3px; }
+  .hide-search { display: none !important; }
+
+  footer {
+    text-align: center;
+    padding: 1.5rem 1rem;
+    font-size: 0.8rem;
+    color: var(--muted);
+    border-top: 1px solid var(--border);
+  }
+</style>
+</head>
+<body>
+
+<header class="sticky-header">
+  <div class="header-inner">
+    <div class="logo-area">
+      <div class="logo-box">AP2</div>
+      <div>
+        <div class="logo-title">Daerah Dalam Angka (2026 &rarr; 2027)</div>
+        <div class="logo-sub">Cara Mudah Edit File InDesign (IDML) di Affinity</div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="search-box">
+        <span class="search-ico">&#128269;</span>
+        <input type="text" id="searchBox" placeholder="Cari langkah, font, tabel, PDF..." />
+        <button type="button" class="clear-btn" id="clearBtn">&times;</button>
+      </div>
+      <div class="chip-prog">&#9989; Selesai: <span id="doneNum">0</span>/<span id="totalNum">10</span></div>
+      <button type="button" class="btn-pill" id="themeBtn"><span id="themeIcon">&#127769;</span> <span id="themeText">Gelap</span></button>
+    </div>
+  </div>
+
+  <nav class="quick-nav">
+    <a href="#intro">Pengantar</a>
+    <a href="#s1">1. Siapkan dari InDesign</a>
+    <a href="#s2">2. Buka &amp; Cek Font</a>
+    <a href="#s3">3. Ganti Grafik 2027</a>
+    <a href="#s4">4. Ubah Tahun &amp; Judul</a>
+    <a href="#s5">5. Isi Data Tabel 2027</a>
+    <a href="#s6">6. Cek Akhir &amp; Simpan PDF</a>
+    <a href="#ceklist">Checklist</a>
+  </nav>
+</header>
+
+<main class="wrap">
+
+  <section class="intro-box searchable" id="intro">
+    <span class="pill-white">Contoh: Bab 3 Kependudukan &amp; Ketenagakerjaan</span>
+    <h1>Mengedit Publikasi <em>Daerah Dalam Angka 2026</em> untuk Persiapan <em>2027</em> di Affinity</h1>
+    <p>
+      Panduan ini membantu Anda memindahkan tata letak lama dari Adobe InDesign (tahun 2026) ke aplikasi <strong>Affinity Publisher</strong> agar bisa diedit dan diperbarui angkanya untuk terbitan tahun <strong>2027</strong>.
+    </p>
+  </section>
+
+  <div class="note-box searchable">
+    <strong>Hal penting yang perlu diketahui sejak awal:</strong>
+    Affinity tidak bisa membuka file <code>.indd</code> secara langsung dan tidak bisa menyimpan balik menjadi file InDesign lagi. Caranya adalah mengubah file 2026 menjadi format <code>.idml</code> dulu di InDesign, lalu buka di Affinity dan simpan sebagai file kerja Affinity (<code>.afpub</code>).
+  </div>
+
+  <!-- LANGKAH 1 -->
+  <article class="step-card searchable" id="s1">
+    <div class="step-head">
+      <div>
+        <span class="step-badge">LANGKAH 1</span>
+        <h2>Kumpulkan File &amp; Buat Versi IDML dari InDesign</h2>
+      </div>
+    </div>
+    <div class="step-grid">
+      <ol>
+        <li>Buka file Bab 3 tahun 2026 (<code>DDA_2026_Bab3.indd</code>) di Adobe InDesign.</li>
+        <li>Klik menu <strong>File &rarr; Package...</strong> agar semua huruf (<em>font</em>) dan gambar/grafik terkumpul rapi dalam satu folder.</li>
+        <li>Pastikan centang <strong>Copy Fonts</strong>, <strong>Copy Linked Graphics</strong>, dan <strong>Include IDML</strong> menyala, lalu klik <strong>Package</strong>.</li>
+        <li>Salin folder hasil tadi ke folder kerja baru (misalnya <code>Draft_DDA_2027</code>) supaya file asli 2026 tetap aman.</li>
+      </ol>
+
+      <div class="ui-frame">
+        <div class="ui-bar">
+          <span>InDesign &mdash; Package: DDA_2026_Bab3.indd</span>
+          <button type="button" class="btn-zoom" onclick="zoomSvg('svg1', 'Langkah 1: Membuat Paket IDML dari InDesign')">Perbesar</button>
+        </div>
+        <div class="ui-canvas">
+          <svg id="svg1" viewBox="0 0 600 320" xmlns="http://www.w3.org/2000/svg">
+            <rect width="600" height="320" fill="#181c24"/>
+            <rect x="14" y="14" width="230" height="292" rx="8" fill="#11151c" stroke="#2d3748"/>
+            <text x="26" y="36" fill="#93c5fd" font-size="11" font-weight="bold" font-family="monospace">DDA_2027/</text>
+            <text x="32" y="64" fill="#cbd5e1" font-size="10.5" font-family="monospace">&#128193; Document fonts/</text>
+            <text x="32" y="90" fill="#cbd5e1" font-size="10.5" font-family="monospace">&#128193; Links/ (grafik 2026)</text>
+            <rect x="26" y="112" width="206" height="26" rx="5" fill="#1e3a8a" stroke="#60a5fa"/>
+            <text x="34" y="129" fill="#fff" font-size="10" font-weight="bold" font-family="monospace">&#128196; DDA_2026_Bab3.idml</text>
+            <text x="32" y="162" fill="#64748b" font-size="10" font-family="monospace">&#128196; DDA_2026_Bab3.indd</text>
+
+            <rect x="258" y="14" width="328" height="292" rx="8" fill="#232834" stroke="#3b4252"/>
+            <text x="274" y="40" fill="#fff" font-size="12.5" font-weight="bold">Pilihan Package InDesign</text>
+            <text x="274" y="72" fill="#e2e8f0" font-size="11">&#10003; Copy Fonts (bawa hurufnya)</text>
+            <text x="274" y="100" fill="#e2e8f0" font-size="11">&#10003; Copy Linked Graphics (bawa gambar)</text>
+            <rect x="270" y="118" width="302" height="30" rx="5" fill="rgba(245,158,11,0.2)" stroke="#f59e0b"/>
+            <text x="278" y="137" fill="#fde68a" font-size="11" font-weight="bold">&#10003; Include IDML (wajib dicentang)</text>
+            <rect x="476" y="262" width="96" height="28" rx="6" fill="#2563eb"/>
+            <text x="502" y="280" fill="#fff" font-size="11" font-weight="bold">Package</text>
+          </svg>
+          <button type="button" class="pin active" style="top: 42%; left: 62%;" onclick="showPin(1, 0, this)">1</button>
+          <button type="button" class="pin" style="top: 40%; left: 22%;" onclick="showPin(1, 1, this)">2</button>
+        </div>
+        <div class="pin-note" id="pin-1">
+          <span class="pin-tag">PIN 1</span>
+          <span>Centang <strong>Include IDML</strong> agar tercipta file <code>.idml</code> yang bisa dibuka oleh Affinity.</span>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <!-- LANGKAH 2 -->
+  <article class="step-card searchable" id="s2">
+    <div class="step-head">
+      <div>
+        <span class="step-badge">LANGKAH 2</span>
+        <h2>Buka File IDML di Affinity &amp; Cek Jenis Huruf (Font)</h2>
+      </div>
+    </div>
+    <div class="step-grid">
+      <ol>
+        <li>Pasang dulu huruf-huruf yang ada di folder <code>Document fonts/</code> ke komputer Anda.</li>
+        <li>Buka <strong>Affinity Publisher</strong>, klik <strong>File &rarr; Open...</strong>, lalu pilih <code>DDA_2026_Bab3.idml</code>.</li>
+        <li>Langsung simpan sebagai file kerja Affinity lewat <strong>File &rarr; Save As...</strong> dengan nama <code>DDA_2027_Bab3.afpub</code>.</li>
+        <li>Buka <strong>Window &rarr; Font Manager</strong>. Jika ada huruf bertuliskan <em>Missing</em> (belum terbaca), pilih huruf pengganti yang mirip agar susunan tabel tidak berantakan.</li>
+      </ol>
+
+      <div class="ui-frame">
+        <div class="ui-bar">
+          <span>Affinity Publisher &mdash; Font Manager</span>
+          <button type="button" class="btn-zoom" onclick="zoomSvg('svg2', 'Langkah 2: Mengecek Huruf di Font Manager')">Perbesar</button>
+        </div>
+        <div class="ui-canvas">
+          <svg id="svg2" viewBox="0 0 600 320" xmlns="http://www.w3.org/2000/svg">
+            <rect width="600" height="320" fill="#181c24"/>
+            <rect x="20" y="20" width="560" height="280" rx="8" fill="#232834" stroke="#475569"/>
+            <text x="36" y="46" fill="#fff" font-size="12.5" font-weight="bold">Font Manager &mdash; Daftar Huruf Dokumen</text>
+            <line x1="20" y1="58" x2="580" y2="58" stroke="#334155"/>
+            <text x="36" y="86" fill="#e2e8f0" font-size="11">Myriad Pro</text>
+            <rect x="240" y="74" width="42" height="17" rx="4" fill="#14532d"/>
+            <text x="252" y="86" fill="#4ade80" font-size="10" font-weight="bold">OK</text>
+            <text x="330" y="86" fill="#94a3b8" font-size="10.5">Aman</text>
+
+            <rect x="30" y="106" width="540" height="34" rx="6" fill="rgba(245,158,11,0.16)" stroke="#f59e0b"/>
+            <text x="38" y="127" fill="#fde68a" font-size="11" font-weight="bold">Cambria Math (Angka Tabel)</text>
+            <rect x="240" y="114" width="60" height="18" rx="4" fill="#78350f"/>
+            <text x="246" y="127" fill="#fbbf24" font-size="9.5" font-weight="bold">Missing</text>
+            <rect x="325" y="112" width="180" height="22" rx="4" fill="#0f172a" stroke="#60a5fa"/>
+            <text x="335" y="127" fill="#93c5fd" font-size="10">Ganti ke: Cambria Regular &#9662;</text>
+          </svg>
+          <button type="button" class="pin active" style="top: 39%; left: 68%;" onclick="showPin(2, 0, this)">1</button>
+          <button type="button" class="pin" style="top: 26%; left: 44%;" onclick="showPin(2, 1, this)">2</button>
+        </div>
+        <div class="pin-note" id="pin-2">
+          <span class="pin-tag">PIN 1</span>
+          <span>Pilih huruf pengganti di kolom kanan bila ada huruf yang bertanda <strong>Missing</strong>.</span>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <!-- LANGKAH 3 -->
+  <article class="step-card searchable" id="s3">
+    <div class="step-head">
+      <div>
+        <span class="step-badge">LANGKAH 3</span>
+        <h2>Ganti Grafik &amp; Peta Tahun 2026 Menjadi Grafik Tahun 2027</h2>
+      </div>
+    </div>
+    <div class="step-grid">
+      <ol>
+        <li>Buka menu <strong>Window &rarr; Resource Manager</strong> untuk melihat semua gambar/grafik yang menempel di Bab 3.</li>
+        <li>Klik grafik lama (misalnya piramida penduduk atau peta kecamatan 2026), lalu klik <strong>Replace...</strong> dan pilih file grafik tahun <strong>2027</strong>.</li>
+        <li>Pastikan kualitas gambar cukup tajam (minimal <strong>300 DPI</strong> untuk cetak) dan tulisannya tidak buram.</li>
+      </ol>
+
+      <div class="ui-frame">
+        <div class="ui-bar">
+          <span>Affinity Publisher &mdash; Resource Manager</span>
+          <button type="button" class="btn-zoom" onclick="zoomSvg('svg3', 'Langkah 3: Mengganti Grafik Lama ke Grafik 2027')">Perbesar</button>
+        </div>
+        <div class="ui-canvas">
+          <svg id="svg3" viewBox="0 0 600 320" xmlns="http://www.w3.org/2000/svg">
+            <rect width="600" height="320" fill="#181c24"/>
+            <rect x="20" y="20" width="560" height="280" rx="8" fill="#232834" stroke="#475569"/>
+            <text x="36" y="46" fill="#fff" font-size="12.5" font-weight="bold">Resource Manager &mdash; Gambar &amp; Grafik Bab 3</text>
+            <line x1="20" y1="58" x2="580" y2="58" stroke="#334155"/>
+            <text x="36" y="88" fill="#4ade80" font-size="11" font-family="monospace">Piramida_Penduduk_2027.svg</text>
+            <text x="330" y="88" fill="#4ade80" font-size="10.5" font-weight="bold">OK &bull; Vektor</text>
+
+            <text x="36" y="122" fill="#e2e8f0" font-size="11" font-family="monospace">Peta_Kecamatan_2027.tif</text>
+            <text x="330" y="122" fill="#4ade80" font-size="10.5" font-weight="bold">OK &bull; 300 DPI</text>
+
+            <rect x="36" y="248" width="102" height="30" rx="6" fill="#2563eb"/>
+            <text x="58" y="267" fill="#fff" font-size="11" font-weight="bold">Replace...</text>
+          </svg>
+          <button type="button" class="pin active" style="top: 82%; left: 15%;" onclick="showPin(3, 0, this)">1</button>
+          <button type="button" class="pin" style="top: 28%; left: 58%;" onclick="showPin(3, 1, this)">2</button>
+        </div>
+        <div class="pin-note" id="pin-3">
+          <span class="pin-tag">PIN 1</span>
+          <span>Klik <strong>Replace...</strong> untuk menukar gambar 2026 dengan gambar 2027 tanpa merusak posisi kotaknya.</span>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <!-- LANGKAH 4 -->
+  <article class="step-card searchable" id="s4">
+    <div class="step-head">
+      <div>
+        <span class="step-badge">LANGKAH 4</span>
+        <h2>Perbarui Judul Atas (Running Header) &amp; Angka Tahun 2026 &rarr; 2027</h2>
+      </div>
+    </div>
+    <div class="step-grid">
+      <div>
+        <ol>
+          <li>Buka panel <strong>Pages</strong> dan klik dua kali pada halaman template/master (misalnya <em>Master A</em>).</li>
+          <li>Ubah tulisan kepala halaman dari <code>DAERAH DALAM ANGKA 2026</code> menjadi <code>DAERAH DALAM ANGKA 2027</code>. Perubahan di halaman master akan otomatis ikut ke halaman lainnya.</li>
+          <li>Untuk mengganti tulisan tahun <code>2026</code> di judul tabel atau sumber secara cepat, tekan <kbd>Ctrl + F</kbd> (buka <strong>Find and Replace</strong>), isi <code>2026</code> di kotak Find dan <code>2027</code> di kotak Replace, lalu klik satu per satu atau <em>Replace All</em> setelah yakin.</li>
+        </ol>
+        <div class="copy-strip">
+          <span>Teks pengganti cepat: <code>2027</code></span>
+          <button type="button" class="btn-copy" onclick="copyVal('2027', this)">Salin</button>
+        </div>
+      </div>
+
+      <div class="ui-frame">
+        <div class="ui-bar">
+          <span>Affinity Publisher &mdash; Master Page &amp; Find/Replace</span>
+          <button type="button" class="btn-zoom" onclick="zoomSvg('svg4', 'Langkah 4: Mengubah Judul Atas &amp; Tahun 2027')">Perbesar</button>
+        </div>
+        <div class="ui-canvas">
+          <svg id="svg4" viewBox="0 0 600 320" xmlns="http://www.w3.org/2000/svg">
+            <rect width="600" height="320" fill="#181c24"/>
+            <rect x="18" y="18" width="320" height="284" rx="6" fill="#fff"/>
+            <rect x="30" y="32" width="296" height="24" rx="4" fill="#dcfce7" stroke="#16a34a"/>
+            <text x="40" y="48" fill="#14532d" font-size="9.5" font-weight="bold">DAERAH DALAM ANGKA 2027</text>
+            <text x="95" y="165" fill="#64748b" font-size="11">Halaman Master Bab 3</text>
+
+            <rect x="354" y="18" width="228" height="284" rx="8" fill="#232834" stroke="#475569"/>
+            <text x="368" y="44" fill="#fff" font-size="12" font-weight="bold">Find and Replace</text>
+            <text x="368" y="74" fill="#94a3b8" font-size="10">Cari (Find):</text>
+            <rect x="368" y="80" width="200" height="26" rx="5" fill="#0f172a" stroke="#475569"/>
+            <text x="378" y="97" fill="#fbbf24" font-size="11" font-family="monospace">2026</text>
+
+            <text x="368" y="126" fill="#94a3b8" font-size="10">Ganti jadi (Replace):</text>
+            <rect x="368" y="132" width="200" height="26" rx="5" fill="#0f172a" stroke="#475569"/>
+            <text x="378" y="149" fill="#4ade80" font-size="11" font-family="monospace">2027</text>
+
+            <rect x="468" y="172" width="100" height="28" rx="6" fill="#2563eb"/>
+            <text x="484" y="190" fill="#fff" font-size="10.5" font-weight="bold">Replace All</text>
+          </svg>
+          <button type="button" class="pin active" style="top: 15%; left: 30%;" onclick="showPin(4, 0, this)">1</button>
+          <button type="button" class="pin" style="top: 56%; left: 86%;" onclick="showPin(4, 1, this)">2</button>
+        </div>
+        <div class="pin-note" id="pin-4">
+          <span class="pin-tag">PIN 1</span>
+          <span>Edit judul di <strong>Master Page</strong> agar seragam di seluruh halaman Bab 3.</span>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <!-- LANGKAH 5 -->
+  <article class="step-card searchable" id="s5">
+    <div class="step-head">
+      <div>
+        <span class="step-badge">LANGKAH 5</span>
+        <h2>Masukkan Angka Terbaru 2027 ke Tabel Kecamatan</h2>
+      </div>
+    </div>
+    <div class="step-grid">
+      <ol>
+        <li>Buka halaman tabel kependudukan per kecamatan.</li>
+        <li>Klik kanan pada kolom tahun terakhir lalu pilih <strong>Insert Column Right</strong> bila perlu menambahkan kolom khusus tahun <strong>2027</strong>.</li>
+        <li>Salin/ketik angka penduduk dan ketenagakerjaan tahun 2027, lalu cek kembali baris total agar tidak ada salah ketik.</li>
+        <li>Perhatikan sudut kotak teks/tabel: jika muncul tanda segitiga merah kecil, berarti ada teks/baris yang terpotong (<em>overflow</em>). Perlebar kotak atau kecilkan sedikit jarak barisnya.</li>
+      </ol>
+
+      <div class="ui-frame">
+        <div class="ui-bar">
+          <span>Affinity Publisher &mdash; Edit Tabel Kecamatan 2027</span>
+          <button type="button" class="btn-zoom" onclick="zoomSvg('svg5', 'Langkah 5: Menambah &amp; Mengisi Kolom Data 2027 pada Tabel')">Perbesar</button>
+        </div>
+        <div class="ui-canvas">
+          <svg id="svg5" viewBox="0 0 600 320" xmlns="http://www.w3.org/2000/svg">
+            <rect width="600" height="320" fill="#181c24"/>
+            <rect x="20" y="20" width="560" height="280" rx="8" fill="#fff"/>
+            <text x="34" y="44" fill="#0f172a" font-size="11" font-weight="bold">Tabel Penduduk Menurut Kecamatan di Kab...</text>
+            <rect x="34" y="56" width="532" height="24" fill="#1e3a8a"/>
+            <text x="44" y="72" fill="#fff" font-size="9.5" font-weight="bold">Kecamatan</text>
+            <text x="230" y="72" fill="#fff" font-size="9.5" font-weight="bold">2020</text>
+            <text x="330" y="72" fill="#fff" font-size="9.5" font-weight="bold">2026</text>
+            <rect x="430" y="56" width="136" height="24" fill="#0d9488"/>
+            <text x="452" y="72" fill="#fff" font-size="9.5" font-weight="bold">2027 (Baru)</text>
+
+            <text x="44" y="98" fill="#1e293b" font-size="9.5">Banjarsari</text>
+            <text x="230" y="98" fill="#1e293b" font-size="9.5">68.412</text>
+            <text x="330" y="98" fill="#1e293b" font-size="9.5">71.290</text>
+            <text x="452" y="98" fill="#0f766e" font-size="9.5" font-weight="bold">71.845</text>
+            <line x1="34" y1="106" x2="566" y2="106" stroke="#cbd5e1"/>
+
+            <text x="44" y="124" fill="#1e293b" font-size="9.5">Ciamis</text>
+            <text x="230" y="124" fill="#1e293b" font-size="9.5">98.640</text>
+            <text x="330" y="124" fill="#1e293b" font-size="9.5">103.410</text>
+            <text x="452" y="124" fill="#0f766e" font-size="9.5" font-weight="bold">104.295</text>
+            <line x1="34" y1="132" x2="566" y2="132" stroke="#cbd5e1"/>
+
+            <text x="44" y="150" fill="#64748b" font-size="9.5">... (25 kecamatan lainnya)</text>
+          </svg>
+          <button type="button" class="pin active" style="top: 22%; left: 82%;" onclick="showPin(5, 0, this)">1</button>
+          <button type="button" class="pin" style="top: 32%; left: 78%;" onclick="showPin(5, 1, this)">2</button>
+        </div>
+        <div class="pin-note" id="pin-5">
+          <span class="pin-tag">PIN 1</span>
+          <span>Kolom hijau menandakan data baru tahun <strong>2027</strong> yang ditambahkan ke tabel.</span>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <!-- LANGKAH 6 -->
+  <article class="step-card searchable" id="s6">
+    <div class="step-head">
+      <div>
+        <span class="step-badge">LANGKAH 6</span>
+        <h2>Cek Kesalahan Terakhir &amp; Simpan Menjadi PDF</h2>
+      </div>
+    </div>
+    <div class="step-grid">
+      <ol>
+        <li>Buka <strong>Window &rarr; Preflight</strong> untuk memastikan tidak ada teks terpotong, huruf hilang, atau gambar putus.</li>
+        <li>Klik <strong>File &rarr; Export...</strong> lalu pilih tab <strong>PDF</strong>.</li>
+        <li>Untuk cetak percetakan, pilih preset <strong>PDF/X-4</strong> (kualitas tinggi/300 DPI). Untuk diunggah ke web/dibaca di layar, pilih preset <strong>PDF (digital - small size)</strong> agar ukuran filenya ringan.</li>
+      </ol>
+
+      <div class="ui-frame">
+        <div class="ui-bar">
+          <span>Affinity Publisher &mdash; Export PDF</span>
+          <button type="button" class="btn-zoom" onclick="zoomSvg('svg6', 'Langkah 6: Menyimpan Hasil Akhir ke PDF')">Perbesar</button>
+        </div>
+        <div class="ui-canvas">
+          <svg id="svg6" viewBox="0 0 600 320" xmlns="http://www.w3.org/2000/svg">
+            <rect width="600" height="320" fill="#181c24"/>
+            <rect x="20" y="20" width="240" height="280" rx="8" fill="#232834" stroke="#475569"/>
+            <text x="34" y="46" fill="#fff" font-size="12" font-weight="bold">Preflight (Cek Error)</text>
+            <rect x="34" y="60" width="212" height="30" rx="6" fill="#14532d" stroke="#22c55e"/>
+            <text x="48" y="79" fill="#4ade80" font-size="11" font-weight="bold">&#10004; Tidak ada error</text>
+
+            <rect x="276" y="20" width="304" height="280" rx="8" fill="#232834" stroke="#475569"/>
+            <text x="292" y="46" fill="#fff" font-size="12" font-weight="bold">Export &mdash; Format PDF</text>
+            <text x="292" y="78" fill="#94a3b8" font-size="10">Preset:</text>
+            <rect x="292" y="86" width="272" height="26" rx="5" fill="#1e3a8a" stroke="#60a5fa"/>
+            <text x="302" y="103" fill="#fff" font-size="10.5" font-weight="bold">PDF/X-4 (Cetak) atau Digital Web &#9662;</text>
+
+            <rect x="464" y="256" width="100" height="30" rx="6" fill="#16a34a"/>
+            <text x="494" y="275" fill="#fff" font-size="11" font-weight="bold">Export</text>
+          </svg>
+          <button type="button" class="pin active" style="top: 24%; left: 24%;" onclick="showPin(6, 0, this)">1</button>
+          <button type="button" class="pin" style="top: 31%; left: 72%;" onclick="showPin(6, 1, this)">2</button>
+        </div>
+        <div class="pin-note" id="pin-6">
+          <span class="pin-tag">PIN 1</span>
+          <span>Pastikan status <strong>Preflight</strong> hijau sebelum menekan tombol <strong>Export</strong>.</span>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <!-- CHECKLIST SEDERHANA -->
+  <section class="step-card searchable" id="ceklist">
+    <div class="step-head">
+      <div>
+        <span class="step-badge">PENGINGAT</span>
+        <h2>Checklist Singkat Sebelum Selesai</h2>
+      </div>
+      <button type="button" class="btn-pill" onclick="resetChk()">Kosongkan Centang</button>
+    </div>
+    <div class="chk-list" id="chkArea"></div>
+  </section>
+
+</main>
+
+<footer>
+  Panduan Praktis Affinity Publisher &bull; Contoh Kasus <strong>Daerah Dalam Angka (2026 &rarr; 2027)</strong>
+</footer>
+
+<div class="modal-bg" id="modalBg" onclick="if(event.target.id==='modalBg') closeZoom()">
+  <div class="modal-box">
+    <div class="modal-top">
+      <strong id="modalTitle">Tampilan Diperbesar</strong>
+      <button type="button" class="btn-x" onclick="closeZoom()">Tutup &times;</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+  const pinNotes = {
+    1: ["Centang <strong>Include IDML</strong> agar tercipta file <code>.idml</code> yang bisa dibuka oleh Affinity.", "Folder hasil package berisi huruf dan gambar agar tata letak tidak berubah."],
+    2: ["Pilih huruf pengganti di kolom kanan bila ada huruf yang bertanda <strong>Missing</strong>.", "Huruf yang sudah berstatus <strong>OK</strong> berarti siap dipakai."],
+    3: ["Klik <strong>Replace...</strong> untuk menukar gambar 2026 dengan gambar 2027 tanpa merusak posisi kotaknya.", "Pastikan gambar beresolusi cukup tajam (300 DPI untuk cetak)."],
+    4: ["Edit judul di <strong>Master Page</strong> agar seragam di seluruh halaman Bab 3.", "Gunakan Find and Replace untuk mengganti tulisan tahun 2026 menjadi 2027."],
+    5: ["Kolom hijau menandakan data baru tahun <strong>2027</strong> yang ditambahkan ke tabel.", "Periksa ulang angka total setelah seluruh kecamatan selesai diisi."],
+    6: ["Pastikan status <strong>Preflight</strong> hijau sebelum menekan tombol <strong>Export</strong>.", "Pilih PDF/X-4 untuk cetak dan PDF digital untuk dibaca di layar/web."]
+  };
+
+  function showPin(step, idx, el) {
+    el.parentElement.querySelectorAll('.pin').forEach(p => p.classList.remove('active'));
+    el.classList.add('active');
+    document.getElementById('pin-' + step).innerHTML = `<span class="pin-tag">PIN ${idx + 1}</span><span>${pinNotes[step][idx]}</span>`;
+  }
+
+  function zoomSvg(id, title) {
+    const svg = document.getElementById(id);
+    if (!svg) return;
+    document.getElementById('modalTitle').textContent = title;
+    document.getElementById('modalBody').innerHTML = svg.outerHTML;
+    document.getElementById('modalBg').classList.add('open');
+  }
+  function closeZoom() { document.getElementById('modalBg').classList.remove('open'); }
+
+  // Theme
+  const themeBtn = document.getElementById('themeBtn');
+  function setTheme(t) {
+    document.documentElement.setAttribute('data-theme', t);
+    localStorage.setItem('ciamis_easy_theme', t);
+    document.getElementById('themeIcon').textContent = t === 'dark' ? '☀️' : '🌙';
+    document.getElementById('themeText').textContent = t === 'dark' ? 'Terang' : 'Gelap';
+  }
+  setTheme(localStorage.getItem('ciamis_easy_theme') || 'light');
+  themeBtn.addEventListener('click', () => {
+    setTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+  });
+
+  function copyVal(val, btn) {
+    navigator.clipboard.writeText(val).then(() => {
+      const old = btn.textContent;
+      btn.textContent = 'Tersalin';
+      setTimeout(() => btn.textContent = old, 1200);
+    });
+  }
+
+  // Checklist
+  const items = [
+    "File IDML & folder aset 2026 sudah disiapkan dari InDesign.",
+    "Huruf sudah dicek di Font Manager (tidak ada yang berantakan).",
+    "File sudah disimpan sebagai .afpub untuk kerja tahun 2027.",
+    "Grafik dan peta 2026 sudah diganti ke versi 2027.",
+    "Judul atas (Running Header) sudah berubah jadi tahun 2027.",
+    "Tahun 2026 pada judul/sumber sudah diperbarui ke 2027.",
+    "Angka data kecamatan tahun 2027 sudah dimasukkan semua.",
+    "Angka total sudah dicek ulang dan tidak ada teks terpotong.",
+    "Preflight sudah hijau (tidak ada error).",
+    "File PDF cetak dan PDF baca layar sudah berhasil disimpan."
+  ];
+  let doneList = JSON.parse(localStorage.getItem('ciamis_easy_chk') || '[]');
+  const chkArea = document.getElementById('chkArea');
+
+  function drawChk() {
+    chkArea.innerHTML = '';
+    items.forEach((txt, i) => {
+      const checked = doneList.includes(i);
+      const lbl = document.createElement('label');
+      lbl.className = 'chk-box' + (checked ? ' done' : '');
+      lbl.innerHTML = `<input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleItem(${i}, this.checked)"/><span>${txt}</span>`;
+      chkArea.appendChild(lbl);
+    });
+    document.getElementById('doneNum').textContent = doneList.length;
+    document.getElementById('totalNum').textContent = items.length;
+  }
+  function toggleItem(i, state) {
+    if (state && !doneList.includes(i)) doneList.push(i);
+    if (!state) doneList = doneList.filter(x => x !== i);
+    localStorage.setItem('ciamis_easy_chk', JSON.stringify(doneList));
+    drawChk();
+  }
+  function resetChk() { doneList = []; localStorage.setItem('ciamis_easy_chk', '[]'); drawChk(); }
+  drawChk();
+
+  // Search
+  const sInput = document.getElementById('searchBox');
+  const cBtn = document.getElementById('clearBtn');
+  const secs = document.querySelectorAll('.searchable');
+
+  function clearHl(el) {
+    el.querySelectorAll('mark.hl').forEach(m => {
+      const p = m.parentNode;
+      p.replaceChild(document.createTextNode(m.textContent), m);
+      p.normalize();
+    });
+  }
+  function addHl(node, term) {
+    if (node.nodeType === 3) {
+      const idx = node.nodeValue.toLowerCase().indexOf(term);
+      if (idx !== -1) {
+        const mark = document.createElement('mark');
+        mark.className = 'hl';
+        mark.textContent = node.nodeValue.substr(idx, term.length);
+        const rest = node.splitText(idx);
+        rest.nodeValue = rest.nodeValue.substr(term.length);
+        node.parentNode.insertBefore(mark, rest);
+      }
+    } else if (node.nodeType === 1 && !['SCRIPT','STYLE','SVG','INPUT','BUTTON'].includes(node.tagName)) {
+      Array.from(node.childNodes).forEach(ch => addHl(ch, term));
+    }
+  }
+  sInput.addEventListener('input', () => {
+    const q = sInput.value.trim().toLowerCase();
+    cBtn.style.display = q ? 'block' : 'none';
+    secs.forEach(s => {
+      clearHl(s);
+      if (!q) { s.classList.remove('hide-search'); }
+      else {
+        const ok = s.textContent.toLowerCase().includes(q);
+        s.classList.toggle('hide-search', !ok);
+        if (ok) addHl(s, q);
+      }
+    });
+  });
+  cBtn.addEventListener('click', () => { sInput.value = ''; sInput.dispatchEvent(new Event('input')); });
+</script>
+</body>
+</html>
