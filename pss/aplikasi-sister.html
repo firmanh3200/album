@@ -755,6 +755,7 @@ const state = {
   orgsLoading: false,
   orgsLoaded: false,
   orgsWilayah: '',    // wilayah yang org-nya sudah dimuat (untuk deteksi perlu refetch)
+  orgsScan: { pages: 0, total: 0 }, // progres pemuatan daftar org (halaman terpindai / total)
   orgDropdownOpen: false,
   orgActiveIdx: -1,    // index option yang di-highlight via keyboard
   orgQuery: '',        // teks filter saat ini
@@ -960,61 +961,141 @@ function mockFetchByOrg(org, page, perPage) {
 }
 
 /* =========================================================
-   Populasi daftar organisasi (fetch multi-halaman, dengan jumlah dataset per org)
-   — untuk mode API: scan beberapa halaman awal untuk mengumpulkan daftar org unik
-     beserta jumlah dataset. Total 3435 data → cukup scan ~8 halaman (per_page=100)
-     untuk mendapatkan mayoritas organisasi.
+   Populasi daftar organisasi (pindai SEMUA halaman, dengan jumlah dataset per org)
+   — PERBAIKAN: sebelumnya hanya 10 halaman pertama (±1000 record terbaru
+     menurut mdate:desc) yang dipindai, sehingga organisasi yang datasetnya
+     lebih lama dimodifikasi TIDAK PERNAH muncul di filter. Sekarang seluruh
+     halaman dipindai (diambil paralel per batch agar cepat) sampai total_page
+     atau sampai total_data tercapai / halaman kosong.
+   — halaman yang gagal diambil dicoba ulang sekali; kegagalan satu halaman
+     tidak menghentikan pindai keseluruhan.
+   — token generasi (orgScanGen) mencegah hasil scan lama menimpa state saat
+     pengguna berganti wilayah/mode di tengah pemuatan.
    — untuk mode demo: hitung dari mock lokal (instan).
 ========================================================= */
+const ORG_SCAN_PER_PAGE = 100;   // ukuran halaman saat memindai daftar organisasi
+const ORG_SCAN_CONCURRENCY = 5;  // jumlah halaman yang diambil bersamaan per batch
+const ORG_SCAN_MAX_PAGES = 500;  // pengaman: maksimum halaman per pindai
+let orgScanGen = 0;              // token generasi pindai terbaru
+
+async function fetchOrgScanPage(page) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), TIMEOUT_MS);
+  try {
+    return await apiFetchOnce('', page, ORG_SCAN_PER_PAGE, ctrl.signal, state.wilayah);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/* Hitung frekuensi organisasi dari satu halaman hasil; kembalikan jumlah record terbaca */
+function countOrgs(items, orgMap) {
+  let n = 0;
+  for (const it of items) {
+    const o = fOrg(it);
+    if (o) { orgMap.set(o, (orgMap.get(o) || 0) + 1); n++; }
+  }
+  return n;
+}
+
 async function populateOrgList(force) {
   // jika sudah dimuat untuk wilayah yang sama dan tidak dipaksa, skip
   if (!force && state.orgsLoaded && state.orgsWilayah === state.wilayah) return;
-  if (state.orgsLoading) return;
+  const gen = ++orgScanGen;              // pindai ini menjadi yang terbaru; pindai lama otomatis kedaluwarsa
+  const wilayahSaatScan = state.wilayah; // kunci cache = wilayah saat pindai dimulai
   state.orgsLoading = true;
   state.orgs = []; // reset saat ganti wilayah
   state.orgsLoaded = false;
+  state.orgsScan = { pages: 0, total: 0 };
   el.orgCombobox.classList.add('loading');
   renderOrgDropdown(); // tampilkan status loading di dropdown jika terbuka
 
   const orgMap = new Map(); // name -> count
+  const commitProgress = () => {
+    // tampilkan hasil sementara (bertambah) agar pengguna bisa mulai memilih
+    state.orgs = [...orgMap.entries()]
+      .map(([name, count]) => ({ name, count }))
+      .sort((a, b) => a.name.localeCompare(b.name, 'id'));
+    renderOrgDropdown();
+  };
+
   try {
     if (state.demo) {
       for (const o of mockOrgList()) orgMap.set(o.name, o.count);
     } else {
-      // scan beberapa halaman untuk mengumpulkan organisasi unik
-      const perPage = 100;
-      const maxScanPages = 10; // 10 * 100 = 1000 record sample
-      for (let page = 1; page <= maxScanPages; page++) {
-        const ctrl = new AbortController();
-        const timer = setTimeout(() => ctrl.abort(), TIMEOUT_MS);
-        try {
-          const payload = await apiFetchOnce('', page, perPage, ctrl.signal, state.wilayah);
-          clearTimeout(timer);
-          if (!payload.items || payload.items.length === 0) break;
-          for (const it of payload.items) {
-            const o = fOrg(it);
-            if (o) orgMap.set(o, (orgMap.get(o) || 0) + 1);
+      /* --- halaman 1: untuk mengetahui total halaman & total data --- */
+      let first = null;
+      try {
+        first = await fetchOrgScanPage(1);
+      } catch (e) {
+        await sleep(700); // tunggu sebentar, lalu coba sekali lagi
+        first = await fetchOrgScanPage(1);
+      }
+      if (gen !== orgScanGen) return; // pindai kedaluwarsa (wilayah/mode berganti)
+
+      if (first && Array.isArray(first.items) && first.items.length > 0) {
+        let scannedRecords = countOrgs(first.items, orgMap);
+        state.orgsScan.pages = 1;
+        const pg = first.pagination || {};
+        const totalPage = num(pg.total_page, 0);  // 0 = tidak dilaporkan API
+        const totalData = num(pg.total_data, 0);   // 0 = tidak dilaporkan API
+        const lastPage = totalPage > 0 ? Math.min(totalPage, ORG_SCAN_MAX_PAGES) : ORG_SCAN_MAX_PAGES;
+        state.orgsScan.total = lastPage;
+        commitProgress();
+
+        /* --- halaman 2..N: ambil paralel per batch --- */
+        for (let start = 2; start <= lastPage; start += ORG_SCAN_CONCURRENCY) {
+          if (gen !== orgScanGen) return;
+          const pages = [];
+          for (let p = start; p < start + ORG_SCAN_CONCURRENCY && p <= lastPage; p++) pages.push(p);
+          const results = await Promise.allSettled(pages.map(p => fetchOrgScanPage(p)));
+          let adaData = false;
+          const gagal = [];
+          for (let i = 0; i < results.length; i++) {
+            const r = results[i];
+            if (r.status === 'fulfilled' && Array.isArray(r.value.items) && r.value.items.length > 0) {
+              scannedRecords += countOrgs(r.value.items, orgMap);
+              state.orgsScan.pages++;
+              adaData = true;
+            } else if (r.status === 'rejected') {
+              gagal.push(pages[i]); // dicoba ulang sekali di bawah
+            }
           }
-          // berhenti jika sudah mencapai halaman terakhir
-          const tp = payload.pagination.total_page || 0;
-          if (page >= tp) break;
-        } finally {
-          clearTimeout(timer);
+          /* coba ulang halaman yang gagal (sekali saja, transien) */
+          for (const p of gagal) {
+            if (gen !== orgScanGen) return;
+            try {
+              const payload = await fetchOrgScanPage(p);
+              if (Array.isArray(payload.items) && payload.items.length > 0) {
+                scannedRecords += countOrgs(payload.items, orgMap);
+                state.orgsScan.pages++;
+                adaData = true;
+              }
+            } catch (e) { /* lewati halaman gagal — daftar tetap terisi sebagian */ }
+          }
+          commitProgress();
+          /* berhenti bila semua data sudah terbaca, atau total halaman tidak
+             diketahui API dan batch ini tidak menemukan data baru */
+          if (totalData > 0 && scannedRecords >= totalData) break;
+          if (!(totalPage > 0) && !adaData) break;
         }
       }
     }
   } catch (e) {
     console.warn('Gagal memuat daftar organisasi:', e.message);
+  } finally {
+    // hanya pindai TERBARU yang boleh menulis hasil akhir ke state
+    if (gen === orgScanGen) {
+      state.orgs = [...orgMap.entries()]
+        .map(([name, count]) => ({ name, count }))
+        .sort((a, b) => a.name.localeCompare(b.name, 'id'));
+      state.orgsLoading = false;
+      state.orgsLoaded = true;
+      state.orgsWilayah = wilayahSaatScan;
+      el.orgCombobox.classList.remove('loading');
+      renderOrgDropdown();
+    }
   }
-
-  state.orgs = [...orgMap.entries()]
-    .map(([name, count]) => ({ name, count }))
-    .sort((a, b) => a.name.localeCompare(b.name, 'id'));
-  state.orgsLoading = false;
-  state.orgsLoaded = true;
-  state.orgsWilayah = state.wilayah;
-  el.orgCombobox.classList.remove('loading');
-  renderOrgDropdown();
 }
 
 /* =========================================================
@@ -1049,7 +1130,10 @@ function renderOrgDropdown() {
 
   const list = filteredOrgs();
   if (list.length === 0) {
-    dd.innerHTML = '<div class="org-opt-empty"><b>Tidak ada organisasi cocok</b>Coba kata kunci lain.</div>';
+    // daftar organisasi masih dimuat → jangan katakan "tidak cocok" dulu
+    dd.innerHTML = state.orgsLoading
+      ? '<div class="org-opt-loading"><div class="mini-spin"></div><span>Memuat daftar organisasi…</span></div>'
+      : '<div class="org-opt-empty"><b>Tidak ada organisasi cocok</b>Coba kata kunci lain.</div>';
     return;
   }
 
@@ -1065,7 +1149,11 @@ function renderOrgDropdown() {
       <span class="org-opt-name">${highlightMatch(o.name, I.value)}</span>
       <span class="org-opt-count">${fmt(o.count)} ds</span>
     </div>`;
-  }).join('') + (list.length > maxShow ? `<div class="org-opt-empty" style="padding:10px;font-size:.78rem">+ ${fmt(list.length - maxShow)} organisasi lain (ketik untuk menyaring)</div>` : '');
+  }).join('')
+    + (list.length > maxShow ? `<div class="org-opt-empty" style="padding:10px;font-size:.78rem">+ ${fmt(list.length - maxShow)} organisasi lain (ketik untuk menyaring)</div>` : '')
+    + (state.orgsLoading
+      ? `<div class="org-opt-loading" style="padding:9px"><div class="mini-spin"></div><span>Memuat daftar organisasi${state.orgsScan.total ? ' — halaman ' + fmt(state.orgsScan.pages) + ' / ' + fmt(state.orgsScan.total) : ''}…</span></div>`
+      : '');
 }
 
 function openOrgDropdown() {
