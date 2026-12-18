@@ -225,6 +225,44 @@ tbody tr:last-child td{border-bottom:none}
 .recap-sub{margin:4px 0 0;font-size:.82rem;color:var(--muted);line-height:1.6}
 .recap-sub b{color:var(--text);font-variant-numeric:tabular-nums}
 .recap-filter select{min-width:150px}
+.recap-filters{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
+
+/* ---------- Kotak multi-select filter organisasi (rekapitulasi) ---------- */
+.ms{position:relative;display:block}
+.ms-btn{display:flex;align-items:center;gap:9px;width:100%;min-width:240px;max-width:330px;height:42px;padding:0 11px 0 12px;border-radius:12px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);font:inherit;font-size:.86rem;font-weight:650;text-align:left;cursor:pointer;outline:none;transition:border-color .2s,box-shadow .2s,background .2s}
+.ms-btn:hover{border-color:var(--border-strong)}
+.ms.open .ms-btn,.ms-btn:focus-visible{border-color:var(--accent);box-shadow:0 0 0 3.5px var(--ring)}
+.ms.has-filter .ms-btn{border-color:var(--accent);background:var(--accent-soft)}
+.ms-ic{width:16px;height:16px;flex:none;stroke:var(--muted);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ms.has-filter .ms-ic{stroke:var(--accent)}
+.ms-label{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ms-caret{width:14px;height:14px;flex:none;stroke:var(--muted);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+.ms.open .ms-caret{transform:rotate(180deg)}
+.ms-panel{position:absolute;top:calc(100% + 6px);right:0;z-index:80;width:340px;max-width:calc(100vw - 44px);padding:10px;display:flex;flex-direction:column;gap:8px;background:var(--surface);border:1px solid var(--border-strong);border-radius:14px;box-shadow:var(--shadow);animation:msIn .16s ease both}
+.ms-panel[hidden]{display:none}
+@keyframes msIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.ms-search{position:relative}
+.ms-search > svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:15px;height:15px;stroke:var(--muted);fill:none;stroke-width:2;stroke-linecap:round;pointer-events:none}
+.ms-search input{width:100%;height:36px;padding:0 30px 0 32px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);font:inherit;font-size:.84rem;outline:none;transition:border-color .2s,box-shadow .2s,background .2s}
+.ms-search input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--ring);background:var(--surface)}
+.ms-x{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:22px;height:22px;border:none;background:transparent;color:var(--muted);cursor:pointer;font-size:14px;line-height:1;display:grid;place-items:center;border-radius:6px}
+.ms-x:hover{color:var(--text);background:var(--border)}
+.ms-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:0 2px}
+.ms-mini{border:none;background:transparent;color:var(--accent);font:inherit;font-size:.78rem;font-weight:700;cursor:pointer;padding:3px 6px;border-radius:7px}
+.ms-mini:hover{background:var(--accent-soft)}
+.ms-sep{width:1px;height:14px;background:var(--border-strong)}
+.ms-info{margin-left:auto;font-size:.74rem;font-weight:650;color:var(--muted);font-variant-numeric:tabular-nums}
+.ms-list{max-height:300px;overflow:auto;border:1px solid var(--border);border-radius:10px;background:var(--surface-2);scrollbar-width:thin;scrollbar-color:var(--border-strong) transparent}
+.ms-list::-webkit-scrollbar{width:9px}
+.ms-list::-webkit-scrollbar-thumb{background:var(--border-strong);border-radius:99px}
+.ms-item{display:flex;align-items:center;gap:9px;padding:7px 10px;cursor:pointer;transition:background .12s}
+.ms-item:hover{background:var(--accent-soft)}
+.ms-item[hidden]{display:none}
+.ms-item input[type=checkbox]{width:15px;height:15px;margin:0;flex:none;accent-color:var(--accent);cursor:pointer}
+.ms-nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.83rem;font-weight:600;line-height:1.4}
+.ms-n{flex:none;font-size:.7rem;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums;background:var(--border);border-radius:999px;padding:1px 7px}
+.ms-item.on .ms-n{background:var(--accent-soft);color:var(--accent)}
+.ms-empty{padding:16px 12px;text-align:center;color:var(--muted);font-size:.82rem}
 .recap-wrap{position:relative}
 .recap-scroll{max-height:480px;border-top:1px solid var(--border)}
 .recap-scroll table{min-width:560px}
@@ -324,6 +362,8 @@ tbody tr:last-child td{border-bottom:none}
   .sel{flex:1 1 45%}
   .sel select{width:100%}
   .recap-filter{flex:1 1 100%}
+  .recap-filters{width:100%}
+  .ms-btn{max-width:none}
 }
 </style>
 </head>
@@ -526,11 +566,37 @@ tbody tr:last-child td{border-bottom:none}
         <h2>Rekapitulasi Dataset per Organisasi</h2>
         <p class="recap-sub" id="recapSub">Menyiapkan rekapitulasi&hellip;</p>
       </div>
-      <label class="sel recap-filter"><span>Filter kolom Sampai</span>
-        <select id="recapSampaiSel" aria-label="Filter rekapitulasi berdasarkan tahun pada kolom Sampai" title="Hanya menghitung dataset dengan tahun akhir (Sampai) yang dipilih">
-          <option value="">Semua tahun</option>
-        </select>
-      </label>
+      <div class="recap-filters">
+        <label class="sel recap-filter"><span>Filter kolom Sampai</span>
+          <select id="recapSampaiSel" aria-label="Filter rekapitulasi berdasarkan tahun pada kolom Sampai" title="Hanya menghitung dataset dengan tahun akhir (Sampai) yang dipilih">
+            <option value="">Semua tahun</option>
+          </select>
+        </label>
+        <div class="sel recap-filter" id="orgFilterSel">
+          <span>Filter Organisasi</span>
+          <div class="ms" id="orgMs">
+            <button type="button" class="ms-btn" id="orgMsBtn" aria-haspopup="true" aria-expanded="false" title="Pilih satu atau beberapa organisasi untuk direkapitulasi saja">
+              <svg class="ms-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M6 12h12M10 19h4"/></svg>
+              <span class="ms-label" id="orgMsLabel">Semua organisasi</span>
+              <svg class="ms-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <div class="ms-panel" id="orgMsPanel" hidden>
+              <div class="ms-search">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-3.8-3.8"/></svg>
+                <input id="orgMsSearch" type="text" autocomplete="off" spellcheck="false" placeholder="Cari nama organisasi&hellip;" aria-label="Cari nama organisasi">
+                <button type="button" class="ms-x" id="orgMsSearchClear" hidden title="Bersihkan pencarian" aria-label="Bersihkan pencarian">&times;</button>
+              </div>
+              <div class="ms-toolbar">
+                <button type="button" class="ms-mini" id="orgMsAll" title="Centang seluruh organisasi">Pilih semua</button>
+                <span class="ms-sep" aria-hidden="true"></span>
+                <button type="button" class="ms-mini" id="orgMsNone" title="Hapus seluruh centang organisasi">Hapus pilihan</button>
+                <span class="ms-info" id="orgMsInfo">0 organisasi</span>
+              </div>
+              <div class="ms-list" id="orgMsList" aria-label="Daftar organisasi"></div>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
     <div class="recap-wrap">
       <div class="table-scroll recap-scroll">
@@ -628,6 +694,9 @@ const el = {
   emptySub: $id('emptySub'), resetSearchBtn: $id('resetSearchBtn'),
   recapCard: $id('recapCard'), recapSub: $id('recapSub'), recapSampaiSel: $id('recapSampaiSel'),
   recapBody: $id('recapBody'), recapOverlay: $id('recapOverlay'), recapOverlayMsg: $id('recapOverlayMsg'),
+  orgMs: $id('orgMs'), orgMsBtn: $id('orgMsBtn'), orgMsLabel: $id('orgMsLabel'), orgMsPanel: $id('orgMsPanel'),
+  orgMsSearch: $id('orgMsSearch'), orgMsSearchClear: $id('orgMsSearchClear'), orgMsList: $id('orgMsList'),
+  orgMsAll: $id('orgMsAll'), orgMsNone: $id('orgMsNone'), orgMsInfo: $id('orgMsInfo'),
 };
 
 /* =========================================================
@@ -639,6 +708,7 @@ const state = {
   sortKey: 'org', sortDir: 'asc',                                  // sorting via klik judul kolom
   allItems: [], recapKey: null, recapReqId: 0, recapCtrl: null,     // rekapitulasi per organisasi
   recapPartial: false, recapSampai: '', recapSort: { key: 'count', dir: 'desc' },
+  recapOrgs: null, orgSig: null, orgTotal: 0, orgSelVis: 0, orgSelName: '', orgItemsRef: null, // multi-select organisasi rekap (null = semua organisasi)
 };
 
 /* =========================================================
@@ -657,7 +727,7 @@ function updateWilayahUI() {
   const code = state.wilayah;
   const label = WILAYAH_MAP[code] || 'Jawa Barat';
   el.wilayahSel.value = code;
-  el.subWilayah.innerHTML = `&middot; ${esc(label)} (${esc(code)})`;
+  if (el.subWilayah) el.subWilayah.innerHTML = `&middot; ${esc(label)} (${esc(code)})`;
   el.scopeWilayahChip.innerHTML = `<b>Wilayah:</b>&nbsp;${esc(label)} (kode_wilayah&nbsp;${esc(code)})`;
 }
 
@@ -926,6 +996,124 @@ function buildRecapSampaiOptions() {
   else { state.recapSampai = ''; el.recapSampaiSel.value = ''; }
 }
 
+/* =========================================================
+   Kotak multi-select filter organisasi (rekapitulasi)
+========================================================= */
+function buildOrgOptions(list) {
+  state.orgTotal = list.length;
+  const sig = list.map(r => r.org).join('\u0001');
+  if (sig !== state.orgSig) {
+    // daftar organisasi berubah → bangun ulang opsi; pilihan lama TIDAK dipangkas,
+    // agar tetap pulih otomatis saat filter tahun (Sampai) dikembalikan ke "Semua tahun"
+    state.orgSig = sig;
+    // kecuali bila data sumbernya memang berganti (ganti wilayah/pencarian) dan
+    // tidak ada satu pun organisasi terpilih yang masih ada → pulihkan ke semua
+    if (state.allItems !== state.orgItemsRef) {
+      state.orgItemsRef = state.allItems;
+      const sel = state.recapOrgs;
+      if (sel && sel.size) {
+        const names = new Set(list.map(r => r.org));
+        if (![...sel].some(n => names.has(n))) state.recapOrgs = null;
+      }
+    }
+    const frag = document.createDocumentFragment();
+    for (const r of list) {
+      const on = !state.recapOrgs || state.recapOrgs.has(r.org);
+      const lab = document.createElement('label');
+      lab.className = 'ms-item' + (on ? ' on' : '');
+      lab.dataset.org = r.org;
+      lab.title = r.org;
+      lab.innerHTML =
+        `<input type="checkbox" value="${esc(r.org)}"${on ? ' checked' : ''}>` +
+        `<span class="ms-nm" title="${esc(r.org)}">${esc(r.org)}</span>` +
+        `<span class="ms-n">${fmt(r.count)}</span>`;
+      frag.appendChild(lab);
+    }
+    el.orgMsList.innerHTML = '';
+    el.orgMsList.appendChild(frag);
+  } else {
+    // daftar sama → cukup segarkan jumlah dataset & status centang
+    const items = el.orgMsList.children;
+    for (let i = 0; i < items.length && i < list.length; i++) {
+      const lab = items[i];
+      const on = !state.recapOrgs || state.recapOrgs.has(list[i].org);
+      const cb = lab.querySelector('input');
+      if (cb) cb.checked = on;
+      const nEl = lab.querySelector('.ms-n');
+      if (nEl) nEl.textContent = fmt(list[i].count);
+      lab.classList.toggle('on', on);
+    }
+  }
+  // hitung pilihan yang masih tampil pada daftar saat ini
+  // (bisa < sel.size bila filter tahun menyembunyikan sebagian organisasi terpilih)
+  const sel = state.recapOrgs;
+  let vis = 0, nm = '';
+  if (sel) for (const r of list) if (sel.has(r.org)) { if (!vis) nm = r.org; vis++; }
+  state.orgSelVis = sel ? vis : list.length;
+  state.orgSelName = nm;
+  el.orgMsInfo.textContent = `${fmt(list.length)} organisasi`;
+  applyOrgSearch();
+  updateOrgMsLabel();
+}
+function syncOrgChecks() {
+  el.orgMsList.querySelectorAll('input[type=checkbox]').forEach(cb => {
+    const on = !state.recapOrgs || state.recapOrgs.has(cb.value);
+    cb.checked = on;
+    cb.closest('.ms-item').classList.toggle('on', on);
+  });
+}
+function updateOrgMsLabel() {
+  const total = state.orgTotal, sel = state.recapOrgs, n = sel ? state.orgSelVis : total;
+  el.orgMsLabel.textContent =
+    !sel ? `Semua organisasi (${fmt(total)})`
+    : sel.size === 0 ? 'Tidak ada organisasi terpilih'
+    : n === 0 ? `0 dari ${fmt(total)} organisasi`
+    : n === 1 ? (state.orgSelName || '1 organisasi')
+    : `${fmt(n)} dari ${fmt(total)} organisasi`;
+  el.orgMsBtn.title = (!sel || sel.size === 0)
+    ? 'Pilih satu atau beberapa organisasi untuk direkapitulasi saja'
+    : `Organisasi terpilih (${fmt(sel.size)}):\n${[...sel].slice(0, 12).join('\n')}${sel.size > 12 ? '\n\u2026' : ''}`;
+  el.orgMs.classList.toggle('has-filter', !!sel && n > 0 && n < total);
+}
+function onOrgCheck(cb) {
+  let sel = state.recapOrgs;
+  if (!sel) {
+    // dari kondisi "semua tercentang" → jadikan seluruh nama sebagai titik awal,
+    // lalu terapkan perubahan pada satu item ini
+    sel = new Set([...el.orgMsList.querySelectorAll('input[type=checkbox]')].map(i => i.value));
+  }
+  if (cb.checked) sel.add(cb.value); else sel.delete(cb.value);
+  state.recapOrgs = sel;
+  updateOrgMsLabel();
+  renderRecap();
+}
+function applyOrgSearch() {
+  const t = el.orgMsSearch.value.trim().toLowerCase();
+  let visible = 0;
+  el.orgMsList.querySelectorAll('.ms-item').forEach(it => {
+    const show = !t || it.dataset.org.toLowerCase().includes(t);
+    it.hidden = !show;
+    if (show) visible++;
+  });
+  let emp = el.orgMsList.querySelector('.ms-empty');
+  if (!visible) {
+    if (!emp) { emp = document.createElement('div'); emp.className = 'ms-empty'; el.orgMsList.appendChild(emp); }
+    emp.textContent = t ? 'Tidak ada organisasi yang cocok dengan pencarian.' : 'Belum ada data organisasi.';
+  } else if (emp) emp.remove();
+}
+function orgMsOpen(open) {
+  const willOpen = typeof open === 'boolean' ? open : !el.orgMs.classList.contains('open');
+  el.orgMs.classList.toggle('open', willOpen);
+  el.orgMsPanel.hidden = !willOpen;
+  el.orgMsBtn.setAttribute('aria-expanded', String(willOpen));
+  if (willOpen) {
+    el.orgMsSearch.value = '';
+    el.orgMsSearchClear.hidden = true;
+    applyOrgSearch();
+    el.orgMsSearch.focus();
+  }
+}
+
 function renderRecap() {
   const f = state.recapSampai;
   let used = state.allItems;
@@ -937,16 +1125,20 @@ function renderRecap() {
     counts.set(o, (counts.get(o) || 0) + 1);
   }
   const list = [...counts.entries()].map(([org, count]) => ({ org, count }));
+  buildOrgOptions(list); // bangun/segarkan opsi kotak multi-select organisasi
+  const sel = state.recapOrgs;
+  const shown = sel ? list.filter(r => sel.has(r.org)) : list.slice();
   const mul = state.recapSort.dir === 'desc' ? -1 : 1;
-  list.sort((a, b) => {
+  shown.sort((a, b) => {
     const c = state.recapSort.key === 'org'
       ? cmpText(a.org, b.org)
       : (a.count - b.count || cmpText(a.org, b.org));
     return c * mul;
   });
-  const maxC = list.length ? Math.max(...list.map(r => r.count)) : 0;
+  const maxC = shown.length ? Math.max(...shown.map(r => r.count)) : 0;
+  const shownTotal = shown.reduce((s, r) => s + r.count, 0);
   const pctF = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 1 });
-  el.recapBody.innerHTML = list.length ? list.map((r, i) => `
+  el.recapBody.innerHTML = shown.length ? shown.map((r, i) => `
       <tr style="animation-delay:${Math.min(i * 18, 260)}ms">
         <td class="c-no">${fmt(i + 1)}</td>
         <td class="r-org" title="${esc(r.org)}">${esc(r.org)}</td>
@@ -954,14 +1146,19 @@ function renderRecap() {
           <div class="m-row"><span class="m-num">${fmt(r.count)}</span></div>
           <div class="m-bar" title="${fmt(r.count)} dataset"><i style="width:${barW(r.count, maxC)}%"></i></div>
         </div></td>
-        <td class="r-pct">${used.length ? pctF.format(r.count / used.length * 100) : 0}%</td>
+        <td class="r-pct">${shownTotal ? pctF.format(r.count / shownTotal * 100) : 0}%</td>
       </tr>`).join('')
-    : '<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:26px 14px">Tidak ada data untuk rekapitulasi.</td></tr>';
+    : sel
+      ? (sel.size === 0
+          ? '<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:26px 14px">Belum ada organisasi terpilih &mdash; buka kotak <b>Filter Organisasi</b> di atas, lalu centang satu atau beberapa organisasi yang ingin direkapitulasi.</td></tr>'
+          : '<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:26px 14px">Organisasi terpilih tidak memiliki dataset pada filter kolom Sampai ini.</td></tr>')
+      : '<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:26px 14px">Tidak ada data untuk rekapitulasi.</td></tr>';
   const wilName = WILAYAH_MAP[state.wilayah] || state.wilayah;
   const fLabel = f === '' ? '' : f === 'none' ? 'tanpa tahun' : f;
   el.recapSub.innerHTML =
     `Wilayah <b>${esc(wilName)}</b> &middot; <b>${fmt(list.length)}</b> organisasi &middot; <b>${fmt(used.length)}</b> dataset` +
     (fLabel ? ` &middot; filter Sampai: <b>${esc(fLabel)}</b>` : '') +
+    (sel ? ` &middot; terpilih: <b>${state.orgSelVis === sel.size ? fmt(sel.size) : fmt(state.orgSelVis) + ' dari ' + fmt(sel.size)}</b> organisasi, <b>${fmt(shownTotal)}</b> dataset (${used.length ? pctF.format(shownTotal / used.length * 100) : 0}% dari total)` : '') +
     (state.recapPartial ? ' &middot; <span class="recap-partial" title="Tidak semua baris berhasil diambil dari API — rekap bisa lebih kecil dari seharusnya">data sebagian</span>' : '');
 }
 
@@ -1369,6 +1566,43 @@ document.querySelectorAll('#recapCard thead th[data-rkey]').forEach(th => {
 el.recapSampaiSel.addEventListener('change', e => {
   state.recapSampai = e.target.value;
   renderRecap();
+});
+
+/* Kotak multi-select filter organisasi — event */
+el.orgMsBtn.addEventListener('click', () => orgMsOpen());
+el.orgMsList.addEventListener('change', e => {
+  const cb = e.target.closest('input[type=checkbox]');
+  if (cb) onOrgCheck(cb);
+});
+el.orgMsSearch.addEventListener('input', () => {
+  el.orgMsSearchClear.hidden = !el.orgMsSearch.value;
+  applyOrgSearch();
+});
+el.orgMsSearchClear.addEventListener('click', () => {
+  el.orgMsSearch.value = '';
+  el.orgMsSearchClear.hidden = true;
+  applyOrgSearch();
+  el.orgMsSearch.focus();
+});
+el.orgMsAll.addEventListener('click', () => {
+  state.recapOrgs = null;        // pilih semua = tanpa penyaringan
+  syncOrgChecks();
+  updateOrgMsLabel();
+  renderRecap();
+});
+el.orgMsNone.addEventListener('click', () => {
+  state.recapOrgs = new Set();    // kosongkan seluruh pilihan
+  syncOrgChecks();
+  updateOrgMsLabel();
+  renderRecap();
+});
+document.addEventListener('click', e => {
+  if (!el.orgMs.classList.contains('open')) return;
+  if (e.target instanceof Element && e.target.closest('#orgMs')) return;
+  orgMsOpen(false);
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && el.orgMs.classList.contains('open')) { orgMsOpen(false); el.orgMsBtn.focus(); }
 });
 el.recapOverlay.addEventListener('click', e => {
   if (e.target.closest('[data-act="recap-retry"]')) recapLoad();
