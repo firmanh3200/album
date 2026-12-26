@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cascading Keterbukaan Informasi Publik 2027</title>
+<meta name="claude:search" content="Cascading kinerja enam indikator keterbukaan informasi publik. Pengguna mencari peran, aktivitas, dan evidens, mencentang evidens yang selesai, dan melihat gantt chart 2027.">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f2f6f5;--card:#fff;--ink:#12302f;--mute:#557170;--line:#d3e0de;--head:#0f4a47;--on:#fff;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e1d1c;--card:#162a29;--ink:#e3efed;--mute:#99b5b2;--line:#2b4644;--head:#0a3331;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0e1d1c;--card:#162a29;--ink:#e3efed;--mute:#99b5b2;--line:#2b4644;--head:#0a3331;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:12rem}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Plus Jakarta Sans",system-ui,sans-serif}
+header{position:sticky;top:env(safe-area-inset-top,0);z-index:9;background:var(--head);color:var(--on);padding:12px 16px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0);background:var(--head);z-index:10}
+.w{max-width:1100px;margin:auto}h1{font-size:1.15rem;margin:0 0 8px;font-weight:800}
+.bar{display:flex;gap:8px;flex-wrap:wrap}
+input[type=search]{flex:1 1 220px;min-width:0}
+input,select,button{font:inherit;border:1px solid var(--line);border-radius:8px;padding:7px 11px;background:var(--card);color:var(--ink)}
+button{cursor:pointer}button[aria-pressed=true]{background:#f2c14e;color:#222;border-color:#f2c14e;font-weight:600}
+:focus-visible{outline:3px solid #f2c14e;outline-offset:2px}
+#stat{margin-top:8px;font-size:.85rem;display:flex;gap:10px;align-items:center}progress{flex:1;max-width:240px;accent-color:#f2c14e}
+main{padding:16px}
+section{margin:0 0 28px}
+h2{margin:0;font-size:1.05rem;color:var(--c)}.ikkt{margin:2px 0 10px;color:var(--mute);max-width:75ch}
+.tree{border-left:3px solid var(--c);padding-left:14px}
+details{background:var(--card);border:1px solid var(--line);border-radius:10px;margin:0 0 8px;position:relative}
+details::before{content:"";position:absolute;left:-15px;top:22px;width:14px;border-top:3px solid var(--c)}
+summary{cursor:pointer;padding:10px 14px}summary b{color:var(--c);margin-right:8px}summary span{display:block;color:var(--mute);font-size:.9rem}
+.in{padding:0 14px 12px}
+label{display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--line);cursor:pointer}label input{margin-top:4px;flex:none}
+small{display:block;color:var(--mute)}
+mark{background:#f2c14e;color:#222}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.g{min-width:820px}.r{display:grid;grid-template-columns:230px repeat(12,1fr);border-bottom:1px solid var(--line);align-items:center;min-height:32px}
+.r>div:first-child{position:sticky;left:0;background:var(--card);padding:4px 10px;font-size:.8rem;z-index:1;grid-column:1;grid-row:1;border-right:1px solid var(--line);align-self:stretch}
+.r i{grid-row:1;height:14px;background:var(--c)}.r i.done{opacity:.35}
+.m{font-weight:600;text-align:center;font-size:.8rem}.m.now{background:#f2c14e;color:#222}
+table{border-collapse:collapse;min-width:1500px;font-size:.8rem}th,td{border:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}th{background:var(--head);color:var(--on)}.scroll.t{max-height:70vh;overflow:auto}.t th{position:sticky;top:0}
+.note{color:var(--mute);font-size:.85rem}
+</style>
+</head>
+<body>
+<header><div class="w">
+<h1>Cascading kinerja keterbukaan informasi publik 2027</h1>
+<div class="bar">
+<input type="search" id="q" placeholder="Cari peran, aktivitas, evidens, kode…" aria-label="Cari">
+<select id="p" aria-label="Pilih indikator"><option value="">Semua indikator</option></select>
+<button id="b1" aria-pressed="true">Cascading</button>
+<button id="b2" aria-pressed="false">Timeline 2027</button>
+<button id="b3" aria-pressed="false">Matriks</button>
+<button id="x" hidden>Ekspor ke Excel</button>
+</div>
+<div id="stat"><span id="n"></span><progress id="pg" max="1" value="0" aria-label="Kemajuan evidens"></progress></div>
+</div></header>
+<main class="w" id="out"></main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+const C=["#c2462f","#1f7a8c","#7a57b0","#2e8540","#b0701a","#b23a72"];
+const P=[
+["Kualitas Informasi (15%)","IKKT 1: informasi publik akurat, relevan, dan mutakhir (100%)",[
+["K1.1","PPID Pelaksana","Informasi berkala dimutakhirkan (100%)","Informasi berkala: profil, program, kinerja, keuangan",["Mengumpulkan data dari unit|Dokumen profil, program, LKj, laporan keuangan|1,7","Memverifikasi informasi|Lembar verifikasi dan berita acara|2,8"]],
+["K1.2","Pranata Humas","Konten informasi terbit sesuai jadwal (100%)","Informasi mutakhir dan mudah dipahami; serta merta",["Menerbitkan konten informasi|Tautan berita, infografis, kalender konten|1-12","Menyiapkan informasi serta merta|SOP dan pengumuman keadaan darurat|2-3"]]]],
+["Jenis Informasi (15%)","IKKT 2: daftar informasi publik lengkap (100%)",[
+["J2.1","PPID Pelaksana","DIP ditetapkan dan diperbarui (100%)","DIP; informasi setiap saat",["Menyusun Daftar Informasi Publik|SK penetapan DIP|1-2","Memutakhirkan DIP|DIP semester dan berita acara|7"]],
+["J2.2","Analis Hukum","Informasi dikecualikan melalui uji konsekuensi (100%)","Daftar informasi dikecualikan; uji konsekuensi",["Melaksanakan uji konsekuensi|Lembar uji konsekuensi|2-4","Menetapkan daftar dikecualikan|SK daftar informasi dikecualikan|4"]],
+["J2.3","Arsiparis","Dokumen setiap saat tersedia (100%)","Dokumen SOP, perjanjian, pengadaan, arsip",["Menghimpun dokumen setiap saat|Daftar arsip dan salinan digital|1-12"]]]],
+["Pelayanan Informasi (15%)","IKKT 3: permohonan dan keberatan selesai sesuai batas waktu (100%)",[
+["L3.1","Petugas layanan informasi","Permohonan dijawab paling lama 10 hari kerja, dapat diperpanjang 7 (100%)","Mekanisme dan ketepatan pelayanan",["Meregistrasi permohonan|Formulir, register, tanda bukti|1-12","Menyampaikan jawaban|Pemberitahuan tertulis dan bukti kirim|1-12"]],
+["L3.2","Atasan PPID / Analis Hukum","Keberatan ditanggapi paling lama 30 hari kerja (100%)","Pengajuan keberatan; sengketa",["Menangani keberatan|Register dan tanggapan atasan PPID|1-12"]],
+["L3.3","PPID","SOP direviu dan laporan layanan tersusun (100%)","SOP layanan; laporan layanan informasi",["Mereviu SOP layanan informasi|SOP yang ditetapkan|2-3","Menyusun laporan tahunan|Laporan layanan informasi publik|1-3"]]]],
+["Sarana dan Prasarana (15%)","IKKT 4: fasilitas layanan tersedia dan ramah disabilitas (100%)",[
+["S4.1","Pengelola Barang / Umum","Fasilitas layanan berfungsi (100%)","Meja layanan; ruang tunggu; fasilitas disabilitas",["Menyediakan meja dan ruang layanan|Foto, inventaris, daftar periksa|2-3","Menyediakan akses disabilitas|Foto ramp, jalur, alat bantu|3-6"]],
+["S4.2","Petugas front office","Standar layanan dan maklumat terpasang (100%)","Maklumat, biaya, jam layanan",["Memasang maklumat dan alur|Foto papan informasi|2","Mengukur kepuasan pemohon|Laporan survei kepuasan|6,12"]]]],
+["Komitmen Organisasi (20%)","IKKT 5: dukungan regulasi, anggaran, dan SDM terpenuhi (100%)",[
+["O5.1","Pimpinan / Atasan PPID","Struktur dan komitmen PPID ditetapkan (100%)","Regulasi; tupoksi; PPID terintegrasi",["Menetapkan PPID dan petugas|SK PPID dan uraian tugas|1","Memimpin rapat evaluasi KIP|Notula dan tindak lanjut|3,6,9,12"]],
+["O5.2","Perencana / Keuangan","Anggaran layanan informasi tersedia (100%)","Anggaran",["Mengalokasikan anggaran|DIPA/DPA dan RKA layanan informasi|1,8-10"]],
+["O5.3","Analis SDM Aparatur","Petugas mengikuti bimtek (100%)","SDM",["Melaksanakan bimtek layanan informasi|Undangan, daftar hadir, sertifikat|4-5"]]]],
+["Digitalisasi (20%)","IKKT 6: layanan informasi digital berfungsi dan mudah diakses (99%)",[
+["D6.1","Pranata Komputer","Laman PPID aktif (99%)","Situs PPID; permohonan daring",["Memelihara laman dan formulir daring|Log uptime, tiket, uji formulir|1-12","Menerapkan aksesibilitas|Laporan uji aksesibilitas|3-6"]],
+["D6.2","Pranata Komputer","DIP daring dapat dicari dan diunduh (100%)","Basis data informasi",["Membangun basis data DIP|Tautan DIP daring dan manual|3-5"]],
+["D6.3","Pranata Humas","Kanal media sosial aktif dan responsif (100%)","Media sosial; inovasi",["Mengelola kanal dan menjawab pertanyaan|Rekap unggahan dan respons|1-12","Menyiapkan video dan presentasi monev|Video inovasi dan bahan paparan|8-10"]]]]];
+const M="Jan Feb Mar Apr Mei Jun Jul Agu Sep Okt Nov Des".split(" "),$=id=>document.getElementById(id),KEY="kip2027";
+let done={},view=0;const H=()=>({"#timeline":1,"#matriks":2})[location.hash]||0;view=H();
+try{done=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+P.forEach((p,i)=>$("p").add(new Option(i+1+". "+p[0],i)));
+const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+const HEAD=["Indikator SAQ","IKKT","Kode IKA","Peran","IKA","Butir SAQ","Aktivitas","Output evidens","Status",...M];
+function rows(){const q=$("q").value.trim().toLowerCase(),f=$("p").value;
+return P.flatMap(([name,ikkt,mem],i)=>f!==""&&f!=i?[]:mem.filter(m=>!q||[name,ikkt,...m.slice(0,4),...m[4]].join(" ").toLowerCase().includes(q)).flatMap(([k,role,ika,butir,acts])=>acts.map((a,j)=>{const[t,o,w]=a.split("|");
+return[i+1+". "+name,ikkt,k,role,ika,butir,t,o,done[k+"-"+j]?"Lengkap":"Belum",...M.map((_,x)=>w.split(",").some(y=>{const[s,e=s]=y.split("-");return x+1>=+s&&x+1<=+e})?"■":"")]})))}
+function render(){
+const q=$("q").value.trim().toLowerCase(),f=$("p").value;
+const hl=s=>{s=String(s);const i=q?s.toLowerCase().indexOf(q):-1;return i<0?esc(s):esc(s.slice(0,i))+"<mark>"+esc(s.slice(i,i+q.length))+"</mark>"+esc(s.slice(i+q.length))};
+const open=new Set([...document.querySelectorAll("details[open]")].map(d=>d.dataset.k));
+let h="",count=0;
+P.forEach(([name,ikkt,mem],i)=>{
+if(f!==""&&f!=i)return;
+const hit=mem.filter(m=>!q||[name,ikkt,...m.slice(0,4),...m[4]].join(" ").toLowerCase().includes(q));
+if(!hit.length)return;count+=hit.length;
+h+=`<section style="--c:${C[i]}"><h2>${i+1}. ${hl(name)}</h2><p class="ikkt">${hl(ikkt)}</p>`;
+if(!view){h+='<div class="tree">';hit.forEach(([k,role,ika,butir,acts])=>{
+h+=`<details data-k="${k}"${q||open.has(k)?" open":""}><summary><b>${hl(k)}</b><strong>${hl(role)}</strong><span>${hl(ika)}</span></summary><div class="in">`;
+acts.forEach((a,j)=>{const[t,o,w]=a.split("|"),id=k+"-"+j;
+h+=`<label><input type="checkbox" data-id="${id}"${done[id]?" checked":""}><div>${hl(t)}<small>Evidens: ${hl(o)}</small><small>Jadwal: ${w.split(",").map(r=>r.split("-").map(x=>M[x-1]).join("–")).join(", ")}</small></div></label>`});
+h+=`<small>Butir SAQ: ${hl(butir)}</small></div></details>`});h+="</div>"}
+else if(view==1){const d=new Date();h+='<div class="scroll"><div class="g"><div class="r"><div>Kode dan aktivitas</div>'+M.map((m,x)=>`<span class="m${d.getFullYear()==2027&&d.getMonth()==x?" now":""}" style="grid-column:${x+2};grid-row:1">${m}</span>`).join("")+"</div>";
+hit.forEach(([k,role,,,acts])=>acts.forEach((a,j)=>{const[t,o,w]=a.split("|");
+h+=`<div class="r"><div><b>${hl(k)}</b> ${hl(t)}<small>${hl(role)}</small></div>`+w.split(",").map(r=>{const[s,e=s]=r.split("-");return`<i class="${done[k+"-"+j]?"done":""}" style="grid-column:${+s+1}/${+e+2}" title="${esc(o)}: ${M[s-1]}–${M[e-1]}"></i>`}).join("")+"</div>"}));
+h+="</div></div>"}
+h+="</section>"});
+if(view==1&&h)h='<p class="note">Jadwal 2027 adalah usulan; sesuaikan dengan rencana kerja PPID dan jadwal monev Komisi Informasi. Geser tabel ke samping pada layar kecil. Batang pudar berarti evidens sudah dicentang.</p>'+h;
+if(view==2&&h)h='<div class="scroll t"><table><tr>'+HEAD.map(c=>`<th>${c}</th>`).join("")+"</tr>"+rows().map(a=>"<tr>"+a.map(c=>`<td>${hl(c)}</td>`).join("")+"</tr>").join("")+"</table></div>";
+$("out").innerHTML=h||"<p>Tidak ada yang cocok. Coba kata lain atau pilih “Semua indikator”.</p>";
+const all=P.flatMap(p=>p[2].flatMap(m=>m[4].map((_,j)=>m[0]+"-"+j))),n=all.filter(x=>done[x]).length;
+$("n").textContent=`${count} anggota tampil, ${n} dari ${all.length} evidens selesai`;$("pg").value=n/all.length;
+[1,2,3].forEach(n=>$("b"+n).setAttribute("aria-pressed",view==n-1));
+}
+$("q").oninput=$("p").onchange=render;
+$("b1").onclick=()=>{view=0;location.hash="cascading";render()};
+$("b2").onclick=()=>{view=1;location.hash="timeline";render()};
+$("b3").onclick=()=>{view=2;location.hash="matriks";render()};
+addEventListener("hashchange",()=>{view=H();render()});
+$("out").onchange=e=>{const id=e.target.dataset.id;if(!id)return;done[id]=e.target.checked;try{localStorage.setItem(KEY,JSON.stringify(done))}catch(x){}render()};
+render();
+(async()=>{const dl=window.claude&&await window.claude.use("downloads");if(!dl||!window.XLSX)return;$("x").hidden=false;
+$("x").onclick=async()=>{const ws=XLSX.utils.aoa_to_sheet([HEAD,...rows()]);ws["!cols"]=HEAD.map((_,i)=>({wch:i<9?[24,40,9,28,40,40,40,40,10][i]:5}));
+const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Matriks Cascading");
+try{await dl.save({filename:"matriks-cascading-kip-2027.xlsx",data:new Blob([XLSX.write(wb,{bookType:"xlsx",type:"array"})])})}catch(e){$("n").textContent="Ekspor dibatalkan atau gagal. Coba tekan lagi."}}})();
+</script>
+</body>
+</html>

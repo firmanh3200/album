@@ -1,0 +1,2742 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Uraian Tugas Pranata Komputer — Implementasi Perkantoran</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --primary: #1d4ed8;
+      --primary-light: #eff6ff;
+      --accent: #0f766e;
+      --accent-light: #f0fdfa;
+      --warning-bg: #fffbeb;
+      --warning-border: #fde68a;
+      --warning-text: #92400e;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.07);
+      --radius: 12px;
+      --transition: 0.2s ease;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    header.sticky-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 220px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-subtitle {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .search-wrapper {
+      position: relative;
+      flex: 1 1 340px;
+      max-width: 520px;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      pointer-events: none;
+    }
+
+    #searchInput {
+      width: 100%;
+      padding: 10px 76px 10px 38px;
+      border: 1.5px solid var(--border);
+      border-radius: 999px;
+      font-size: 0.92rem;
+      background: var(--surface);
+      color: var(--text);
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+
+    #searchInput:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14);
+    }
+
+    .clear-btn {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: var(--border);
+      color: var(--muted);
+      border: none;
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: none;
+    }
+
+    .clear-btn.visible {
+      display: inline-block;
+    }
+
+    .clear-btn:hover {
+      background: #cbd5e1;
+      color: var(--text);
+    }
+
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 24px 20px 64px;
+    }
+
+    .intro-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 22px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .intro-text {
+      max-width: 780px;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    .intro-text strong {
+      color: var(--text);
+    }
+
+    .stats-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .stat-pill {
+      background: var(--primary-light);
+      color: var(--primary);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .stat-pill.teal {
+      background: var(--accent-light);
+      color: var(--accent);
+    }
+
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .filter-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .chip:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .chip.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .toggle-all-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 14px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .toggle-all-btn:hover {
+      background: var(--surface-alt);
+    }
+
+    .tabs-nav {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 22px;
+      scrollbar-width: thin;
+    }
+
+    .tab-btn {
+      flex: 0 0 auto;
+      padding: 11px 16px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all var(--transition);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .tab-btn:hover {
+      border-color: #93c5fd;
+      color: var(--text);
+      transform: translateY(-1px);
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(29, 78, 216, 0.25);
+    }
+
+    .tab-badge {
+      font-size: 0.72rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.08);
+    }
+
+    .tab-btn.active .tab-badge {
+      background: rgba(255, 255, 255, 0.22);
+      color: #fff;
+    }
+
+    .jenjang-banner {
+      background: linear-gradient(120deg, #0f172a 0%, #1e3a8a 65%, #0f766e 100%);
+      color: #fff;
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 22px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .jenjang-kicker {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      opacity: 0.85;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .jenjang-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .jenjang-desc {
+      font-size: 0.94rem;
+      opacity: 0.92;
+      max-width: 880px;
+    }
+
+    .tasks-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+      gap: 16px;
+    }
+
+    .task-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .domain-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    .domain-badge.infra { background: #ecfdf5; color: #047857; }
+    .domain-badge.app   { background: #eff6ff; color: #1d4ed8; }
+    .domain-badge.gov   { background: #fff7ed; color: #c2410c; }
+
+    .jenjang-pill-small {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--muted);
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .task-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .sub-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .implementation-box {
+      background: var(--accent-light);
+      border-left: 3.5px solid var(--accent);
+      border-radius: 8px;
+      padding: 11px 13px;
+    }
+
+    .iki-box {
+      background: var(--primary-light);
+      border-left: 3.5px solid var(--primary);
+      border-radius: 8px;
+      padding: 11px 13px;
+    }
+
+    .iki-box .impl-label { color: var(--primary); }
+
+    .impl-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+      margin-bottom: 3px;
+    }
+
+    .impl-text {
+      font-size: 0.85rem;
+      color: #134e4a;
+    }
+
+    .search-status {
+      background: var(--warning-bg);
+      border: 1px solid var(--warning-border);
+      color: var(--warning-text);
+      padding: 12px 16px;
+      border-radius: var(--radius);
+      margin-bottom: 18px;
+      font-size: 0.88rem;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .search-status.active {
+      display: flex;
+    }
+
+    mark {
+      background: #fef08a;
+      color: #0f172a;
+      padding: 0 2px;
+      border-radius: 3px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 52px 20px;
+      background: var(--surface);
+      border: 1px dashed #cbd5e1;
+      border-radius: var(--radius);
+      display: none;
+    }
+
+    .empty-state.visible {
+      display: block;
+    }
+
+    .reset-btn {
+      margin-top: 14px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 9px 18px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    footer {
+      text-align: center;
+      padding: 22px 20px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    @media (max-width: 640px) {
+      .tasks-grid { grid-template-columns: 1fr; }
+      .jenjang-title { font-size: 1.25rem; }
+    }
+  </style>
+</head>
+<body>
+  <header class="sticky-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">PK</div>
+        <div>
+          <div class="brand-title">Pranata Komputer</div>
+          <div class="brand-subtitle">Uraian Tugas & Contoh Implementasi Sehari-hari</div>
+        </div>
+      </div>
+
+      <div class="search-wrapper" role="search">
+        <span class="search-icon" aria-hidden="true">🔍</span>
+        <input
+          type="search"
+          id="searchInput"
+          placeholder="Cari uraian tugas atau contoh kantor (mis. jaringan, data, multimedia, audit)..."
+          aria-label="Cari uraian tugas pranata komputer"
+        />
+        <button type="button" class="clear-btn" id="clearSearchBtn">Hapus</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="intro-card">
+      <div class="intro-text">
+        Referensi <strong>uraian tugas Jabatan Fungsional Pranata Komputer</strong> (PermenPANRB No. 32 Tahun 2020, tanpa angka kredit/PAK) beserta contoh implementasi operasional sehari-hari di lingkungan perkantoran.
+      </div>
+      <div class="stats-row">
+        <span class="stat-pill">7 Jenjang Jabatan</span>
+        <span class="stat-pill teal" id="totalTasksCount">0 Butir</span>
+      </div>
+    </section>
+
+    <div class="search-status" id="searchStatus">
+      <span id="searchStatusText"></span>
+      <button type="button" class="clear-btn visible" style="position:static;transform:none;" id="resetFromBannerBtn">Tampilkan per Tab</button>
+    </div>
+
+    <div class="controls-bar">
+      <div class="filter-chips" role="group" aria-label="Filter unsur">
+        <button class="chip active" data-unsur="ALL">Semua Unsur</button>
+        <button class="chip" data-unsur="Tata Kelola dan Tata Laksana TI">Tata Kelola & Tata Laksana TI</button>
+        <button class="chip" data-unsur="Infrastruktur TI">Infrastruktur TI</button>
+        <button class="chip" data-unsur="Sistem Informasi dan Multimedia">Sistem Informasi & Multimedia</button>
+      </div>
+      <button type="button" class="toggle-all-btn" id="toggleSearchScopeBtn">Cari di: Jenjang Aktif</button>
+    </div>
+
+    <nav class="tabs-nav" id="tabsNav" role="tablist" aria-label="Jenjang Pranata Komputer"></nav>
+    <section class="jenjang-banner" id="jenjangBanner"></section>
+    <section class="tasks-grid" id="tasksGrid" aria-live="polite"></section>
+
+    <div class="empty-state" id="emptyState">
+      <h3>Tidak ada uraian tugas yang cocok</h3>
+      <p>Coba kata kunci lain, ubah filter unsur, atau alihkan pencarian ke <strong>Semua Jenjang</strong>.</p>
+      <button type="button" class="reset-btn" id="resetAllBtn">Reset Filter & Pencarian</button>
+    </div>
+  </main>
+
+  <footer>
+    Acuan struktur jenjang & unsur: PermenPANRB Nomor 32 Tahun 2020 (tanpa angka kredit).
+  </footer>
+
+  <script>
+    const jenjangData = [
+      { id: "terampil", tabLabel: "Terampil", kicker: "Kategori Keterampilan", title: "Pranata Komputer Terampil", desc: "Pelaksanaan teknis dasar: penggandaan/perekaman data, perawatan perangkat end user, kabel/LAN dasar, dan uji coba multimedia sederhana." },
+      { id: "mahir", tabLabel: "Mahir", kicker: "Kategori Keterampilan", title: "Pranata Komputer Mahir", desc: "Konfigurasi lanjutan, pemantauan jaringan/database/infrastruktur, pengujian, pembuatan/pengembangan aplikasi awal, dan desain grafis." },
+      { id: "penyelia", tabLabel: "Penyelia", kicker: "Kategori Keterampilan", title: "Pranata Komputer Penyelia", desc: "Penyusunan rencana pemeliharaan/pedoman operasional, analisis kondisi LAN awal, data warehouse/arsip data, dan multimedia sederhana." },
+      { id: "pertama", tabLabel: "Ahli Pertama", kicker: "Kategori Keahlian", title: "Pranata Komputer Ahli Pertama", desc: "Pengelolaan katalog/layanan TI, perancangan & pembuatan sistem informasi, jaringan kompleks, pengolahan data/spasial rinci, dan multimedia kompleks." },
+      { id: "muda", tabLabel: "Ahli Muda", kicker: "Kategori Keahlian", title: "Pranata Komputer Ahli Muda", desc: "Manajemen layanan TI, studi kelayakan, arsitektur/integrasi data, analisis risiko & audit awal, perancangan jaringan kompleks, dan evaluasi sistem." },
+      { id: "madya", tabLabel: "Ahli Madya", kicker: "Kategori Keahlian", title: "Pranata Komputer Ahli Madya", desc: "Kajian tren & strategi TI, enterprise architecture, kebijakan/standar data & keamanan, audit TI, serta keselarasan TI dengan organisasi." },
+      { id: "utama", tabLabel: "Ahli Utama", kicker: "Kategori Keahlian", title: "Pranata Komputer Ahli Utama", desc: "Arah kebijakan puncak, strategi & transformasi TI, pengembangan komponen EA masa depan, kerangka tata kelola, dan prioritas solusi TI." }
+    ];
+
+    const RAW_BY_JENJANG = {
+ "terampil": [
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Pengelolaan Data",
+   "Melakukan penggandaan data",
+   "Menyalin berkas laporan bulanan unit ke NAS/drive cadangan",
+   "Persentase berkas tersalin utuh sesuai jadwal (target 100%)."
+  ],
+  [
+   "Infrastruktur TI",
+   "Sistem Jaringan Komputer",
+   "Melakukan deteksi dan/atau perbaikan terhadap permasalahan yang terjadi pada sistem jaringan lokal (local area network)",
+   "Mengganti konektor RJ45 saat PC ruang keuangan putus koneksi",
+   "Persentase gangguan LAN pulih dalam 1 hari kerja (target 90%)."
+  ],
+  [
+   "Infrastruktur TI",
+   "Manajemen Infrastruktur TI",
+   "Melakukan pencatatan infrastruktur teknologi informasi",
+   "Mengisi nomor seri, lokasi, dan pemegang laptop di daftar aset",
+   "Persentase perangkat TI tercatat lengkap (target 95%)."
+  ],
+  [
+   "Infrastruktur TI",
+   "Manajemen Infrastruktur TI",
+   "Melakukan pemasangan kabel untuk infrastruktur teknologi informasi",
+   "Menarik kabel UTP untuk meja pegawai baru",
+   "Persentase titik kabel terpasang lulus tes (target 100%)."
+  ],
+  [
+   "Infrastruktur TI",
+   "Manajemen Infrastruktur TI",
+   "Melakukan pemeliharaan perangkat teknologi informasi end user",
+   "Membersihkan PC, memperbarui antivirus, mengecek kesehatan disk",
+   "Persentase perangkat dirawat sesuai jadwal (target 90%)."
+  ],
+  [
+   "Infrastruktur TI",
+   "Manajemen Infrastruktur TI",
+   "Melakukan deteksi dan/atau perbaikan terhadap permasalahan perangkat teknologi informasi end user",
+   "Memperbaiki printer macet atau laptop yang gagal booting",
+   "Persentase keluhan perangkat selesai dalam 1 hari kerja (target 90%)."
+  ],
+  [
+   "Sistem Informasi dan Multimedia",
+   "Pengolahan Data",
+   "Melakukan perekaman data dengan pemindaian",
+   "Memindai SK dan surat lama menjadi PDF bernama baku",
+   "Jumlah halaman dokumen terpindai terbaca (target 1200 per tahun)."
+  ],
+  [
+   "Sistem Informasi dan Multimedia",
+   "Pengolahan Data",
+   "Melakukan perekaman data tanpa validasi",
+   "Mengetik isian kuesioner ke spreadsheet apa adanya",
+   "Persentase data terekam sesuai sumber (target 98%)."
+  ],
+  [
+   "Sistem Informasi dan Multimedia",
+   "Pengolahan Data",
+   "Melakukan validasi hasil perekaman data",
+   "Mencocokkan hasil entri dengan formulir asli",
+   "Persentase data rekaman yang diperiksa (target 100%)."
+  ],
+  [
+   "Sistem Informasi dan Multimedia",
+   "Pengolahan Data",
+   "Melakukan perekaman data dengan validasi",
+   "Mengentri data pegawai pada formulir yang menolak NIP salah",
+   "Persentase data lolos validasi saat direkam (target 99%)."
+  ],
+  [
+   "Sistem Informasi dan Multimedia",
+   "Pengolahan Data",
+   "Membuat query sederhana",
+   "SELECT daftar pegawai per bidang dari basis data",
+   "Jumlah query yang menghasilkan data benar (target 24 per tahun)."
+  ],
+  [
+   "Sistem Informasi dan Multimedia",
+   "Pengolahan Data",
+   "Melakukan konversi data",
+   "Mengubah data Excel menjadi CSV untuk diunggah",
+   "Persentase data terkonversi tanpa kehilangan (target 100%)."
+  ],
+  [
+   "Sistem Informasi dan Multimedia",
+   "Pengolahan Data",
+   "Melakukan kompilasi data pengolahan",
+   "Menggabungkan rekap dari beberapa bidang menjadi satu tabel",
+   "Jumlah kompilasi data tepat waktu (target 12 per tahun)."
+  ],
+  [
+   "Sistem Informasi dan Multimedia",
+   "Area TI Khusus",
+   "Melakukan perekaman data spasial",
+   "Merekam koordinat kantor layanan dengan GPS",
+   "Jumlah titik spasial terekam akurat (target 100 per tahun)."
+  ],
+  [
+   "Sistem Informasi dan Multimedia",
+   "Area TI Khusus",
+   "Melakukan uji coba program multimedia interaktif",
+   "Mencoba semua tombol modul e-learning dan mencatat galat",
+   "Jumlah laporan uji coba multimedia (target 6 per tahun)."
+  ]
+ ],
+ "mahir": [
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Manajemen Layanan TI",
+   "Melakukan pemenuhan permintaan dan layanan teknologi informasi",
+   "Menindaklanjuti tiket reset kata sandi dan akses email",
+   "Persentase permintaan layanan selesai sesuai SLA (target 90%)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Pengelolaan Data",
+   "Melakukan pengumpulan informasi mengenai data instansi",
+   "Menginventarisasi data apa saja yang dimiliki tiap bidang",
+   "Persentase bidang yang datanya terinventarisasi (target 100%)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Pengelolaan Data",
+   "Melakukan pengadministrasian kegiatan tata kelola data",
+   "Mengarsipkan notulen dan surat tugas forum data",
+   "Persentase dokumen kegiatan tata kelola terarsip (target 100%)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Pengelolaan Data",
+   "Melakukan pencatatan permasalahan pengelolaan data",
+   "Mencatat kasus data ganda pada log masalah",
+   "Persentase permasalahan data tercatat (target 100%)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Pengelolaan Data",
+   "Melakukan perawatan arsitektur teknologi data",
+   "Memperbarui diagram server dan platform data",
+   "Jumlah laporan perawatan arsitektur teknologi data (target 4 per tahun)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Pengelolaan Data",
+   "Melakukan perawatan arsitektur integrasi data",
+   "Memeriksa dan memperbaiki alur sinkronisasi antaraplikasi",
+   "Persentase alur integrasi berjalan tanpa galat (target 95%)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Pengelolaan Data",
+   "Melakukan perawatan data model",
+   "Menyesuaikan diagram relasi setelah ada kolom baru",
+   "Persentase perubahan struktur tercermin di data model (target 100%)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Pengelolaan Data",
+   "Melakukan perawatan business intelligence",
+   "Membetulkan dashboard yang gagal memuat data",
+   "Persentase ketersediaan dashboard BI (target 99%)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Pengelolaan Data",
+   "Melakukan perawatan taksonomi data di suatu instansi",
+   "Merapikan kategori dokumen dan kode klasifikasi",
+   "Jumlah pembaruan taksonomi data (target 2 per tahun)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Pengelolaan Data",
+   "Melakukan perawatan arsitektur data",
+   "Memperbarui dokumen arsitektur data sesuai kondisi terkini",
+   "Jumlah pembaruan dokumen arsitektur data (target 2 per tahun)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Pengelolaan Data",
+   "Mengembangkan data model",
+   "Menambah tabel dan relasi untuk modul cuti",
+   "Jumlah data model yang dikembangkan (target 4 per tahun)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Pengelolaan Data",
+   "Melakukan uji coba rancangan layanan akses data",
+   "Menguji API akses data dengan beberapa akun",
+   "Persentase skenario akses data teruji (target 100%)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Pengelolaan Data",
+   "Melakukan uji coba rancangan visualisasi informasi",
+   "Mengecek apakah grafik dashboard sama dengan sumbernya",
+   "Jumlah laporan uji visualisasi (target 6 per tahun)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Pengelolaan Data",
+   "Melakukan penyiapan data uji coba rancangan database",
+   "Menyiapkan data dummy untuk menguji database baru",
+   "Persentase data uji siap sebelum pengujian (target 100%)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Pengelolaan Data",
+   "Melakukan uji coba rancangan layanan integrasi data",
+   "Menguji pengiriman data antara aplikasi kepegawaian dan presensi",
+   "Persentase titik integrasi teruji (target 100%)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Pengelolaan Data",
+   "Melakukan uji coba prosedur validasi kebutuhan informasi",
+   "Menguji formulir kebutuhan informasi bersama unit pengguna",
+   "Jumlah laporan uji validasi kebutuhan (target 4 per tahun)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Pengelolaan Data",
+   "Melakukan instalasi dan pengkinian (updating) database management system",
+   "Memasang PostgreSQL dan menerapkan patch terbaru",
+   "Persentase DBMS sesuai versi yang disetujui (target 100%)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Pengelolaan Data",
+   "Melakukan pemantauan (monitoring) kinerja database",
+   "Memantau kueri lambat, koneksi, dan sisa ruang disk",
+   "Jumlah laporan kinerja database (target 12 per tahun)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Pengelolaan Data",
+   "Melakukan implementasi teknologi data",
+   "Mengaktifkan replikasi database sesuai rancangan",
+   "Persentase rancangan teknologi data terimplementasi (target 100%)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Pengelolaan Data",
+   "Memberikan dukungan (support) pemecahan masalah teknologi data",
+   "Membantu pengembang saat koneksi database gagal",
+   "Persentase permintaan bantuan selesai dalam 1 hari (target 90%)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Pengelolaan Data",
+   "Melakukan pemantauan (monitoring) autentifikasi atau perilaku akses pengguna",
+   "Meninjau log gagal login dan akses di luar jam kerja",
+   "Jumlah laporan pemantauan akses (target 12 per tahun)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Pengelolaan Data",
+   "Melakukan registrasi permasalahan kualitas data",
+   "Mendaftarkan temuan NIK kosong atau format tanggal salah",
+   "Persentase masalah kualitas data teregistrasi (target 100%)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Pengelolaan Data",
+   "Melakukan pemantauan (monitoring) implementasi prosedur pengelolaan kualitas data",
+   "Memeriksa apakah prosedur cek kualitas data dijalankan",
+   "Jumlah laporan penerapan prosedur kualitas data (target 4 per tahun)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Audit TI",
+   "Melakukan pengumpulan informasi dasar untuk kebutuhan audit teknologi informasi",
+   "Mengumpulkan daftar aplikasi, server, dan pemiliknya",
+   "Persentase informasi dasar audit terkumpul tepat waktu (target 100%)."
+  ],
+  [
+   "Infrastruktur TI",
+   "Sistem Jaringan Komputer",
+   "Menerapkan rancangan logis sistem jaringan komputer lokal (local area network)",
+   "Mengatur VLAN dan alamat IP sesuai desain",
+   "Persentase rancangan logis LAN diterapkan (target 100%)."
+  ],
+  [
+   "Infrastruktur TI",
+   "Sistem Jaringan Komputer",
+   "Menerapkan rancangan fisik sistem jaringan komputer lokal (local area network)",
+   "Memasang switch dan access point pada titik rancangan",
+   "Persentase perangkat terpasang sesuai rancangan fisik (target 100%)."
+  ],
+  [
+   "Infrastruktur TI",
+   "Sistem Jaringan Komputer",
+   "Menerapkan rancangan logis sistem pengamanan jaringan komputer lokal (local area network)",
+   "Menerapkan aturan firewall dan pemisahan Wi-Fi tamu",
+   "Persentase aturan pengamanan aktif sesuai rancangan (target 100%)."
+  ],
+  [
+   "Infrastruktur TI",
+   "Sistem Jaringan Komputer",
+   "Menyusun rancangan uji coba sistem jaringan komputer lokal (local area network)",
+   "Menulis skenario tes koneksi antar-VLAN",
+   "Jumlah rancangan uji coba jaringan (target 4 per tahun)."
+  ],
+  [
+   "Infrastruktur TI",
+   "Sistem Jaringan Komputer",
+   "Melakukan uji coba sistem jaringan komputer lokal (local area network)",
+   "Menjalankan ping dan uji kecepatan sesuai skenario",
+   "Persentase skenario uji jaringan dijalankan (target 100%)."
+  ],
+  [
+   "Infrastruktur TI",
+   "Sistem Jaringan Komputer",
+   "Melakukan pemantauan (monitoring) jaringan",
+   "Memantau status perangkat lewat dashboard jaringan",
+   "Jumlah laporan pemantauan jaringan (target 12 per tahun)."
+  ],
+  [
+   "Infrastruktur TI",
+   "Manajemen Infrastruktur TI",
+   "Melakukan pemeriksaan kesesuaian antara perangkat teknologi informasi end user dengan spesifikasi teknis",
+   "Mencocokkan RAM dan prosesor laptop baru dengan kontrak",
+   "Persentase perangkat baru diperiksa sebelum dipakai (target 100%)."
+  ],
+  [
+   "Infrastruktur TI",
+   "Manajemen Infrastruktur TI",
+   "Melakukan pengujian perangkat teknologi informasi end user",
+   "Menguji port, baterai, dan layar sebelum dibagikan",
+   "Persentase perangkat lulus uji sebelum distribusi (target 100%)."
+  ],
+  [
+   "Infrastruktur TI",
+   "Manajemen Infrastruktur TI",
+   "Melakukan pemasangan perangkat fisik teknologi informasi",
+   "Memasang PC, monitor, UPS, atau proyektor",
+   "Persentase perangkat terpasang sesuai jadwal (target 95%)."
+  ],
+  [
+   "Infrastruktur TI",
+   "Manajemen Infrastruktur TI",
+   "Melakukan pemantauan (monitoring) kinerja infrastruktur teknologi informasi",
+   "Memantau CPU, memori, dan suhu server",
+   "Jumlah laporan kinerja infrastruktur (target 12 per tahun)."
+  ],
+  [
+   "Infrastruktur TI",
+   "Manajemen Infrastruktur TI",
+   "Melakukan instalasi dan upgrade sistem operasi komputer dan perangkat lunak pada infrastruktur teknologi informasi",
+   "Memasang ulang OS dan memperbarui aplikasi kantor",
+   "Persentase komputer memakai versi perangkat lunak terbaru (target 95%)."
+  ],
+  [
+   "Sistem Informasi dan Multimedia",
+   "Sistem Informasi",
+   "Menyusun petunjuk operasional program aplikasi",
+   "Menulis panduan bergambar pemakaian aplikasi presensi",
+   "Jumlah petunjuk operasional aplikasi (target 3 per tahun)."
+  ],
+  [
+   "Sistem Informasi dan Multimedia",
+   "Sistem Informasi",
+   "Menyusun dokumentasi pengembangan sistem informasi",
+   "Mencatat struktur kode, API, dan riwayat perubahan",
+   "Jumlah dokumen pengembangan sistem (target 3 per tahun)."
+  ],
+  [
+   "Sistem Informasi dan Multimedia",
+   "Sistem Informasi",
+   "Melakukan analisis kebutuhan program aplikasi",
+   "Mewawancarai petugas tentang fitur yang diperlukan",
+   "Jumlah dokumen analisis kebutuhan (target 3 per tahun)."
+  ],
+  [
+   "Sistem Informasi dan Multimedia",
+   "Sistem Informasi",
+   "Membuat program aplikasi",
+   "Membuat aplikasi peminjaman ruang rapat",
+   "Jumlah aplikasi berfungsi sesuai kebutuhan (target 1 per tahun)."
+  ],
+  [
+   "Sistem Informasi dan Multimedia",
+   "Sistem Informasi",
+   "Mengembangkan dan/atau meremajakan program aplikasi",
+   "Menambah notifikasi email pada aplikasi lama",
+   "Jumlah pembaruan fitur yang dirilis (target 4 per tahun)."
+  ],
+  [
+   "Sistem Informasi dan Multimedia",
+   "Sistem Informasi",
+   "Melakukan uji coba program aplikasi",
+   "Mengetes input salah dan hak akses sebelum rilis",
+   "Persentase fitur diuji sebelum rilis (target 100%)."
+  ],
+  [
+   "Sistem Informasi dan Multimedia",
+   "Area TI Khusus",
+   "Membuat peta tematik sederhana",
+   "Membuat peta sebaran kantor layanan per kecamatan",
+   "Jumlah peta tematik sederhana (target 4 per tahun)."
+  ],
+  [
+   "Sistem Informasi dan Multimedia",
+   "Area TI Khusus",
+   "Melakukan pengolahan data atribut dan spasial sederhana",
+   "Menggabungkan jumlah penduduk dengan batas wilayah",
+   "Jumlah dataset atribut dan spasial terolah (target 4 per tahun)."
+  ],
+  [
+   "Sistem Informasi dan Multimedia",
+   "Area TI Khusus",
+   "Melakukan editing data spasial",
+   "Membetulkan titik atau poligon yang bergeser",
+   "Persentase objek spasial bebas kesalahan (target 98%)."
+  ],
+  [
+   "Sistem Informasi dan Multimedia",
+   "Area TI Khusus",
+   "Membuat desain grafis",
+   "Mendesain infografis capaian layanan",
+   "Jumlah desain grafis disetujui (target 24 per tahun)."
+  ]
+ ],
+ "penyelia": [
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Pengelolaan Data",
+   "Melakukan perancangan data model sederhana",
+   "Merancang tabel sederhana untuk data tamu",
+   "Jumlah rancangan data model disetujui (target 3 per tahun)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Pengelolaan Data",
+   "Melakukan perancangan visualisasi informasi sederhana",
+   "Membuat sketsa grafik tren permohonan bulanan",
+   "Jumlah rancangan visualisasi informasi (target 6 per tahun)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Pengelolaan Data",
+   "Melakukan pengarsipan, pencarian kembali (retrieve) atau penghapusan data (purge)",
+   "Memindahkan data lama ke arsip dan menghapus sesuai retensi",
+   "Persentase data ditangani sesuai jadwal retensi (target 100%)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Pengelolaan Data",
+   "Melakukan implementasi data warehouse",
+   "Memuat data beberapa aplikasi ke gudang data",
+   "Jumlah subjek data masuk data warehouse (target 2 per tahun)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Audit TI",
+   "Melakukan pengumpulan dokumen untuk kebutuhan audit teknologi informasi",
+   "Menghimpun SOP, topologi, dan log untuk auditor",
+   "Persentase dokumen audit tersedia tepat waktu (target 100%)."
+  ],
+  [
+   "Infrastruktur TI",
+   "Sistem Jaringan Komputer",
+   "Melakukan analisis kebutuhan pengguna sistem jaringan komputer lokal (local area network)",
+   "Menanyakan jumlah pengguna dan aplikasi tiap ruangan",
+   "Persentase unit sasaran dianalisis kebutuhannya (target 100%)."
+  ],
+  [
+   "Infrastruktur TI",
+   "Sistem Jaringan Komputer",
+   "Melakukan analisis kondisi sistem jaringan komputer lokal (local area network) yang sedang berjalan",
+   "Mengukur sinyal Wi-Fi dan beban jaringan saat ini",
+   "Jumlah laporan kondisi jaringan (target 2 per tahun)."
+  ],
+  [
+   "Infrastruktur TI",
+   "Sistem Jaringan Komputer",
+   "Menyusun pedoman operasional sistem jaringan komputer dan keamanan jaringan",
+   "Menulis aturan pemakaian Wi-Fi dan penanganan gangguan",
+   "Jumlah pedoman jaringan disahkan (target 2 per tahun)."
+  ],
+  [
+   "Infrastruktur TI",
+   "Manajemen Infrastruktur TI",
+   "Menyusun rencana pemeliharaan perangkat teknologi informasi end user",
+   "Menjadwalkan servis PC dan printer per triwulan",
+   "Jumlah rencana pemeliharaan tersusun di bulan Januari (target 1 per tahun)."
+  ],
+  [
+   "Sistem Informasi dan Multimedia",
+   "Area TI Khusus",
+   "Melakukan verifikasi data spasial",
+   "Memeriksa koordinat lapangan terhadap peta dasar",
+   "Persentase data spasial terverifikasi akurat (target 98%)."
+  ],
+  [
+   "Sistem Informasi dan Multimedia",
+   "Area TI Khusus",
+   "Melakukan editing objek multimedia sederhana dengan piranti lunak",
+   "Memotong video sambutan dan menambah takarir",
+   "Jumlah objek multimedia diedit (target 12 per tahun)."
+  ],
+  [
+   "Sistem Informasi dan Multimedia",
+   "Area TI Khusus",
+   "Membuat objek multimedia sederhana dengan piranti lunak",
+   "Membuat animasi ikon untuk layar informasi",
+   "Jumlah objek multimedia baru (target 12 per tahun)."
+  ],
+  [
+   "Sistem Informasi dan Multimedia",
+   "Area TI Khusus",
+   "Membuat prototype sederhana pada program multimedia",
+   "Membuat rancangan klik menu kios informasi",
+   "Jumlah prototipe disetujui (target 2 per tahun)."
+  ],
+  [
+   "Sistem Informasi dan Multimedia",
+   "Area TI Khusus",
+   "Membuat program multimedia sederhana",
+   "Membuat presentasi interaktif profil instansi",
+   "Jumlah program multimedia siap pakai (target 2 per tahun)."
+  ]
+ ],
+ "pertama": [
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Manajemen Layanan TI",
+   "Mengelola katalog layanan teknologi informasi",
+   "Memperbarui daftar layanan TI, syarat, dan waktu penyelesaiannya",
+   "Persentase layanan aktif tercantum dalam katalog (target 100%)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Manajemen Layanan TI",
+   "Mengelola permintaan dan layanan teknologi informasi",
+   "Membagi tiket ke petugas dan memantau tenggat",
+   "Persentase tiket selesai sesuai SLA (target 90%)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Pengelolaan Data",
+   "Menyusun alternatif solusi permasalahan pengelolaan data",
+   "Mengusulkan data induk untuk mengatasi data pegawai ganda",
+   "Jumlah usulan solusi masalah data (target 4 per tahun)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Pengelolaan Data",
+   "Melakukan implementasi data model",
+   "Menerapkan model data ke skema database",
+   "Jumlah data model terimplementasi (target 3 per tahun)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Pengelolaan Data",
+   "Melakukan implementasi business intelligence",
+   "Membangun dashboard realisasi anggaran",
+   "Jumlah dashboard BI digunakan pimpinan (target 2 per tahun)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Pengelolaan Data",
+   "Menyusun taksonomi data",
+   "Menyusun hierarki topik dan jenis dokumen",
+   "Jumlah taksonomi data disahkan (target 1 per tahun)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Pengelolaan Data",
+   "Menyusun arsitektur data",
+   "Memetakan sumber, aliran, dan penyimpanan data",
+   "Jumlah dokumen arsitektur data (target 1 per tahun)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Pengelolaan Data",
+   "Melakukan pengumpulan kebutuhan informasi",
+   "Mengadakan diskusi kebutuhan data pimpinan",
+   "Jumlah laporan kebutuhan informasi (target 4 per tahun)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Pengelolaan Data",
+   "Melakukan perancangan layanan akses data",
+   "Merancang API baca data pegawai",
+   "Jumlah rancangan layanan akses data (target 3 per tahun)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Pengelolaan Data",
+   "Melakukan implementasi rancangan layanan akses data",
+   "Membangun API dan mengatur token aksesnya",
+   "Jumlah layanan akses data beroperasi (target 3 per tahun)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Pengelolaan Data",
+   "Melakukan ingestion data",
+   "Menarik data aplikasi layanan ke staging tiap malam",
+   "Persentase jadwal ingestion berhasil (target 99%)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Pengelolaan Data",
+   "Melakukan implementasi rancangan integrasi data",
+   "Membangun sinkronisasi presensi ke penggajian",
+   "Jumlah integrasi data berjalan (target 2 per tahun)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Pengelolaan Data",
+   "Menyusun prosedur pengujian rancangan integrasi data",
+   "Menyusun langkah dan kriteria lulus uji integrasi",
+   "Jumlah prosedur uji integrasi (target 2 per tahun)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Pengelolaan Data",
+   "Melakukan evaluasi hasil pengujian prosedur validasi kebutuhan informasi",
+   "Menilai hasil uji formulir kebutuhan informasi",
+   "Jumlah laporan evaluasi uji validasi (target 4 per tahun)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Pengelolaan Data",
+   "Melakukan validasi kebutuhan informasi",
+   "Mengonfirmasi ke pimpinan bahwa indikatornya tepat",
+   "Persentase kebutuhan informasi terkonfirmasi pengguna (target 100%)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Pengelolaan Data",
+   "Menyusun dokumentasi rancangan database",
+   "Menulis kamus data dan diagram relasi",
+   "Jumlah dokumentasi rancangan database (target 3 per tahun)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Pengelolaan Data",
+   "Melakukan instalasi dan konfigurasi database management system",
+   "Memasang DBMS, mengatur memori, port, dan akun",
+   "Persentase instalasi DBMS lulus uji (target 100%)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Pengelolaan Data",
+   "Melakukan backup atau pemulihan data",
+   "Menjadwalkan backup harian dan mencoba restore",
+   "Persentase backup terjadwal berhasil dan dapat dipulihkan (target 100%)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Pengelolaan Data",
+   "Menyusun tingkat kinerja layanan database",
+   "Menetapkan target waktu respons kueri",
+   "Jumlah dokumen tingkat kinerja database (target 1 per tahun)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Pengelolaan Data",
+   "Melakukan peningkatan kinerja database",
+   "Menambah indeks pada kueri yang lambat",
+   "Persentase kueri lambat prioritas diperbaiki (target 80%)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Pengelolaan Data",
+   "Menyusun rencana retensi data",
+   "Menentukan lama simpan data aktif dan arsip",
+   "Jumlah rencana retensi data (target 1 per tahun)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Pengelolaan Data",
+   "Melakukan evaluasi teknologi data",
+   "Menilai apakah versi DBMS masih didukung vendor",
+   "Jumlah laporan evaluasi teknologi data (target 2 per tahun)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Pengelolaan Data",
+   "Melakukan pengadministrasian teknologi data",
+   "Mencatat lisensi, versi, dan akun administrator",
+   "Persentase aset teknologi data teradministrasi (target 100%)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Pengelolaan Data",
+   "Melakukan deteksi dan perbaikan terhadap permasalahan teknologi data",
+   "Memperbaiki replikasi yang terhenti",
+   "Persentase gangguan teknologi data pulih dalam 4 jam (target 90%)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Pengelolaan Data",
+   "Mengelola pengguna dan hak akses data",
+   "Membuat akun dan mencabut akses pegawai mutasi",
+   "Persentase akun pegawai mutasi dicabut dalam 1 hari (target 100%)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Pengelolaan Data",
+   "Menyusun pemetaan data berdasarkan tingkat kerahasiaan informasi",
+   "Melabeli data publik, terbatas, dan rahasia",
+   "Persentase dataset berlabel kerahasiaan (target 100%)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Audit TI",
+   "Melakukan pengumpulan data audit teknologi informasi menggunakan metode tertentu",
+   "Mengambil log dan konfigurasi dengan daftar periksa audit",
+   "Persentase data audit terkumpul sesuai metode (target 100%)."
+  ],
+  [
+   "Infrastruktur TI",
+   "Sistem Jaringan Komputer",
+   "Menerapkan rancangan fisik sistem jaringan komputer kompleks",
+   "Memasang trunk, routing antar-gedung, dan redundansi",
+   "Persentase rancangan fisik jaringan kompleks diterapkan (target 100%)."
+  ],
+  [
+   "Infrastruktur TI",
+   "Sistem Jaringan Komputer",
+   "Menerapkan rancangan logis sistem pengamanan jaringan komputer kompleks",
+   "Menerapkan VPN, ACL, dan segmentasi server",
+   "Persentase kontrol pengamanan jaringan diterapkan (target 100%)."
+  ],
+  [
+   "Infrastruktur TI",
+   "Sistem Jaringan Komputer",
+   "Menyusun prosedur pemanfaatan sistem jaringan",
+   "Menulis prosedur akses VPN bagi pegawai",
+   "Jumlah prosedur pemanfaatan jaringan (target 3 per tahun)."
+  ],
+  [
+   "Infrastruktur TI",
+   "Sistem Jaringan Komputer",
+   "Melakukan uji coba sistem jaringan komputer kompleks",
+   "Menguji failover link internet",
+   "Persentase skenario uji jaringan kompleks dijalankan (target 100%)."
+  ],
+  [
+   "Infrastruktur TI",
+   "Sistem Jaringan Komputer",
+   "Melakukan evaluasi uji coba sistem jaringan komputer sederhana",
+   "Menilai hasil uji jaringan kantor cabang kecil",
+   "Jumlah laporan evaluasi uji jaringan (target 2 per tahun)."
+  ],
+  [
+   "Infrastruktur TI",
+   "Sistem Jaringan Komputer",
+   "Menyusun dokumentasi penggunaan sistem jaringan komputer",
+   "Menyusun topologi, daftar IP, dan panduan pakai",
+   "Jumlah dokumentasi penggunaan jaringan (target 2 per tahun)."
+  ],
+  [
+   "Infrastruktur TI",
+   "Sistem Jaringan Komputer",
+   "Melakukan optimalisasi sistem jaringan",
+   "Mengatur prioritas bandwidth untuk rapat daring",
+   "Persentase ketersediaan jaringan (target 99%)."
+  ],
+  [
+   "Infrastruktur TI",
+   "Sistem Jaringan Komputer",
+   "Melakukan deteksi dan/atau perbaikan terhadap permasalahan yang terjadi pada sistem jaringan kompleks",
+   "Melacak loop atau routing putus antar-gedung",
+   "Persentase gangguan jaringan pulih dalam 4 jam (target 90%)."
+  ],
+  [
+   "Infrastruktur TI",
+   "Manajemen Infrastruktur TI",
+   "Melakukan pemeriksaan kesesuaian antara infrastruktur teknologi informasi dengan spesifikasi teknis",
+   "Mencocokkan server dan storage datang dengan spesifikasi",
+   "Persentase infrastruktur diperiksa sebelum diterima (target 100%)."
+  ],
+  [
+   "Infrastruktur TI",
+   "Manajemen Infrastruktur TI",
+   "Melakukan pengujian infrastruktur teknologi informasi",
+   "Melakukan uji beban dan uji UPS",
+   "Jumlah laporan pengujian infrastruktur (target 4 per tahun)."
+  ],
+  [
+   "Infrastruktur TI",
+   "Manajemen Infrastruktur TI",
+   "Melakukan pemeliharaan infrastruktur teknologi informasi",
+   "Memperbarui firmware dan membersihkan ruang server",
+   "Persentase pemeliharaan terlaksana sesuai jadwal (target 95%)."
+  ],
+  [
+   "Infrastruktur TI",
+   "Manajemen Infrastruktur TI",
+   "Melakukan pemasangan infrastruktur teknologi informasi",
+   "Memasang server di rak beserta kabel dayanya",
+   "Persentase infrastruktur terpasang sesuai rencana (target 100%)."
+  ],
+  [
+   "Infrastruktur TI",
+   "Manajemen Infrastruktur TI",
+   "Melakukan pengaturan akses keamanan fisik teknologi informasi",
+   "Mengatur kartu akses dan CCTV ruang server",
+   "Persentase hak akses fisik sesuai daftar resmi (target 100%)."
+  ],
+  [
+   "Infrastruktur TI",
+   "Manajemen Infrastruktur TI",
+   "Melakukan deteksi dan atau perbaikan terhadap permasalahan infrastruktur teknologi informasi",
+   "Menangani virtual machine mati atau storage penuh",
+   "Persentase gangguan infrastruktur pulih dalam 4 jam (target 90%)."
+  ],
+  [
+   "Infrastruktur TI",
+   "Manajemen Infrastruktur TI",
+   "Menyusun prosedur pemanfaatan infrastruktur teknologi informasi",
+   "Menulis tata cara meminta virtual machine",
+   "Jumlah prosedur pemanfaatan infrastruktur (target 3 per tahun)."
+  ],
+  [
+   "Infrastruktur TI",
+   "Manajemen Infrastruktur TI",
+   "Menyiapkan peralatan video conference (streaming), monitoring peralatan berupa audio, video, dan perangkat jaringan, serta mengatur layout",
+   "Menyiapkan kamera, mikrofon, streaming, dan tata letak rapat",
+   "Persentase rapat daring terlayani tanpa kendala besar (target 100%)."
+  ],
+  [
+   "Infrastruktur TI",
+   "Manajemen Infrastruktur TI",
+   "Melakukan optimalisasi kinerja infrastruktur teknologi informasi",
+   "Menyeimbangkan beban antarserver",
+   "Jumlah laporan optimalisasi kinerja (target 2 per tahun)."
+  ],
+  [
+   "Sistem Informasi dan Multimedia",
+   "Sistem Informasi",
+   "Melakukan perancangan sistem informasi",
+   "Merancang alur dan basis data aplikasi persuratan",
+   "Jumlah rancangan sistem informasi (target 2 per tahun)."
+  ],
+  [
+   "Sistem Informasi dan Multimedia",
+   "Sistem Informasi",
+   "Membuat program aplikasi sistem informasi",
+   "Mengodekan modul disposisi surat",
+   "Jumlah aplikasi sistem informasi selesai (target 2 per tahun)."
+  ],
+  [
+   "Sistem Informasi dan Multimedia",
+   "Sistem Informasi",
+   "Mengembangkan program aplikasi sistem informasi",
+   "Menambah tanda tangan elektronik pada aplikasi",
+   "Jumlah pengembangan fitur dirilis (target 4 per tahun)."
+  ],
+  [
+   "Sistem Informasi dan Multimedia",
+   "Sistem Informasi",
+   "Melakukan penyiapan data untuk uji coba sistem informasi",
+   "Menyiapkan akun dan surat contoh untuk pengujian",
+   "Persentase data uji siap sebelum pengujian (target 100%)."
+  ],
+  [
+   "Sistem Informasi dan Multimedia",
+   "Sistem Informasi",
+   "Melakukan uji coba sistem informasi",
+   "Menguji alur surat dari masuk sampai arsip",
+   "Persentase modul diuji sebelum rilis (target 100%)."
+  ],
+  [
+   "Sistem Informasi dan Multimedia",
+   "Sistem Informasi",
+   "Melakukan deteksi dan/atau perbaikan kerusakan sistem informasi",
+   "Membetulkan galat unggah lampiran",
+   "Persentase bug prioritas selesai dalam 3 hari (target 90%)."
+  ],
+  [
+   "Sistem Informasi dan Multimedia",
+   "Sistem Informasi",
+   "Menyusun petunjuk operasional program aplikasi sistem informasi",
+   "Membuat manual admin dan pengguna persuratan",
+   "Jumlah petunjuk operasional aplikasi (target 2 per tahun)."
+  ],
+  [
+   "Sistem Informasi dan Multimedia",
+   "Sistem Informasi",
+   "Menyusun dokumentasi pengembangan sistem informasi",
+   "Mendokumentasikan arsitektur, API, dan cara deploy",
+   "Jumlah dokumen pengembangan sistem (target 2 per tahun)."
+  ],
+  [
+   "Sistem Informasi dan Multimedia",
+   "Sistem Informasi",
+   "Melakukan instalasi, upgrade, dan konfigurasi sistem operasi dan/atau aplikasi",
+   "Memasang Linux, web server, lalu mengonfigurasinya",
+   "Persentase instalasi dan upgrade lulus uji (target 100%)."
+  ],
+  [
+   "Sistem Informasi dan Multimedia",
+   "Pengolahan Data",
+   "Melakukan data crawling, data feeding, dan data loading",
+   "Mengambil data harga publik dan memuatnya terjadwal",
+   "Persentase proses crawling dan loading berhasil (target 98%)."
+  ],
+  [
+   "Sistem Informasi dan Multimedia",
+   "Pengolahan Data",
+   "Melakukan manipulasi data",
+   "Membersihkan, menggabungkan, dan mengubah format data",
+   "Persentase data hasil manipulasi akurat (target 99%)."
+  ],
+  [
+   "Sistem Informasi dan Multimedia",
+   "Area TI Khusus",
+   "Menyusun definisi sistem proyeksi pada suatu data spasial",
+   "Menetapkan proyeksi UTM yang sesuai wilayah",
+   "Jumlah definisi sistem proyeksi (target 2 per tahun)."
+  ],
+  [
+   "Sistem Informasi dan Multimedia",
+   "Area TI Khusus",
+   "Membuat peta tematik rinci",
+   "Membuat peta rawan bencana berlapis dengan legenda",
+   "Jumlah peta tematik rinci (target 4 per tahun)."
+  ],
+  [
+   "Sistem Informasi dan Multimedia",
+   "Area TI Khusus",
+   "Melakukan pengolahan data atribut dan spasial rinci",
+   "Melakukan overlay dan buffer lokasi fasilitas",
+   "Jumlah dataset spasial rinci terolah (target 4 per tahun)."
+  ],
+  [
+   "Sistem Informasi dan Multimedia",
+   "Area TI Khusus",
+   "Mengoperasikan tools untuk membuat storyboard",
+   "Menyusun storyboard video panduan layanan",
+   "Jumlah storyboard disetujui (target 4 per tahun)."
+  ],
+  [
+   "Sistem Informasi dan Multimedia",
+   "Area TI Khusus",
+   "Membuat flowchart untuk pemrograman multimedia",
+   "Menggambar alur navigasi modul interaktif",
+   "Jumlah flowchart multimedia (target 4 per tahun)."
+  ],
+  [
+   "Sistem Informasi dan Multimedia",
+   "Area TI Khusus",
+   "Melakukan editing objek multimedia kompleks dengan piranti lunak",
+   "Mengedit animasi 3D dan komposit video",
+   "Jumlah objek multimedia kompleks diedit (target 8 per tahun)."
+  ],
+  [
+   "Sistem Informasi dan Multimedia",
+   "Area TI Khusus",
+   "Membuat objek multimedia kompleks dengan piranti lunak",
+   "Membuat model 3D atau motion graphic sosialisasi",
+   "Jumlah objek multimedia kompleks dibuat (target 8 per tahun)."
+  ],
+  [
+   "Sistem Informasi dan Multimedia",
+   "Area TI Khusus",
+   "Membuat prototype kompleks pada program multimedia",
+   "Membuat prototipe simulasi layanan bercabang",
+   "Jumlah prototipe kompleks disetujui (target 2 per tahun)."
+  ],
+  [
+   "Sistem Informasi dan Multimedia",
+   "Area TI Khusus",
+   "Membuat program multimedia kompleks",
+   "Membangun aplikasi pembelajaran dengan kuis dan skor",
+   "Jumlah program multimedia kompleks siap pakai (target 1 per tahun)."
+  ]
+ ],
+ "muda": [
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "IT Enterprise",
+   "Melakukan pengukuran performa teknologi informasi",
+   "Menghitung uptime dan ketepatan SLA per triwulan",
+   "Jumlah laporan performa TI (target 4 per tahun)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "IT Enterprise",
+   "Menyusun rencana pembiayaan teknologi informasi",
+   "Menyusun RAB lisensi, bandwidth, dan perangkat",
+   "Jumlah rencana pembiayaan TI disetujui (target 1 per tahun)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "IT Enterprise",
+   "Menyusun strategi operasional rencana teknologi informasi",
+   "Menjabarkan rencana TI menjadi jadwal dan penanggung jawab",
+   "Jumlah strategi operasional disahkan (target 1 per tahun)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Manajemen Layanan TI",
+   "Mengelola kebutuhan layanan teknologi informasi",
+   "Menghimpun dan memprioritaskan permintaan layanan antarbidang",
+   "Persentase kebutuhan layanan terdata dan diprioritaskan (target 100%)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Manajemen Layanan TI",
+   "Menyusun portofolio layanan teknologi informasi",
+   "Menyusun daftar layanan aktif, rencana, dan yang dihentikan",
+   "Jumlah portofolio layanan TI (target 1 per tahun)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Manajemen Layanan TI",
+   "Mengelola portofolio layanan teknologi informasi",
+   "Mengusulkan penggabungan aplikasi yang jarang dipakai",
+   "Jumlah laporan reviu portofolio (target 2 per tahun)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Manajemen Layanan TI",
+   "Mengelola penyedia jasa atau barang untuk layanan teknologi informasi",
+   "Mengevaluasi SLA penyedia internet",
+   "Jumlah laporan evaluasi penyedia (target 4 per tahun)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Manajemen Layanan TI",
+   "Mengelola kapasitas layanan teknologi informasi",
+   "Memproyeksikan kebutuhan storage setahun ke depan",
+   "Jumlah laporan kapasitas layanan (target 2 per tahun)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Manajemen Layanan TI",
+   "Menyusun perencanaan transisi layanan teknologi informasi",
+   "Merencanakan peralihan dari email lama ke baru",
+   "Jumlah rencana transisi layanan (target 2 per tahun)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Manajemen Layanan TI",
+   "Mengelola perubahan layanan teknologi informasi",
+   "Meninjau dampak dan jadwal perubahan server",
+   "Persentase perubahan berjalan tanpa insiden (target 95%)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Manajemen Layanan TI",
+   "Mengelola aset dan konfigurasi layanan teknologi informasi",
+   "Memperbarui CMDB setelah perangkat diganti",
+   "Persentase kesesuaian data aset dan konfigurasi (target 95%)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Manajemen Layanan TI",
+   "Mengelola pengetahuan layanan teknologi informasi",
+   "Menyusun basis solusi untuk petugas helpdesk",
+   "Jumlah artikel basis pengetahuan (target 24 per tahun)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Manajemen Layanan TI",
+   "Melakukan validasi, pengujian, dan evaluasi layanan teknologi informasi",
+   "Menguji layanan baru bersama pengguna sebelum dibuka",
+   "Persentase layanan baru diuji sebelum dibuka (target 100%)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Manajemen Layanan TI",
+   "Mengelola rilis dan deployment layanan teknologi informasi",
+   "Mengatur jadwal rilis dan rencana rollback",
+   "Persentase rilis berhasil tanpa rollback (target 95%)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Manajemen Layanan TI",
+   "Mengelola event kegiatan teknologi informasi",
+   "Menetapkan ambang alarm dan tindak lanjutnya",
+   "Persentase event kritis ditindaklanjuti (target 100%)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Manajemen Layanan TI",
+   "Mengelola insiden kegiatan teknologi informasi",
+   "Memimpin pemulihan saat aplikasi utama mati",
+   "Persentase insiden selesai sesuai SLA (target 90%)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Pengelolaan Data",
+   "Menyusun rekomendasi persetujuan arsitektur data",
+   "Memberi catatan atas usulan arsitektur data bidang",
+   "Jumlah rekomendasi arsitektur data (target 4 per tahun)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Pengelolaan Data",
+   "Menyusun rencana kegiatan layanan pengelolaan data",
+   "Menyusun jadwal kerja pengelolaan data tahunan",
+   "Jumlah rencana layanan pengelolaan data (target 1 per tahun)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Pengelolaan Data",
+   "Melakukan supervisi terhadap organisasi dan staf pengelola data",
+   "Membimbing dan memeriksa pekerjaan pengelola data",
+   "Jumlah laporan supervisi pengelola data (target 4 per tahun)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Pengelolaan Data",
+   "Melakukan evaluasi pelaksanaan pengelolaan data",
+   "Menilai capaian kualitas dan kelengkapan data",
+   "Jumlah laporan evaluasi pengelolaan data (target 2 per tahun)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Pengelolaan Data",
+   "Menyusun bahan sosialisasi tentang pengelolaan data",
+   "Membuat salindia dan lembar ringkas aturan data",
+   "Jumlah bahan sosialisasi data (target 4 per tahun)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Pengelolaan Data",
+   "Melakukan sosialisasi tentang pengelolaan data",
+   "Mengadakan sesi sosialisasi ke operator bidang",
+   "Jumlah kegiatan sosialisasi data (target 3 per tahun)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Pengelolaan Data",
+   "Menyusun model data instansi",
+   "Menyatukan definisi entitas pegawai dan layanan",
+   "Jumlah model data instansi (target 1 per tahun)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Pengelolaan Data",
+   "Melakukan analisis model data instansi",
+   "Mencari tumpang tindih atribut antarmodel",
+   "Jumlah laporan analisis model data (target 2 per tahun)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Pengelolaan Data",
+   "Menyusun arsitektur teknologi data",
+   "Memilih platform database, integrasi, dan analitik",
+   "Jumlah dokumen arsitektur teknologi data (target 1 per tahun)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Pengelolaan Data",
+   "Melakukan perancangan data model",
+   "Merancang model logis layanan publik",
+   "Jumlah rancangan data model (target 4 per tahun)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Pengelolaan Data",
+   "Melakukan perancangan business intelligence",
+   "Merancang dimensi, ukuran, dan dashboard",
+   "Jumlah rancangan BI (target 2 per tahun)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Pengelolaan Data",
+   "Melakukan analisis kebutuhan informasi",
+   "Menerjemahkan pertanyaan pimpinan menjadi indikator dan sumber data",
+   "Jumlah laporan analisis kebutuhan informasi (target 4 per tahun)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Pengelolaan Data",
+   "Menyusun prosedur pengujian rancangan layanan akses data",
+   "Menyusun skenario uji otorisasi dan respons API",
+   "Jumlah prosedur uji layanan akses data (target 2 per tahun)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Pengelolaan Data",
+   "Melakukan perancangan integrasi data",
+   "Merancang alur data lintas aplikasi",
+   "Jumlah rancangan integrasi data (target 2 per tahun)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Pengelolaan Data",
+   "Melakukan evaluasi hasil pengujian rancangan integrasi data",
+   "Menganalisis selisih hasil sinkronisasi",
+   "Jumlah laporan evaluasi uji integrasi (target 4 per tahun)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Pengelolaan Data",
+   "Menyusun prosedur pengujian validasi kebutuhan informasi",
+   "Menulis langkah validasi kebutuhan bersama pengguna",
+   "Jumlah prosedur uji validasi kebutuhan (target 2 per tahun)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Pengelolaan Data",
+   "Menyusun rencana backup dan pemulihan data",
+   "Menetapkan jadwal backup, RPO, dan RTO",
+   "Jumlah rencana backup dan pemulihan (target 1 per tahun)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Pengelolaan Data",
+   "Menyusun kebutuhan teknologi data",
+   "Mengusulkan kapasitas dan lisensi teknologi data",
+   "Jumlah dokumen kebutuhan teknologi data (target 1 per tahun)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Pengelolaan Data",
+   "Melakukan implementasi data mining",
+   "Mengelompokkan pola permohonan untuk prediksi beban",
+   "Jumlah model data mining diterapkan (target 2 per tahun)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Pengelolaan Data",
+   "Menyusun kebutuhan atau standar keamanan data",
+   "Menetapkan kewajiban enkripsi dan kata sandi",
+   "Jumlah standar keamanan data (target 1 per tahun)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Pengelolaan Data",
+   "Menyusun definisi kontrol atau prosedur keamanan data",
+   "Menulis prosedur pemberian dan pencabutan akses",
+   "Jumlah prosedur keamanan data (target 4 per tahun)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Pengelolaan Data",
+   "Melakukan analisis perilaku akses pengguna",
+   "Menyelidiki unduhan massal yang tidak wajar",
+   "Jumlah laporan analisis perilaku akses (target 12 per tahun)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Audit TI",
+   "Melakukan analisis awal untuk kebutuhan audit teknologi informasi",
+   "Memetakan area berisiko sebelum audit",
+   "Jumlah laporan analisis awal audit (target 2 per tahun)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Audit TI",
+   "Melakukan pengujian, verifikasi, atau validasi terhadap data audit teknologi informasi",
+   "Menguji keabsahan log dan bukti dengan sampel",
+   "Persentase sampel data audit terverifikasi (target 100%)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Manajemen Risiko TI",
+   "Melakukan review dokumen manajemen risiko",
+   "Memeriksa kelengkapan daftar risiko unit",
+   "Jumlah laporan reviu dokumen risiko (target 2 per tahun)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Manajemen Risiko TI",
+   "Melakukan pengukuran risiko",
+   "Menilai kemungkinan dan dampak server padam",
+   "Jumlah laporan pengukuran risiko (target 2 per tahun)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Manajemen Risiko TI",
+   "Menyusun solusi teknis penanganan risiko",
+   "Mengusulkan redundansi, patching, atau MFA",
+   "Persentase risiko tinggi memiliki solusi teknis (target 90%)."
+  ],
+  [
+   "Infrastruktur TI",
+   "Sistem Jaringan Komputer",
+   "Melakukan analisis kebutuhan pengguna sistem jaringan komputer kompleks",
+   "Menghimpun kebutuhan jaringan gedung baru",
+   "Jumlah dokumen analisis kebutuhan jaringan (target 2 per tahun)."
+  ],
+  [
+   "Infrastruktur TI",
+   "Sistem Jaringan Komputer",
+   "Melakukan analisis kondisi sistem jaringan komputer kompleks yang sedang berjalan",
+   "Menganalisis titik lambat jaringan antar-gedung",
+   "Jumlah laporan kondisi jaringan kompleks (target 2 per tahun)."
+  ],
+  [
+   "Infrastruktur TI",
+   "Sistem Jaringan Komputer",
+   "Membuat rancangan logis (logical design) sistem jaringan komputer",
+   "Menggambar topologi, segmentasi, dan skema IP",
+   "Jumlah rancangan logis jaringan (target 2 per tahun)."
+  ],
+  [
+   "Infrastruktur TI",
+   "Sistem Jaringan Komputer",
+   "Membuat rancangan fisik (physical design) sistem jaringan komputer",
+   "Menentukan jalur kabel, rak, dan titik perangkat",
+   "Jumlah rancangan fisik jaringan (target 2 per tahun)."
+  ],
+  [
+   "Infrastruktur TI",
+   "Sistem Jaringan Komputer",
+   "Menyusun rancangan uji coba sistem jaringan komputer kompleks",
+   "Menulis skenario uji beban dan failover",
+   "Jumlah rancangan uji coba jaringan (target 2 per tahun)."
+  ],
+  [
+   "Infrastruktur TI",
+   "Sistem Jaringan Komputer",
+   "Melakukan evaluasi uji coba sistem jaringan komputer kompleks",
+   "Menilai hasil failover terhadap target",
+   "Jumlah laporan evaluasi uji jaringan (target 2 per tahun)."
+  ],
+  [
+   "Infrastruktur TI",
+   "Sistem Jaringan Komputer",
+   "Melakukan analisis permasalahan dari hasil pemantauan (monitoring) jaringan",
+   "Mencari penyebab lonjakan trafik berulang",
+   "Jumlah laporan analisis monitoring jaringan (target 12 per tahun)."
+  ],
+  [
+   "Infrastruktur TI",
+   "Sistem Jaringan Komputer",
+   "Menyusun prosedur keamanan jaringan",
+   "Menulis prosedur penanganan akses tidak sah",
+   "Jumlah prosedur keamanan jaringan (target 3 per tahun)."
+  ],
+  [
+   "Infrastruktur TI",
+   "Sistem Jaringan Komputer",
+   "Menyusun petunjuk teknis sistem jaringan komputer dan keamanan jaringan",
+   "Menyusun juknis konfigurasi VLAN, VPN, dan firewall",
+   "Jumlah petunjuk teknis jaringan (target 3 per tahun)."
+  ],
+  [
+   "Infrastruktur TI",
+   "Sistem Jaringan Komputer",
+   "Melakukan pemeriksaan kepatuhan terhadap kebijakan keamanan jaringan",
+   "Mengaudit aturan firewall terhadap kebijakan",
+   "Jumlah laporan pemeriksaan kepatuhan (target 4 per tahun)."
+  ],
+  [
+   "Infrastruktur TI",
+   "Manajemen Infrastruktur TI",
+   "Menyusun rencana pengoperasian infrastruktur teknologi informasi",
+   "Menyusun jadwal operasi dan piket pusat data",
+   "Jumlah rencana pengoperasian infrastruktur (target 1 per tahun)."
+  ],
+  [
+   "Infrastruktur TI",
+   "Manajemen Infrastruktur TI",
+   "Menyusun kerangka acuan kerja",
+   "Menyusun KAK pengadaan server",
+   "Jumlah KAK disetujui (target 3 per tahun)."
+  ],
+  [
+   "Infrastruktur TI",
+   "Manajemen Infrastruktur TI",
+   "Melakukan evaluasi proposal teknis penyedia barang atau jasa infrastruktur teknologi informasi",
+   "Menilai penawaran teknis vendor",
+   "Waktu penyelesaian evaluasi proposal teknis (target maksimal 5 hari kerja)."
+  ],
+  [
+   "Infrastruktur TI",
+   "Manajemen Infrastruktur TI",
+   "Menyusun rencana pemeliharaan infrastruktur teknologi informasi",
+   "Menjadwalkan perawatan UPS, pendingin, dan server",
+   "Jumlah rencana pemeliharaan infrastruktur (target 1 per tahun)."
+  ],
+  [
+   "Infrastruktur TI",
+   "Manajemen Infrastruktur TI",
+   "Melakukan analisis permasalahan dari hasil pemantauan (monitoring) kinerja infrastruktur teknologi informasi",
+   "Membaca tren CPU dan disk untuk menentukan tindakan",
+   "Jumlah laporan analisis kinerja infrastruktur (target 12 per tahun)."
+  ],
+  [
+   "Sistem Informasi dan Multimedia",
+   "Sistem Informasi",
+   "Menyusun usulan pembangunan sistem informasi",
+   "Mengajukan usulan aplikasi pengaduan",
+   "Jumlah usulan pembangunan sistem (target 2 per tahun)."
+  ],
+  [
+   "Sistem Informasi dan Multimedia",
+   "Sistem Informasi",
+   "Menyusun rencana studi kelayakan sistem informasi",
+   "Menetapkan ruang lingkup dan metode studi kelayakan",
+   "Jumlah rencana studi kelayakan sistem (target 1 per tahun)."
+  ],
+  [
+   "Sistem Informasi dan Multimedia",
+   "Sistem Informasi",
+   "Melakukan studi kelayakan sistem informasi",
+   "Menilai kelayakan teknis, biaya, dan operasional",
+   "Jumlah laporan studi kelayakan sistem (target 1 per tahun)."
+  ],
+  [
+   "Sistem Informasi dan Multimedia",
+   "Sistem Informasi",
+   "Melakukan identifikasi kebutuhan pengguna sistem informasi",
+   "Mewawancarai petugas pengaduan dan pemohon",
+   "Persentase kebutuhan pengguna disepakati (target 100%)."
+  ],
+  [
+   "Sistem Informasi dan Multimedia",
+   "Sistem Informasi",
+   "Melakukan analisis sistem informasi",
+   "Menganalisis alur lama dan hambatannya",
+   "Jumlah dokumen analisis sistem (target 3 per tahun)."
+  ],
+  [
+   "Sistem Informasi dan Multimedia",
+   "Sistem Informasi",
+   "Melakukan pemodelan proses sistem informasi",
+   "Menggambar BPMN atau DFD pengaduan",
+   "Jumlah model proses sistem (target 3 per tahun)."
+  ],
+  [
+   "Sistem Informasi dan Multimedia",
+   "Sistem Informasi",
+   "Membuat algoritma pemrograman",
+   "Menulis logika penomoran dan disposisi otomatis",
+   "Jumlah algoritma teruji (target 10 per tahun)."
+  ],
+  [
+   "Sistem Informasi dan Multimedia",
+   "Sistem Informasi",
+   "Menyusun definisi rule validasi pada program aplikasi sistem informasi",
+   "Menetapkan format NIK, wajib isi, dan rentang tanggal",
+   "Persentase isian penting memiliki rule validasi (target 100%)."
+  ],
+  [
+   "Sistem Informasi dan Multimedia",
+   "Sistem Informasi",
+   "Menyusun skenario uji coba sistem informasi",
+   "Menyusun kasus uji normal dan ekstrem",
+   "Jumlah dokumen skenario uji (target 3 per tahun)."
+  ],
+  [
+   "Sistem Informasi dan Multimedia",
+   "Sistem Informasi",
+   "Melakukan pemeriksaan dan analisis hasil uji coba sistem informasi",
+   "Memeriksa hasil uji dan menentukan perbaikan",
+   "Jumlah laporan analisis hasil uji (target 6 per tahun)."
+  ],
+  [
+   "Sistem Informasi dan Multimedia",
+   "Sistem Informasi",
+   "Melakukan pemantauan (monitoring) kinerja aplikasi sistem informasi di lingkungan instansi",
+   "Memantau waktu respons dan galat aplikasi",
+   "Jumlah laporan pemantauan aplikasi (target 12 per tahun)."
+  ],
+  [
+   "Sistem Informasi dan Multimedia",
+   "Pengolahan Data",
+   "Menyusun rencana studi kelayakan untuk pengolahan data",
+   "Merencanakan studi otomasi rekap data",
+   "Jumlah rencana studi pengolahan data (target 1 per tahun)."
+  ],
+  [
+   "Sistem Informasi dan Multimedia",
+   "Pengolahan Data",
+   "Melakukan studi kelayakan untuk pengolahan data",
+   "Membandingkan cara manual, skrip, dan ETL",
+   "Jumlah laporan studi pengolahan data (target 1 per tahun)."
+  ],
+  [
+   "Sistem Informasi dan Multimedia",
+   "Pengolahan Data",
+   "Menyusun prosedur pengolahan data",
+   "Menulis alur terima, bersihkan, olah, dan sajikan data",
+   "Jumlah prosedur pengolahan data (target 3 per tahun)."
+  ],
+  [
+   "Sistem Informasi dan Multimedia",
+   "Pengolahan Data",
+   "Menyusun petunjuk teknis pelaksanaan pengolahan data",
+   "Menjelaskan langkah teknis bagi petugas pengolah",
+   "Jumlah petunjuk teknis pengolahan (target 3 per tahun)."
+  ],
+  [
+   "Sistem Informasi dan Multimedia",
+   "Pengolahan Data",
+   "Melakukan pemantauan (monitoring) pengolahan data",
+   "Memeriksa apakah proses malam berjalan lengkap",
+   "Jumlah laporan pemantauan pengolahan (target 12 per tahun)."
+  ],
+  [
+   "Sistem Informasi dan Multimedia",
+   "Pengolahan Data",
+   "Melakukan evaluasi pengolahan data",
+   "Menilai galat, waktu proses, dan usulan perbaikan",
+   "Jumlah laporan evaluasi pengolahan (target 2 per tahun)."
+  ],
+  [
+   "Sistem Informasi dan Multimedia",
+   "Area TI Khusus",
+   "Melakukan analisis data spasial",
+   "Menganalisis jangkauan layanan antarwilayah",
+   "Jumlah laporan analisis spasial (target 4 per tahun)."
+  ],
+  [
+   "Sistem Informasi dan Multimedia",
+   "Area TI Khusus",
+   "Menyusun skenario uji coba program multimedia",
+   "Menulis skenario uji navigasi, suara, dan kuis",
+   "Jumlah skenario uji multimedia (target 2 per tahun)."
+  ]
+ ],
+ "madya": [
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "IT Enterprise",
+   "Melakukan review teknologi informasi yang digunakan institusi saat ini atau tren teknologi informasi terkini",
+   "Mengkaji kesiapan adopsi cloud dan AI",
+   "Jumlah laporan reviu tren TI (target 2 per tahun)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "IT Enterprise",
+   "Melakukan analisis dampak teknologi informasi yang digunakan institusi saat ini dan trennya terhadap perubahan strategi bisnis institusi",
+   "Menilai dampak tren itu pada layanan instansi",
+   "Jumlah laporan analisis dampak TI (target 1 per tahun)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "IT Enterprise",
+   "Menyusun kerangka kerja untuk penyusunan strategi teknologi informasi",
+   "Menyusun tahapan dan acuan penyusunan strategi TI",
+   "Jumlah kerangka kerja strategi TI (target 1 per tahun)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "IT Enterprise",
+   "Melakukan pengkajian terhadap kerangka kerja untuk penyusunan strategi teknologi informasi",
+   "Menguji kecocokan kerangka kerja dengan renstra",
+   "Jumlah laporan kajian kerangka kerja (target 1 per tahun)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "IT Enterprise",
+   "Melakukan analisis kesenjangan terhadap strategi teknologi informasi",
+   "Membandingkan kemampuan TI saat ini dengan target",
+   "Jumlah laporan kesenjangan strategi TI (target 1 per tahun)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "IT Enterprise",
+   "Menyusun komponen enterprise architecture saat ini",
+   "Memetakan arsitektur bisnis, data, aplikasi, dan teknologi",
+   "Jumlah dokumen arsitektur saat ini (target 1 per tahun)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "IT Enterprise",
+   "Melakukan analisis kesenjangan terhadap komponen enterprise architecture",
+   "Menemukan komponen yang belum ada atau tumpang tindih",
+   "Jumlah laporan kesenjangan arsitektur (target 1 per tahun)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "IT Enterprise",
+   "Membuat usulan roadmap pada masing-masing komponen enterprise architecture",
+   "Mengusulkan urutan integrasi aplikasi tiga tahun",
+   "Jumlah usulan roadmap arsitektur (target 1 per tahun)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "IT Enterprise",
+   "Menyusun tata kelola teknologi informasi",
+   "Menyusun peran komite TI dan alur keputusan",
+   "Jumlah dokumen tata kelola TI (target 1 per tahun)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "IT Enterprise",
+   "Melakukan pengkajian terhadap tata kelola teknologi informasi",
+   "Menilai apakah forum dan peran TI berjalan",
+   "Jumlah laporan kajian tata kelola (target 1 per tahun)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "IT Enterprise",
+   "Melakukan pengukuran dan pengkajian terhadap keselarasan tujuan teknologi informasi dengan tujuan bisnis",
+   "Memetakan program TI ke sasaran instansi",
+   "Persentase sasaran TI terpetakan ke sasaran instansi (target 100%)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "IT Enterprise",
+   "Menetapkan target manfaat atau dampak dari implementasi teknologi informasi",
+   "Menetapkan target waktu layanan setelah digitalisasi",
+   "Persentase program prioritas memiliki target manfaat (target 100%)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "IT Enterprise",
+   "Menetapkan cara mengukur performa teknologi informasi",
+   "Menetapkan rumus dan sumber data indikator TI",
+   "Jumlah set indikator performa TI (target 1 per tahun)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "IT Enterprise",
+   "Menyusun pola acu (template) untuk strategi operasional rencana teknologi informasi",
+   "Membuat templat rencana operasional tahunan",
+   "Jumlah templat strategi operasional (target 1 per tahun)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "IT Enterprise",
+   "Melakukan pengkajian terhadap kelayakan implementasi rencana teknologi informasi",
+   "Menilai anggaran dan SDM rencana implementasi",
+   "Waktu penyelesaian kajian kelayakan rencana (target maksimal 10 hari kerja)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Manajemen Layanan TI",
+   "Menyusun strategi layanan teknologi informasi",
+   "Menentukan arah layanan TI dan penerima manfaatnya",
+   "Jumlah strategi layanan TI (target 1 per tahun)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Manajemen Layanan TI",
+   "Mengelola anggaran layanan teknologi informasi",
+   "Mengendalikan realisasi anggaran layanan",
+   "Persentase realisasi anggaran layanan (target 95%)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Manajemen Layanan TI",
+   "Menyusun standard operational procedure untuk kegiatan information technology service management",
+   "Menyusun SOP insiden, perubahan, dan permintaan",
+   "Jumlah SOP ITSM disahkan (target 5 per tahun)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Manajemen Layanan TI",
+   "Mengelola tingkat layanan teknologi informasi",
+   "Menyepakati dan mengevaluasi SLA dengan unit",
+   "Persentase layanan memenuhi target SLA (target 90%)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Manajemen Layanan TI",
+   "Mengelola dukungan operasional layanan teknologi informasi",
+   "Mengatur piket, eskalasi, dan dukungan vendor",
+   "Persentase eskalasi operasional selesai tepat waktu (target 90%)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Manajemen Layanan TI",
+   "Melakukan pemantauan (monitoring) dan evaluasi ketersediaan layanan teknologi informasi",
+   "Mengevaluasi laporan uptime dan akar gangguan",
+   "Persentase ketersediaan layanan prioritas (target 99%)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Pengelolaan Data",
+   "Menyusun atau mengelola strategi manajemen data instansi",
+   "Menyusun arah data induk dan satu data",
+   "Jumlah strategi manajemen data (target 1 per tahun)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Pengelolaan Data",
+   "Menyusun kebijakan data, standar data, atau prosedur pengelolaan data",
+   "Menulis standar berbagi pakai dan kualitas data",
+   "Jumlah kebijakan atau standar data (target 3 per tahun)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Pengelolaan Data",
+   "Melakukan review rekomendasi persetujuan arsitektur data",
+   "Meninjau rekomendasi arsitektur sebelum disahkan",
+   "Waktu penyelesaian reviu rekomendasi arsitektur (target maksimal 7 hari kerja)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Pengelolaan Data",
+   "Menyusun arsitektur integrasi data",
+   "Merancang pola integrasi melalui API gateway",
+   "Jumlah arsitektur integrasi data (target 1 per tahun)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Pengelolaan Data",
+   "Menyusun standar metadata",
+   "Menetapkan elemen metadata wajib setiap dataset",
+   "Jumlah standar metadata (target 1 per tahun)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Pengelolaan Data",
+   "Menyusun kebijakan keamanan data",
+   "Menyusun kebijakan klasifikasi, enkripsi, dan akses",
+   "Jumlah kebijakan keamanan data (target 1 per tahun)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Audit TI",
+   "Melakukan studi kelayakan audit teknologi informasi",
+   "Menilai ruang lingkup, data, dan sumber daya audit",
+   "Jumlah studi kelayakan audit (target 1 per tahun)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Audit TI",
+   "Menyusun proposal audit teknologi informasi",
+   "Menulis tujuan, lingkup, jadwal, dan biaya audit",
+   "Jumlah proposal audit TI (target 2 per tahun)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Audit TI",
+   "Melakukan perancangan proses bisnis dan standard operational procedure pelaksanaan audit teknologi informasi",
+   "Merancang alur audit dari persiapan sampai tindak lanjut",
+   "Jumlah proses bisnis dan SOP audit (target 3 per tahun)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Audit TI",
+   "Melakukan pengkajian terhadap framework audit teknologi informasi",
+   "Membandingkan COBIT dan acuan audit nasional",
+   "Jumlah kajian framework audit (target 1 per tahun)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Audit TI",
+   "Melakukan pengkajian terhadap tool dan aplikasi yang digunakan untuk audit teknologi informasi",
+   "Menilai alat pemindaian dan analisis log",
+   "Jumlah kajian tool audit (target 1 per tahun)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Audit TI",
+   "Melakukan analisis data audit teknologi informasi",
+   "Menganalisis bukti dan merumuskan temuan",
+   "Persentase data audit dianalisis sesuai jadwal (target 100%)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Audit TI",
+   "Melakukan evaluasi kegiatan audit teknologi informasi",
+   "Mengevaluasi mutu pelaksanaan audit",
+   "Jumlah laporan evaluasi audit (target 2 per tahun)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Manajemen Risiko TI",
+   "Menyusun rencana manajemen risiko",
+   "Menyusun jadwal, peran, dan selera risiko",
+   "Jumlah rencana manajemen risiko (target 1 per tahun)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Manajemen Risiko TI",
+   "Melakukan analisis faktor risiko",
+   "Mengurai penyebab risiko kebocoran data",
+   "Jumlah analisis faktor risiko (target 2 per tahun)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Manajemen Risiko TI",
+   "Melakukan identifikasi risiko",
+   "Mendaftar risiko tiap layanan TI",
+   "Persentase layanan kritis teridentifikasi risikonya (target 100%)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Manajemen Risiko TI",
+   "Menyusun strategi penanganan risiko",
+   "Memilih mitigasi, transfer, terima, atau hindari",
+   "Persentase risiko tinggi memiliki strategi (target 100%)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Manajemen Risiko TI",
+   "Membuat prosedur penanganan risiko",
+   "Menulis langkah eskalasi dan penanganan risiko",
+   "Jumlah prosedur penanganan risiko (target 4 per tahun)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Manajemen Risiko TI",
+   "Melakukan pemantauan (monitoring) terhadap strategi penanganan risiko",
+   "Memantau tindak lanjut pada register risiko",
+   "Jumlah laporan pemantauan risiko (target 4 per tahun)."
+  ],
+  [
+   "Infrastruktur TI",
+   "Sistem Jaringan Komputer",
+   "Menyusun rumusan kebijakan keamanan jaringan",
+   "Merumuskan kebijakan akses jaringan dan perangkat pribadi",
+   "Jumlah rumusan kebijakan keamanan jaringan (target 1 per tahun)."
+  ],
+  [
+   "Infrastruktur TI",
+   "Sistem Jaringan Komputer",
+   "Melakukan review kebijakan keamanan jaringan",
+   "Meninjau kebijakan setelah insiden atau aturan baru",
+   "Jumlah laporan reviu kebijakan (target 2 per tahun)."
+  ],
+  [
+   "Infrastruktur TI",
+   "Manajemen Infrastruktur TI",
+   "Melakukan pengkajian terhadap pemenuhan dan/atau kesesuaian infrastruktur teknologi informasi terhadap regulasi",
+   "Memeriksa pemenuhan ketentuan SPBE dan pelindungan data",
+   "Jumlah laporan kajian kepatuhan regulasi (target 2 per tahun)."
+  ]
+ ],
+ "utama": [
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "IT Enterprise",
+   "Melakukan identifikasi dan analisis kebutuhan bisnis institusi",
+   "Mewawancarai pimpinan tentang prioritas layanan instansi",
+   "Jumlah dokumen analisis kebutuhan bisnis (target 1 per tahun)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "IT Enterprise",
+   "Melakukan analisis terhadap strategi bisnis institusi yang berdampak pada strategi teknologi informasi institusi",
+   "Menilai pengaruh program baru pimpinan pada TI",
+   "Jumlah laporan analisis strategi bisnis (target 1 per tahun)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "IT Enterprise",
+   "Menyusun strategi teknologi informasi",
+   "Menyusun strategi TI lima tahun",
+   "Jumlah strategi TI disahkan (target 1 per tahun)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "IT Enterprise",
+   "Melakukan pengkajian terhadap strategi teknologi informasi",
+   "Menguji strategi terhadap renstra dan sumber daya",
+   "Jumlah laporan kajian strategi TI (target 1 per tahun)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "IT Enterprise",
+   "Menyusun pengembangan komponen enterprise architecture masa yang akan datang",
+   "Merancang arsitektur target layanan terpadu",
+   "Jumlah rancangan arsitektur masa depan (target 1 per tahun)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "IT Enterprise",
+   "Melakukan pengkajian terhadap analisis kesenjangan terhadap komponen enterprise architecture",
+   "Menilai ketepatan analisis kesenjangan yang disusun",
+   "Jumlah telaah analisis kesenjangan (target 1 per tahun)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "IT Enterprise",
+   "Melakukan pengkajian terhadap usulan roadmap pada masing-masing komponen enterprise architecture",
+   "Menelaah urutan dan ketergantungan roadmap",
+   "Jumlah telaah roadmap arsitektur (target 1 per tahun)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "IT Enterprise",
+   "Menyusun strategi implementasi enterprise architecture",
+   "Menetapkan tahapan penerapan arsitektur",
+   "Jumlah strategi implementasi arsitektur (target 1 per tahun)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "IT Enterprise",
+   "Melakukan pengkajian terhadap kelayakan strategi implementasi enterprise architecture",
+   "Menilai biaya, risiko, dan kesiapan organisasi",
+   "Jumlah kajian kelayakan implementasi (target 1 per tahun)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "IT Enterprise",
+   "Menyusun atau mengkaji kerangka kerja tata kelola teknologi informasi",
+   "Memilih dan menyesuaikan kerangka tata kelola",
+   "Jumlah kerangka tata kelola TI (target 1 per tahun)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "IT Enterprise",
+   "Menyusun struktur tata kelola teknologi informasi",
+   "Menetapkan komite pengarah, pemilik layanan, dan perannya",
+   "Jumlah struktur tata kelola ditetapkan (target 1 per tahun)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "IT Enterprise",
+   "Menyusun atau mengkaji kerangka kerja kebijakan teknologi informasi",
+   "Menyusun payung kebijakan TI dan turunannya",
+   "Jumlah kerangka kebijakan TI (target 1 per tahun)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "IT Enterprise",
+   "Menyusun atau mengkaji kebijakan teknologi informasi",
+   "Mengkaji aturan penggunaan cloud dan akun dinas",
+   "Jumlah naskah kebijakan atau kajian TI (target 2 per tahun)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "IT Enterprise",
+   "Menyusun instrumen untuk mengukur keselarasan tujuan teknologi informasi dan tujuan bisnis",
+   "Membuat matriks sasaran TI terhadap sasaran instansi",
+   "Jumlah instrumen keselarasan (target 1 per tahun)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "IT Enterprise",
+   "Melakukan evaluasi target manfaat atau dampak dari implementasi teknologi informasi",
+   "Membandingkan manfaat tercapai dengan target",
+   "Persentase program prioritas dievaluasi manfaatnya (target 100%)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "IT Enterprise",
+   "Menyusun rencana teknologi informasi",
+   "Menyusun rencana induk TI",
+   "Jumlah rencana TI disahkan (target 1 per tahun)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "IT Enterprise",
+   "Menyusun revisi rencana teknologi informasi",
+   "Merevisi rencana setelah anggaran atau organisasi berubah",
+   "Waktu penyelesaian penyusunan revisi rencana TI (target maksimal 20 hari kerja)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "IT Enterprise",
+   "Menyusun skala prioritas solusi teknologi informasi dalam rencana teknologi informasi",
+   "Memberi skor proyek berdasarkan manfaat, biaya, risiko",
+   "Persentase usulan solusi TI memiliki skor prioritas (target 100%)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "IT Enterprise",
+   "Menyusun rencana transformasi teknologi informasi",
+   "Merencanakan transformasi layanan manual ke digital",
+   "Jumlah rencana transformasi TI (target 1 per tahun)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Pengelolaan Data",
+   "Melakukan review kebijakan data, standar data, atau prosedur pengelolaan data",
+   "Meninjau kebijakan berbagi data antarunit",
+   "Jumlah laporan reviu kebijakan data (target 2 per tahun)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Manajemen Risiko TI",
+   "Membuat framework manajemen risiko",
+   "Membuat kerangka identifikasi sampai pemantauan risiko",
+   "Jumlah framework manajemen risiko (target 1 per tahun)."
+  ],
+  [
+   "Tata Kelola dan Tata Laksana TI",
+   "Manajemen Risiko TI",
+   "Melakukan evaluasi terhadap strategi penanganan risiko",
+   "Menilai apakah mitigasi menurunkan tingkat risiko",
+   "Jumlah laporan evaluasi penanganan risiko (target 2 per tahun)."
+  ]
+ ]
+};
+
+    function domainClass(unsur) {
+      if (unsur.startsWith("Infrastruktur")) return "infra";
+      if (unsur.startsWith("Sistem Informasi")) return "app";
+      return "gov";
+    }
+
+    const tasksData = Object.entries(RAW_BY_JENJANG).flatMap(([jenjangId, rows]) => {
+      const jenjangName = jenjangData.find((j) => j.id === jenjangId)?.tabLabel || jenjangId;
+      return rows.map(([unsur, subUnsur, title, implementation, iki], idx) => ({
+        id: `${jenjangId}-${idx + 1}`,
+        jenjangId,
+        jenjangName,
+        unsur,
+        subUnsur,
+        domainClass: domainClass(unsur),
+        title,
+        no: idx + 1,
+        iki,
+        implementation
+      }));
+    });
+
+    let activeJenjangId = jenjangData[0].id;
+    let activeUnsur = "ALL";
+    let searchQuery = "";
+    let searchAllJenjang = false;
+
+    const tabsNav = document.getElementById("tabsNav");
+    const jenjangBanner = document.getElementById("jenjangBanner");
+    const tasksGrid = document.getElementById("tasksGrid");
+    const emptyState = document.getElementById("emptyState");
+    const searchInput = document.getElementById("searchInput");
+    const clearSearchBtn = document.getElementById("clearSearchBtn");
+    const searchStatus = document.getElementById("searchStatus");
+    const searchStatusText = document.getElementById("searchStatusText");
+    const resetFromBannerBtn = document.getElementById("resetFromBannerBtn");
+    const toggleSearchScopeBtn = document.getElementById("toggleSearchScopeBtn");
+    const resetAllBtn = document.getElementById("resetAllBtn");
+    const unsurChips = document.querySelectorAll(".chip");
+    const totalTasksCount = document.getElementById("totalTasksCount");
+
+    function escapeRegex(str) {
+      return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function highlightText(text, query) {
+      if (!query.trim()) return escapeHtml(text);
+      const regex = new RegExp(`(${escapeRegex(query.trim())})`, "gi");
+      return escapeHtml(text).replace(regex, "<mark>$1</mark>");
+    }
+
+    function renderTabs() {
+      tabsNav.innerHTML = "";
+      jenjangData.forEach((j) => {
+        const count = tasksData.filter((t) => t.jenjangId === j.id).length;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `tab-btn ${j.id === activeJenjangId ? "active" : ""}`;
+        btn.setAttribute("role", "tab");
+        btn.setAttribute("aria-selected", j.id === activeJenjangId ? "true" : "false");
+        btn.innerHTML = `<span>${escapeHtml(j.tabLabel)}</span><span class="tab-badge">${count}</span>`;
+        btn.addEventListener("click", () => {
+          activeJenjangId = j.id;
+          renderTabs();
+          renderBanner();
+          renderTasks();
+        });
+        tabsNav.appendChild(btn);
+      });
+    }
+
+    function renderBanner() {
+      const current = jenjangData.find((j) => j.id === activeJenjangId) || jenjangData[0];
+      jenjangBanner.innerHTML = `
+        <div class="jenjang-kicker">${escapeHtml(current.kicker)}</div>
+        <h1 class="jenjang-title">${escapeHtml(current.title)}</h1>
+        <p class="jenjang-desc">${escapeHtml(current.desc)}</p>
+      `;
+    }
+
+    function getFilteredTasks() {
+      const q = searchQuery.trim().toLowerCase();
+      return tasksData.filter((task) => {
+        if (activeUnsur !== "ALL" && task.unsur !== activeUnsur) return false;
+        if (!q) return task.jenjangId === activeJenjangId;
+        if (!searchAllJenjang && task.jenjangId !== activeJenjangId) return false;
+        const haystack = [task.title, task.unsur, task.subUnsur, task.jenjangName, task.implementation, task.iki].join(" ").toLowerCase();
+        return haystack.includes(q);
+      });
+    }
+
+    function renderTasks() {
+      const q = searchQuery.trim();
+      const filtered = getFilteredTasks();
+      clearSearchBtn.classList.toggle("visible", q.length > 0);
+
+      if (q.length > 0) {
+        const scopeLabel = searchAllJenjang
+          ? "semua jenjang"
+          : `jenjang ${jenjangData.find((j) => j.id === activeJenjangId)?.tabLabel || ""}`;
+        searchStatus.classList.add("active");
+        searchStatusText.innerHTML = `Menampilkan <strong>${filtered.length}</strong> hasil untuk "<strong>${escapeHtml(q)}</strong>" pada <strong>${escapeHtml(scopeLabel)}</strong>.`;
+      } else {
+        searchStatus.classList.remove("active");
+      }
+
+      jenjangBanner.style.display = q.length > 0 && searchAllJenjang ? "none" : "block";
+      tasksGrid.innerHTML = "";
+
+      if (filtered.length === 0) {
+        emptyState.classList.add("visible");
+        totalTasksCount.textContent = "0 Butir";
+        return;
+      }
+
+      emptyState.classList.remove("visible");
+      totalTasksCount.textContent = `${filtered.length} Butir`;
+
+      filtered.forEach((task) => {
+        const card = document.createElement("article");
+        card.className = "task-card";
+        card.innerHTML = `
+          <div class="card-top">
+            <span class="domain-badge ${escapeHtml(task.domainClass)}">${highlightText(task.unsur, q)}</span>
+            <span class="jenjang-pill-small">${highlightText(task.jenjangName, q)}</span>
+          </div>
+          <h2 class="task-title">${task.no}. ${highlightText(task.title, q)}</h2>
+          <div class="sub-label">Sub-unsur: ${highlightText(task.subUnsur, q)}</div>
+          <div class="implementation-box">
+            <div class="impl-label">Contoh Implementasi Sehari-hari</div>
+            <p class="impl-text">${highlightText(task.implementation, q)}</p>
+          </div>
+          <div class="iki-box">
+            <div class="impl-label">Contoh Indikator Kinerja Individu</div>
+            <p class="impl-text">${highlightText(task.iki, q)}</p>
+          </div>
+        `;
+        tasksGrid.appendChild(card);
+      });
+    }
+
+    function resetSearch() {
+      searchQuery = "";
+      searchInput.value = "";
+      searchAllJenjang = false;
+      delete toggleSearchScopeBtn.dataset.manual;
+      toggleSearchScopeBtn.textContent = "Cari di: Jenjang Aktif";
+      renderTasks();
+    }
+
+    searchInput.addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      if (!toggleSearchScopeBtn.dataset.manual) {
+        searchAllJenjang = searchQuery.trim().length > 0;
+        toggleSearchScopeBtn.textContent = searchAllJenjang ? "Cari di: Semua Jenjang" : "Cari di: Jenjang Aktif";
+      }
+      renderTasks();
+    });
+
+    clearSearchBtn.addEventListener("click", () => { resetSearch(); searchInput.focus(); });
+    resetFromBannerBtn.addEventListener("click", resetSearch);
+
+    toggleSearchScopeBtn.addEventListener("click", () => {
+      searchAllJenjang = !searchAllJenjang;
+      toggleSearchScopeBtn.dataset.manual = "true";
+      toggleSearchScopeBtn.textContent = searchAllJenjang ? "Cari di: Semua Jenjang" : "Cari di: Jenjang Aktif";
+      renderTasks();
+    });
+
+    unsurChips.forEach((chip) => {
+      chip.addEventListener("click", () => {
+        unsurChips.forEach((c) => c.classList.remove("active"));
+        chip.classList.add("active");
+        activeUnsur = chip.dataset.unsur;
+        renderTasks();
+      });
+    });
+
+    resetAllBtn.addEventListener("click", () => {
+      activeUnsur = "ALL";
+      unsurChips.forEach((c, i) => c.classList.toggle("active", i === 0));
+      resetSearch();
+      renderTabs();
+      renderBanner();
+    });
+
+    renderTabs();
+    renderBanner();
+    renderTasks();
+  </script>
+</body>
+</html>

@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cascading Kinerja Pilar WBBM 2027</title>
+<meta name="claude:search" content="Cascading kinerja enam pilar Zona Integritas untuk pemeliharaan WBBM. Pengguna mencari peran, aktivitas, dan evidens, mencentang evidens yang selesai, dan melihat gantt chart 2027.">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f2f6f5;--card:#fff;--ink:#12302f;--mute:#557170;--line:#d3e0de;--head:#0f4a47;--on:#fff;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e1d1c;--card:#162a29;--ink:#e3efed;--mute:#99b5b2;--line:#2b4644;--head:#0a3331;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0e1d1c;--card:#162a29;--ink:#e3efed;--mute:#99b5b2;--line:#2b4644;--head:#0a3331;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:12rem}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Plus Jakarta Sans",system-ui,sans-serif}
+header{position:sticky;top:env(safe-area-inset-top,0);z-index:9;background:var(--head);color:var(--on);padding:12px 16px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0);background:var(--head);z-index:10}
+.w{max-width:1100px;margin:auto}h1{font-size:1.15rem;margin:0 0 8px;font-weight:800}
+.bar{display:flex;gap:8px;flex-wrap:wrap}
+input[type=search]{flex:1 1 220px;min-width:0}
+input,select,button{font:inherit;border:1px solid var(--line);border-radius:8px;padding:7px 11px;background:var(--card);color:var(--ink)}
+button{cursor:pointer}button[aria-pressed=true]{background:#f2c14e;color:#222;border-color:#f2c14e;font-weight:600}
+:focus-visible{outline:3px solid #f2c14e;outline-offset:2px}
+#stat{margin-top:8px;font-size:.85rem;display:flex;gap:10px;align-items:center}progress{flex:1;max-width:240px;accent-color:#f2c14e}
+main{padding:16px}
+section{margin:0 0 28px}
+h2{margin:0;font-size:1.05rem;color:var(--c)}.ikkt{margin:2px 0 10px;color:var(--mute);max-width:75ch}
+.tree{border-left:3px solid var(--c);padding-left:14px}
+details{background:var(--card);border:1px solid var(--line);border-radius:10px;margin:0 0 8px;position:relative}
+details::before{content:"";position:absolute;left:-15px;top:22px;width:14px;border-top:3px solid var(--c)}
+summary{cursor:pointer;padding:10px 14px}summary b{color:var(--c);margin-right:8px}summary span{display:block;color:var(--mute);font-size:.9rem}
+.in{padding:0 14px 12px}
+label{display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--line);cursor:pointer}label input{margin-top:4px;flex:none}
+small{display:block;color:var(--mute)}
+mark{background:#f2c14e;color:#222}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.g{min-width:820px}.r{display:grid;grid-template-columns:230px repeat(12,1fr);border-bottom:1px solid var(--line);align-items:center;min-height:32px}
+.r>div:first-child{position:sticky;left:0;background:var(--card);padding:4px 10px;font-size:.8rem;z-index:1;grid-column:1;grid-row:1;border-right:1px solid var(--line);align-self:stretch}
+.r i{grid-row:1;height:14px;background:var(--c)}.r i.done{opacity:.35}
+.m{font-weight:600;text-align:center;font-size:.8rem}.m.now{background:#f2c14e;color:#222}
+table{border-collapse:collapse;min-width:1500px;font-size:.8rem}th,td{border:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}th{background:var(--head);color:var(--on)}.scroll.t{max-height:70vh;overflow:auto}.t th{position:sticky;top:0}
+.note{color:var(--mute);font-size:.85rem}
+</style>
+</head>
+<body>
+<header><div class="w">
+<h1>Cascading kinerja pemeliharaan WBBM 2027</h1>
+<div class="bar">
+<input type="search" id="q" placeholder="Cari peran, aktivitas, evidens, kode…" aria-label="Cari">
+<select id="p" aria-label="Pilih pilar"><option value="">Semua pilar</option></select>
+<button id="b1" aria-pressed="true">Cascading</button>
+<button id="b2" aria-pressed="false">Timeline 2027</button>
+<button id="b3" aria-pressed="false">Matriks</button>
+<button id="x" hidden>Ekspor ke Excel</button>
+</div>
+<div id="stat"><span id="n"></span><progress id="pg" max="1" value="0" aria-label="Kemajuan evidens"></progress></div>
+</div></header>
+<main class="w" id="out"></main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+const C=["#c2462f","#1f7a8c","#7a57b0","#2e8540","#b0701a","#b23a72"];
+const P=[
+["Manajemen Perubahan","IKKT 1: rencana aksi perubahan budaya kerja berbasis digital terlaksana (100%)",[
+["P1.1","Perencana","Rencana kerja ZI tersusun dan dipantau (100%)","Rencana pembangunan ZI; Pemantauan dan evaluasi; Komitmen pimpinan; Laporan PMPZI",["Menyusun rencana kerja ZI|Rencana dengan target prioritas|1-2","Monev bersama pimpinan|Notula dan matriks tindak lanjut|3,6,9,12","Menetapkan target reformasi|Target di dokumen perencanaan|1","Menyiapkan penilaian TPI|LKE, data dukung, bahan PMPZI|10-12"]],
+["P1.2","Analis SDM Aparatur / agen perubahan","Program agen perubahan terlaksana (100%)","Tim kerja; Pola pikir dan budaya kerja; Komitmen perubahan; Budaya kerja",["Membentuk tim|SK Tim ZI dan bukti seleksi|1","Mengelola agen perubahan|SK agen dan laporan perubahan konkret|2-11","Membangun budaya kerja|Daftar hadir, keteladanan, usulan pegawai, observasi|2-12"]],
+["P1.3","Pranata Humas","Publikasi ZI tayang sesuai jadwal (100%)","Sosialisasi ZI; Budaya kerja",["Menyosialisasikan rencana ZI|Materi, tautan, daftar hadir|2-3","Memublikasikan nilai organisasi|Berita dan dokumentasi|1-12"]],
+["P1.4","Pranata Komputer","Kanal ZI digital aktif (100%)","Media sosialisasi ZI",["Mengelola portal ZI|Tangkapan layar dan log pembaruan|1-12","Mengarsipkan data dukung|Repositori evidens per area|1-12"]]]],
+["Penataan Tatalaksana","IKKT 2: proses bisnis prioritas terdigitalisasi dan sesuai SOP (90%)",[
+["P2.1","Analis Kebijakan / Tata Laksana","SOP prioritas direviu (100%)","SOP; Peta proses bisnis",["Memperbarui proses bisnis|Peta proses bisnis dan analisis jabatan|2-4","Mereviu SOP|SOP terbaru, evaluasi, bukti perbaikan|4-8"]],
+["P2.2","Arsiparis","Arsip aktif terkelola digital (90%)","Penerapan SOP",["Mengarsipkan penerapan SOP|Bukti penerapan per SOP|1-12","Mengelola arsip digital|Daftar arsip dan data dukung|1-12"]],
+["P2.3","PPID / Pranata Humas","Permohonan informasi selesai tepat waktu (100%)","Keterbukaan informasi publik",["Menetapkan pengelola informasi|SK PPID|1","Memutakhirkan informasi|Daftar informasi publik|3,6,9,12","Mengevaluasi layanan informasi|Laporan monev dan tindak lanjut|6,12"]],
+["P2.4","Pranata Komputer","Proses prioritas terdigitalisasi (90%)","SPBE; SPBE terintegrasi; Manfaat transformasi digital",["Mengoperasikan aplikasi kinerja, SDM, layanan|Aplikasi berjalan dan manual|1-12","Mengintegrasikan sistem|Arsitektur, data waktu sebelum dan sesudah|3-9","Mengevaluasi pemanfaatan TI|Monev dan kajian manfaat|6,12"]]]],
+["Penataan Manajemen SDM","IKKT 3: data dan layanan kepegawaian mutakhir (100%)",[
+["P3.1","Analis SDM Aparatur","SKP selaras kinerja unit (100%)","Kebutuhan pegawai; Mutasi; Kinerja individu; Assessment",["Menghitung kebutuhan|Peta jabatan, ABK, monev|2-4","Mengelola rotasi|Kebijakan, SK mutasi, monev|3-11","Menyelaraskan SKP|SKP, penilaian bulanan, penghargaan|1-12","Memanfaatkan assessment|Keputusan karier|9-11"]],
+["P3.2","Analis Pengembangan Kompetensi","Rencana pengembangan kompetensi terpenuhi (80%)","Pengembangan kompetensi",["Menganalisis kebutuhan diklat|TNA dan kesenjangan kompetensi|1-2","Melaksanakan pengembangan|Rencana, undangan, sertifikat|3-11","Mengevaluasi hasil|Monev kompetensi|6,12"]],
+["P3.3","Pranata SDM Aparatur","Pelanggaran disiplin ditangani (100%)","Disiplin dan kode etik; Laporan harta kekayaan",["Memantau disiplin|Presensi, berita acara, tren|1-12","Menerapkan kode etik|Aturan, sosialisasi, inovasi|2-11","Memantau wajib lapor|Tanda terima LHKPN dan LHKASN|1-3"]],
+["P3.4","Pranata Komputer","Data pegawai mutakhir (100%)","Sistem informasi kepegawaian",["Memutakhirkan data pegawai|Log pemutakhiran SIMPEG|1-12","Membuka akses data|Tangkapan layar akses|2"]]]],
+["Penguatan Akuntabilitas","IKKT 4: capaian kinerja terpantau dan dilaporkan tepat waktu (100%)",[
+["P4.1","Perencana","Dokumen perencanaan selaras dan tepat waktu (100%)","Keterlibatan pimpinan; Kerangka logis; Reward and punishment",["Menyusun perencanaan bersama pimpinan|Renstra, PK, notula, hadir|1","Menjenjangkan kinerja|Pohon kinerja tiap pegawai|1-2","Menetapkan reward and punishment|SK berbasis capaian PK|11-12"]],
+["P4.2","Analis Keuangan / Pranata Keuangan","Realisasi anggaran mendukung target (95%)","Capaian kinerja",["Memantau anggaran dan capaian|Laporan realisasi|1-12","Menganalisis deviasi|Sasaran belum tercapai dan tindak lanjut|3,6,9,12"]],
+["P4.3","Statistisi / Analis Data","Laporan capaian tervalidasi (100%)","Akuntabilitas; Capaian kinerja; Survei anti korupsi",["Mengelola data kinerja|IKU SMART dan LKj|1-2","Membandingkan capaian|Realisasi vs target, tahun lalu, nasional|1,12","Melatih pengelola kinerja|Sertifikat atau notula|4","Mengolah survei internal|Laporan persepsi anti korupsi|6,11"]],
+["P4.4","Pranata Komputer","Indikator tersaji di dasbor (100%)","Sistem informasi kinerja",["Membangun sistem informasi kinerja|Dasbor, log input, manual|1-4"]]]],
+["Penguatan Pengawasan","IKKT 5: kanal dan data pengawasan aman dan ditindaklanjuti (100%)",[
+["P5.1","Auditor / penanggung jawab SPIP","Rencana pengendalian risiko terlaksana (100%)","SPIP; Benturan kepentingan; Pengendalian; Temuan APIP/BPK",["Menilai risiko|Register risiko, pengendalian, sosialisasi|1-3","Mengelola benturan kepentingan|Identifikasi, evaluasi, tindak lanjut|2-10","Mereviu berjenjang|Lembar reviu|3,6,9,12","Menuntaskan temuan APIP/BPK|Tindak lanjut 100%|1-12"]],
+["P5.2","Petugas UPG / WBS","Pengaduan dan gratifikasi ditindaklanjuti (100%)","Gratifikasi; Pengaduan; WBS; Maladministrasi",["Mengampanyekan anti gratifikasi|SK UPG, materi, register|1-12","Menangani pengaduan|Kebijakan, register, monev, klarifikasi|1-12","Mengelola WBS|Kebijakan, evaluasi, tindak lanjut|6,12"]],
+["P5.3","Pengelola Pengadaan","Pengadaan sesuai ketentuan (100%)","SPIP (pengendalian)",["Pengadaan sesuai risiko|RUP, dokumen, bukti pengendalian|1-11"]],
+["P5.4","Pranata Komputer","Kanal pengaduan aktif dan aman (100%)","Pengaduan; WBS",["Mengamankan kanal pengaduan dan WBS|Log akses, daftar periksa, insiden|1-12"]]]],
+["Peningkatan Pelayanan Publik","IKKT 6: kepuasan atas layanan berbasis TI (≥ 3,6 dari 4)",[
+["P6.1","Penanggung jawab layanan","Standar pelayanan direviu dan dipublikasikan (100%)","Standar pelayanan; Budaya pelayanan; Inovasi",["Mereviu standar pelayanan|Standar, maklumat, berita acara FKP|1-3","Menetapkan reward dan kompensasi|SK dan bukti pelaksanaan|3-4","Menjalankan inovasi|Data waktu, alur, biaya|3-10"]],
+["P6.2","Petugas front office","Layanan selesai sesuai standar waktu (95%)","Budaya pelayanan prima; Pengaduan",["Melayani secara terpadu|Register layanan dan pelatihan|1-12","Menangani keluhan|SP4N-LAPOR!, SK, evaluasi, waktu respons|1-12"]],
+["P6.3","Pranata Humas","Hasil survei kepuasan ditindaklanjuti (100%)","Publikasi standar; SKM; Survei anti korupsi",["Memublikasikan standar layanan|Tautan dan media informasi|3-4","Melaksanakan survei|Laporan SKM dan survei|5-6,10-11","Menindaklanjuti hasil|Publikasi dan bukti tindak lanjut|7-8,12"]],
+["P6.4","Pranata Komputer","Layanan digital berfungsi (99%)","Teknologi informasi layanan; Pengaduan",["Memelihara aplikasi layanan|Log perbaikan dan tiket|1-12","Mengintegrasikan data dan SP4N-LAPOR!|Dokumentasi integrasi|4-7"]]]]];
+const M="Jan Feb Mar Apr Mei Jun Jul Agu Sep Okt Nov Des".split(" "),$=id=>document.getElementById(id),KEY="evidens2027";
+let done={},view=0;const H=()=>({"#timeline":1,"#matriks":2})[location.hash]||0;view=H();
+try{done=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+P.forEach((p,i)=>$("p").add(new Option(i+1+". "+p[0],i)));
+const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+const HEAD=["Pilar","IKKT","Kode IKA","Peran","IKA","Butir LKE","Aktivitas","Output evidens","Status",...M];
+function rows(){const q=$("q").value.trim().toLowerCase(),f=$("p").value;
+return P.flatMap(([name,ikkt,mem],i)=>f!==""&&f!=i?[]:mem.filter(m=>!q||[name,ikkt,...m.slice(0,4),...m[4]].join(" ").toLowerCase().includes(q)).flatMap(([k,role,ika,butir,acts])=>acts.map((a,j)=>{const[t,o,w]=a.split("|");
+return[i+1+". "+name,ikkt,k,role,ika,butir,t,o,done[k+"-"+j]?"Lengkap":"Belum",...M.map((_,x)=>w.split(",").some(y=>{const[s,e=s]=y.split("-");return x+1>=+s&&x+1<=+e})?"■":"")]})))}
+function render(){
+const q=$("q").value.trim().toLowerCase(),f=$("p").value;
+const hl=s=>{s=String(s);const i=q?s.toLowerCase().indexOf(q):-1;return i<0?esc(s):esc(s.slice(0,i))+"<mark>"+esc(s.slice(i,i+q.length))+"</mark>"+esc(s.slice(i+q.length))};
+const open=new Set([...document.querySelectorAll("details[open]")].map(d=>d.dataset.k));
+let h="",count=0;
+P.forEach(([name,ikkt,mem],i)=>{
+if(f!==""&&f!=i)return;
+const hit=mem.filter(m=>!q||[name,ikkt,...m.slice(0,4),...m[4]].join(" ").toLowerCase().includes(q));
+if(!hit.length)return;count+=hit.length;
+h+=`<section style="--c:${C[i]}"><h2>${i+1}. ${hl(name)}</h2><p class="ikkt">${hl(ikkt)}</p>`;
+if(!view){h+='<div class="tree">';hit.forEach(([k,role,ika,butir,acts])=>{
+h+=`<details data-k="${k}"${q||open.has(k)?" open":""}><summary><b>${hl(k)}</b><strong>${hl(role)}</strong><span>${hl(ika)}</span></summary><div class="in">`;
+acts.forEach((a,j)=>{const[t,o,w]=a.split("|"),id=k+"-"+j;
+h+=`<label><input type="checkbox" data-id="${id}"${done[id]?" checked":""}><div>${hl(t)}<small>Evidens: ${hl(o)}</small><small>Jadwal: ${w.split(",").map(r=>r.split("-").map(x=>M[x-1]).join("–")).join(", ")}</small></div></label>`});
+h+=`<small>Butir LKE: ${hl(butir)}</small></div></details>`});h+="</div>"}
+else if(view==1){const d=new Date();h+='<div class="scroll"><div class="g"><div class="r"><div>Kode dan aktivitas</div>'+M.map((m,x)=>`<span class="m${d.getFullYear()==2027&&d.getMonth()==x?" now":""}" style="grid-column:${x+2};grid-row:1">${m}</span>`).join("")+"</div>";
+hit.forEach(([k,role,,,acts])=>acts.forEach((a,j)=>{const[t,o,w]=a.split("|");
+h+=`<div class="r"><div><b>${hl(k)}</b> ${hl(t)}<small>${hl(role)}</small></div>`+w.split(",").map(r=>{const[s,e=s]=r.split("-");return`<i class="${done[k+"-"+j]?"done":""}" style="grid-column:${+s+1}/${+e+2}" title="${esc(o)}: ${M[s-1]}–${M[e-1]}"></i>`}).join("")+"</div>"}));
+h+="</div></div>"}
+h+="</section>"});
+if(view==1&&h)h='<p class="note">Jadwal 2027 adalah usulan; sesuaikan dengan rencana kerja ZI dan jadwal TPI. Geser tabel ke samping pada layar kecil. Batang pudar berarti evidens sudah dicentang.</p>'+h;
+if(view==2&&h)h='<div class="scroll t"><table><tr>'+HEAD.map(c=>`<th>${c}</th>`).join("")+"</tr>"+rows().map(a=>"<tr>"+a.map(c=>`<td>${hl(c)}</td>`).join("")+"</tr>").join("")+"</table></div>";
+$("out").innerHTML=h||"<p>Tidak ada yang cocok. Coba kata lain atau pilih “Semua pilar”.</p>";
+const all=P.flatMap(p=>p[2].flatMap(m=>m[4].map((_,j)=>m[0]+"-"+j))),n=all.filter(x=>done[x]).length;
+$("n").textContent=`${count} anggota tampil, ${n} dari ${all.length} evidens selesai`;$("pg").value=n/all.length;
+[1,2,3].forEach(n=>$("b"+n).setAttribute("aria-pressed",view==n-1));
+}
+$("q").oninput=$("p").onchange=render;
+$("b1").onclick=()=>{view=0;location.hash="cascading";render()};
+$("b2").onclick=()=>{view=1;location.hash="timeline";render()};
+$("b3").onclick=()=>{view=2;location.hash="matriks";render()};
+addEventListener("hashchange",()=>{view=H();render()});
+$("out").onchange=e=>{const id=e.target.dataset.id;if(!id)return;done[id]=e.target.checked;try{localStorage.setItem(KEY,JSON.stringify(done))}catch(x){}render()};
+render();
+(async()=>{const dl=window.claude&&await window.claude.use("downloads");if(!dl||!window.XLSX)return;$("x").hidden=false;
+$("x").onclick=async()=>{const ws=XLSX.utils.aoa_to_sheet([HEAD,...rows()]);ws["!cols"]=HEAD.map((_,i)=>({wch:i<9?[24,40,9,28,40,40,40,40,10][i]:5}));
+const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Matriks Cascading");
+try{await dl.save({filename:"matriks-cascading-wbbm-2027.xlsx",data:new Blob([XLSX.write(wb,{bookType:"xlsx",type:"array"})])})}catch(e){$("n").textContent="Ekspor dibatalkan atau gagal. Coba tekan lagi."}}})();
+</script>
+</body>
+</html>

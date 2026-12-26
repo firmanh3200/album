@@ -1,0 +1,1521 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Uraian Tugas Statistisi — Implementasi Perkantoran</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --primary: #1d4ed8;
+      --primary-light: #eff6ff;
+      --accent: #0f766e;
+      --accent-light: #f0fdfa;
+      --warning-bg: #fffbeb;
+      --warning-border: #fde68a;
+      --warning-text: #92400e;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.07);
+      --radius: 12px;
+      --transition: 0.2s ease;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    header.sticky-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 220px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-subtitle {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .search-wrapper {
+      position: relative;
+      flex: 1 1 340px;
+      max-width: 520px;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      pointer-events: none;
+    }
+
+    #searchInput {
+      width: 100%;
+      padding: 10px 76px 10px 38px;
+      border: 1.5px solid var(--border);
+      border-radius: 999px;
+      font-size: 0.92rem;
+      background: var(--surface);
+      color: var(--text);
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+
+    #searchInput:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14);
+    }
+
+    .clear-btn {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: var(--border);
+      color: var(--muted);
+      border: none;
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: none;
+    }
+
+    .clear-btn.visible {
+      display: inline-block;
+    }
+
+    .clear-btn:hover {
+      background: #cbd5e1;
+      color: var(--text);
+    }
+
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 24px 20px 64px;
+    }
+
+    .intro-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 22px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .intro-text {
+      max-width: 780px;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    .intro-text strong {
+      color: var(--text);
+    }
+
+    .stats-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .stat-pill {
+      background: var(--primary-light);
+      color: var(--primary);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .stat-pill.teal {
+      background: var(--accent-light);
+      color: var(--accent);
+    }
+
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .filter-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .chip:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .chip.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .toggle-all-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 14px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .toggle-all-btn:hover {
+      background: var(--surface-alt);
+    }
+
+    .tabs-nav {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 22px;
+      scrollbar-width: thin;
+    }
+
+    .tab-btn {
+      flex: 0 0 auto;
+      padding: 11px 16px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all var(--transition);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .tab-btn:hover {
+      border-color: #93c5fd;
+      color: var(--text);
+      transform: translateY(-1px);
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(29, 78, 216, 0.25);
+    }
+
+    .tab-badge {
+      font-size: 0.72rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.08);
+    }
+
+    .tab-btn.active .tab-badge {
+      background: rgba(255, 255, 255, 0.22);
+      color: #fff;
+    }
+
+    .jenjang-banner {
+      background: linear-gradient(120deg, #0f172a 0%, #1e3a8a 65%, #0f766e 100%);
+      color: #fff;
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 22px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .jenjang-kicker {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      opacity: 0.85;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .jenjang-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .jenjang-desc {
+      font-size: 0.94rem;
+      opacity: 0.92;
+      max-width: 880px;
+    }
+
+    .tasks-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+      gap: 16px;
+    }
+
+    .task-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .domain-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    .domain-badge.infra { background: #ecfdf5; color: #047857; }
+    .domain-badge.app   { background: #eff6ff; color: #1d4ed8; }
+    .domain-badge.gov   { background: #fff7ed; color: #c2410c; }
+
+    .jenjang-pill-small {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--muted);
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .task-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .sub-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .implementation-box {
+      background: var(--accent-light);
+      border-left: 3.5px solid var(--accent);
+      border-radius: 8px;
+      padding: 11px 13px;
+    }
+
+    .iki-box {
+      background: var(--primary-light);
+      border-left: 3.5px solid var(--primary);
+      border-radius: 8px;
+      padding: 11px 13px;
+    }
+
+    .iki-box .impl-label { color: var(--primary); }
+
+    .impl-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+      margin-bottom: 3px;
+    }
+
+    .impl-text {
+      font-size: 0.85rem;
+      color: #134e4a;
+    }
+
+    .search-status {
+      background: var(--warning-bg);
+      border: 1px solid var(--warning-border);
+      color: var(--warning-text);
+      padding: 12px 16px;
+      border-radius: var(--radius);
+      margin-bottom: 18px;
+      font-size: 0.88rem;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .search-status.active {
+      display: flex;
+    }
+
+    mark {
+      background: #fef08a;
+      color: #0f172a;
+      padding: 0 2px;
+      border-radius: 3px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 52px 20px;
+      background: var(--surface);
+      border: 1px dashed #cbd5e1;
+      border-radius: var(--radius);
+      display: none;
+    }
+
+    .empty-state.visible {
+      display: block;
+    }
+
+    .reset-btn {
+      margin-top: 14px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 9px 18px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    footer {
+      text-align: center;
+      padding: 22px 20px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    @media (max-width: 640px) {
+      .tasks-grid { grid-template-columns: 1fr; }
+      .jenjang-title { font-size: 1.25rem; }
+    }
+  </style>
+</head>
+<body>
+  <header class="sticky-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">ST</div>
+        <div>
+          <div class="brand-title">Statistisi</div>
+          <div class="brand-subtitle">Uraian Tugas & Contoh Implementasi Sehari-hari</div>
+        </div>
+      </div>
+
+      <div class="search-wrapper" role="search">
+        <span class="search-icon" aria-hidden="true">🔍</span>
+        <input
+          type="search"
+          id="searchInput"
+          placeholder="Cari uraian tugas atau contoh kantor (mis. sampel, metadata, analisis, publikasi)..."
+          aria-label="Cari uraian tugas pranata komputer"
+        />
+        <button type="button" class="clear-btn" id="clearSearchBtn">Hapus</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="intro-card">
+      <div class="intro-text">
+        Referensi <strong>uraian kegiatan Jabatan Fungsional Statistisi</strong> (Pasal 8 PermenPANRB No. 12 Tahun 2022) beserta contoh implementasi dan indikator kinerja individu. Ketentuan butir kegiatan telah dicabut oleh PermenPANRB No. 1 Tahun 2023, sehingga gunakan sebagai rujukan penyusunan kinerja. Contoh, target, dan pengelompokan sub-unsur adalah ilustrasi penyusun.
+      </div>
+      <div class="stats-row">
+        <span class="stat-pill">4 Jenjang Jabatan</span>
+        <span class="stat-pill teal" id="totalTasksCount">0 Butir</span>
+      </div>
+    </section>
+
+    <div class="search-status" id="searchStatus">
+      <span id="searchStatusText"></span>
+      <button type="button" class="clear-btn visible" style="position:static;transform:none;" id="resetFromBannerBtn">Tampilkan per Tab</button>
+    </div>
+
+    <div class="controls-bar">
+      <div class="filter-chips" role="group" aria-label="Filter unsur">
+        <button class="chip active" data-unsur="ALL">Semua Unsur</button>
+        <button class="chip" data-unsur="Penyediaan Data dan Informasi Statistik">Penyediaan Data dan Informasi Statistik</button>
+        <button class="chip" data-unsur="Penguatan Sistem Statistik Nasional">Penguatan Sistem Statistik Nasional</button>
+      </div>
+      <button type="button" class="toggle-all-btn" id="toggleSearchScopeBtn">Cari di: Jenjang Aktif</button>
+    </div>
+
+    <nav class="tabs-nav" id="tabsNav" role="tablist" aria-label="Jenjang Statistisi"></nav>
+    <section class="jenjang-banner" id="jenjangBanner"></section>
+    <section class="tasks-grid" id="tasksGrid" aria-live="polite"></section>
+
+    <div class="empty-state" id="emptyState">
+      <h3>Tidak ada uraian tugas yang cocok</h3>
+      <p>Coba kata kunci lain, ubah filter unsur, atau alihkan pencarian ke <strong>Semua Jenjang</strong>.</p>
+      <button type="button" class="reset-btn" id="resetAllBtn">Reset Filter & Pencarian</button>
+    </div>
+  </main>
+
+  <footer>
+    Acuan jenjang dan butir: PermenPANRB Nomor 12 Tahun 2022.
+  </footer>
+
+  <script>
+    const jenjangData = [{"id": "pertama", "tabLabel": "Ahli Pertama", "kicker": "Kategori Keahlian", "title": "Statistisi Ahli Pertama", "desc": "Menyusun instrumen, mengumpulkan dan mengolah data, analisis dasar, publikasi, dan metadata."}, {"id": "muda", "tabLabel": "Ahli Muda", "kicker": "Kategori Keahlian", "title": "Statistisi Ahli Muda", "desc": "Merancang kegiatan statistik, menyusun pedoman, mengawasi lapangan, mengolah dan menganalisis data tingkat menengah."}, {"id": "madya", "tabLabel": "Ahli Madya", "kicker": "Kategori Keahlian", "title": "Statistisi Ahli Madya", "desc": "Merancang metodologi, mereviu, merekonsiliasi data, dan analisis tingkat lanjutan."}, {"id": "utama", "tabLabel": "Ahli Utama", "kicker": "Kategori Keahlian", "title": "Statistisi Ahli Utama", "desc": "Kajian strategis, reviu dan evaluasi, analisis khusus, serta pengembangan Sistem Statistik Nasional."}];
+
+    const RAW_BY_JENJANG = {
+ "pertama": [
+  [
+   "Penyediaan Data dan Informasi Statistik",
+   "Persiapan",
+   "Menyusun kuesioner kertas untuk pengumpulan Data",
+   "Membuat formulir survei kepuasan layanan",
+   "Jumlah naskah kuesioner (target 2 per tahun)."
+  ],
+  [
+   "Penyediaan Data dan Informasi Statistik",
+   "Persiapan",
+   "Menyusun program entri Data dengan validasi",
+   "Membuat form entri yang menolak umur tak wajar",
+   "Jumlah program entri tervalidasi (target 2 per tahun)."
+  ],
+  [
+   "Penyediaan Data dan Informasi Statistik",
+   "Persiapan",
+   "Menyusun kuesioner elektronik untuk pengumpulan Data",
+   "Membuat kuesioner CAPI/daring dengan alur lompatan",
+   "Jumlah kuesioner elektronik (target 3 per tahun)."
+  ],
+  [
+   "Penyediaan Data dan Informasi Statistik",
+   "Persiapan",
+   "Menyusun instrumen pemilihan sampel",
+   "Membuat lembar acak sampel rumah tangga",
+   "Jumlah instrumen pemilihan sampel (target 2 per tahun)."
+  ],
+  [
+   "Penyediaan Data dan Informasi Statistik",
+   "Persiapan",
+   "Membangun sistem pengumpulan Data administratif",
+   "Membuat portal unggah data bulanan antar-OPD",
+   "Jumlah sistem pengumpulan data (target 1 per tahun)."
+  ],
+  [
+   "Penyediaan Data dan Informasi Statistik",
+   "Persiapan",
+   "Mengelola kerangka sampel wilayah kerja objek Statistik",
+   "Memperbarui daftar blok sensus setelah pemekaran",
+   "Persentase wilayah dalam kerangka sampel mutakhir (target 100%)."
+  ],
+  [
+   "Penyediaan Data dan Informasi Statistik",
+   "Persiapan",
+   "Mengelola kerangka sampel unit usaha",
+   "Menghapus usaha tutup dan menambah usaha baru",
+   "Persentase unit usaha dalam kerangka sampel valid (target 95%)."
+  ],
+  [
+   "Penyediaan Data dan Informasi Statistik",
+   "Persiapan",
+   "Menyusun daftar alokasi petugas, instrumen, dan perlengkapan pengumpulan Data",
+   "Membagi petugas dan kuesioner per kecamatan",
+   "Persentase wilayah memiliki alokasi petugas dan logistik (target 100%)."
+  ],
+  [
+   "Penyediaan Data dan Informasi Statistik",
+   "Persiapan",
+   "Mengelola Data petugas lapangan",
+   "Memperbarui kontak, wilayah tugas, dan evaluasi mitra",
+   "Persentase data petugas mutakhir (target 100%)."
+  ],
+  [
+   "Penyediaan Data dan Informasi Statistik",
+   "Persiapan",
+   "Melakukan pemutakhiran batas-batas, legenda, dan objek pada peta wilayah yang kompleks",
+   "Menyunting peta kawasan padat yang berubah",
+   "Persentase peta kompleks target dimutakhirkan (target 100%)."
+  ],
+  [
+   "Penyediaan Data dan Informasi Statistik",
+   "Persiapan",
+   "Melakukan digitasi batas-batas wilayah peta pada media komputer",
+   "Mendigitasi batas desa di QGIS",
+   "Persentase batas wilayah target terdigitasi (target 100%)."
+  ],
+  [
+   "Penyediaan Data dan Informasi Statistik",
+   "Pengumpulan Data",
+   "Melakukan pengumpulan Data sekunder pada institusi",
+   "Mengambil data siswa dari dinas pendidikan",
+   "Persentase data sekunder terkumpul tepat waktu (target 100%)."
+  ],
+  [
+   "Penyediaan Data dan Informasi Statistik",
+   "Pengumpulan Data",
+   "Melakukan pengumpulan Data kuantitatif menggunakan kuesioner kertas",
+   "Mewawancarai responden harga di pasar",
+   "Persentase dokumen sampel terisi lengkap (target 95%)."
+  ],
+  [
+   "Penyediaan Data dan Informasi Statistik",
+   "Pengolahan Data",
+   "Melakukan validasi Data hasil entri",
+   "Mencocokkan entri janggal dengan kuesioner",
+   "Persentase anomali entri ditindaklanjuti (target 100%)."
+  ],
+  [
+   "Penyediaan Data dan Informasi Statistik",
+   "Pengolahan Data",
+   "Melakukan validasi Data hasil scanning atau data capture",
+   "Memperbaiki karakter yang salah terbaca pemindai",
+   "Persentase akurasi data hasil pindai (target 99%)."
+  ],
+  [
+   "Penyediaan Data dan Informasi Statistik",
+   "Pengolahan Data",
+   "Melakukan pengelolaan dokumen hasil pengumpulan Data",
+   "Memberi label dan menyimpan boks kuesioner",
+   "Persentase dokumen diterima dan tercatat (target 100%)."
+  ],
+  [
+   "Penyediaan Data dan Informasi Statistik",
+   "Pengolahan Data",
+   "Melakukan proses integrasi raw data hasil kegiatan pengumpulan Data",
+   "Menggabungkan file data dari seluruh kabupaten",
+   "Persentase berkas wilayah terintegrasi (target 100%)."
+  ],
+  [
+   "Penyediaan Data dan Informasi Statistik",
+   "Pengolahan Data",
+   "Menyusun tabulasi indikator Statistik sederhana menggunakan program",
+   "Membuat tabel persentase dengan R atau Python",
+   "Jumlah tabulasi indikator (target 12 per tahun)."
+  ],
+  [
+   "Penyediaan Data dan Informasi Statistik",
+   "Pengolahan Data",
+   "Melakukan proses finalisasi raw data menjadi Data mikro",
+   "Membersihkan, mengodekan, dan menganonimkan data",
+   "Jumlah set data mikro final (target 2 per tahun)."
+  ],
+  [
+   "Penyediaan Data dan Informasi Statistik",
+   "Persiapan",
+   "Menyusun outline dan template buku publikasi Statistik",
+   "Menyiapkan kerangka bab publikasi tahunan",
+   "Jumlah templat publikasi (target 2 per tahun)."
+  ],
+  [
+   "Penyediaan Data dan Informasi Statistik",
+   "Persiapan",
+   "Menyusun outline dan template naskah ringkasan eksekutif atau berita resmi Statistik",
+   "Membuat templat rilis indikator bulanan",
+   "Jumlah templat ringkasan atau berita resmi (target 2 per tahun)."
+  ],
+  [
+   "Penyediaan Data dan Informasi Statistik",
+   "Persiapan",
+   "Menyusun outline dan template leaflet, poster, peta tematik, infografis, atau videografis Kegiatan Statistik",
+   "Membuat sketsa tata letak infografis",
+   "Jumlah templat media visual (target 4 per tahun)."
+  ],
+  [
+   "Penyediaan Data dan Informasi Statistik",
+   "Analisis Data",
+   "Menyusun analisis Data Statistik deskriptif tingkat lanjutan",
+   "Menganalisis tabulasi silang pekerjaan menurut pendidikan",
+   "Jumlah naskah analisis deskriptif (target 4 per tahun)."
+  ],
+  [
+   "Penyediaan Data dan Informasi Statistik",
+   "Analisis Data",
+   "Menyusun analisis Data Statistik inferensi tingkat dasar",
+   "Menguji beda rata-rata dua kelompok dengan uji t",
+   "Jumlah naskah analisis inferensi dasar (target 2 per tahun)."
+  ],
+  [
+   "Penyediaan Data dan Informasi Statistik",
+   "Analisis Data",
+   "Menyusun materi metodologi Kegiatan Statistik pada bahan publikasi Statistik",
+   "Menulis penjelasan sampel dan konsep definisi",
+   "Jumlah naskah metodologi (target 3 per tahun)."
+  ],
+  [
+   "Penyediaan Data dan Informasi Statistik",
+   "Analisis Data",
+   "Menyusun buku publikasi hasil Kegiatan Statistik",
+   "Merangkai tabel dan narasi Statistik Daerah",
+   "Jumlah naskah publikasi (target 2 per tahun)."
+  ],
+  [
+   "Penyediaan Data dan Informasi Statistik",
+   "Analisis Data",
+   "Menyusun ringkasan eksekutif atau berita resmi Statistik",
+   "Menulis rilis inflasi untuk pimpinan",
+   "Jumlah naskah ringkasan atau berita resmi (target 12 per tahun)."
+  ],
+  [
+   "Penyediaan Data dan Informasi Statistik",
+   "Diseminasi",
+   "Menyusun leaflet, poster, peta tematik, atau infografis hasil Kegiatan Statistik",
+   "Membuat infografis penduduk untuk media sosial",
+   "Jumlah media visual (target 12 per tahun)."
+  ],
+  [
+   "Penyediaan Data dan Informasi Statistik",
+   "Diseminasi",
+   "Mengelola dokumentasi produk publikasi hasil Kegiatan Statistik",
+   "Mengarsipkan PDF publikasi dan nomor katalog",
+   "Persentase publikasi terdokumentasi (target 100%)."
+  ],
+  [
+   "Penyediaan Data dan Informasi Statistik",
+   "Diseminasi",
+   "Melakukan pelayanan diseminasi Statistik kepada pengguna Data",
+   "Melayani permintaan data mahasiswa dan OPD",
+   "Persentase permintaan data dilayani tepat waktu (target 95%)."
+  ],
+  [
+   "Penguatan Sistem Statistik Nasional",
+   "Metadata dan Standar",
+   "Melakukan pemutakhiran metadata indikator Statistik",
+   "Memperbarui definisi dan rumus indikator",
+   "Persentase metadata indikator mutakhir (target 100%)."
+  ],
+  [
+   "Penguatan Sistem Statistik Nasional",
+   "Metadata dan Standar",
+   "Melakukan pemutakhiran metadata variabel Statistik",
+   "Memperbarui kode dan tipe variabel",
+   "Persentase metadata variabel mutakhir (target 100%)."
+  ],
+  [
+   "Penguatan Sistem Statistik Nasional",
+   "Metadata dan Standar",
+   "Melakukan pemutakhiran metadata Kegiatan Statistik",
+   "Mengisi metadata survei yang baru selesai",
+   "Persentase metadata kegiatan mutakhir (target 100%)."
+  ],
+  [
+   "Penguatan Sistem Statistik Nasional",
+   "Metadata dan Standar",
+   "Melakukan pemutakhiran katalog produk diseminasi Statistik",
+   "Menambahkan terbitan baru ke katalog daring",
+   "Persentase produk baru masuk katalog (target 100%)."
+  ]
+ ],
+ "muda": [
+  [
+   "Penyediaan Data dan Informasi Statistik",
+   "Identifikasi Kebutuhan",
+   "Melakukan identifikasi ketersediaan Data dan konsep definisi indikator",
+   "Mengecek data kemiskinan yang sudah dimiliki OPD",
+   "Jumlah laporan identifikasi ketersediaan data (target 2 per tahun)."
+  ],
+  [
+   "Penyediaan Data dan Informasi Statistik",
+   "Perancangan",
+   "Merancang rencana tabulasi Kegiatan Statistik",
+   "Menentukan tabel yang akan dihasilkan survei",
+   "Jumlah rancangan tabulasi (target 2 per tahun)."
+  ],
+  [
+   "Penyediaan Data dan Informasi Statistik",
+   "Perancangan",
+   "Merancang rencana diseminasi Statistik",
+   "Menjadwalkan publikasi, rilis, dan kanalnya",
+   "Jumlah rancangan diseminasi (target 1 per tahun)."
+  ],
+  [
+   "Penyediaan Data dan Informasi Statistik",
+   "Perancangan",
+   "Merancang konsep definisi variabel",
+   "Menetapkan arti bekerja dan batas acuannya",
+   "Jumlah rancangan konsep definisi (target 2 per tahun)."
+  ],
+  [
+   "Penyediaan Data dan Informasi Statistik",
+   "Perancangan",
+   "Merancang metodologi kompilasi Data administratif",
+   "Menetapkan sumber, format, dan jadwal setoran data",
+   "Jumlah rancangan kompilasi data (target 1 per tahun)."
+  ],
+  [
+   "Penyediaan Data dan Informasi Statistik",
+   "Perancangan",
+   "Menyusun rancangan penarikan sampel",
+   "Menentukan ukuran dan alokasi sampel berstrata",
+   "Jumlah rancangan sampel (target 2 per tahun)."
+  ],
+  [
+   "Penyediaan Data dan Informasi Statistik",
+   "Perancangan",
+   "Merancang instrumen pengumpulan Data berbasis elektronik",
+   "Merancang alur dan aturan validasi CAPI",
+   "Jumlah rancangan instrumen elektronik (target 2 per tahun)."
+  ],
+  [
+   "Penyediaan Data dan Informasi Statistik",
+   "Perancangan",
+   "Merancang mekanisme pengolahan Data",
+   "Membuat alur terima, entri, validasi, tabulasi",
+   "Jumlah rancangan pengolahan (target 2 per tahun)."
+  ],
+  [
+   "Penyediaan Data dan Informasi Statistik",
+   "Persiapan",
+   "Menyusun pedoman pengumpulan Data untuk petugas lapangan",
+   "Menulis buku pedoman pencacah",
+   "Jumlah pedoman pencacah (target 2 per tahun)."
+  ],
+  [
+   "Penyediaan Data dan Informasi Statistik",
+   "Persiapan",
+   "Menyusun pedoman pengumpulan Data untuk petugas pengawas",
+   "Menulis cara memeriksa hasil pencacah",
+   "Jumlah pedoman pengawas (target 2 per tahun)."
+  ],
+  [
+   "Penyediaan Data dan Informasi Statistik",
+   "Persiapan",
+   "Menyusun pedoman pengumpulan Data untuk koordinator lapangan",
+   "Menulis alur koordinasi dan pelaporan",
+   "Jumlah pedoman koordinator (target 2 per tahun)."
+  ],
+  [
+   "Penyediaan Data dan Informasi Statistik",
+   "Persiapan",
+   "Menyusun pedoman entri Data dengan validasi",
+   "Menulis petunjuk entri dan arti pesan galat",
+   "Jumlah pedoman entri (target 2 per tahun)."
+  ],
+  [
+   "Penyediaan Data dan Informasi Statistik",
+   "Persiapan",
+   "Menyusun pedoman pengumpulan Data administratif",
+   "Menulis juknis pengisian data sektoral",
+   "Jumlah pedoman data administratif (target 1 per tahun)."
+  ],
+  [
+   "Penyediaan Data dan Informasi Statistik",
+   "Persiapan",
+   "Menyusun bahan bimbingan teknis pengumpulan Data",
+   "Membuat salindia dan latihan pelatihan petugas",
+   "Jumlah materi bimbingan teknis (target 2 per tahun)."
+  ],
+  [
+   "Penyediaan Data dan Informasi Statistik",
+   "Persiapan",
+   "Menguji kesiapan manajemen lapangan dan konsep definisi untuk pengumpulan Data kuantitatif dan kualitatif",
+   "Melakukan uji coba wawancara di satu desa",
+   "Jumlah laporan uji kesiapan (target 2 per tahun)."
+  ],
+  [
+   "Penyediaan Data dan Informasi Statistik",
+   "Persiapan",
+   "Melakukan bimbingan teknis pengumpulan Data kuantitatif dan kualitatif",
+   "Melatih pencacah dan simulasi wawancara",
+   "Persentase petugas sasaran terlatih (target 100%)."
+  ],
+  [
+   "Penyediaan Data dan Informasi Statistik",
+   "Persiapan",
+   "Melakukan persiapan pengumpulan Data pada institusi",
+   "Mengirim surat dan menjadwalkan kunjungan OPD",
+   "Persentase institusi sasaran terkonfirmasi (target 100%)."
+  ],
+  [
+   "Penyediaan Data dan Informasi Statistik",
+   "Persiapan",
+   "Melakukan pengawasan kegiatan pemutakhiran peta wilayah kompleks",
+   "Memeriksa hasil penyuntingan peta tim",
+   "Persentase peta hasil pemutakhiran diperiksa (target 100%)."
+  ],
+  [
+   "Penyediaan Data dan Informasi Statistik",
+   "Persiapan",
+   "Melakukan pengawasan kegiatan pengumpulan Data sekunder pada institusi",
+   "Memantau kelengkapan data dari setiap instansi",
+   "Persentase data institusi terpantau (target 100%)."
+  ],
+  [
+   "Penyediaan Data dan Informasi Statistik",
+   "Pengumpulan Data",
+   "Melakukan wawancara untuk pengumpulan Data kualitatif",
+   "Wawancara mendalam dengan pelaku UMKM",
+   "Persentase informan target diwawancarai (target 100%)."
+  ],
+  [
+   "Penyediaan Data dan Informasi Statistik",
+   "Pengumpulan Data",
+   "Melakukan pengumpulan Data kuantitatif menggunakan kuesioner elektronik",
+   "Mencacah responden dengan tablet",
+   "Persentase sampel terkirim tepat waktu (target 95%)."
+  ],
+  [
+   "Penyediaan Data dan Informasi Statistik",
+   "Pengumpulan Data",
+   "Melakukan pengawasan pengumpulan Data kuantitatif pada kuesioner kertas",
+   "Memeriksa isian kuesioner pencacah",
+   "Persentase dokumen diperiksa (target 100%)."
+  ],
+  [
+   "Penyediaan Data dan Informasi Statistik",
+   "Pengumpulan Data",
+   "Melakukan validasi Data kuantitatif pada kuesioner elektronik",
+   "Meninjau peringatan data di dashboard CAPI",
+   "Persentase data lolos validasi (target 99%)."
+  ],
+  [
+   "Penyediaan Data dan Informasi Statistik",
+   "Pengumpulan Data",
+   "Melakukan pendataan ulang kegiatan penjaminan kualitas",
+   "Mendatangi ulang sebagian responden",
+   "Persentase sampel penjaminan kualitas didata ulang (target 100%)."
+  ],
+  [
+   "Penyediaan Data dan Informasi Statistik",
+   "Pengumpulan Data",
+   "Memproses pengumpulan Data administratif secara elektronik",
+   "Menarik data layanan lewat API atau unggahan",
+   "Persentase data administratif diproses sesuai jadwal (target 100%)."
+  ],
+  [
+   "Penyediaan Data dan Informasi Statistik",
+   "Pengolahan Data",
+   "Melakukan proses revalidasi raw data menggunakan program",
+   "Menjalankan skrip cek konsistensi ulang",
+   "Persentase aturan revalidasi dijalankan (target 100%)."
+  ],
+  [
+   "Penyediaan Data dan Informasi Statistik",
+   "Pengolahan Data",
+   "Melakukan proses imputasi pada raw data yang tidak lengkap menggunakan metode Statistik tingkat lanjut",
+   "Mengisi nilai hilang dengan imputasi berganda",
+   "Persentase data hilang sasaran diimputasi (target 100%)."
+  ],
+  [
+   "Penyediaan Data dan Informasi Statistik",
+   "Pengolahan Data",
+   "Menghitung bobot atau penimbang untuk estimasi indikator",
+   "Menghitung bobot desain dan koreksi nonrespons",
+   "Jumlah naskah penghitungan bobot (target 2 per tahun)."
+  ],
+  [
+   "Penyediaan Data dan Informasi Statistik",
+   "Pengolahan Data",
+   "Menyusun tabulasi ukuran kualitas Data atau nilai relative standar error (RSE)",
+   "Membuat tabel RSE per kabupaten",
+   "Jumlah tabulasi RSE (target 2 per tahun)."
+  ],
+  [
+   "Penyediaan Data dan Informasi Statistik",
+   "Pengolahan Data",
+   "Menyusun tabulasi penghitungan sistem neraca nasional",
+   "Menyusun tabel PDRB menurut lapangan usaha",
+   "Jumlah tabulasi neraca (target 4 per tahun)."
+  ],
+  [
+   "Penyediaan Data dan Informasi Statistik",
+   "Pengolahan Data",
+   "Menyusun tabulasi angka estimasi Statistik tingkat lanjut",
+   "Menghasilkan estimasi area kecil per kecamatan",
+   "Jumlah naskah estimasi (target 2 per tahun)."
+  ],
+  [
+   "Penyediaan Data dan Informasi Statistik",
+   "Pengolahan Data",
+   "Melakukan validasi tabulasi indikator Statistik sederhana",
+   "Mengecek total dan konsistensi antartabel",
+   "Persentase tabel divalidasi sebelum rilis (target 100%)."
+  ],
+  [
+   "Penyediaan Data dan Informasi Statistik",
+   "Analisis Data",
+   "Menyusun analisis Data Statistik inferensi tingkat menengah",
+   "Membuat regresi berganda faktor pengeluaran",
+   "Jumlah naskah analisis inferensi (target 2 per tahun)."
+  ],
+  [
+   "Penyediaan Data dan Informasi Statistik",
+   "Analisis Data",
+   "Melakukan reviu naskah analisis Data Statistik deskriptif",
+   "Memberi catatan atas naskah Ahli Pertama",
+   "Persentase naskah deskriptif direviu (target 100%)."
+  ],
+  [
+   "Penyediaan Data dan Informasi Statistik",
+   "Diseminasi",
+   "Menyusun videografis hasil Kegiatan Statistik",
+   "Membuat video singkat capaian indikator",
+   "Jumlah videografis (target 4 per tahun)."
+  ],
+  [
+   "Penyediaan Data dan Informasi Statistik",
+   "Diseminasi",
+   "Mengelola agenda rilis Data hasil penyelenggaraan Kegiatan Statistik",
+   "Menyusun kalender rilis dan mengingatkan tim",
+   "Persentase data dirilis sesuai jadwal (target 100%)."
+  ],
+  [
+   "Penguatan Sistem Statistik Nasional",
+   "Penjaminan Kualitas",
+   "Menelaah bahan informasi pemantauan Kegiatan Statistik",
+   "Membaca laporan progres dan kendala lapangan",
+   "Jumlah naskah telaah pemantauan (target 4 per tahun)."
+  ],
+  [
+   "Penguatan Sistem Statistik Nasional",
+   "Penjaminan Kualitas",
+   "Menyusun narasi hasil pemantauan Kegiatan Statistik",
+   "Menulis ringkasan progres mingguan",
+   "Jumlah narasi pemantauan (target 12 per tahun)."
+  ],
+  [
+   "Penguatan Sistem Statistik Nasional",
+   "Metadata dan Standar",
+   "Melakukan reviu keterkaitan antara metadata dan Data Statistik yang sesuai",
+   "Memastikan definisi cocok dengan kolom data",
+   "Persentase dataset rilis sesuai metadatanya (target 100%)."
+  ]
+ ],
+ "madya": [
+  [
+   "Penyediaan Data dan Informasi Statistik",
+   "Identifikasi Kebutuhan",
+   "Melakukan konsultasi teknis prioritas kebutuhan Data Statistik",
+   "Berdiskusi dengan Bappeda soal data prioritas",
+   "Jumlah naskah hasil konsultasi (target 2 per tahun)."
+  ],
+  [
+   "Penyediaan Data dan Informasi Statistik",
+   "Perancangan",
+   "Menyusun proposal Kegiatan Statistik",
+   "Menyusun tujuan, metode, jadwal, dan anggaran survei",
+   "Jumlah proposal (target 2 per tahun)."
+  ],
+  [
+   "Penyediaan Data dan Informasi Statistik",
+   "Perancangan",
+   "Merancang metodologi kegiatan pengumpulan Data",
+   "Menetapkan populasi, sampel, dan moda pendataan",
+   "Jumlah rancangan metodologi (target 2 per tahun)."
+  ],
+  [
+   "Penguatan Sistem Statistik Nasional",
+   "Penjaminan Kualitas",
+   "Melakukan reviu instrumen pengumpulan Data",
+   "Memeriksa pertanyaan yang ambigu",
+   "Persentase instrumen direviu sebelum dipakai (target 100%)."
+  ],
+  [
+   "Penguatan Sistem Statistik Nasional",
+   "Penjaminan Kualitas",
+   "Melakukan reviu pedoman pengumpulan Data",
+   "Memeriksa konsistensi pedoman dengan kuesioner",
+   "Persentase pedoman direviu (target 100%)."
+  ],
+  [
+   "Penguatan Sistem Statistik Nasional",
+   "Penjaminan Kualitas",
+   "Melakukan reviu bahan bimbingan teknis pengumpulan Data",
+   "Memeriksa salindia dan contoh kasus pelatihan",
+   "Persentase materi direviu (target 100%)."
+  ],
+  [
+   "Penguatan Sistem Statistik Nasional",
+   "Penjaminan Kualitas",
+   "Melakukan reviu penyusunan komponen pengolahan Data",
+   "Memeriksa program entri dan aturan validasi",
+   "Persentase komponen pengolahan direviu (target 100%)."
+  ],
+  [
+   "Penyediaan Data dan Informasi Statistik",
+   "Perancangan",
+   "Menyusun alur kerja Kegiatan Statistik",
+   "Membuat diagram tahapan, peran, dan tenggat",
+   "Jumlah naskah alur kerja (target 2 per tahun)."
+  ],
+  [
+   "Penyediaan Data dan Informasi Statistik",
+   "Pengumpulan Data",
+   "Melakukan pengawasan kegiatan pengumpulan Data kualitatif",
+   "Mendampingi diskusi kelompok terarah",
+   "Jumlah laporan pengawasan (target 2 per tahun)."
+  ],
+  [
+   "Penyediaan Data dan Informasi Statistik",
+   "Pengumpulan Data",
+   "Melakukan validasi hasil pengumpulan Data administratif",
+   "Membandingkan data dinas antarperiode",
+   "Persentase data administratif divalidasi (target 100%)."
+  ],
+  [
+   "Penyediaan Data dan Informasi Statistik",
+   "Pengolahan Data",
+   "Melakukan proses perubahan struktur Data untuk memenuhi standar penghitungan sistem neraca nasional",
+   "Memetakan akun APBD ke klasifikasi neraca",
+   "Jumlah naskah perubahan struktur data (target 2 per tahun)."
+  ],
+  [
+   "Penyediaan Data dan Informasi Statistik",
+   "Pengolahan Data",
+   "Melakukan kalibrasi hasil penghitungan bobot atau penimbang",
+   "Menyesuaikan bobot ke proyeksi penduduk",
+   "Jumlah naskah kalibrasi (target 2 per tahun)."
+  ],
+  [
+   "Penyediaan Data dan Informasi Statistik",
+   "Pengolahan Data",
+   "Melakukan validasi tabulasi sistem neraca nasional",
+   "Memeriksa pertumbuhan PDRB yang tidak wajar",
+   "Jumlah naskah hasil validasi (target 4 per tahun)."
+  ],
+  [
+   "Penyediaan Data dan Informasi Statistik",
+   "Pengolahan Data",
+   "Melakukan rekonsiliasi Data dan indikator Statistik",
+   "Menyelaraskan angka provinsi dan kabupaten",
+   "Jumlah naskah rekonsiliasi (target 2 per tahun)."
+  ],
+  [
+   "Penyediaan Data dan Informasi Statistik",
+   "Analisis Data",
+   "Menyusun analisis Data Statistik inferensi tingkat lanjutan",
+   "Membuat model multilevel atau deret waktu",
+   "Jumlah naskah analisis inferensi (target 2 per tahun)."
+  ],
+  [
+   "Penyediaan Data dan Informasi Statistik",
+   "Analisis Data",
+   "Melakukan reviu naskah analisis Data Statistik inferensi tingkat menengah",
+   "Memeriksa asumsi regresi dan tafsirannya",
+   "Persentase naskah inferensi menengah direviu (target 100%)."
+  ],
+  [
+   "Penyediaan Data dan Informasi Statistik",
+   "Diseminasi",
+   "Melakukan kajian pelayanan kebutuhan pengguna Data",
+   "Menganalisis permintaan dan kepuasan pengguna",
+   "Jumlah naskah kajian layanan (target 1 per tahun)."
+  ],
+  [
+   "Penguatan Sistem Statistik Nasional",
+   "Penjaminan Kualitas",
+   "Melakukan analisis paradata untuk mengevaluasi kualitas kegiatan pengumpulan Data",
+   "Meneliti durasi wawancara dan lokasi isian",
+   "Jumlah naskah analisis paradata (target 2 per tahun)."
+  ],
+  [
+   "Penguatan Sistem Statistik Nasional",
+   "Statistik Sektoral",
+   "Melakukan reviu usulan rujukan teknis penyelenggaraan Kegiatan Statistik",
+   "Menilai usulan rancangan survei OPD",
+   "Persentase usulan rujukan direviu (target 100%)."
+  ],
+  [
+   "Penguatan Sistem Statistik Nasional",
+   "Statistik Sektoral",
+   "Merumuskan tanggapan konsultasi Statistik pada tingkat kelembagaan",
+   "Menyusun jawaban resmi atas konsultasi instansi",
+   "Persentase konsultasi ditanggapi tepat waktu (target 100%)."
+  ]
+ ],
+ "utama": [
+  [
+   "Penyediaan Data dan Informasi Statistik",
+   "Identifikasi Kebutuhan",
+   "Melakukan kajian kebutuhan Data Statistik",
+   "Memetakan data untuk rencana pembangunan lima tahun",
+   "Jumlah naskah kajian kebutuhan (target 1 per tahun)."
+  ],
+  [
+   "Penguatan Sistem Statistik Nasional",
+   "Penjaminan Kualitas",
+   "Melakukan reviu proposal Kegiatan Statistik",
+   "Menilai kelayakan proposal survei besar",
+   "Persentase proposal direviu (target 100%)."
+  ],
+  [
+   "Penguatan Sistem Statistik Nasional",
+   "Penjaminan Kualitas",
+   "Melakukan reviu hasil uji coba tahapan Kegiatan Statistik",
+   "Menilai temuan uji coba sebelum pelaksanaan",
+   "Persentase hasil uji coba direviu (target 100%)."
+  ],
+  [
+   "Penguatan Sistem Statistik Nasional",
+   "Penjaminan Kualitas",
+   "Melakukan reviu kesiapan pelaksanaan kegiatan pengumpulan Data",
+   "Memeriksa petugas, instrumen, dan logistik",
+   "Jumlah naskah reviu kesiapan (target 2 per tahun)."
+  ],
+  [
+   "Penguatan Sistem Statistik Nasional",
+   "Penjaminan Kualitas",
+   "Melakukan reviu raw data menjadi Data mikro",
+   "Memeriksa mutu dan anonimisasi data mikro",
+   "Persentase data mikro direviu sebelum rilis (target 100%)."
+  ],
+  [
+   "Penyediaan Data dan Informasi Statistik",
+   "Pengolahan Data",
+   "Melakukan validasi tabulasi angka estimasi Statistik tingkat lanjut",
+   "Menguji kewajaran estimasi area kecil",
+   "Persentase estimasi lanjutan divalidasi (target 100%)."
+  ],
+  [
+   "Penyediaan Data dan Informasi Statistik",
+   "Analisis Data",
+   "Menyusun analisis Data Statistik inferensi tingkat khusus",
+   "Membuat model spasial atau Bayesian",
+   "Jumlah naskah analisis khusus (target 1 per tahun)."
+  ],
+  [
+   "Penyediaan Data dan Informasi Statistik",
+   "Analisis Data",
+   "Melakukan reviu naskah analisis Data Statistik inferensi tingkat lanjutan",
+   "Menelaah model dan kesimpulan naskah Madya",
+   "Persentase naskah inferensi lanjutan direviu (target 100%)."
+  ],
+  [
+   "Penguatan Sistem Statistik Nasional",
+   "Penjaminan Kualitas",
+   "Melakukan evaluasi penyelenggaraan tahapan Kegiatan Statistik yang sedang berjalan",
+   "Menilai progres dan mutu di tengah pendataan",
+   "Jumlah naskah evaluasi (target 2 per tahun)."
+  ],
+  [
+   "Penguatan Sistem Statistik Nasional",
+   "Pengembangan Statistik",
+   "Melakukan kajian pengembangan Kegiatan Statistik",
+   "Mengusulkan perbaikan survei yang rutin",
+   "Jumlah naskah kajian pengembangan (target 1 per tahun)."
+  ],
+  [
+   "Penguatan Sistem Statistik Nasional",
+   "Pengembangan Statistik",
+   "Melakukan kajian pengembangan Kegiatan Statistik baru",
+   "Menjajaki statistik ekonomi digital",
+   "Jumlah naskah kajian kegiatan baru (target 1 per tahun)."
+  ],
+  [
+   "Penguatan Sistem Statistik Nasional",
+   "Pengembangan Statistik",
+   "Melakukan kajian strategis pengembangan Kegiatan Statistik",
+   "Menyusun arah pemanfaatan big data",
+   "Jumlah naskah kajian strategis (target 1 per tahun)."
+  ],
+  [
+   "Penguatan Sistem Statistik Nasional",
+   "Statistik Sektoral",
+   "Menyusun bahan pembinaan penyelenggaraan Kegiatan Statistik tingkat kelembagaan",
+   "Menyiapkan materi pembinaan statistik sektoral",
+   "Jumlah naskah materi pembinaan (target 2 per tahun)."
+  ],
+  [
+   "Penguatan Sistem Statistik Nasional",
+   "Statistik Sektoral",
+   "Melakukan kajian rekomendasi penyelenggaraan Kegiatan Statistik pada tingkat kelembagaan",
+   "Mengkaji usulan survei lintas instansi",
+   "Jumlah naskah kajian rekomendasi (target 2 per tahun)."
+  ],
+  [
+   "Penguatan Sistem Statistik Nasional",
+   "Pengembangan Statistik",
+   "Melakukan pengembangan Sistem Statistik Nasional sesuai perkembangan ilmu pengetahuan dan teknologi",
+   "Merancang integrasi statistik sektoral dengan Satu Data",
+   "Jumlah naskah pengembangan (target 1 per tahun)."
+  ]
+ ]
+};
+
+    function domainClass(unsur) {
+      return unsur.startsWith("Penguatan") ? "infra" : "app";
+    }
+
+    const tasksData = Object.entries(RAW_BY_JENJANG).flatMap(([jenjangId, rows]) => {
+      const jenjangName = jenjangData.find((j) => j.id === jenjangId)?.tabLabel || jenjangId;
+      return rows.map(([unsur, subUnsur, title, implementation, iki], idx) => ({
+        id: `${jenjangId}-${idx + 1}`,
+        jenjangId,
+        jenjangName,
+        unsur,
+        subUnsur,
+        domainClass: domainClass(unsur),
+        title,
+        no: idx + 1,
+        iki,
+        implementation
+      }));
+    });
+
+    let activeJenjangId = jenjangData[0].id;
+    let activeUnsur = "ALL";
+    let searchQuery = "";
+    let searchAllJenjang = false;
+
+    const tabsNav = document.getElementById("tabsNav");
+    const jenjangBanner = document.getElementById("jenjangBanner");
+    const tasksGrid = document.getElementById("tasksGrid");
+    const emptyState = document.getElementById("emptyState");
+    const searchInput = document.getElementById("searchInput");
+    const clearSearchBtn = document.getElementById("clearSearchBtn");
+    const searchStatus = document.getElementById("searchStatus");
+    const searchStatusText = document.getElementById("searchStatusText");
+    const resetFromBannerBtn = document.getElementById("resetFromBannerBtn");
+    const toggleSearchScopeBtn = document.getElementById("toggleSearchScopeBtn");
+    const resetAllBtn = document.getElementById("resetAllBtn");
+    const unsurChips = document.querySelectorAll(".chip");
+    const totalTasksCount = document.getElementById("totalTasksCount");
+
+    function escapeRegex(str) {
+      return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function highlightText(text, query) {
+      if (!query.trim()) return escapeHtml(text);
+      const regex = new RegExp(`(${escapeRegex(query.trim())})`, "gi");
+      return escapeHtml(text).replace(regex, "<mark>$1</mark>");
+    }
+
+    function renderTabs() {
+      tabsNav.innerHTML = "";
+      jenjangData.forEach((j) => {
+        const count = tasksData.filter((t) => t.jenjangId === j.id).length;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `tab-btn ${j.id === activeJenjangId ? "active" : ""}`;
+        btn.setAttribute("role", "tab");
+        btn.setAttribute("aria-selected", j.id === activeJenjangId ? "true" : "false");
+        btn.innerHTML = `<span>${escapeHtml(j.tabLabel)}</span><span class="tab-badge">${count}</span>`;
+        btn.addEventListener("click", () => {
+          activeJenjangId = j.id;
+          renderTabs();
+          renderBanner();
+          renderTasks();
+        });
+        tabsNav.appendChild(btn);
+      });
+    }
+
+    function renderBanner() {
+      const current = jenjangData.find((j) => j.id === activeJenjangId) || jenjangData[0];
+      jenjangBanner.innerHTML = `
+        <div class="jenjang-kicker">${escapeHtml(current.kicker)}</div>
+        <h1 class="jenjang-title">${escapeHtml(current.title)}</h1>
+        <p class="jenjang-desc">${escapeHtml(current.desc)}</p>
+      `;
+    }
+
+    function getFilteredTasks() {
+      const q = searchQuery.trim().toLowerCase();
+      return tasksData.filter((task) => {
+        if (activeUnsur !== "ALL" && task.unsur !== activeUnsur) return false;
+        if (!q) return task.jenjangId === activeJenjangId;
+        if (!searchAllJenjang && task.jenjangId !== activeJenjangId) return false;
+        const haystack = [task.title, task.unsur, task.subUnsur, task.jenjangName, task.implementation, task.iki].join(" ").toLowerCase();
+        return haystack.includes(q);
+      });
+    }
+
+    function renderTasks() {
+      const q = searchQuery.trim();
+      const filtered = getFilteredTasks();
+      clearSearchBtn.classList.toggle("visible", q.length > 0);
+
+      if (q.length > 0) {
+        const scopeLabel = searchAllJenjang
+          ? "semua jenjang"
+          : `jenjang ${jenjangData.find((j) => j.id === activeJenjangId)?.tabLabel || ""}`;
+        searchStatus.classList.add("active");
+        searchStatusText.innerHTML = `Menampilkan <strong>${filtered.length}</strong> hasil untuk "<strong>${escapeHtml(q)}</strong>" pada <strong>${escapeHtml(scopeLabel)}</strong>.`;
+      } else {
+        searchStatus.classList.remove("active");
+      }
+
+      jenjangBanner.style.display = q.length > 0 && searchAllJenjang ? "none" : "block";
+      tasksGrid.innerHTML = "";
+
+      if (filtered.length === 0) {
+        emptyState.classList.add("visible");
+        totalTasksCount.textContent = "0 Butir";
+        return;
+      }
+
+      emptyState.classList.remove("visible");
+      totalTasksCount.textContent = `${filtered.length} Butir`;
+
+      filtered.forEach((task) => {
+        const card = document.createElement("article");
+        card.className = "task-card";
+        card.innerHTML = `
+          <div class="card-top">
+            <span class="domain-badge ${escapeHtml(task.domainClass)}">${highlightText(task.unsur, q)}</span>
+            <span class="jenjang-pill-small">${highlightText(task.jenjangName, q)}</span>
+          </div>
+          <h2 class="task-title">${task.no}. ${highlightText(task.title, q)}</h2>
+          <div class="sub-label">Sub-unsur: ${highlightText(task.subUnsur, q)}</div>
+          <div class="implementation-box">
+            <div class="impl-label">Contoh Implementasi Sehari-hari</div>
+            <p class="impl-text">${highlightText(task.implementation, q)}</p>
+          </div>
+          <div class="iki-box">
+            <div class="impl-label">Contoh Indikator Kinerja Individu</div>
+            <p class="impl-text">${highlightText(task.iki, q)}</p>
+          </div>
+        `;
+        tasksGrid.appendChild(card);
+      });
+    }
+
+    function resetSearch() {
+      searchQuery = "";
+      searchInput.value = "";
+      searchAllJenjang = false;
+      delete toggleSearchScopeBtn.dataset.manual;
+      toggleSearchScopeBtn.textContent = "Cari di: Jenjang Aktif";
+      renderTasks();
+    }
+
+    searchInput.addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      if (!toggleSearchScopeBtn.dataset.manual) {
+        searchAllJenjang = searchQuery.trim().length > 0;
+        toggleSearchScopeBtn.textContent = searchAllJenjang ? "Cari di: Semua Jenjang" : "Cari di: Jenjang Aktif";
+      }
+      renderTasks();
+    });
+
+    clearSearchBtn.addEventListener("click", () => { resetSearch(); searchInput.focus(); });
+    resetFromBannerBtn.addEventListener("click", resetSearch);
+
+    toggleSearchScopeBtn.addEventListener("click", () => {
+      searchAllJenjang = !searchAllJenjang;
+      toggleSearchScopeBtn.dataset.manual = "true";
+      toggleSearchScopeBtn.textContent = searchAllJenjang ? "Cari di: Semua Jenjang" : "Cari di: Jenjang Aktif";
+      renderTasks();
+    });
+
+    unsurChips.forEach((chip) => {
+      chip.addEventListener("click", () => {
+        unsurChips.forEach((c) => c.classList.remove("active"));
+        chip.classList.add("active");
+        activeUnsur = chip.dataset.unsur;
+        renderTasks();
+      });
+    });
+
+    resetAllBtn.addEventListener("click", () => {
+      activeUnsur = "ALL";
+      unsurChips.forEach((c, i) => c.classList.toggle("active", i === 0));
+      resetSearch();
+      renderTabs();
+      renderBanner();
+    });
+
+    renderTabs();
+    renderBanner();
+    renderTasks();
+  </script>
+</body>
+</html>
