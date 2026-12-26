@@ -1,0 +1,2616 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Panduan langkah demi langkah untuk pemula: membangun layanan pelanggan WhatsApp dengan AI lokal (Docker, WAHA, n8n, Ollama, Open WebUI, SQLite, FastHTML).">
+  <title>Panduan Lengkap WhatsApp AI Customer Service</title>
+  <style>
+    :root {
+      --bg: #f3f6f9;
+      --surface: #ffffff;
+      --surface-subtle: #f8fafc;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --accent: #0f766e;
+      --accent-soft: #ccfbf1;
+      --accent-ink: #115e59;
+      --code-bg: #0f172a;
+      --code-text: #e2e8f0;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+      --header-offset: 168px;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .page-wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 20px 64px;
+    }
+
+    /* Sticky Header */
+    .top {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-top: 0;
+      border-radius: 0 0 16px 16px;
+      padding: 14px 18px;
+      box-shadow: var(--shadow-md);
+      margin-bottom: 22px;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .brand-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--text);
+    }
+
+    .muted {
+      font-size: 0.875rem;
+      color: var(--muted);
+    }
+
+    .search-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    input[type="search"] {
+      flex: 1;
+      width: 100%;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface-subtle);
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+    }
+
+    input[type="search"]:focus {
+      background: var(--surface);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
+    }
+
+    .btn, button {
+      background: var(--accent);
+      color: #fff;
+      border: 0;
+      border-radius: 9px;
+      padding: 8px 13px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s, transform 0.08s;
+    }
+
+    .btn:hover, button:hover { background: var(--accent-ink); }
+    .btn:active, button:active { transform: translateY(1px); }
+
+    .btn-ghost {
+      background: var(--surface-subtle);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-ghost:hover {
+      background: #eef2f6;
+      color: var(--text);
+    }
+
+    .chapter-nav {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: thin;
+    }
+
+    .chapter-nav a {
+      flex: 0 0 auto;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--muted);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 11px;
+      text-decoration: none;
+      transition: all 0.15s;
+    }
+
+    .chapter-nav a:hover {
+      color: var(--text);
+      border-color: #cbd5e1;
+    }
+
+    .chapter-nav a.active {
+      background: var(--accent-soft);
+      color: var(--accent-ink);
+      border-color: #99f6e4;
+      font-weight: 600;
+    }
+
+    /* Cards & Sections */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px 26px;
+      margin: 16px 0;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .chapter {
+      scroll-margin-top: var(--header-offset);
+    }
+
+    h2 {
+      font-size: 1.35rem;
+      font-weight: 750;
+      letter-spacing: -0.015em;
+      margin: 0 0 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+      color: #0f172a;
+    }
+
+    h3 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin: 20px 0 8px;
+      color: #0f172a;
+    }
+
+    p { margin: 8px 0; }
+
+    ul, ol {
+      margin: 8px 0 14px;
+      padding-left: 22px;
+    }
+
+    li { margin: 5px 0; }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.86em;
+      background: #f1f5f9;
+      color: #0f172a;
+      padding: 2px 6px;
+      border-radius: 6px;
+      border: 1px solid #e2e8f0;
+    }
+
+    kbd {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.8em;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-bottom-width: 2px;
+      border-radius: 6px;
+      padding: 1px 6px;
+      color: #0f172a;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin: 16px 0 10px;
+    }
+
+    .stat {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      padding: 14px 16px;
+      border-radius: 12px;
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 1.15rem;
+      margin-top: 4px;
+      color: var(--accent-ink);
+    }
+
+    /* Kotak penanda (callout) */
+    .callout {
+      border-radius: 12px;
+      padding: 13px 16px;
+      margin: 14px 0;
+      border: 1px solid;
+      font-size: 0.95rem;
+    }
+
+    .callout .callout-label {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      padding: 2px 9px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .callout p { margin: 4px 0; }
+    .callout ul, .callout ol { margin: 6px 0 4px; }
+
+    .callout-info   { background: #eff6ff; border-color: #bfdbfe; color: #1e3a8a; }
+    .callout-info .callout-label   { background: #dbeafe; color: #1e40af; }
+    .callout-tip    { background: #f0fdf4; border-color: #bbf7d0; color: #14532d; }
+    .callout-tip .callout-label    { background: #dcfce7; color: #166534; }
+    .callout-warn   { background: #fffbeb; border-color: #fde68a; color: #78350f; }
+    .callout-warn .callout-label   { background: #fef3c7; color: #92400e; }
+    .callout-danger { background: #fef2f2; border-color: #fecaca; color: #7f1d1d; }
+    .callout-danger .callout-label { background: #fee2e2; color: #991b1b; }
+
+    /* Diagram alur */
+    .flow {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      margin: 18px 0;
+    }
+
+    .flow .fnode {
+      background: var(--accent-soft);
+      border: 1px solid #99f6e4;
+      color: var(--accent-ink);
+      padding: 8px 18px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      text-align: center;
+      max-width: 460px;
+    }
+
+    .flow .fnode small {
+      display: block;
+      font-weight: 400;
+      font-size: 0.78rem;
+      color: #0f766e;
+    }
+
+    .flow .farrow { color: var(--muted); font-size: 0.95rem; line-height: 1.1; }
+    .flow .fsplit {
+      color: var(--muted);
+      font-size: 0.78rem;
+      text-align: center;
+      border: 1px dashed #cbd5e1;
+      border-radius: 8px;
+      padding: 4px 12px;
+      background: var(--surface-subtle);
+    }
+
+    /* Chip perkiraan waktu pada judul bab */
+    .time-chip {
+      display: inline-block;
+      vertical-align: middle;
+      margin-left: 8px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--accent-ink);
+      background: var(--accent-soft);
+      border: 1px solid #99f6e4;
+      border-radius: 999px;
+      padding: 2px 10px;
+      white-space: nowrap;
+    }
+
+    /* FAQ bisa dilipat */
+    details {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface-subtle);
+      padding: 10px 14px;
+      margin: 8px 0;
+    }
+
+    details summary {
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    details[open] { background: var(--surface); }
+    details p { margin: 8px 0 2px; }
+
+    /* Tombol kembali ke atas */
+    .btn-top {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 60;
+      display: none;
+      box-shadow: var(--shadow-md);
+    }
+
+    /* Code blocks */
+    .codehead {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin: 14px 0 6px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    pre {
+      margin: 10px 0 14px;
+      white-space: pre;
+      overflow: auto;
+      max-height: 520px;
+      background: var(--code-bg);
+      color: var(--code-text);
+      padding: 16px 18px;
+      border-radius: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.82rem;
+      line-height: 1.58;
+      border: 1px solid #1e293b;
+    }
+
+    .codehead + pre { margin-top: 0; }
+
+    /* Tables */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0;
+      font-size: 0.92rem;
+      overflow: hidden;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    th, td {
+      padding: 11px 13px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--surface-subtle);
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    tbody tr:nth-child(even) { background: #fafbfc; }
+    tbody tr:last-child td { border-bottom: 0; }
+
+    /* Checklist */
+    .progress-wrap {
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 10px 0 14px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.25s ease;
+    }
+
+    .checklist label {
+      display: flex;
+      gap: 10px;
+      padding: 9px 12px;
+      margin: 6px 0;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .checklist input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--accent);
+    }
+
+    .hidden-search { display: none !important; }
+
+    a { color: var(--accent-ink); }
+
+    @media (max-width: 720px) {
+      .page-wrap { padding: 0 12px 48px; }
+      .panel { padding: 18px 16px; }
+      .stats { grid-template-columns: 1fr; }
+      .top { border-radius: 0 0 12px 12px; padding: 12px 14px; }
+      .btn-top { right: 10px; bottom: 10px; }
+      /* Tabel lebar bisa digeser sendiri, tidak mendorong halaman */
+      table { display: block; overflow-x: auto; }
+      th, td { overflow-wrap: anywhere; }
+    }
+
+    @media print {
+      .top, button, .copy-btn, .btn-top { display: none !important; }
+      body { background: #fff; }
+      .panel { box-shadow: none; break-inside: avoid; }
+      pre { max-height: none; white-space: pre-wrap; overflow-wrap: anywhere; }
+      details { break-inside: avoid; }
+      details:not([open]) * { display: block; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-wrap" id="wa15">
+    <header class="top" id="stickyHeader">
+      <div class="top-bar">
+        <div>
+          <div class="brand-title">Panduan Implementasi WhatsApp AI</div>
+          <div class="muted">Docker · WAHA · n8n · Ollama · Open WebUI · SQLite · FastHTML</div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <span class="muted" id="searchCount">18 bab</span>
+          <button type="button" class="btn-ghost" id="clearSearchBtn" title="Reset pencarian">Reset</button>
+        </div>
+      </div>
+
+      <div class="search-row">
+        <input id="waSearch" type="search" placeholder="Cari bab, kode, konfigurasi, atau istilah...">
+      </div>
+
+      <nav class="chapter-nav" id="waNav" aria-label="Navigasi bab">
+        <a href="#bab1">1 Arsitektur</a>
+        <a href="#bab2">2 Persiapan</a>
+        <a href="#bab3">3 Folder</a>
+        <a href="#bab4">4 Docker</a>
+        <a href="#bab5">5 Ollama</a>
+        <a href="#bab6">6 Knowledge Base</a>
+        <a href="#bab7">7 WAHA</a>
+        <a href="#bab8">8 n8n</a>
+        <a href="#bab9">9 SQLite</a>
+        <a href="#bab10">10 Dashboard</a>
+        <a href="#bab11">11 Pengujian</a>
+        <a href="#bab12">12 Keamanan</a>
+        <a href="#bab13">13 Troubleshooting</a>
+        <a href="#bab14">14 Workflow JSON</a>
+        <a href="#bab15">15 Kode Dashboard</a>
+        <a href="#bab16">16 Glosarium</a>
+        <a href="#bab17">17 FAQ</a>
+        <a href="#bab18">18 Referensi</a>
+      </nav>
+    </header>
+
+    <section class="panel">
+      <h2>Gambaran umum</h2>
+      <p>Dokumen ini memandu Anda membangun <strong>layanan pelanggan WhatsApp yang dijawab otomatis oleh AI</strong> — misalnya untuk toko, klinik, atau usaha jasa. AI menjawab pertanyaan pelanggan berdasarkan dokumen milik Anda (SOP, FAQ, daftar produk), berjalan penuh di komputer Anda sendiri, dan tidak memerlukan biaya langganan perangkat lunak.</p>
+      <p>Sistem sengaja memakai model AI kecil agar tetap sesuai untuk komputer dengan RAM 8 GB. Seluruh perangkat lunak yang dipakai bersifat open source dan gratis.</p>
+      <div class="stats">
+        <div class="stat"><span class="muted">Model AI</span><strong>llama3.2:3b</strong></div>
+        <div class="stat"><span class="muted">Database</span><strong>SQLite</strong></div>
+        <div class="stat"><span class="muted">Dashboard</span><strong>Port 3207</strong></div>
+        <div class="stat"><span class="muted">Tingkat kesulitan</span><strong>Pemula</strong></div>
+        <div class="stat"><span class="muted">Biaya perangkat lunak</span><strong>Rp 0</strong></div>
+        <div class="stat"><span class="muted">Waktu pemasangan</span><strong>± 4–6 jam</strong></div>
+      </div>
+      <div class="callout callout-info">
+        <span class="callout-label">INFO</span>
+        <p>Panduan ini ditulis untuk <strong>orang awam tanpa pengalaman pemrograman</strong>. Semua kode tinggal salin-tempel, dan setiap perintah disertai penjelasan serta contoh hasil yang diharapkan. Jika menemukan istilah asing, buka <a href="#bab16">Bab 16 Glosarium</a>.</p>
+      </div>
+      <div class="callout callout-warn">
+        <span class="callout-label">PERHATIAN</span>
+        <p>Panduan dan kode di dokumen ini merupakan <strong>starter kit</strong>: logika dashboard telah diuji langsung, namun keseluruhan sistem belum diuji pada instalasi Docker milik Anda. Versi perangkat lunak dapat berubah — bila tampilan atau perilaku berbeda, rujuk tautan dokumentasi resmi yang tersedia di setiap bab dan di <a href="#bab18">Bab 18</a>.</p>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Cara menggunakan panduan ini</h2>
+      <p>Ikuti bab secara berurutan dari 1 sampai 11. Setiap bab membangun di atas bab sebelumnya, jadi jangan melompat. Bab 12–18 adalah rujukan yang dibaca saat perlu.</p>
+      <h3>Peta perjalanan</h3>
+      <table>
+        <thead><tr><th>Tahap</th><th>Bab</th><th>Hasil tahap ini</th><th>Perkiraan waktu</th></tr></thead>
+        <tbody>
+          <tr><td>A. Fondasi</td><td><a href="#bab1">1</a>–<a href="#bab4">4</a></td><td>Semua layanan berjalan di Docker</td><td>± 1,5 jam + unduhan</td></tr>
+          <tr><td>B. Otak AI</td><td><a href="#bab5">5</a>–<a href="#bab6">6</a></td><td>AI bisa menjawab dari dokumen Anda</td><td>± 1–1,5 jam</td></tr>
+          <tr><td>C. WhatsApp &amp; otomasi</td><td><a href="#bab7">7</a>–<a href="#bab8">8</a></td><td>Nomor WhatsApp terhubung, alur otomatis aktif</td><td>± 1 jam</td></tr>
+          <tr><td>D. Data &amp; pantauan</td><td><a href="#bab9">9</a>–<a href="#bab10">10</a></td><td>Pesan tercatat, dashboard menyala</td><td>± 30 menit</td></tr>
+          <tr><td>E. Uji &amp; rawat</td><td><a href="#bab11">11</a>–<a href="#bab13">13</a></td><td>Sistem teruji end-to-end</td><td>± 1 jam</td></tr>
+          <tr><td>F. Lampiran</td><td><a href="#bab14">14</a>–<a href="#bab18">18</a></td><td>Kode lengkap, istilah, FAQ, tautan</td><td>dibaca saat perlu</td></tr>
+        </tbody>
+      </table>
+      <h3>Kotak penanda yang akan Anda jumpai</h3>
+      <div class="callout callout-info"><span class="callout-label">INFO</span><p>Penjelasan tambahan yang membantu pemahaman.</p></div>
+      <div class="callout callout-tip"><span class="callout-label">TIPS</span><p>Saran praktis agar langkah lebih cepat atau aman.</p></div>
+      <div class="callout callout-warn"><span class="callout-label">PERHATIAN</span><p>Hal yang perlu diteliti sebelum melanjutkan.</p></div>
+      <div class="callout callout-danger"><span class="callout-label">PERINGATAN</span><p>Risiko nyata yang harus Anda pahami dan terima.</p></div>
+      <h3>Jika Anda tersesat</h3>
+      <ul>
+        <li>Ada pesan error atau hasil tidak sesuai? Buka <a href="#bab13">Bab 13 Troubleshooting</a>.</li>
+        <li>Ada istilah yang tidak dimengerti? Buka <a href="#bab16">Bab 16 Glosarium</a>.</li>
+        <li>Punya pertanyaan umum (biaya, risiko, batasan)? Buka <a href="#bab17">Bab 17 FAQ</a>.</li>
+        <li>Tetap buntu? Tanyakan ke komunitas — tautannya ada di <a href="#bab18">Bab 18 Referensi</a>.</li>
+      </ul>
+      <div class="callout callout-tip">
+        <span class="callout-label">TIPS</span>
+        <p>Gunakan kotak <strong>pencarian di bagian atas halaman</strong> untuk melompat langsung ke topik (misalnya ketik "QR" atau "401"). Tombol <strong>Salin</strong> di pojok setiap blok kode memudahkan menyalin perintah tanpa salah ketik.</p>
+      </div>
+    </section>
+
+    <section class="panel chapter" id="bab1">
+      <h2>Bab 1. Arsitektur Sistem</h2>
+      <p>Sebelum menyentuh kode, pahami dulu gambaran besar: ada 6 perangkat lunak yang bekerja sama. Masing-masing punya tugas tunggal — seperti karyawan di sebuah toko.</p>
+      <h3>Perjalanan satu pesan pelanggan</h3>
+      <div class="flow">
+        <div class="fnode">Telepon pelanggan<small>mengirim pesan WhatsApp: "Halo, toko buka jam berapa?"</small></div>
+        <div class="farrow">&#8595;</div>
+        <div class="fnode">WAHA<small>menerima pesan WhatsApp, meneruskannya ke sistem</small></div>
+        <div class="farrow">&#8595;</div>
+        <div class="fnode">n8n<small>memulai alur otomatis: mencatat, mengambil riwayat, memanggil AI</small></div>
+        <div class="fsplit">sekaligus mencatat pesan masuk ke SQLite (dashboard)</div>
+        <div class="farrow">&#8595;</div>
+        <div class="fnode">Open WebUI + Knowledge Base<small>menyiapkan instruksi sistem, riwayat obrolan, dan dokumen Anda</small></div>
+        <div class="farrow">&#8595;</div>
+        <div class="fnode">Ollama — llama3.2:3b<small>model AI menyusun jawaban di komputer Anda sendiri</small></div>
+        <div class="farrow">&#8595;</div>
+        <div class="fnode">n8n<small>mengirim jawaban kembali melalui WAHA</small></div>
+        <div class="fsplit">sekaligus mencatat balasan ke SQLite (dashboard)</div>
+        <div class="farrow">&#8595;</div>
+        <div class="fnode">Telepon pelanggan<small>menerima balasan otomatis dalam hitungan detik</small></div>
+      </div>
+      <h3>Langkah demi langkah (apa yang terjadi di belakang layar)</h3>
+      <ol>
+        <li>Pelanggan mengirim pesan WhatsApp ke nomor layanan Anda.</li>
+        <li>WAHA (penghubung WhatsApp) menerima pesan dan mengirimkannya sebagai "event" ke alamat webhook n8n.</li>
+        <li>Workflow n8n menyaring pesan: buang pesan dari grup dan pesan yang dikirim sendiri, lalu ambil nomor pengirim dan isi pesan.</li>
+        <li>Pesan dicatat ke database SQLite lewat dashboard — sekaligus memeriksa apakah pesan yang sama sudah pernah diproses (anti balasan ganda).</li>
+        <li>n8n mengambil beberapa pesan terakhir dari pelanggan yang sama, agar AI "ingat" konteks obrolan.</li>
+        <li>Pesan dan riwayat dikirim ke Open WebUI, lalu diteruskan ke model llama3.2:3b yang dijalankan Ollama.</li>
+        <li>Jawaban AI dikirim balik ke WAHA, lalu WAHA mengirimkannya sebagai pesan WhatsApp ke pelanggan.</li>
+        <li>Balasan juga dicatat ke SQLite, sehingga Anda bisa memantau seluruh percakapan dari dashboard.</li>
+      </ol>
+      <h3>Komponen dan fungsi</h3>
+      <table>
+        <thead><tr><th>Komponen</th><th>Fungsi</th><th>Ibararatnya di sebuah toko</th></tr></thead>
+        <tbody>
+          <tr><td>Docker Compose</td><td>Menjalankan semua layanan dalam kontainer.</td><td>Gedung tempat semua karyawan bekerja</td></tr>
+          <tr><td>WAHA</td><td>Menerima dan mengirim pesan WhatsApp.</td><td>Resepsionis yang memegang telepon</td></tr>
+          <tr><td>n8n</td><td>Otomatisasi dan orkestrasi alur pesan.</td><td>Manajer yang mengatur urutan kerja</td></tr>
+          <tr><td>Open WebUI</td><td>Antarmuka chat, manajemen Knowledge Base, dan API key.</td><td>Ruang kerja asisten + lemari arsip SOP</td></tr>
+          <tr><td>Ollama</td><td>Menjalankan model AI secara lokal.</td><td>Mesin yang menggerakkan otak</td></tr>
+          <tr><td>llama3.2:3b</td><td>Model bahasa yang menyusun jawaban.</td><td>Otak asisten</td></tr>
+          <tr><td>SQLite</td><td>Menyimpan log dan data percakapan dalam satu file.</td><td>Buku catatan harian</td></tr>
+          <tr><td>Python-FastHTML</td><td>Dashboard monitoring pesan.</td><td>Layar pantau di ruang manajer</td></tr>
+        </tbody>
+      </table>
+      <div class="callout callout-info">
+        <span class="callout-label">INFO</span>
+        <p>Semua komponen berjalan <strong>di komputer Anda sendiri</strong>. Isi pesan pelanggan tidak dikirim ke layanan pihak ketiga — berbeda dengan memakai API ChatGPT atau sejenisnya. Konsekuensinya, komputer harus menyala agar layanan aktif 24 jam.</p>
+      </div>
+      <div class="callout callout-warn">
+        <span class="callout-label">PERHATIAN</span>
+        <p>WAHA bekerja dengan mengendalikan WhatsApp Web. WhatsApp secara resmi tidak mengizinkan klien tidak resmi, sehingga <strong>ada risiko nomor diblokir</strong>. Baca penjelasan lengkap dan cara memperkecil risiko di <a href="#bab7">Bab 7</a> sebelum melanjutkan.</p>
+      </div>
+    </section>
+
+    <section class="panel chapter" id="bab2">
+      <h2>Bab 2. Persiapan Perangkat <span class="time-chip">± 30–60 menit</span></h2>
+      <p>Di bab ini Anda menyiapkan "bahan bangunan": komputer yang cukup, koneksi internet, nomor WhatsApp khusus, dan Docker.</p>
+      <h3>Kebutuhan perangkat</h3>
+      <table>
+        <thead><tr><th>Kebutuhan</th><th>Keterangan</th></tr></thead>
+        <tbody>
+          <tr><td>RAM</td><td>Minimal 8 GB (16 GB jauh lebih nyaman). RAM inilah yang paling menentukan kecepatan jawaban AI.</td></tr>
+          <tr><td>Ruang disk</td><td>Minimal 20 GB kosong (Docker, model AI ± 2 GB, dan data dokumen).</td></tr>
+          <tr><td>CPU</td><td>Prosesor 64-bit keluaran ± 5 tahun terakhir. Bila komputer lambat, AI tetap jalan, hanya lebih lama menjawab.</td></tr>
+          <tr><td>Internet</td><td>Stabil, dengan kuota ± 3–4 GB untuk mengunduh Docker, image, dan model AI.</td></tr>
+          <tr><td>Sistem operasi</td><td>Windows 10/11 64-bit, macOS, atau Linux. Instruksi ditulis umum; perbedaan antar sistem disebutkan di setiap langkah.</td></tr>
+          <tr><td>Nomor WhatsApp khusus</td><td>Nomor terpisah yang terpasang di HP (fisik atau cadangan) khusus untuk layanan ini.</td></tr>
+        </tbody>
+      </table>
+      <div class="callout callout-danger">
+        <span class="callout-label">PERINGATAN</span>
+        <p><strong>Jangan pakai nomor WhatsApp pribadi utama Anda.</strong> Otomasi tidak resmi berisiko nomor diblokir WhatsApp. Gunakan nomor khusus (kartu SIM kedua) yang kehilangannya tidak merugikan Anda. Rincian risiko ada di <a href="#bab7">Bab 7</a>.</p>
+      </div>
+      <h3>Instalasi Docker</h3>
+      <p>Docker adalah "mesin" yang menjalankan semua perangkat lunak sistem ini dalam kemasan terpisah (kontainer), sehingga Anda tidak perlu memasang dan mengatur semuanya satu per satu di komputer.</p>
+      <ul>
+        <li><strong>Windows:</strong> pasang <a target="_blank" rel="noopener" href="https://learn.microsoft.com/en-us/windows/wsl/install">WSL 2</a> bila belum ada, lalu pasang <a target="_blank" rel="noopener" href="https://docs.docker.com/desktop/setup/install/windows-install/">Docker Desktop untuk Windows</a>. Setelah terpasang, buka Docker Desktop dan tunggu sampai statusnya "running". Bila muncul error virtualisasi, aktifkan fitur VT-x/AMD-V di BIOS komputer Anda.</li>
+        <li><strong>macOS:</strong> pasang <a target="_blank" rel="noopener" href="https://docs.docker.com/desktop/setup/install/mac-install/">Docker Desktop untuk Mac</a> — pilih versi Apple Silicon (M1/M2/M3) atau Intel sesuai komputer Anda.</li>
+        <li><strong>Linux (Ubuntu):</strong> pasang <a target="_blank" rel="noopener" href="https://docs.docker.com/engine/install/ubuntu/">Docker Engine</a> beserta plugin Docker Compose dari repositori resmi.</li>
+      </ul>
+      <h3>Cara membuka Terminal</h3>
+      <p>Hampir semua perintah di panduan ini diketik di <strong>Terminal</strong> (kadang disebut konsol atau baris perintah). Cara membukanya:</p>
+      <table>
+        <thead><tr><th>Sistem</th><th>Cara membuka</th></tr></thead>
+        <tbody>
+          <tr><td>Windows</td><td>Tekan <kbd>Win</kbd> lalu ketik "PowerShell", pilih <strong>Windows PowerShell</strong>. (Boleh juga pakai Windows Terminal.)</td></tr>
+          <tr><td>macOS</td><td>Buka <strong>Finder → Aplikasi → Utilitas → Terminal</strong>.</td></tr>
+          <tr><td>Linux</td><td>Tekan <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>T</kbd>.</td></tr>
+        </tbody>
+      </table>
+      <h3>Verifikasi instalasi</h3>
+      <p>Ketik tiga perintah berikut satu per satu di Terminal, tekan Enter setelahnya:</p>
+      <pre>docker --version
+docker compose version
+docker run hello-world</pre>
+      <p>Contoh hasil yang diharapkan (angka versi boleh berbeda):</p>
+      <pre>Docker version 27.3.1, build ce12230
+Docker Compose version v2.29.7
+
+Hello from Docker!
+This message shows that your installation appears to be working correctly.</pre>
+      <div class="callout callout-tip">
+        <span class="callout-label">TIPS</span>
+        <p>Jika perintah <code>docker</code> tidak dikenal di Windows, pastikan Docker Desktop sudah dibuka setidaknya sekali dan komputer direstart setelah instalasi. Jika muncul error "cannot connect to the Docker daemon", berarti Docker Desktop belum berjalan — buka dulu aplikasinya.</p>
+      </div>
+      <p class="muted">Bila ketiga perintah berhasil, Docker siap dipakai. Jika buntu, lihat <a href="#bab13">Bab 13 Troubleshooting</a>.</p>
+    </section>
+
+    <section class="panel chapter" id="bab3">
+      <h2>Bab 3. Struktur Direktori Proyek <span class="time-chip">± 10 menit</span></h2>
+      <p>Semua berkas sistem ini hidup dalam satu folder proyek bernama <code>whatsapp-ai</code>. Struktur foldernya:</p>
+      <pre>whatsapp-ai/
+├── docker-compose.yml        daftar semua layanan (Bab 4)
+├── .env                      rahasia: password &amp; token (Bab 4)
+├── n8n/
+│   └── data/                 workflow &amp; kredensial n8n
+├── waha/
+│   └── sessions/             sesi login WhatsApp (agar tak scan QR ulang)
+├── ollama/
+│   └── models/               file model AI
+├── open-webui/
+│   └── data/                 akun, chat, Knowledge Base
+├── dashboard/
+│   ├── dashboard.py          kode dashboard (Bab 15)
+│   ├── requirements.txt      dependensi Python
+│   └── data/
+│       └── whatsapp.db       database pesan (dibuat otomatis)
+└── backup/                   salinan cadangan</pre>
+      <h3>Membuat strukturnya</h3>
+      <p>Buka Terminal, lalu jalankan perintah berikut sesuai sistem operasi Anda. Perintah ini hanya membuat folder — tidak menghapus apa pun.</p>
+      <p><strong>Windows (PowerShell):</strong></p>
+      <pre>mkdir whatsapp-ai
+cd whatsapp-ai
+New-Item -ItemType Directory -Force -Path n8n/data, waha/sessions, ollama/models, open-webui/data, dashboard/data, backup</pre>
+      <p><strong>macOS / Linux (Terminal):</strong></p>
+      <pre>mkdir -p whatsapp-ai &amp;&amp; cd whatsapp-ai
+mkdir -p n8n/data waha/sessions ollama/models open-webui/data dashboard/data backup</pre>
+      <h3>Fungsi setiap folder</h3>
+      <table>
+        <thead><tr><th>Folder</th><th>Isi</th><th>Kenapa penting</th></tr></thead>
+        <tbody>
+          <tr><td><code>waha/sessions</code></td><td>Data login WhatsApp</td><td>Anda cukup scan QR sekali; login bertahan walau komputer restart.</td></tr>
+          <tr><td><code>n8n/data</code></td><td>Workflow n8n</td><td>Workflow yang Anda impor tidak hilang saat kontainer dibuat ulang.</td></tr>
+          <tr><td><code>ollama/models</code></td><td>File model AI</td><td>Model 2 GB tidak perlu diunduh ulang setiap pembaruan.</td></tr>
+          <tr><td><code>open-webui/data</code></td><td>Akun &amp; dokumen</td><td>Seluruh Knowledge Base tersimpan aman di luar kontainer.</td></tr>
+          <tr><td><code>dashboard/data</code></td><td>Database SQLite</td><td>Riwayat pesan mudah dicadangkan — cukup salin satu file.</td></tr>
+          <tr><td><code>backup</code></td><td>Cadangan</td><td>Tempat hasil backup berkala (lihat <a href="#bab12">Bab 12</a>).</td></tr>
+        </tbody>
+      </table>
+      <div class="callout callout-tip">
+        <span class="callout-label">TIPS</span>
+        <p>Panduan ini disertai <strong>starter kit</strong> (folder <code>whatsapp-ai</code> berisi docker-compose.yml, .env.example, n8n-workflow.json, dan kode dashboard). Isinya sama persis dengan kode di dokumen ini — salin folder tersebut lalu Anda bisa melewati pengetikan manual.</p>
+      </div>
+      <div class="callout callout-warn">
+        <span class="callout-label">PERHATIAN</span>
+        <p>File <code>.env</code> berisi password dan token rahasia. <strong>Jangan pernah membagikannya, mengunggahnya ke internet, atau memasukkannya ke repositori publik.</strong></p>
+      </div>
+    </section>
+
+    <section class="panel chapter" id="bab4">
+      <h2>Bab 4. Docker Compose dan Konfigurasi Layanan <span class="time-chip">± 30 menit</span></h2>
+      <p>Ada dua berkas penting di akar folder proyek:</p>
+      <ul>
+        <li><strong>docker-compose.yml</strong> — "daftar karyawan": menyebutkan 5 layanan apa yang harus dijalankan Docker, pengaturan masing-masing, dan folder data mereka.</li>
+        <li><strong>.env</strong> — "lembar rahasia": password dan token. Dipisah agar rahasia tidak menempel pada berkas konfigurasi utama.</li>
+      </ul>
+      <h3>Isi docker-compose.yml</h3>
+      <p>Simpan teks berikut sebagai <code>docker-compose.yml</code> di dalam folder <code>whatsapp-ai</code>. Komentar (baris yang diawali <code>#</code>) menjelaskan fungsi setiap bagian:</p>
+      <div class="codehead"><strong>docker-compose.yml</strong></div>
+      <pre id="composeCode"># =====================================================================
+# docker-compose.yml - WhatsApp AI Customer Service (starter kit)
+# Jalankan dari folder ini dengan perintah:  docker compose up -d
+# Panduan lengkap: lihat file Panduan_WA_AI_Customer_Service.html
+# Referensi: https://docs.docker.com/compose/
+# =====================================================================
+
+services:
+
+  # ---- WAHA: penghubung ke WhatsApp ----
+  # Dashboard : http://localhost:3000/dashboard
+  # API       : http://localhost:3000 (Swagger UI)
+  waha:
+    image: devlikeapro/waha
+    container_name: waha
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      WHATSAPP_DEFAULT_ENGINE: WEBJS
+    volumes:
+      - ./waha/sessions:/app/.sessions   # menyimpan sesi login WhatsApp
+    networks:
+      - wa-net
+
+  # ---- n8n: otomatisasi alur pesan ----
+  # Editor: http://localhost:5678
+  n8n:
+    image: docker.n8n.io/n8nio/n8n
+    container_name: n8n
+    restart: unless-stopped
+    ports:
+      - "5678:5678"
+    environment:
+      N8N_HOST: localhost
+      N8N_PORT: 5678
+      N8N_PROTOCOL: http
+      WEBHOOK_URL: http://localhost:5678/
+      GENERIC_TIMEZONE: Asia/Jakarta
+    volumes:
+      - ./n8n/data:/home/node/.n8n       # menyimpan workflow &amp; kredensial
+    networks:
+      - wa-net
+
+  # ---- Ollama: menjalankan model AI lokal ----
+  # Tidak perlu dibuka di browser; dipakai oleh Open WebUI &amp; n8n.
+  ollama:
+    image: ollama/ollama
+    container_name: ollama
+    restart: unless-stopped
+    ports:
+      - "11434:11434"
+    environment:
+      # Hemat RAM untuk komputer 8 GB: satu model, satu permintaan sekaligus.
+      OLLAMA_MAX_LOADED_MODELS: "1"
+      OLLAMA_NUM_PARALLEL: "1"
+      OLLAMA_KEEP_ALIVE: "5m"
+    volumes:
+      - ./ollama/models:/root/.ollama    # menyimpan file model AI
+    networks:
+      - wa-net
+
+  # ---- Open WebUI: antarmuka chat + Knowledge Base ----
+  # Alamat: http://localhost:8080
+  open-webui:
+    image: ghcr.io/open-webui/open-webui:main
+    container_name: open-webui
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      OLLAMA_BASE_URL: http://ollama:11434
+    volumes:
+      - ./open-webui/data:/app/backend/data  # akun, chat, Knowledge Base
+    depends_on:
+      - ollama
+    networks:
+      - wa-net
+
+  # ---- Dashboard: monitoring pesan ----
+  # Alamat: http://localhost:3207 (login memakai nilai di file .env)
+  dashboard:
+    image: python:3.12-slim
+    container_name: dashboard
+    working_dir: /app
+    restart: unless-stopped
+    ports:
+      - "3207:3207"
+    environment:
+      TZ: Asia/Jakarta
+      ADMIN_USERNAME: ${ADMIN_USERNAME}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      DASHBOARD_API_TOKEN: ${DASHBOARD_API_TOKEN}
+      SECRET_KEY: ${SECRET_KEY}
+      COOKIE_HTTPS_ONLY: ${COOKIE_HTTPS_ONLY:-false}
+    volumes:
+      - ./dashboard:/app
+    command: sh -c "pip install --no-cache-dir -r requirements.txt &amp;&amp; python dashboard.py"
+    networks:
+      - wa-net
+
+networks:
+  wa-net:
+    driver: bridge</pre>
+      <h3>Alamat setiap layanan di browser</h3>
+      <table>
+        <thead><tr><th>Layanan</th><th>Alamat</th><th>Fungsi bagi Anda</th></tr></thead>
+        <tbody>
+          <tr><td>WAHA</td><td><code>http://localhost:3000</code> <span class="muted">(/dashboard untuk panel sesi)</span></td><td>Scan QR, kelola nomor WhatsApp</td></tr>
+          <tr><td>n8n</td><td><code>http://localhost:5678</code></td><td>Editor alur otomatis</td></tr>
+          <tr><td>Open WebUI</td><td><code>http://localhost:8080</code></td><td>Chat, Knowledge Base, API key</td></tr>
+          <tr><td>Ollama</td><td><code>http://localhost:11434</code></td><td>Tidak perlu dibuka; dipakai internal</td></tr>
+          <tr><td>Dashboard</td><td><code>http://localhost:3207</code></td><td>Monitoring pesan</td></tr>
+        </tbody>
+      </table>
+      <h3>File .env</h3>
+      <p>Salin contoh berikut menjadi file bernama <code>.env</code> di folder yang sama, lalu ganti semua nilai <code>GANTI_*</code> dengan nilai rahasia milik Anda:</p>
+      <div class="codehead"><strong>.env</strong></div>
+      <pre id="envMain"># =====================================================================
+# PENGATURAN RAHASIA - WAJIB DIGANTI SEBELUM MENJALANKAN
+#
+# Cara pakai:
+#   1. Salin file ini menjadi ".env"  (Windows: copy .env.example .env)
+#   2. Ganti SEMUA nilai yang diawali kata GANTI_
+#
+# Cara membuat nilai acak yang kuat (jalankan di Terminal/PowerShell):
+#   python -c "import secrets; print(secrets.token_hex(32))"
+# =====================================================================
+
+ADMIN_USERNAME=admin
+
+# Password untuk login dashboard http://localhost:3207
+ADMIN_PASSWORD=GANTI_PASSWORD_ADMIN
+
+# Token API untuk pencatatan pesan dari n8n (panjang &amp; acak)
+DASHBOARD_API_TOKEN=GANTI_TOKEN_API
+
+# Kunci sesi dashboard - minimal 32 karakter, acak
+SECRET_KEY=GANTI_SECRET_KEY_MINIMAL_32_KARAKTER
+
+# Ubah menjadi true hanya jika dashboard diakses lewat HTTPS
+COOKIE_HTTPS_ONLY=false</pre>
+      <p>Cara membuat nilai acak yang kuat (jalankan di Terminal, lalu salin hasilnya ke .env):</p>
+      <pre>python -c "import secrets; print(secrets.token_hex(32))"</pre>
+      <p>Alternatif tanpa Python (macOS/Linux): <code>openssl rand -hex 32</code>.</p>
+      <div class="callout callout-info">
+        <span class="callout-label">INFO</span>
+        <p>Dashboard sengaja <strong>menolak menyala bila nilai .env masih placeholder</strong> — kontainer akan berhenti (Exited) dengan pesan error yang jelas di log. Itu adalah pengaman, bukan kerusakan. Perbaiki .env lalu jalankan ulang perintah di bawah.</p>
+      </div>
+      <h3>Menjalankan semua layanan</h3>
+      <p>Pastikan Anda berada di dalam folder proyek (<code>cd whatsapp-ai</code>), lalu:</p>
+      <pre>docker compose up -d</pre>
+      <p>Hasil yang diharapkan (bisa memakan 5–20 menit pada pemakaian pertama karena mengunduh ± 2–4 GB):</p>
+      <pre>[+] Running 6/6
+ ✔ Network whatsapp-ai_wa-net  Created
+ ✔ Container waha               Started
+ ✔ Container ollama             Started
+ ✔ Container n8n                Started
+ ✔ Container open-webui         Started
+ ✔ Container dashboard          Started</pre>
+      <p>Periksa status semua kontainer:</p>
+      <pre>docker compose ps</pre>
+      <p>Hasil yang diharapkan — kolom <strong>Status</strong> semua "Up" (dashboard boleh "Exited" bila .env belum diganti):</p>
+      <pre>NAME         IMAGE                                 STATUS
+waha         devlikeapro/waha                     Up 2 minutes
+ollama       ollama/ollama                        Up 2 minutes
+n8n          docker.n8n.io/n8nio/n8n              Up 2 minutes
+open-webui   ghcr.io/open-webui/open-webui:main   Up 2 minutes
+dashboard    python:3.12-slim                     Up 2 minutes</pre>
+      <p>Perintah lain yang sering dipakai:</p>
+      <pre>docker compose logs -f             ikuti log semua layanan (Ctrl+C untuk keluar)
+docker compose logs -f waha        ikuti log satu layanan saja
+docker compose restart n8n         hidupkan ulang satu layanan
+docker compose down                hentikan semua layanan (data tetap aman)
+docker compose up -d               nyalakan lagi</pre>
+      <div class="callout callout-tip">
+        <span class="callout-label">TIPS</span>
+        <p>Data tidak ikut hilang saat <code>docker compose down</code> karena tersimpan di folder proyek (lihat Bab 3). Yang hilang hanya proses berjalan, bukan datanya.</p>
+      </div>
+      <div class="callout callout-warn">
+        <span class="callout-label">PERHATIAN</span>
+        <p>Konfigurasi ini untuk <strong>pembelajaran di jaringan lokal</strong>. Untuk produksi: kunci versi image (misalnya <code>ollama/ollama:0.5.4</code>), jangan buka port ke internet, aktifkan kunci API WAHA, dan lakukan pengerasan keamanan seperti di <a href="#bab12">Bab 12</a>.</p>
+      </div>
+      <p class="muted">Rujukan: <a target="_blank" rel="noopener" href="https://docs.docker.com/compose/">Dokumentasi Docker Compose</a>.</p>
+    </section>
+
+    <section class="panel chapter" id="bab5">
+      <h2>Bab 5. Instalasi Ollama dan Model AI <span class="time-chip">± 20–40 menit</span></h2>
+      <p><strong>Model AI</strong> adalah "otak" yang membaca pertanyaan dan menyusun jawaban. Nama <code>llama3.2:3b</code> berarti model Llama 3.2 dengan 3 miliar parameter ("3b") — ukuran kecil yang cukup pintar untuk layanan pelanggan, tetapi cukup ringan untuk RAM 8 GB (memakai sekitar 2–3 GB RAM saat bekerja).</p>
+      <h3>Mengunduh model</h3>
+      <p>Ollama sudah berjalan sebagai kontainer (Bab 4). Unduh model ke dalamnya:</p>
+      <pre>docker exec -it ollama ollama pull llama3.2:3b</pre>
+      <p>Progres unduhan ± 2 GB terlihat seperti ini, lalu berakhir dengan kata <code>success</code>:</p>
+      <pre>pulling manifest
+pulling 6a0746a1ec1a... 100% ▕██████████▏ 2.0 GB
+pulling 3692394f3a52... 100% ▕██████████▏  17 KB
+verifying sha256 digest
+writing manifest
+success</pre>
+      <p>Pastikan model terdaftar:</p>
+      <pre>docker exec -it ollama ollama list</pre>
+      <p>Hasil yang diharapkan:</p>
+      <pre>NAME             ID              SIZE      MODIFIED
+llama3.2:3b      a80c4f17acd5    2.0 GB    2 minutes ago</pre>
+      <h3>Mencoba model secara langsung</h3>
+      <pre>docker exec -it ollama ollama run llama3.2:3b</pre>
+      <p>Anda masuk ke mode obrolan di Terminal. Ketik <code>Halo, siapa kamu?</code> lalu Enter. Setelah selesai mencoba, ketik <code>/bye</code> untuk keluar.</p>
+      <h3>Jika RAM terasa sempit: pilihan model lain</h3>
+      <p>Semua model di bawah ini gratis dan hanya perlu mengganti nama di dua tempat: pada perintah pull dan pada node "Ask Open WebUI" di <a href="#bab14">Bab 14</a>.</p>
+      <table>
+        <thead><tr><th>Model</th><th>Ukuran unduhan</th><th>Cocok untuk</th></tr></thead>
+        <tbody>
+          <tr><td><a target="_blank" rel="noopener" href="https://ollama.com/library/llama3.2">llama3.2:1b</a></td><td>± 1,3 GB</td><td>Komputer sangat terbatas; kualitas jawaban menurun</td></tr>
+          <tr><td><a target="_blank" rel="noopener" href="https://ollama.com/library/llama3.2">llama3.2:3b</a></td><td>± 2,0 GB</td><td><strong>Rekomendasi panduan ini</strong> — seimbang untuk RAM 8 GB</td></tr>
+          <tr><td><a target="_blank" rel="noopener" href="https://ollama.com/library/qwen2.5">qwen2.5:3b</a></td><td>± 1,9 GB</td><td>Alternatif; sering kuat dalam bahasa non-Inggris</td></tr>
+          <tr><td><a target="_blank" rel="noopener" href="https://ollama.com/library/gemma2">gemma2:2b</a></td><td>± 1,6 GB</td><td>Alternatif ringan buatan Google</td></tr>
+        </tbody>
+      </table>
+      <div class="callout callout-tip">
+        <span class="callout-label">TIPS</span>
+        <p><strong>Balasan pertama selalu lebih lambat</strong> (10–60 detik) karena model sedang dimuat ke RAM. Setelah itu cepat, dan berkas compose sudah mengatur model tetap di RAM selama 5 menit sejak pesan terakhir (<code>OLLAMA_KEEP_ALIVE=5m</code>). Saat menguji, tutup aplikasi berat lain (browser dengan banyak tab, game) agar RAM lega.</p>
+      </div>
+      <p class="muted">Rujukan: <a target="_blank" rel="noopener" href="https://ollama.com/library/llama3.2">halaman model llama3.2</a> · <a target="_blank" rel="noopener" href="https://github.com/ollama/ollama/blob/main/docs/faq.mdx">FAQ Ollama</a>.</p>
+    </section>
+
+    <section class="panel chapter" id="bab6">
+      <h2>Bab 6. Open WebUI dan Knowledge Base <span class="time-chip">± 30–60 menit</span></h2>
+      <p>Open WebUI adalah "ruang kerja asisten" Anda: tempat mengobrol langsung dengan AI, mengelola dokumen pengetahuan (Knowledge Base), dan membuat kunci API untuk n8n.</p>
+      <h3>Langkah awal</h3>
+      <ol>
+        <li>Buka <code>http://localhost:8080</code>.</li>
+        <li><strong>Akun pertama yang dibuat otomatis menjadi administrator.</strong> Isi nama, email, dan password — catat password ini baik-baik.</li>
+        <li>Di pojok kiri atas halaman chat, buka pemilih model dan pastikan <strong>llama3.2:3b</strong> muncul (tanda Ollama terhubung dengan benar).</li>
+        <li>Coba kirim pesan "Halo!" di halaman chat — jika terbalas, dasar sistem sudah benar.</li>
+      </ol>
+      <h3>Mengisi Knowledge Base</h3>
+      <p>Knowledge Base membuat AI menjawab <strong>berdasarkan dokumen milik Anda</strong> — misalnya SOP, daftar harga, jam operasional, kebijakan pengiriman. Teknik ini disebut RAG: sebelum menjawab, AI "membuka catatan" tersebut lebih dulu, seperti asisten yang memeriksa map SOP sebelum membalas pelanggan.</p>
+      <ol>
+        <li>Siapkan dokumen dalam format teks: <strong>PDF, DOCX, TXT, atau MD</strong>.</li>
+        <li>Buka menu <strong>Workspace → Knowledge</strong> (nama menu bisa sedikit berbeda antar versi).</li>
+        <li>Klik tombol tambah, beri nama koleksi — misalnya <code>SOP Layanan</code>.</li>
+        <li>Unggah dokumen Anda. Tunggu sampai status pemrosesan selesai (progress bar berhenti).</li>
+        <li>Uji dari halaman chat biasa: tanyakan sesuatu yang jawabannya ada di dokumen.</li>
+      </ol>
+      <h3>(Disarankan) Mengikat Knowledge Base ke model kustom</h3>
+      <p>Agar workflow n8n otomatis memakai Knowledge Base, cara termudah adalah membuat model kustom yang sudah "membawa" koleksi dokumen:</p>
+      <ol>
+        <li>Buka <strong>Workspace → Models</strong>, klik tambah.</li>
+        <li>Isi nama model, misalnya <code>cs-bot</code>, dengan model dasar <code>llama3.2:3b</code>.</li>
+        <li>Pada bagian Knowledge, lampirkan koleksi <code>SOP Layanan</code>.</li>
+        <li>Tempel instruksi sistem (contoh di bawah) pada kolom yang tersedia.</li>
+        <li>Simpan, lalu uji bertanya hal yang jawabannya ada di dokumen.</li>
+        <li>Catat nama model kustom ini — nanti dipakai di node "Ask Open WebUI" (Bab 14), menggantikan <code>llama3.2:3b</code>.</li>
+      </ol>
+      <h3>Contoh instruksi sistem AI</h3>
+      <pre>Anda adalah asisten layanan pelanggan.
+Gunakan bahasa Indonesia yang ramah dan sopan.
+Jawab berdasarkan dokumen Knowledge Base.
+Jangan mengarang fakta, angka, jadwal, biaya,
+atau kebijakan.
+Jika informasi tidak ditemukan, sampaikan
+bahwa pertanyaan akan diteruskan kepada petugas.
+Jawaban harus ringkas, jelas, dan mudah dipahami.</pre>
+      <h3>Membuat kunci API (wajib untuk n8n)</h3>
+      <ol>
+        <li>Klik ikon profil Anda, pilih <strong>Settings</strong>.</li>
+        <li>Buka bagian <strong>Profile</strong>, cari <strong>API keys</strong>, klik <strong>Show</strong> di samping Secrets.</li>
+        <li>Klik <strong>Create new secret key</strong> — muncul kunci berawalan <code>sk-</code>.</li>
+        <li><strong>Salin dan simpan sekarang</strong> — kunci hanya ditampilkan sekali.</li>
+      </ol>
+      <div class="callout callout-tip">
+        <span class="callout-label">TIPS</span>
+        <p>Dokumen hasil pemindaian (foto/scan) tidak bisa dibaca karena tidak berisi teks. Gunakan dokumen asli yang bisa diseleksi teksnya. Pecah dokumen per topik (satu file untuk harga, satu untuk pengiriman) agar jawaban lebih tepat. Bila admin mematikan fitur API key, aktifkan lewat <strong>Settings → Authentication</strong>.</p>
+      </div>
+      <div class="callout callout-info">
+        <span class="callout-label">INFO</span>
+        <p>Memanggil endpoint chat saja <strong>tidak otomatis memakai koleksi dokumen</strong>. Knowledge Base aktif bila Anda memanggil model kustom yang telah dilampiri koleksi (cara di atas). Selalu uji dengan pertanyaan nyata sebelum menyimpulkan RAG bekerja — versi Open WebUI dapat berbeda perilakunya.</p>
+      </div>
+      <p class="muted">Rujukan: <a target="_blank" rel="noopener" href="https://docs.openwebui.com/">Dokumentasi Open WebUI</a> · <a target="_blank" rel="noopener" href="https://docs.openwebui.com/reference/api">API dan API key Open WebUI</a>.</p>
+    </section>
+
+    <section class="panel chapter" id="bab7">
+      <h2>Bab 7. Menghubungkan WAHA dengan WhatsApp <span class="time-chip">± 15–30 menit</span></h2>
+      <p>WAHA (WhatsApp HTTP API) adalah jembatan antara WhatsApp dan sistem Anda. Ia menjalankan sesi WhatsApp Web, lalu menyerahkan pesan masuk dan keluar dalam bentuk yang bisa dibaca komputer.</p>
+      <h3>Menghubungkan nomor lewat dashboard</h3>
+      <ol>
+        <li>Buka <code>http://localhost:3000/dashboard</code> (panel resmi WAHA untuk mengelola sesi). Bila diminta login, kredensial dan pengaturannya dijelaskan di <a target="_blank" rel="noopener" href="https://waha.devlike.pro/docs/how-to/dashboard">dokumentasi Dashboard WAHA</a>.</li>
+        <li>Gunakan sesi bernama <code>default</code> (buat bila belum ada), lalu jalankan/start sesi tersebut.</li>
+        <li>Tunggu status berubah menjadi <strong>SCAN_QR_CODE</strong> (± 10–30 detik).</li>
+        <li>Klik <strong>ikon kamera</strong> pada sesi untuk menampilkan kode QR.</li>
+        <li>Di HP khusus layanan: buka WhatsApp → <strong>Setelan → Perangkat Tertaut → Tautkan Perangkat</strong>, lalu pindai QR tersebut. QR kedaluwarsa dalam ± 20 detik — bila terlambat, muat ulang QR-nya.</li>
+        <li>Tunggu status berubah menjadi <strong>WORKING</strong> — nomor Anda kini terhubung.</li>
+      </ol>
+      <h3>Arti status sesi WAHA</h3>
+      <table>
+        <thead><tr><th>Status</th><th>Arti</th></tr></thead>
+        <tbody>
+          <tr><td><code>STOPPED</code></td><td>Sesi tidak berjalan — tekan start.</td></tr>
+          <tr><td><code>STARTING</code></td><td>Sedang dinyalakan, tunggu saja.</td></tr>
+          <tr><td><code>SCAN_QR_CODE</code></td><td>Menunggu QR dipindai.</td></tr>
+          <tr><td><code>WORKING</code></td><td>Terhubung dan siap menerima/mengirim pesan.</td></tr>
+          <tr><td><code>FAILED</code></td><td>Gagal — buka log: <code>docker compose logs waha</code>.</td></tr>
+        </tbody>
+      </table>
+      <h3>Alternatif via API (sekaligus mendaftarkan webhook n8n)</h3>
+      <p>Dashboard WAHA memudahkan scan QR, namun pendaftaran <strong>webhook</strong> — alamat tujuan pesan masuk — paling andal dilakukan lewat API. Perintah berikut membuat sesi <code>default</code> sekaligus mendaftarkan webhook ke n8n (URL <code>http://n8n:5678/...</code> adalah alamat internal antar-kontainer Docker; workflow n8n baru akan menyala di <a href="#bab8">Bab 8</a>, dan itu tidak masalah):</p>
+      <pre>curl -X POST "http://localhost:3000/api/sessions" -H "Content-Type: application/json" -d "{\"name\":\"default\",\"config\":{\"webhooks\":[{\"url\":\"http://n8n:5678/webhook/waha-in\",\"events\":[\"message\"]}]}}"</pre>
+      <p>Bila sesi <code>default</code> sudah terlanjur dibuat tanpa webhook, WAHA versi terbaru menyediakan endpoint pembaruan sesi — lihat <a target="_blank" rel="noopener" href="https://waha.devlike.pro/docs/how-to/sessions">dokumentasi Sessions</a> dan Swagger UI di <code>http://localhost:3000</code>. Cara lain: hapus sesi lama lalu jalankan perintah di atas (QR dipindai ulang).</p>
+      <h3>Uji kirim pesan manual</h3>
+      <p>Pastikan AI belum terpasang pun Anda sudah bisa mengirim pesan lewat WAHA. Ganti nomor dengan nomor HP Anda sendiri (format di bawah):</p>
+      <pre>curl -X POST "http://localhost:3000/api/sendText" -H "Content-Type: application/json" -d "{\"session\":\"default\",\"chatId\":\"6281234567890@c.us\",\"text\":\"Tes dari WAHA\"}"</pre>
+      <p>Bila HP Anda menerima pesan "Tes dari WAHA", berarti WAHA bekerja sempurna.</p>
+      <h3>Format nomor dan alamat chat</h3>
+      <table>
+        <thead><tr><th>Format</th><th>Arti</th></tr></thead>
+        <tbody>
+          <tr><td><code>6281234567890@c.us</code></td><td>Nomor telepon: kode negara <strong>62</strong> + nomor tanpa angka 0 depan, diakhiri <code>@c.us</code>.</td></tr>
+          <tr><td><code>123456789@lid</code></td><td>ID internal tersembunyi WhatsApp versi baru. <strong>Balas ke alamat yang sama dengan yang Anda terima</strong> — jangan dikonversi manual.</td></tr>
+          <tr><td><code>1234-5678@g.us</code></td><td>Grup — workflow panduan ini sengaja mengabaikan grup.</td></tr>
+        </tbody>
+      </table>
+      <h3>Bentuk event pesan masuk (referensi)</h3>
+      <pre>{
+  "event": "message",
+  "session": "default",
+  "payload": {
+    "id": "true_111111111111111@lid_AAAA...",
+    "timestamp": 1667561485,
+    "from": "111111111111111@lid",
+    "fromMe": false,
+    "body": "Halo, toko buka jam berapa?",
+    "hasMedia": false
+  }
+}</pre>
+      <p class="muted">Contoh lengkap: <a target="_blank" rel="noopener" href="https://waha.devlike.pro/docs/how-to/receive-messages">dokumentasi Receive messages WAHA</a>.</p>
+      <div class="callout callout-danger">
+        <span class="callout-label">PERINGATAN</span>
+        <p>WhatsApp <a target="_blank" rel="noopener" href="https://www.whatsapp.com/legal/terms-of-service">melarang penggunaan klien tidak resmi</a>, dan WAHA termasuk tidak resmi. Risiko nomor diblokir itu nyata, terutama bila mengirim pesan massal atau membalas orang asing secara agresif. Memperkecil risiko: gunakan <strong>nomor khusus</strong>, hanya balas pelanggan yang menghubungi duluan, jangan kirim promosi massal, dan mulai dari volume kecil. Bila usaha Anda butuh jaminan resmi, pertimbangkan <a target="_blank" rel="noopener" href="https://developers.facebook.com/docs/whatsapp/cloud-api/">WhatsApp Business Cloud API</a> resmi dari Meta (berbayar per percakapan, tanpa risiko blokir).</p>
+      </div>
+      <div class="callout callout-tip">
+        <span class="callout-label">TIPS</span>
+        <p>HP khusus harus <strong>selalu online dan baterainya cukup</strong>, karena sesi WhatsApp Web bergantung pada ponsel. Data login tersimpan di folder <code>waha/sessions</code>, jadi komputer boleh restart tanpa perlu scan QR ulang — selama Anda tidak logout dari ponsel.</p>
+      </div>
+    </section>
+
+    <section class="panel chapter" id="bab8">
+      <h2>Bab 8. Konfigurasi n8n <span class="time-chip">± 30–45 menit</span></h2>
+      <p>n8n adalah "manajer alur kerja" yang menghubungkan WAHA, AI, dan dashboard. Anda tidak menulis logika dari nol — cukup impor file workflow yang sudah disediakan, lalu isi dua nilai rahasia.</p>
+      <h3>Akun pertama</h3>
+      <ol>
+        <li>Buka <code>http://localhost:5678</code>.</li>
+        <li>n8n meminta pembuatan <strong>akun pemilik (owner)</strong> — isi email dan password, lalu catat. Akun ini yang mengelola semua workflow Anda.</li>
+      </ol>
+      <h3>Mengimpor workflow</h3>
+      <ol>
+        <li>Unduh/salin file <code>n8n-workflow.json</code> dari starter kit (isi lengkap ada di <a href="#bab14">Bab 14</a>).</li>
+        <li>Di n8n, buat workflow baru, klik menu <strong>tiga titik / Workflow</strong> di kanan atas, pilih <strong>Import from File</strong>, lalu pilih file tadi. (Bisa juga menyalin teks JSON lalu memilih <em>Import JSON</em>.)</li>
+        <li>Workflow berisi 10 node yang saling terhubung muncul di kanvas — perkenalan tiap node ada di <a href="#bab14">Bab 14</a>.</li>
+      </ol>
+      <p class="muted">Rujukan: <a target="_blank" rel="noopener" href="https://docs.n8n.io/build/manage-workflows/export-and-import">Ekspor dan impor workflow n8n</a>.</p>
+      <h3>Mengganti nilai rahasia (wajib)</h3>
+      <p>Workflow masih memuat teks placeholder. Klik dua kali node yang disebut, lalu ganti nilainya di kolom yang sesuai:</p>
+      <table>
+        <thead><tr><th>Teks yang dicari</th><th>Ganti dengan</th><th>Di mana mendapatkannya</th></tr></thead>
+        <tbody>
+          <tr><td><code>GANTI_DENGAN_DASHBOARD_API_TOKEN</code></td><td>Nilai <code>DASHBOARD_API_TOKEN</code> Anda</td><td>File <code>.env</code> (Bab 4) — muncul di node <em>Log incoming</em>, <em>Get history</em>, <em>Log outgoing</em></td></tr>
+          <tr><td><code>GANTI_DENGAN_OPENWEBUI_API_KEY</code></td><td>Kunci API Open WebUI</td><td>Bab 6, langkah pembuatan kunci API — muncul di node <em>Ask Open WebUI</em></td></tr>
+          <tr><td><code>llama3.2:3b</code></td><td>Nama model Anda</td><td>Node <em>Ask Open WebUI</em> — ganti hanya bila memakai model lain/model kustom</td></tr>
+        </tbody>
+      </table>
+      <h3>Menyimpan dan mengaktifkan</h3>
+      <ol>
+        <li>Klik <strong>Save</strong>.</li>
+        <li>Alihkan tombol <strong>Active</strong> (kanan atas) menjadi aktif. Workflow kini menunggu pesan dari WAHA.</li>
+      </ol>
+      <h3>Alamat webhook: dua wajah</h3>
+      <table>
+        <thead><tr><th>Alamat</th><th>Dipakai dari mana</th></tr></thead>
+        <tbody>
+          <tr><td><code>http://localhost:5678/webhook/waha-in</code></td><td>Dari browser/komputer Anda sendiri (pengujian manual)</td></tr>
+          <tr><td><code>http://n8n:5678/webhook/waha-in</code></td><td><strong>Dari dalam Docker</strong> — inilah yang didaftarkan ke WAHA (Bab 7)</td></tr>
+        </tbody>
+      </table>
+      <div class="callout callout-info">
+        <span class="callout-label">INFO</span>
+        <p>URL produksi (<code>/webhook/...</code>) hanya aktif setelah workflow diaktifkan. URL uji (<code>/webhook-test/...</code>) hanya aktif sementara Anda menekan "Test workflow" di editor — memakai URL uji di WAHA adalah penyebab umum pesan tidak diproses.</p>
+      </div>
+      <h3>Mendaftarkan webhook di WAHA (bila belum)</h3>
+      <p>Bila sesi WAHA di Bab 7 belum mendaftarkan webhook, jalankan (lihat juga Bab 7):</p>
+      <pre>curl -X POST "http://localhost:3000/api/sessions" -H "Content-Type: application/json" -d "{\"name\":\"default\",\"config\":{\"webhooks\":[{\"url\":\"http://n8n:5678/webhook/waha-in\",\"events\":[\"message\"]}]}}"</pre>
+      <h3>Memantau eksekusi</h3>
+      <p>Buka menu <strong>Executions</strong> di n8n: setiap pesan WhatsApp yang masuk membuat satu baris eksekusi. Klik baris untuk melihat alur data node-per-node — hijau berarti berhasil, merah berarti error pada node itu (klik node merah untuk membaca pesan errornya). Ini tempat pertama yang harus dilihat saat ada masalah.</p>
+      <div class="callout callout-tip">
+        <span class="callout-label">TIPS</span>
+        <p>WAHA juga menyediakan <strong>Event Monitor</strong> di dashboard-nya (<code>http://localhost:3000/dashboard/event-monitor</code>) untuk melihat event mentah yang dikirim ke n8n — berguna untuk memastikan masalah ada di WAHA atau di n8n.</p>
+      </div>
+      <p class="muted">Rujukan: <a target="_blank" rel="noopener" href="https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.webhook/">Node Webhook n8n</a> · <a target="_blank" rel="noopener" href="https://community.n8n.io/">Forum komunitas n8n</a> · <a target="_blank" rel="noopener" href="https://waha.devlike.pro/docs/integrations/n8n">Integrasi resmi WAHA + n8n</a> (alternatif lanjutan dengan node komunitas <code>@devlikeapro/n8n-nodes-waha</code> dan galeri template <a target="_blank" rel="noopener" href="https://waha-n8n-workflows.devlikeapro.pro">waha-n8n-workflows</a>).</p>
+    </section>
+
+    <section class="panel chapter" id="bab9">
+      <h2>Bab 9. Database SQLite dan Memori Percakapan</h2>
+      <p>SQLite adalah database dalam <strong>satu file tunggal</strong> — tidak perlu server terpisah, tidak perlu instalasi tambahan. Semua riwayat pesan tersimpan di <code>dashboard/data/whatsapp.db</code> dan dibuat otomatis saat dashboard pertama kali menyala.</p>
+      <h3>Memori percakapan: bagaimana AI "ingat"</h3>
+      <p>Secara bawaan, model AI tidak mengingat apa pun antar pesan. Sistem ini mengatasinya dengan menyimpan setiap pesan di SQLite, lalu workflow n8n mengambil <strong>6 pesan terakhir</strong> dari pelanggan yang sama (node <em>Get history</em>) dan menyisipkannya sebagai konteks. Riwayat tiap pelanggan dipisahkan berdasarkan <code>chat_id</code> — obrolan antar nomor tidak pernah tercampur. Untuk mengubah jumlah pesan yang diingat, ubah parameter <code>limit</code> pada node <em>Get history</em>.</p>
+      <h3>Tabel yang dibuat otomatis</h3>
+      <table>
+        <thead><tr><th>Tabel</th><th>Isi</th></tr></thead>
+        <tbody>
+          <tr><td><code>whatsapp_ai_messages</code></td><td>Semua pesan masuk dan keluar: arah, nomor, isi, status, ID pesan WhatsApp (untuk anti-duplikat), dan waktu.</td></tr>
+          <tr><td><code>unanswered_questions</code></td><td>Pertanyaan yang jawaban AI-nya menganjurkan menghubungi petugas — daftar tindak lanjut untuk tim manusia Anda.</td></tr>
+        </tbody>
+      </table>
+      <h3>Melihat isi database tanpa menulis kode</h3>
+      <p>Unduh <a target="_blank" rel="noopener" href="https://sqlitebrowser.org/">DB Browser for SQLite</a> (gratis, tersedia untuk Windows/macOS/Linux). Buka aplikasi → <strong>Open Database</strong> → pilih file <code>dashboard/data/whatsapp.db</code> → tab <strong>Browse Data</strong>. Anda bisa melihat dan mencari semua pesan seperti membuka tabel Excel.</p>
+      <h3>Contoh kueri (opsional, untuk yang penasaran)</h3>
+      <pre>-- 10 pesan terakhir
+SELECT created_at, direction, chat_id, message
+FROM whatsapp_ai_messages
+ORDER BY id DESC LIMIT 10;
+
+-- jumlah pesan per arah
+SELECT direction, COUNT(*) AS jumlah
+FROM whatsapp_ai_messages
+GROUP BY direction;
+
+-- cari pesan yang mengandung kata 'harga'
+SELECT created_at, chat_id, message
+FROM whatsapp_ai_messages
+WHERE message LIKE '%harga%';</pre>
+      <div class="callout callout-tip">
+        <span class="callout-label">TIPS</span>
+        <p>Dashboard sudah mengaktifkan mode WAL dan pengaturan <em>busy timeout</em> untuk mencegah error "database is locked". Tetap hindari membuka file yang sama dengan dua aplikasi yang sama-sama menulis secara bersamaan. Untuk mengelola lewat baris perintah, unduh alat <code>sqlite3</code> dari <a target="_blank" rel="noopener" href="https://www.sqlite.org/download.html">sqlite.org</a>.</p>
+      </div>
+      <p class="muted">Rujukan: <a target="_blank" rel="noopener" href="https://www.sqlite.org/docs.html">Dokumentasi SQLite</a>.</p>
+    </section>
+
+    <section class="panel chapter" id="bab10">
+      <h2>Bab 10. Dashboard Monitoring</h2>
+      <p>Dashboard adalah "layar pantau" Anda — satu halaman web untuk melihat apa yang dikerjakan AI tanpa membuka Terminal.</p>
+      <ul>
+        <li><strong>Login administrator</strong> dengan <code>ADMIN_USERNAME</code> dan <code>ADMIN_PASSWORD</code> dari file .env Anda.</li>
+        <li><strong>Empat kartu ringkasan</strong>: pesan masuk, pesan terkirim, pesan hari ini, dan jumlah yang perlu ditindaklanjuti.</li>
+        <li><strong>Riwayat pesan</strong> (200 terakhir) lengkap dengan waktu, arah (Masuk/Keluar), nomor, isi, dan status.</li>
+        <li><strong>Pencarian</strong> nomor WhatsApp atau kata kunci isi pesan.</li>
+        <li><strong>Daftar "Perlu ditindaklanjuti petugas"</strong>: pertanyaan yang tidak bisa dijawab AI, disertai tombol <strong>Selesai</strong> untuk menutup tindak lanjut.</li>
+        <li><strong>Penyegaran otomatis</strong> setiap 60 detik — biarkan terbuka di tab tersendiri untuk memantau.</li>
+      </ul>
+      <h3>Dari mana datanya?</h3>
+      <p>Setiap kali pelanggan mengirim pesan dan AI membalas, workflow n8n memanggil endpoint <code>/api/log</code> milik dashboard (dengan token di header <code>X-API-Token</code>). Dashboard menyimpannya ke SQLite lalu menampilkannya. Alur lengkapnya dijabarkan di <a href="#bab15">Bab 15</a>, kode lengkap di file <code>dashboard/dashboard.py</code>.</p>
+      <div class="callout callout-tip">
+        <span class="callout-label">TIPS</span>
+        <p>Daftar "Perlu ditindaklanjut" adalah <strong>daftar kerja harian tim Anda</strong>: semua pertanyaan yang AI serahkan ke manusia ada di sana. Tandai Selesai setelah pelanggan dihubungi.</p>
+      </div>
+    </section>
+
+    <section class="panel chapter" id="bab11">
+      <h2>Bab 11. Pengujian Sistem <span class="time-chip">± 30–60 menit</span></h2>
+      <p>Centang daftar berikut satu per satu. Progres tersimpan otomatis di browser Anda (perangkat ini, browser ini), jadi Anda bisa berhenti dan lanjut kapan saja.</p>
+      <div class="progress-wrap" aria-hidden="true">
+        <div class="progress-bar" id="waProgressBar"></div>
+      </div>
+      <div class="checklist" id="waChecklist">
+        <label><input type="checkbox"> Docker berhasil dijalankan.</label>
+        <label><input type="checkbox"> Semua kontainer berstatus running.</label>
+        <label><input type="checkbox"> Ollama dapat menjalankan model.</label>
+        <label><input type="checkbox"> Open WebUI dapat mengakses Ollama.</label>
+        <label><input type="checkbox"> Knowledge Base berhasil dibuat dan diuji.</label>
+        <label><input type="checkbox"> API key Open WebUI tersimpan aman.</label>
+        <label><input type="checkbox"> Session WAHA terhubung ke WhatsApp (WORKING).</label>
+        <label><input type="checkbox"> Webhook WAHA mencapai n8n.</label>
+        <label><input type="checkbox"> n8n berhasil meminta jawaban AI.</label>
+        <label><input type="checkbox"> WAHA berhasil mengirim jawaban.</label>
+        <label><input type="checkbox"> Dashboard menerima dan menampilkan log.</label>
+        <label><input type="checkbox"> Pesan duplikat ditangani.</label>
+        <label><input type="checkbox"> Backup database berhasil diuji.</label>
+      </div>
+      <p class="muted" id="waProgress">0 dari 13 pemeriksaan selesai.</p>
+      <button type="button" class="btn-ghost" id="resetChecklistBtn">Hapus semua centang</button>
+
+      <h3>Cara memverifikasi setiap poin</h3>
+      <table>
+        <thead><tr><th>Poin</th><th>Cara memeriksa</th><th>Hasil yang diharapkan</th></tr></thead>
+        <tbody>
+          <tr><td>Docker berjalan</td><td><code>docker run hello-world</code></td><td>Muncul "Hello from Docker!"</td></tr>
+          <tr><td>Kontainer running</td><td><code>docker compose ps</code></td><td>Semua status "Up"</td></tr>
+          <tr><td>Ollama jalan</td><td><code>docker exec -it ollama ollama list</code></td><td>llama3.2:3b tampil di daftar</td></tr>
+          <tr><td>Open WebUI ↔ Ollama</td><td>Buka <code>localhost:8080</code>, cek pemilih model</td><td>llama3.2:3b muncul dan bisa diajak chat</td></tr>
+          <tr><td>Knowledge Base</td><td>Tanya hal yang ada di dokumen, dari chat Open WebUI</td><td>Jawaban sesuai isi dokumen</td></tr>
+          <tr><td>API key</td><td>Settings → Profile → API keys</td><td>Kunci sk-... tersimpan di catatan Anda</td></tr>
+          <tr><td>WAHA terhubung</td><td>Dashboard WAHA, lihat status sesi</td><td>Status WORKING</td></tr>
+          <tr><td>Webhook sampai ke n8n</td><td>Kirim WA dari HP lain → menu Executions n8n</td><td>Eksekusi baru muncul</td></tr>
+          <tr><td>AI menjawab</td><td>Di eksekusi n8n, klik node "Ask Open WebUI"</td><td>Output berisi teks jawaban</td></tr>
+          <tr><td>Balasan terkirim</td><td>Lihat HP pengirim</td><td>Balasan WhatsApp diterima</td></tr>
+          <tr><td>Dashboard mencatat</td><td>Buka <code>localhost:3207</code></td><td>Dua baris baru: Masuk dan Keluar</td></tr>
+          <tr><td>Duplikat ditangani</td><td>Kirim ulang pesan yang sama 2× dengan cepat</td><td>Hanya satu balasan (node Check duplicate bekerja)</td></tr>
+          <tr><td>Backup</td><td>Salin file whatsapp.db, buka dengan DB Browser</td><td>File bisa dibuka dan berisi data</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Skenario uji end-to-end</h3>
+      <ol>
+        <li>Dari HP lain (bukan nomor layanan), kirim pesan: <em>"Halo, apa jam operasional Anda?"</em></li>
+        <li>Buka n8n → Executions: harus muncul eksekusi baru berisi 10 node hijau.</li>
+        <li>HP kedua menerima balasan dari AI dalam beberapa detik hingga ± 1 menit.</li>
+        <li>Buka dashboard: muncul 1 baris Masuk dan 1 baris Keluar.</li>
+        <li>Kirim pertanyaan yang <strong>tidak ada</strong> jawabannya di dokumen, misalnya <em>"Berapa stok bensin bulan ini?"</em></li>
+        <li>Pastikan AI menjawab dengan meneruskan ke petugas, lalu pertanyaan itu muncul di daftar <strong>Perlu ditindaklanjuti</strong> di dashboard.</li>
+        <li>Kirim pesan ketiga yang merujuk pesan pertama, misalnya <em>"Tadi jam berapa tadi?"</em> — untuk memastikan memori percakapan bekerja.</li>
+      </ol>
+      <div class="callout callout-warn">
+        <span class="callout-label">PERHATIAN</span>
+        <p>Bila ada langkah yang gagal, jangan menebak-nebak — buka <a href="#bab13">Bab 13</a>, cari gejala yang paling mirip, dan ikuti langkah solusinya dari atas.</p>
+      </div>
+    </section>
+
+    <section class="panel chapter" id="bab12">
+      <h2>Bab 12. Keamanan dan Operasional</h2>
+      <p>Sistem ini menangani percakapan pelanggan — data yang wajib dijaga. Bagian ini merangkum praktik minimum yang sebaiknya diterapkan sebelum dipakai sungguhan.</p>
+      <h3>12.1 Password dan token</h3>
+      <ul>
+        <li>Ganti <strong>semua</strong> nilai <code>GANTI_*</code> di file .env — buat unik dan panjang (<code>python -c "import secrets; print(secrets.token_hex(32))"</code>).</li>
+        <li>Jangan menyimpan rahasia di kode sumber, dan jangan membagikan file .env kepada siapa pun.</li>
+        <li>Password admin Open WebUI, n8n, dan dashboard sebaiknya berbeda-beda.</li>
+      </ul>
+      <h3>12.2 Batasi akses jaringan</h3>
+      <ul>
+        <li>Semua alamat di panduan ini hanya untuk jaringan lokal. <strong>Jangan membuka port 3000/5678/8080/3207 ke internet</strong> lewat pengaturan router.</li>
+        <li>Untuk membatasi lebih ketat lagi, ubah pemetaan port di compose menjadi hanya localhost, contoh: <code>"127.0.0.1:8080:8080"</code>.</li>
+        <li>Bila perlu mengakses dashboard dari luar kantor secara aman, gunakan jaringan privat seperti <a target="_blank" rel="noopener" href="https://tailscale.com/">Tailscale</a> atau terowongan seperti <a target="_blank" rel="noopener" href="https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/">Cloudflare Tunnel</a>, bukan membuka port langsung.</li>
+      </ul>
+      <h3>12.3 Kunci API WAHA</h3>
+      <p>WAHA dapat dilindungi kunci API: setel variabel lingkungan <code>WAHA_API_KEY</code> pada layanan waha di compose (nilai acak atau berformat <code>sha512:...</code>), dan semua permintaan API wajib membawa header <code>X-Api-Key</code>. Bila diaktifkan, tambahkan header tersebut juga di node n8n <em>Send WhatsApp reply</em> dan di setiap perintah curl Anda. Rincian: <a target="_blank" rel="noopener" href="https://waha.devlike.pro/docs/how-to/security">dokumentasi Security WAHA</a>.</p>
+      <h3>12.4 HTTPS dengan reverse proxy</h3>
+      <p>Bila dashboard/n8n akan diakses dari jaringan luar, pasang <em>reverse proxy</em> dengan sertifikat HTTPS — misalnya <a target="_blank" rel="noopener" href="https://caddyserver.com/docs/">Caddy</a> (paling sederhana, otomatis mengurus sertifikat) atau <a target="_blank" rel="noopener" href="https://nginx.org/en/docs/">Nginx</a>. Setelah HTTPS aktif, ubah <code>COOKIE_HTTPS_ONLY=true</code> di .env.</p>
+      <h3>12.5 Backup berkala</h3>
+      <p>Empat folder ini mencakup seluruh data sistem Anda: <code>dashboard/data</code> (riwayat pesan), <code>n8n/data</code> (workflow), <code>waha/sessions</code> (login WhatsApp), <code>open-webui/data</code> (Knowledge Base &amp; akun). Contoh perintah cadangan:</p>
+      <pre>cd whatsapp-ai
+tar -czf backup/whatsapp-ai-$(date +%F).tar.gz dashboard n8n waha open-webui .env</pre>
+      <ul>
+        <li>Windows: salin folder lewat File Explorer, atau gunakan Task Scheduler untuk menjadwalkan perintah serupa.</li>
+        <li>Linux/macOS: jadwalkan dengan cron — contoh menjalankan tiap jam 02.00.</li>
+        <li><strong>Uji pemulihan</strong>: pernah sekali ekstrak cadangan di folder kosong dan pastikan sistem menyala dari hasil restore tersebut.</li>
+      </ul>
+      <h3>12.6 Pembaruan</h3>
+      <pre>docker compose pull     unduh versi terbaru
+docker compose up -d   terapkan</pre>
+      <p>Lakukan backup dulu sebelum memperbarui. Untuk produksi, kunci versi image di compose agar pembaruan hanya dilakukan saat Anda siap mengujinya.</p>
+      <h3>12.7 Data pelanggan dan UU PDP</h3>
+      <p>Anda kini menyimpan percakapan pelanggan. Di Indonesia, hal ini diatur <a target="_blank" rel="noopener" href="https://peraturan.bpk.go.id/Details/229798/uu-no-27-tahun-2022">UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi</a>. Praktik minimum: catat data apa saja yang Anda simpan, batasi siapa yang boleh membuka dashboard, tetapkan masa retensi (misalnya hapus log lebih dari 90 hari), dan siapkan prosedur bila pelanggan meminta datanya dihapus.</p>
+      <h3>12.8 Operasional harian</h3>
+      <ul>
+        <li>Pantau beban: <code>docker stats</code> (tekan Ctrl+C untuk berhenti) — perhatikan RAM tidak mendekati penuh.</li>
+        <li>Periksa log bila aneh: <code>docker compose logs --tail 100 nama_layanan</code>.</li>
+        <li>Kerjakan daftar "Perlu ditindaklanjut" di dashboard setiap hari — itulah eskalasi ke manusia.</li>
+        <li>Komputer harus menyala agar layanan aktif; <code>restart: unless-stopped</code> sudah mengatur kontainer menyala otomatis setelah komputer dinyalakan.</li>
+      </ul>
+    </section>
+
+    <section class="panel chapter" id="bab13">
+      <h2>Bab 13. Troubleshooting</h2>
+      <p>Hampir semua masalah bisa ditemukan dengan urutan yang sama: <strong>(1)</strong> <code>docker compose ps</code> — ada kontainer yang tidak "Up"? <strong>(2)</strong> <code>docker compose logs --tail 50 nama_layanan</code> — baca 10 baris terakhir, pesan error biasanya di situ. <strong>(3)</strong> cocokkan gejala dengan tabel berikut.</p>
+      <table>
+        <thead><tr><th>Gejala</th><th>Penyebab umum &amp; solusi</th></tr></thead>
+        <tbody>
+          <tr><td>"cannot connect to the Docker daemon"</td><td>Docker Desktop belum berjalan. Buka aplikasi Docker Desktop, tunggu ikonnya siap, ulangi perintah.</td></tr>
+          <tr><td>"port is already allocated" / "address already in use"</td><td>Aplikasi lain memakai port yang sama. Matikan aplikasi itu, atau ubah sisi kiri port di compose — misalnya <code>"33000:3000"</code> (lalu akses WAHA di port 33000).</td></tr>
+          <tr><td>Kontainer terus-menerus restart</td><td>Baca lognya (<code>docker compose logs nama_layanan</code>). Penyebab umum: folder data belum dibuat (Bab 3) atau nilai .env salah format.</td></tr>
+          <tr><td>Dashboard langsung Exited dengan pesan "belum diisi / masih placeholder"</td><td>File .env belum diganti nilainya. Perbaiki .env (Bab 4), lalu <code>docker compose up -d dashboard</code>.</td></tr>
+          <tr><td>QR tidak muncul</td><td>Pastikan sesi sudah di-<em>start</em> dan statusnya SCAN_QR_CODE. Muat ulang halaman QR. Bila tetap gagal, buat ulang sesinya.</td></tr>
+          <tr><td>QR ditolak / kadaluarsa terus</td><td>QR hanya berlaku ± 20 detik. Muat ulang QR dan langsung pindai; pastikan HP memiliki koneksi internet stabil.</td></tr>
+          <tr><td>Sesi WAHA terputus sendiri</td><td>HP mati, offline, atau WhatsApp di-logout dari ponsel. Nyalakan HP, pastikan online, lalu start sesi lagi. Data login tersimpan, jadi biasanya tak perlu scan ulang.</td></tr>
+          <tr><td>"model not found" di n8n / Open WebUI</td><td>Belum ada model di Ollama. Jalankan <code>docker exec -it ollama ollama list</code>; bila kosong, unduh model (Bab 5) dan samakan nama model di node <em>Ask Open WebUI</em>.</td></tr>
+          <tr><td>Balasan pertama sangat lambat</td><td>Normal — model sedang dimuat ke RAM (10–60 detik). Setelah itu lebih cepat. Bila selalu lambat, RAM penuh: tutup aplikasi lain atau pakai model 1b (Bab 5).</td></tr>
+          <tr><td>Komputer sangat lambat / Ollama mati</td><td>RAM terlalu penuh. Pakai model lebih kecil, pastikan hanya satu model terpasang, restart komputer bila perlu.</td></tr>
+          <tr><td>n8n webhook 404 (halaman tidak ditemukan)</td><td>Workflow belum diaktifkan (tombol Active), atau WAHA memakai URL uji <code>/webhook-test/...</code>. Gunakan URL produksi <code>http://n8n:5678/webhook/waha-in</code> (Bab 8).</td></tr>
+          <tr><td>Tidak ada eksekusi baru di n8n</td><td>Webhook WAHA belum terdaftar/salah URL. Daftarkan ulang (Bab 8), cek Event Monitor WAHA, lalu kirim ulang pesan.</td></tr>
+          <tr><td>HTTP 401 dari Open WebUI</td><td>Kunci API salah, kedaluwarsa, atau fitur API key dinonaktifkan admin. Buat kunci baru (Bab 6) dan perbarui node <em>Ask Open WebUI</em>.</td></tr>
+          <tr><td>HTTP 401 dari dashboard</td><td>Nilai <code>DASHBOARD_API_TOKEN</code> di workflow berbeda dengan di .env. Samakan, simpan workflow, jalankan ulang.</td></tr>
+          <tr><td>"database is locked"</td><td>Ada proses lain menulis ke file bersamaan. Dashboard sudah memakai WAL + busy timeout — pastikan tidak ada aplikasi lain yang menulis whatsapp.db saat sistem bekerja.</td></tr>
+          <tr><td>Balasan ganda terkirim</td><td>Node <em>Check duplicate</em> melewatkan pesan karena dashboard sempat mati (mode gagal-terbuka agar pelanggan tetap dilayani). Pastikan dashboard selalu hidup; pesan ganda yang jarang bisa terjadi dan aman diabaikan.</td></tr>
+          <tr><td>Jam di log tidak sesuai WIB</td><td>Dashboard memakai zona Asia/Jakarta lewat variabel TZ di compose. Pastikan baris <code>TZ: Asia/Jakarta</code> tidak terhapus, lalu <code>docker compose up -d dashboard</code>.</td></tr>
+          <tr><td>Disk penuh</td><td>Cek pemakaian: <code>docker system df</code>. Bersihkan image tak terpakai: <code>docker image prune</code>. Bila masih penuh, periksa ukuran folder <code>backup</code> dan <code>ollama/models</code>.</td></tr>
+        </tbody>
+      </table>
+      <h3>Minta bantuan dengan efektif</h3>
+      <p>Bila tetap buntu, tanyakan ke komunitas (tautan di <a href="#bab18">Bab 18</a>) dan sertakan: (1) langkah terakhir yang berhasil, (2) perintah yang dijalankan, (3) pesan error lengkap dari <code>docker compose logs</code>, (4) versi perangkat lunak terkait. Semakin lengkap, semakin cepan dibantu.</p>
+    </section>
+
+    <section class="panel chapter" id="bab14">
+      <h2>Bab 14. File n8n-workflow.json</h2>
+      <p>Workflow ini adalah "otak otomasi" sistem: menerima pesan dari WAHA, mencatatnya, memeriksa duplikat, mengambil riwayat obrolan, meminta jawaban AI, mengirim balasan WhatsApp, lalu mencatat balasan. Impor dan pengaturannya dijelaskan di <a href="#bab8">Bab 8</a>.</p>
+      <h3>Peta node</h3>
+      <table>
+        <thead><tr><th>No</th><th>Node</th><th>Fungsi</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>WAHA Webhook</td><td>Pintu masuk pesan dari WAHA (URL: <code>/webhook/waha-in</code>)</td></tr>
+          <tr><td>2</td><td>Normalize message</td><td>Ambil nomor, isi pesan, dan ID pesan; buang pesan grup/pesan sendiri</td></tr>
+          <tr><td>3</td><td>Log incoming</td><td>Catat pesan masuk ke dashboard — balasan berisi <code>inserted</code> dan <code>id</code></td></tr>
+          <tr><td>4</td><td>Check duplicate</td><td>Berhenti bila pesan sudah pernah diproses (anti balasan ganda)</td></tr>
+          <tr><td>5</td><td>Get history</td><td>Ambil 6 pesan terakhir pelanggan sebagai memori percakapan</td></tr>
+          <tr><td>6</td><td>Build messages</td><td>Susun instruksi sistem + riwayat + pesan baru; <strong>ubah SYSTEM_PROMPT di sini</strong></td></tr>
+          <tr><td>7</td><td>Ask Open WebUI</td><td>Minta jawaban dari model AI</td></tr>
+          <tr><td>8</td><td>Extract answer</td><td>Ambil teks jawaban; sediakan kalimat cadangan bila AI gagal</td></tr>
+          <tr><td>9</td><td>Send WhatsApp reply</td><td>Kirim jawaban lewat WAHA</td></tr>
+          <tr><td>10</td><td>Log outgoing</td><td>Catat balasan ke dashboard</td></tr>
+        </tbody>
+      </table>
+      <h3>Isi file</h3>
+      <div class="codehead"><strong>n8n-workflow.json</strong></div>
+      <pre id="waWorkflow">{
+  "name": "WhatsApp AI Customer Service",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "waha-in",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "a1000000-0000-4000-8000-000000000001",
+      "name": "WAHA Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        200,
+        300
+      ],
+      "webhookId": "f47ac10b-58cc-4372-a567-0e02b2c3d479"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Ambil data penting dari event WAHA dan buang pesan yang tidak perlu.\nconst root = $input.first().json;\nconst p = root.payload ?? root;\nconst chatId = p.from ?? p.chatId ?? p._data?.Info?.Chat ?? '';\nconst text = p.body ?? p.text ?? p._data?.Message?.conversation ?? p._data?.Message?.extendedTextMessage?.text ?? '';\nconst fromMe = p.fromMe ?? p._data?.Info?.FromMe ?? false;\nconst session = root.session ?? 'default';\nconst rawId = p.id ?? p._data?.Info?.Id ?? p.messageId ?? null;\nconst messageId = (rawId &amp;&amp; typeof rawId === 'object') ? (rawId._serialized ?? rawId.id ?? null) : rawId;\nif (!chatId || !text || fromMe) return [];\nconst cid = String(chatId);\n// Hanya chat pribadi: @c.us (nomor telepon) dan @lid (ID baru WhatsApp).\n// Grup (@g.us), channel, dan status dibuang.\nif (cid.endsWith('@g.us') || cid.endsWith('@newsletter') || cid === 'status@broadcast') return [];\nreturn [{ json: {\n  chatId: cid,\n  text: String(text).trim(),\n  session: session,\n  messageId: messageId ? String(messageId) : null,\n  receivedAt: new Date().toISOString()\n} }];"
+      },
+      "id": "a1000000-0000-4000-8000-000000000002",
+      "name": "Normalize message",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        400,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://dashboard:3207/api/log",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-API-Token",
+              "value": "GANTI_DENGAN_DASHBOARD_API_TOKEN"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ { direction: 'incoming', chat_id: $('Normalize message').first().json.chatId, message: $('Normalize message').first().json.text, message_id: $('Normalize message').first().json.messageId, status: 'received' } }}",
+        "options": {}
+      },
+      "id": "a1000000-0000-4000-8000-000000000003",
+      "name": "Log incoming",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        600,
+        300
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Lewati pesan yang sudah pernah dicatat dashboard (mencegah balasan ganda).\n// Jika dashboard sedang mati, pesan tetap diproses agar pelanggan tetap dilayani.\nconst log = $input.first().json;\nif (log &amp;&amp; log.inserted === false) return [];\nconst n = $('Normalize message').first().json;\nreturn [{ json: n }];"
+      },
+      "id": "a1000000-0000-4000-8000-000000000004",
+      "name": "Check duplicate",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        800,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "http://dashboard:3207/api/history",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-API-Token",
+              "value": "GANTI_DENGAN_DASHBOARD_API_TOKEN"
+            }
+          ]
+        },
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "chat_id",
+              "value": "={{ $('Normalize message').first().json.chatId }}"
+            },
+            {
+              "name": "limit",
+              "value": "6"
+            },
+            {
+              "name": "before_id",
+              "value": "={{ $('Log incoming').first().json.id }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "a1000000-0000-4000-8000-000000000005",
+      "name": "Get history",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1000,
+        300
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Susun daftar pesan untuk AI: instruksi sistem + riwayat singkat + pesan terbaru.\n// Ubah SYSTEM_PROMPT sesuai kebutuhan bisnis Anda.\nconst SYSTEM_PROMPT = 'Anda adalah asisten layanan pelanggan. Gunakan bahasa Indonesia yang ramah dan sopan. Jawab berdasarkan informasi yang tersedia dalam Knowledge Base. Jika informasi tidak ditemukan, sampaikan bahwa pertanyaan akan diteruskan kepada petugas. Jangan mengarang informasi. Jawaban harus ringkas, jelas, dan mudah dipahami.';\nconst original = $('Normalize message').first().json;\nlet history = [];\ntry {\n  const r = $input.first().json;\n  if (r &amp;&amp; Array.isArray(r.messages)) history = r.messages.slice();\n} catch (e) { history = []; }\n// Jika riwayat masih memuat pesan yang sedang diproses, buang salinannya.\nif (history.length) {\n  const last = history[history.length - 1];\n  if (last.direction === 'incoming' &amp;&amp; last.message === original.text) history = history.slice(0, -1);\n}\nconst messages = [{ role: 'system', content: SYSTEM_PROMPT }];\nfor (const m of history) {\n  messages.push({ role: m.direction === 'incoming' ? 'user' : 'assistant', content: m.message });\n}\nmessages.push({ role: 'user', content: original.text });\nreturn [{ json: { chatId: original.chatId, session: original.session, messages: messages } }];"
+      },
+      "id": "a1000000-0000-4000-8000-000000000006",
+      "name": "Build messages",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1200,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://open-webui:8080/api/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer GANTI_DENGAN_OPENWEBUI_API_KEY"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ { model: 'llama3.2:3b', stream: false, messages: $json.messages } }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "a1000000-0000-4000-8000-000000000007",
+      "name": "Ask Open WebUI",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1400,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Ambil jawaban AI dari respons Open WebUI.\nconst r = $input.first().json;\nconst b = $('Build messages').first().json;\nconst answer = r.choices?.[0]?.message?.content ?? r.message?.content ?? r.response ?? '';\nconst fallback = 'Maaf, saat ini saya belum dapat memberikan jawaban. Pertanyaan Anda akan diteruskan kepada petugas kami.';\nreturn [{ json: { chatId: b.chatId, session: b.session, answer: String(answer).trim() || fallback } }];"
+      },
+      "id": "a1000000-0000-4000-8000-000000000008",
+      "name": "Extract answer",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1600,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://waha:3000/api/sendText",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ { session: $('Extract answer').first().json.session, chatId: $('Extract answer').first().json.chatId, text: $('Extract answer').first().json.answer } }}",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "id": "a1000000-0000-4000-8000-000000000009",
+      "name": "Send WhatsApp reply",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1800,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://dashboard:3207/api/log",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-API-Token",
+              "value": "GANTI_DENGAN_DASHBOARD_API_TOKEN"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ { direction: 'outgoing', chat_id: $('Extract answer').first().json.chatId, message: $('Extract answer').first().json.answer, status: 'sent' } }}",
+        "options": {}
+      },
+      "id": "a1000000-0000-4000-8000-000000000010",
+      "name": "Log outgoing",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2000,
+        300
+      ],
+      "onError": "continueRegularOutput"
+    }
+  ],
+  "connections": {
+    "WAHA Webhook": {
+      "main": [
+        [
+          {
+            "node": "Normalize message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize message": {
+      "main": [
+        [
+          {
+            "node": "Log incoming",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log incoming": {
+      "main": [
+        [
+          {
+            "node": "Check duplicate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check duplicate": {
+      "main": [
+        [
+          {
+            "node": "Get history",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get history": {
+      "main": [
+        [
+          {
+            "node": "Build messages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build messages": {
+      "main": [
+        [
+          {
+            "node": "Ask Open WebUI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ask Open WebUI": {
+      "main": [
+        [
+          {
+            "node": "Extract answer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract answer": {
+      "main": [
+        [
+          {
+            "node": "Send WhatsApp reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send WhatsApp reply": {
+      "main": [
+        [
+          {
+            "node": "Log outgoing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "a1000000-0000-4000-8000-000000000099",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": [],
+  "pinData": {}
+}</pre>
+      <h3>Placeholder yang wajib diganti</h3>
+      <table>
+        <thead><tr><th>Placeholder</th><th>Ganti dengan</th><th>Node</th></tr></thead>
+        <tbody>
+          <tr><td><code>GANTI_DENGAN_DASHBOARD_API_TOKEN</code></td><td>DASHBOARD_API_TOKEN dari .env</td><td>Log incoming, Get history, Log outgoing</td></tr>
+          <tr><td><code>GANTI_DENGAN_OPENWEBUI_API_KEY</code></td><td>Kunci API Open WebUI (sk-...)</td><td>Ask Open WebUI</td></tr>
+          <tr><td><code>llama3.2:3b</code></td><td>Nama model/model kustom Anda</td><td>Ask Open WebUI</td></tr>
+        </tbody>
+      </table>
+      <h3>Cara impor singkat</h3>
+      <ol>
+        <li>Salin isi blok di atas ke file bernama <code>n8n-workflow.json</code> (atau pakai file dari starter kit).</li>
+        <li>Di n8n: buat workflow baru → menu tiga titik → <strong>Import from File</strong>.</li>
+        <li>Ganti semua placeholder sesuai tabel di atas.</li>
+        <li>Save, aktifkan (Active), pastikan webhook WAHA terdaftar (Bab 8).</li>
+        <li>Uji dengan pesan nyata sebelum dipakai untuk pelanggan.</li>
+      </ol>
+      <div class="callout callout-info">
+        <span class="callout-label">INFO</span>
+        <p><strong>Batasan yang disengaja</strong> — agar tetap sederhana: (1) pesan media (gambar/suara/dokumen) diabaikan, hanya teks; (2) pesan grup dibuang; (3) Knowledge Base hanya aktif bila Anda memakai model kustom ber-koleksi (Bab 6); (4) tidak ada batas kecepatan (rate limit) per pelanggan. Semua bisa ditambahkan belakangan lewat editor n8n — lihat ide pengembangan di <a href="#bab17">Bab 17 FAQ</a>.</p>
+      </div>
+      <div class="callout callout-tip">
+        <span class="callout-label">TIPS</span>
+        <p>Setelah mengubah apa pun di node (misalnya SYSTEM_PROMPT), klik <strong>Save</strong> lagi — perubahan tanpa simpan tidak berlaku untuk pesan berikutnya.</p>
+      </div>
+    </section>
+
+    <section class="panel chapter" id="bab15">
+      <h2>Bab 15. Dashboard Python-FastHTML</h2>
+      <p>Dashboard ditulis dengan framework Python bernama FastHTML — dipilih karena kodenya pendek dan mudah dibaca. Ia menyediakan halaman login, ringkasan statistik, riwayat pesan dengan pencarian, daftar tindak lanjut, serta dua endpoint API untuk n8n (<code>/api/log</code> dan <code>/api/history</code>). Seluruh kode di bawah sudah diuji dan identik dengan file <code>dashboard/dashboard.py</code> pada starter kit.</p>
+      <h3>15.1 requirements.txt</h3>
+      <div class="codehead"><strong>dashboard/requirements.txt</strong></div>
+      <pre id="waRequirements"># Dependensi dashboard monitoring (dijelaskan di Bab 15 panduan)
+python-fasthtml
+uvicorn
+tzdata</pre>
+      <h3>15.2 Variabel lingkungan</h3>
+      <p>Dashboard membaca nilai dari file <code>.env</code> di folder proyek (atau <code>dashboard/.env</code>), dan tidak menimpa variabel yang sudah disuntikkan Docker:</p>
+      <table>
+        <thead><tr><th>Variabel</th><th>Arti</th><th>Contoh</th></tr></thead>
+        <tbody>
+          <tr><td><code>ADMIN_USERNAME</code></td><td>Username login dashboard</td><td><code>admin</code></td></tr>
+          <tr><td><code>ADMIN_PASSWORD</code></td><td>Password login dashboard</td><td>acak, panjang</td></tr>
+          <tr><td><code>DASHBOARD_API_TOKEN</code></td><td>Token untuk endpoint API (header X-API-Token)</td><td>acak, panjang</td></tr>
+          <tr><td><code>SECRET_KEY</code></td><td>Kunci sesi login — minimal 32 karakter</td><td>acak, 32+ karakter</td></tr>
+          <tr><td><code>COOKIE_HTTPS_ONLY</code></td><td><code>true</code> hanya bila sudah pakai HTTPS (Bab 12)</td><td><code>false</code></td></tr>
+        </tbody>
+      </table>
+      <h3>15.3 dashboard.py</h3>
+      <div class="codehead"><strong>dashboard/dashboard.py</strong></div>
+      <pre id="waDashboard">"""
+Dashboard monitoring untuk WhatsApp AI Customer Service.
+
+Aplikasi kecil berbasis Python-FastHTML yang:
+  - menerima catatan pesan dari n8n lewat endpoint /api/log,
+  - menyimpan pesan di SQLite (dashboard/data/whatsapp.db),
+  - menyediakan riwayat percakapan sebagai memori AI (/api/history),
+  - menampilkan ringkasan, pencarian, dan daftar pertanyaan
+    yang perlu ditindaklanjuti petugas manusia.
+
+Cara menjalankan (lihat Bab 15 panduan):
+  pip install -r requirements.txt
+  python dashboard.py
+Lalu buka http://localhost:3207
+"""
+
+import hmac
+import html
+import os
+import sqlite3
+from datetime import datetime
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+from fasthtml.common import (
+    HTMLResponse,
+    JSONResponse,
+    Beforeware,
+    RedirectResponse,
+    fast_app,
+    serve,
+)
+from starlette.requests import Request
+
+# ---------------------------------------------------------------------------
+# Konfigurasi dasar
+# ---------------------------------------------------------------------------
+
+APP_HOST = "0.0.0.0"
+APP_PORT = 3207
+TIMEZONE = ZoneInfo("Asia/Jakarta")
+
+BASE_DIR = Path(__file__).resolve().parent
+DATA_DIR = BASE_DIR / "data"
+DATA_DIR.mkdir(exist_ok=True)
+DB_PATH = DATA_DIR / "whatsapp.db"
+
+
+def load_env_file() -&gt; None:
+    """Baca file .env sederhana (KEY=VALUE) bila ada.
+
+    Tidak menimpa variabel lingkungan yang sudah disetel, sehingga
+    aman dipakai bersamaan dengan Docker (yang menyuntikkan variabel
+    lewat environment pada docker-compose.yml).
+    """
+    for path in (BASE_DIR / ".env", BASE_DIR.parent / ".env"):
+        if not path.is_file():
+            continue
+        for line in path.read_text(encoding="utf-8").splitlines():
+            line = line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            key, _, value = line.partition("=")
+            key, value = key.strip(), value.strip()
+            if key and key not in os.environ:
+                os.environ[key] = value
+        break
+
+
+load_env_file()
+
+ADMIN_USERNAME = os.getenv("ADMIN_USERNAME", "admin")
+ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "")
+API_TOKEN = os.getenv("DASHBOARD_API_TOKEN", "")
+SECRET_KEY = os.getenv("SECRET_KEY", "")
+COOKIE_HTTPS_ONLY = os.getenv("COOKIE_HTTPS_ONLY", "false").lower() == "true"
+
+# Nilai placeholder dari .env.example yang wajib diganti pengguna.
+_PLACEHOLDER_VALUES = {
+    "ADMIN_PASSWORD": "GANTI_PASSWORD_ADMIN",
+    "DASHBOARD_API_TOKEN": "GANTI_TOKEN_API",
+    "SECRET_KEY": "GANTI_SECRET_KEY_MINIMAL_32_KARAKTER",
+}
+
+for _name, _bad in _PLACEHOLDER_VALUES.items():
+    _value = os.getenv(_name, "")
+    if not _value or _value == _bad:
+        raise RuntimeError(
+            f"Nilai {_name} belum diisi atau masih placeholder. "
+            "Edit file .env di folder proyek (lihat Bab 4 panduan), lalu jalankan ulang."
+        )
+
+if len(SECRET_KEY) &lt; 32:
+    raise RuntimeError("SECRET_KEY harus minimal 32 karakter.")
+
+# Frasa yang menandakan AI menganjurkan pelanggan menunggu petugas.
+# Heuristik sederhana - sesuaikan dengan instruksi sistem di workflow n8n.
+HANDOFF_PATTERNS = (
+    "diteruskan kepada petugas",
+    "petugas kami",
+    "belum dapat memberikan jawaban",
+    "tidak ditemukan",
+    "tidak menemukan",
+)
+
+# ---------------------------------------------------------------------------
+# Basis data SQLite
+# ---------------------------------------------------------------------------
+
+
+def get_db() -&gt; sqlite3.Connection:
+    conn = sqlite3.connect(DB_PATH, timeout=30)
+    conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA journal_mode=WAL")     # hindari "database is locked"
+    conn.execute("PRAGMA busy_timeout=30000")
+    return conn
+
+
+def db_query(sql: str, params=(), *, one: bool = False):
+    """Jalankan SELECT lalu tutup koneksi dengan aman."""
+    conn = get_db()
+    try:
+        rows = conn.execute(sql, params).fetchall()
+        conn.commit()
+        return (rows[0] if rows else None) if one else rows
+    finally:
+        conn.close()
+
+
+def db_execute(sql: str, params=()) -&gt; int:
+    """Jalankan INSERT/UPDATE/DELETE, kembalikan jumlah baris terpengaruh."""
+    conn = get_db()
+    try:
+        cur = conn.execute(sql, params)
+        conn.commit()
+        return cur.rowcount
+    finally:
+        conn.close()
+
+
+def db_insert(sql: str, params=()):
+    """Jalankan INSERT, kembalikan (jumlah baris, id baris terakhir)."""
+    conn = get_db()
+    try:
+        cur = conn.execute(sql, params)
+        conn.commit()
+        return cur.rowcount, cur.lastrowid
+    finally:
+        conn.close()
+
+
+def init_db() -&gt; None:
+    conn = get_db()
+    try:
+        conn.executescript(
+            """
+            CREATE TABLE IF NOT EXISTS whatsapp_ai_messages (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                direction TEXT NOT NULL,       -- 'incoming' atau 'outgoing'
+                chat_id TEXT NOT NULL,         -- nomor WhatsApp pengirim/penerima
+                message TEXT NOT NULL,         -- isi pesan
+                status TEXT DEFAULT 'received',
+                message_id TEXT UNIQUE,        -- ID pesan WAHA (anti duplikat)
+                created_at TEXT NOT NULL
+            );
+            CREATE INDEX IF NOT EXISTS idx_messages_chat
+                ON whatsapp_ai_messages (chat_id, id);
+            CREATE TABLE IF NOT EXISTS unanswered_questions (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                chat_id TEXT,
+                question TEXT NOT NULL,
+                created_at TEXT NOT NULL,
+                resolved INTEGER DEFAULT 0
+            );
+            """
+        )
+        conn.commit()
+    finally:
+        conn.close()
+
+
+init_db()
+
+
+def _now() -&gt; str:
+    return datetime.now(TIMEZONE).isoformat(timespec="seconds")
+
+
+def _token_ok(req: Request) -&gt; bool:
+    token = req.headers.get("x-api-token", "")
+    return bool(token) and bool(API_TOKEN) and hmac.compare_digest(token, API_TOKEN)
+
+
+# ---------------------------------------------------------------------------
+# Aplikasi FastHTML + autentikasi
+# ---------------------------------------------------------------------------
+
+
+def _require_login(req, sess):
+    if not sess.get("auth"):
+        return RedirectResponse("/login", status_code=303)
+
+
+beforeware = Beforeware(
+    _require_login,
+    skip=[r"/login", r"/health", r"/api/.*", r"/favicon\.ico"],
+)
+
+app, rt = fast_app(
+    secret_key=SECRET_KEY,
+    sess_https_only=COOKIE_HTTPS_ONLY,
+    before=beforeware,
+)
+
+
+@rt("/health")
+def get():
+    """Endpoint kesehatan - dipakai memastikan dashboard hidup."""
+    return JSONResponse({"status": "ok"})
+
+
+# ---------------------------------------------------------------------------
+# API untuk n8n
+# ---------------------------------------------------------------------------
+
+
+@rt("/api/log")
+async def post(req: Request):
+    """Menerima catatan pesan dari n8n (header X-API-Token)."""
+    if not _token_ok(req):
+        return JSONResponse({"ok": False, "error": "unauthorized"}, status_code=401)
+    try:
+        data = await req.json()
+    except Exception:
+        return JSONResponse({"ok": False, "error": "invalid json"}, status_code=400)
+
+    direction = str(data.get("direction", "")).strip().lower()
+    chat_id = str(data.get("chat_id", "")).strip()
+    message = str(data.get("message", "")).strip()
+    message_id = data.get("message_id") or None
+    if message_id is not None:
+        message_id = str(message_id)
+    status = str(data.get("status", "")).strip() or (
+        "received" if direction == "incoming" else "sent"
+    )
+
+    if direction not in ("incoming", "outgoing") or not chat_id or not message:
+        return JSONResponse(
+            {"ok": False, "error": "direction, chat_id, dan message wajib diisi"},
+            status_code=400,
+        )
+
+    rowcount, row_id = db_insert(
+        "INSERT OR IGNORE INTO whatsapp_ai_messages "
+        "(direction, chat_id, message, status, message_id, created_at) "
+        "VALUES (?, ?, ?, ?, ?, ?)",
+        (direction, chat_id, message, status, message_id,
+         str(data.get("created_at") or "") or _now()),
+    )
+    inserted = rowcount == 1
+
+    # Balasan yang menganjurkan menghubungi petugas dicatat agar
+    # petugas manusia bisa menindaklanjuti lewat dashboard.
+    if direction == "outgoing" and inserted:
+        lower = message.lower()
+        if any(p in lower for p in HANDOFF_PATTERNS):
+            last_in = db_query(
+                "SELECT message FROM whatsapp_ai_messages "
+                "WHERE chat_id = ? AND direction = 'incoming' "
+                "ORDER BY id DESC LIMIT 1",
+                (chat_id,), one=True,
+            )
+            question = last_in["message"] if last_in else message
+            exists = db_query(
+                "SELECT 1 FROM unanswered_questions "
+                "WHERE chat_id = ? AND question = ? AND resolved = 0",
+                (chat_id, question), one=True,
+            )
+            if not exists:
+                db_insert(
+                    "INSERT INTO unanswered_questions (chat_id, question, created_at) "
+                    "VALUES (?, ?, ?)",
+                    (chat_id, question, _now()),
+                )
+
+    return JSONResponse({"ok": True, "inserted": inserted, "id": row_id})
+
+
+@rt("/api/history")
+def get(req: Request):
+    """Riwayat percakapan untuk memori AI (header X-API-Token).
+
+    Parameter query:
+      chat_id   wajib - nomor percakapan
+      limit     opsional - jumlah pesan (maks 50, bawaan 6)
+      before_id opsional - hanya pesan dengan id lebih kecil
+    """
+    if not _token_ok(req):
+        return JSONResponse({"ok": False, "error": "unauthorized"}, status_code=401)
+    chat_id = (req.query_params.get("chat_id") or "").strip()
+    if not chat_id:
+        return JSONResponse({"ok": False, "error": "chat_id wajib diisi"}, status_code=400)
+
+    try:
+        limit = max(1, min(int(req.query_params.get("limit", "6")), 50))
+    except ValueError:
+        limit = 6
+
+    sql = "SELECT direction, message FROM whatsapp_ai_messages WHERE chat_id = ?"
+    params: list = [chat_id]
+    before_id = req.query_params.get("before_id")
+    if before_id:
+        try:
+            params.append(int(before_id))
+            sql += " AND id &lt; ?"
+        except ValueError:
+            pass  # abaikan before_id yang tidak valid
+    sql += " ORDER BY id DESC LIMIT ?"
+    params.append(limit)
+
+    rows = db_query(sql, params)
+    messages = [{"direction": r["direction"], "message": r["message"]}
+                for r in reversed(rows)]
+    return JSONResponse({"ok": True, "chat_id": chat_id, "messages": messages})
+
+
+# ---------------------------------------------------------------------------
+# Halaman web dashboard
+# ---------------------------------------------------------------------------
+
+
+@rt("/login")
+def get():
+    return HTMLResponse(_login_page())
+
+
+@rt("/login")
+async def post(req: Request, sess):
+    form = await req.form()
+    username = str(form.get("username", ""))
+    password = str(form.get("password", ""))
+    ok_user = hmac.compare_digest(username.encode(), ADMIN_USERNAME.encode())
+    ok_pass = hmac.compare_digest(password.encode(), ADMIN_PASSWORD.encode())
+    if not (ok_user and ok_pass):
+        return HTMLResponse(
+            _login_page(error="Username atau password salah."), status_code=401
+        )
+    sess["auth"] = username
+    return RedirectResponse("/", status_code=303)
+
+
+@rt("/logout")
+def get(sess):
+    sess.pop("auth", None)
+    return RedirectResponse("/login", status_code=303)
+
+
+@rt("/unanswered/{qid}/resolve")
+def post(qid: int):
+    db_execute("UPDATE unanswered_questions SET resolved = 1 WHERE id = ?", (qid,))
+    return RedirectResponse("/", status_code=303)
+
+
+@rt("/")
+def get(req: Request):
+    q = (req.query_params.get("q") or "").strip()
+    like = f"%{q}%"
+    if q:
+        rows = db_query(
+            "SELECT * FROM whatsapp_ai_messages "
+            "WHERE chat_id LIKE ? OR message LIKE ? "
+            "ORDER BY id DESC LIMIT 200",
+            (like, like),
+        )
+    else:
+        rows = db_query(
+            "SELECT * FROM whatsapp_ai_messages ORDER BY id DESC LIMIT 200"
+        )
+
+    today = datetime.now(TIMEZONE).date().isoformat()
+    total_in = db_query(
+        "SELECT COUNT(*) AS c FROM whatsapp_ai_messages WHERE direction = 'incoming'",
+        one=True,
+    )["c"]
+    total_out = db_query(
+        "SELECT COUNT(*) AS c FROM whatsapp_ai_messages WHERE direction = 'outgoing'",
+        one=True,
+    )["c"]
+    today_count = db_query(
+        "SELECT COUNT(*) AS c FROM whatsapp_ai_messages WHERE created_at &gt;= ?",
+        (today,), one=True,
+    )["c"]
+    pending = db_query(
+        "SELECT * FROM unanswered_questions WHERE resolved = 0 ORDER BY id DESC LIMIT 50"
+    )
+    return HTMLResponse(
+        _dashboard_page(q, rows, total_in, total_out, today_count, pending)
+    )
+
+
+# ---------------------------------------------------------------------------
+# Template HTML sederhana
+# ---------------------------------------------------------------------------
+
+_BASE_CSS = """
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+         Roboto, "Helvetica Neue", Arial, sans-serif; background:#eef2f6; color:#1e293b;
+         line-height:1.6; -webkit-font-smoothing: antialiased; }
+  .wrap { max-width:1080px; margin:0 auto; padding:22px 16px 44px; }
+  .topbar { display:flex; justify-content:space-between; align-items:center;
+            gap:10px; flex-wrap:wrap; margin-bottom:14px; }
+  h1 { font-size:1.25rem; margin:0; }
+  h2 { font-size:1.02rem; margin:0 0 10px; }
+  .muted { color:#64748b; font-size:.85rem; margin:2px 0 0; }
+  .card { background:#fff; border:1px solid #e2e8f0; border-radius:12px;
+          padding:16px 18px; margin:14px 0; }
+  .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; }
+  .stat { background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:14px 16px; }
+  .stat b { display:block; font-size:1.5rem; color:#0f766e; margin-top:2px; }
+  table { width:100%; border-collapse:collapse; font-size:.9rem; }
+  th, td { padding:9px 10px; border-bottom:1px solid #e2e8f0; text-align:left;
+           vertical-align:top; }
+  th { background:#f8fafc; }
+  .badge { display:inline-block; padding:2px 9px; border-radius:999px;
+           font-size:.74rem; font-weight:600; }
+  .in { background:#e0f2fe; color:#075985; }
+  .out { background:#dcfce7; color:#166534; }
+  .msg { white-space:pre-wrap; word-break:break-word; max-width:520px; }
+  .search { display:flex; gap:8px; margin:0 0 12px; flex-wrap:wrap; }
+  input[type=text], input[type=password] { flex:1; min-width:200px; padding:9px 12px;
+         border:1px solid #cbd5e1; border-radius:9px; font-size:.95rem; }
+  button, .btn { background:#0f766e; color:#fff; border:0; border-radius:9px;
+         padding:9px 14px; font-size:.9rem; font-weight:600; cursor:pointer;
+         text-decoration:none; display:inline-block; }
+  .btn-ghost { background:#f1f5f9; color:#1e293b; border:1px solid #cbd5e1; }
+  .login { max-width:380px; margin:70px auto; }
+  .err { background:#fef2f2; border:1px solid #fecaca; color:#b91c1c;
+         padding:9px 12px; border-radius:9px; margin:10px 0; font-size:.9rem; }
+  label { display:block; font-size:.85rem; color:#475569; margin:10px 0 4px; }
+  .empty { color:#64748b; font-size:.9rem; padding:6px 2px; }
+  .num { font-family: ui-monospace, Menlo, Consolas, monospace; font-size:.82rem;
+         white-space:nowrap; }
+"""
+
+
+def _page(title: str, body: str, refresh: int = 0) -&gt; str:
+    meta = f'&lt;meta http-equiv="refresh" content="{refresh}"&gt;' if refresh else ""
+    return (
+        '&lt;!doctype html&gt;&lt;html lang="id"&gt;&lt;head&gt;&lt;meta charset="utf-8"&gt;'
+        '&lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;'
+        f"&lt;title&gt;{html.escape(title)}&lt;/title&gt;{meta}&lt;style&gt;{_BASE_CSS}&lt;/style&gt;&lt;/head&gt;"
+        f"&lt;body&gt;{body}&lt;/body&gt;&lt;/html&gt;"
+    )
+
+
+def _login_page(error: str = "") -&gt; str:
+    err = f'&lt;div class="err"&gt;{html.escape(error)}&lt;/div&gt;' if error else ""
+    body = f"""
+    &lt;div class="login card"&gt;
+      &lt;h1&gt;Dashboard WhatsApp AI&lt;/h1&gt;
+      &lt;p class="muted"&gt;Masuk dengan ADMIN_USERNAME dan ADMIN_PASSWORD
+      dari file .env Anda.&lt;/p&gt;
+      {err}
+      &lt;form method="post" action="/login"&gt;
+        &lt;label for="username"&gt;Username&lt;/label&gt;
+        &lt;input type="text" id="username" name="username" required autofocus&gt;
+        &lt;label for="password"&gt;Password&lt;/label&gt;
+        &lt;input type="password" id="password" name="password" required&gt;
+        &lt;div style="margin-top:14px;"&gt;
+          &lt;button type="submit"&gt;Masuk&lt;/button&gt;
+        &lt;/div&gt;
+      &lt;/form&gt;
+    &lt;/div&gt;"""
+    return _page("Masuk - Dashboard WhatsApp AI", body)
+
+
+def _fmt_time(value: str) -&gt; str:
+    return html.escape(str(value).replace("T", " ")[:19])
+
+
+def _dashboard_page(q, rows, total_in, total_out, today_count, pending) -&gt; str:
+    e = html.escape
+
+    if rows:
+        body_rows = []
+        for r in rows:
+            badge = ('&lt;span class="badge in"&gt;Masuk&lt;/span&gt;'
+                     if r["direction"] == "incoming"
+                     else '&lt;span class="badge out"&gt;Keluar&lt;/span&gt;')
+            body_rows.append(
+                f'&lt;tr&gt;&lt;td class="num"&gt;{_fmt_time(r["created_at"])}&lt;/td&gt;'
+                f"&lt;td&gt;{badge}&lt;/td&gt;"
+                f'&lt;td class="num"&gt;{e(r["chat_id"])}&lt;/td&gt;'
+                f'&lt;td class="msg"&gt;{e(r["message"])}&lt;/td&gt;'
+                f"&lt;td&gt;{e(r['status'] or '')}&lt;/td&gt;&lt;/tr&gt;"
+            )
+        table_html = (
+            "&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;Waktu&lt;/th&gt;&lt;th&gt;Arah&lt;/th&gt;&lt;th&gt;Nomor&lt;/th&gt;"
+            f"&lt;th&gt;Pesan&lt;/th&gt;&lt;th&gt;Status&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;{''.join(body_rows)}"
+            "&lt;/tbody&gt;&lt;/table&gt;"
+        )
+    else:
+        empty_text = "Tidak ada hasil untuk pencarian ini." if q else "Belum ada pesan."
+        table_html = f'&lt;p class="empty"&gt;{empty_text}&lt;/p&gt;'
+
+    if pending:
+        pending_rows = []
+        for p in pending:
+            pending_rows.append(
+                f'&lt;tr&gt;&lt;td class="num"&gt;{_fmt_time(p["created_at"])}&lt;/td&gt;'
+                f'&lt;td class="num"&gt;{e(p["chat_id"] or "-")}&lt;/td&gt;'
+                f'&lt;td class="msg"&gt;{e(p["question"])}&lt;/td&gt;'
+                f'&lt;td&gt;&lt;form method="post" action="/unanswered/{p["id"]}/resolve"&gt;'
+                f'&lt;button type="submit" class="btn-ghost"&gt;Selesai&lt;/button&gt;'
+                f"&lt;/form&gt;&lt;/td&gt;&lt;/tr&gt;"
+            )
+        pending_html = (
+            f'&lt;div class="card"&gt;&lt;h2&gt;Perlu ditindaklanjuti petugas ({len(pending)})&lt;/h2&gt;'
+            "&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;Waktu&lt;/th&gt;&lt;th&gt;Nomor&lt;/th&gt;&lt;th&gt;Pertanyaan&lt;/th&gt;"
+            f"&lt;th&gt;Aksi&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;{''.join(pending_rows)}"
+            "&lt;/tbody&gt;&lt;/table&gt;&lt;/div&gt;"
+        )
+    else:
+        pending_html = ""
+
+    reset_link = '&lt;a class="btn-ghost" href="/"&gt;Reset&lt;/a&gt;' if q else ""
+    body = f"""
+    &lt;div class="wrap"&gt;
+      &lt;div class="topbar"&gt;
+        &lt;div&gt;
+          &lt;h1&gt;Dashboard WhatsApp AI&lt;/h1&gt;
+          &lt;p class="muted"&gt;Halaman menyegarkan otomatis setiap 60 detik.&lt;/p&gt;
+        &lt;/div&gt;
+        &lt;div&gt;&lt;a class="btn-ghost" href="/logout"&gt;Keluar&lt;/a&gt;&lt;/div&gt;
+      &lt;/div&gt;
+
+      &lt;div class="stats"&gt;
+        &lt;div class="stat"&gt;&lt;span class="muted"&gt;Pesan masuk&lt;/span&gt;&lt;b&gt;{total_in}&lt;/b&gt;&lt;/div&gt;
+        &lt;div class="stat"&gt;&lt;span class="muted"&gt;Pesan terkirim&lt;/span&gt;&lt;b&gt;{total_out}&lt;/b&gt;&lt;/div&gt;
+        &lt;div class="stat"&gt;&lt;span class="muted"&gt;Pesan hari ini&lt;/span&gt;&lt;b&gt;{today_count}&lt;/b&gt;&lt;/div&gt;
+        &lt;div class="stat"&gt;&lt;span class="muted"&gt;Perlu tindak lanjut&lt;/span&gt;&lt;b&gt;{len(pending)}&lt;/b&gt;&lt;/div&gt;
+      &lt;/div&gt;
+
+      {pending_html}
+
+      &lt;div class="card"&gt;
+        &lt;h2&gt;Riwayat pesan (200 terakhir)&lt;/h2&gt;
+        &lt;form class="search" method="get" action="/"&gt;
+          &lt;input type="text" name="q" value="{e(q)}"
+                 placeholder="Cari nomor WhatsApp atau isi pesan..."&gt;
+          &lt;button type="submit"&gt;Cari&lt;/button&gt;
+          {reset_link}
+        &lt;/form&gt;
+        {table_html}
+      &lt;/div&gt;
+    &lt;/div&gt;"""
+    return _page("Dashboard WhatsApp AI", body, refresh=60)
+
+
+if __name__ == "__main__":
+    print(f"Dashboard berjalan di http://localhost:{APP_PORT}")
+    serve(host=APP_HOST, port=APP_PORT)</pre>
+      <h3>15.4 Penjelasan bagian penting</h3>
+      <table>
+        <thead><tr><th>Bagian</th><th>Fungsi</th></tr></thead>
+        <tbody>
+          <tr><td><code>load_env_file()</code></td><td>Membaca .env sederhana agar dashboard bisa dijalankan manual tanpa Docker.</td></tr>
+          <tr><td>Pemeriksaan placeholder</td><td>Menolak menyala bila password/token masih nilai contoh — pengaman untuk pemula.</td></tr>
+          <tr><td><code>get_db()</code></td><td>Membuka koneksi SQLite dengan mode WAL dan busy timeout (anti "database is locked").</td></tr>
+          <tr><td><code>_require_login</code> + <code>Beforeware</code></td><td>Memaksa semua halaman ke /login kecuali yang dikecualikan (API, health, login).</td></tr>
+          <tr><td><code>POST /api/log</code></td><td>Mencatat pesan dari n8n; <code>INSERT OR IGNORE</code> pada <code>message_id</code> mencegah duplikat; balasan berisi <code>inserted</code> dan <code>id</code>.</td></tr>
+          <tr><td><code>GET /api/history</code></td><td>Mengirim riwayat percakapan (memori AI) — dipakai node Get history di n8n.</td></tr>
+          <tr><td>Deteksi handoff</td><td>Balasan yang mengandung frasa seperti "diteruskan kepada petugas" dicatat ke tabel <code>unanswered_questions</code>.</td></tr>
+          <tr><td><code>GET /</code> dan template</td><td>Halaman utama: 4 kartu statistik, pencarian, tabel riwayat, tombol Selesai, penyegaran 60 detik.</td></tr>
+        </tbody>
+      </table>
+      <h3>15.5 Menjalankan</h3>
+      <p><strong>Cara 1 — lewat Docker (disarankan, sudah terpasang di compose):</strong></p>
+      <pre>docker compose up -d dashboard</pre>
+      <p><strong>Cara 2 — manual dengan Python 3.12+:</strong></p>
+      <pre>cd dashboard
+pip install -r requirements.txt
+python dashboard.py</pre>
+      <p>Lalu buka <code>http://localhost:3207</code> dan masuk dengan username/password dari .env Anda.</p>
+      <h3>15.6 Menguji API dari Terminal</h3>
+      <pre>curl http://localhost:3207/health
+
+curl -X POST "http://localhost:3207/api/log" -H "X-API-Token: TOKEN_ANDA" -H "Content-Type: application/json" -d "{\"direction\":\"incoming\",\"chat_id\":\"6281234567890@c.us\",\"message\":\"Halo\",\"message_id\":\"uji-1\"}"
+
+curl "http://localhost:3207/api/history?chat_id=6281234567890@c.us&amp;limit=6" -H "X-API-Token: TOKEN_ANDA"</pre>
+      <div class="callout callout-tip">
+        <span class="callout-label">TIPS</span>
+        <p>Endpoint <code>/health</code> tidak butuh token — berguna untuk memastikan dashboard hidup: <code>curl http://localhost:3207/health</code> harus membalas <code>{"status":"ok"}</code>.</p>
+      </div>
+    </section>
+
+    <section class="panel chapter" id="bab16">
+      <h2>Bab 16. Glosarium Istilah</h2>
+      <p>Semua istilah teknis yang muncul di panduan ini, dijelaskan dengan bahasa sehari-hari.</p>
+      <table>
+        <thead><tr><th>Istilah</th><th>Arti sederhana</th></tr></thead>
+        <tbody>
+          <tr><td>AI / model bahasa (LLM)</td><td>Program yang dilatih memahami dan menyusun teks — "otak" yang membaca pertanyaan dan menulis jawaban.</td></tr>
+          <tr><td>Parameter ("3b")</td><td>Jumlah "sel otak" model. 3b = 3 miliar. Semakin banyak, semakin pintar tetapi semakin berat dijalankan.</td></tr>
+          <tr><td>Halusinasi</td><td>Kebiasaan AI mengarang jawaban yang terdengar meyakinkan. Dikendalikan dengan Knowledge Base dan instruksi "jangan mengarang".</td></tr>
+          <tr><td>Docker</td><td>Program yang menjalankan perangkat lunak dalam "kemasan" terpisah agar pemasangan tidak saling ganggu.</td></tr>
+          <tr><td>Image</td><td>Citra perangkat lunak siap pakai — seperti instalasi dalam bentuk file.</td></tr>
+          <tr><td>Kontainer</td><td>Image yang sedang berjalan — seperti program yang sudah dibuka.</td></tr>
+          <tr><td>Docker Compose</td><td>Alat untuk menjalankan banyak kontainer sekaligus dengan satu perintah, sesuai daftar di docker-compose.yml.</td></tr>
+          <tr><td>Volume</td><td>"Jendela" yang menghubungkan folder di komputer Anda dengan folder di dalam kontainer, agar data tidak hilang.</td></tr>
+          <tr><td>Port</td><td>Pintu bernomor yang dipakai program untuk berkomunikasi — misalnya n8n di pintu 5678.</td></tr>
+          <tr><td>localhost</td><td>"Komputer ini sendiri". <code>localhost:5678</code> berarti layanan di komputer Anda sendiri, pintu 5678.</td></tr>
+          <tr><td>Webhook</td><td>Alamat yang dipanggil otomatis saat sesuatu terjadi — WAHA "menelepon" alamat ini setiap ada pesan masuk.</td></tr>
+          <tr><td>API</td><td>Cara program saling berbicara. Anda tidak perlu memahami detailnya — cukup tahu bahwa API = pintu pesan antar program.</td></tr>
+          <tr><td>Endpoint</td><td>Alamat spesifik dalam sebuah API — misalnya <code>/api/log</code> adalah endpoint pencatatan dashboard.</td></tr>
+          <tr><td>Token / kunci API</td><td>Password khusus untuk program — seperti kunci pintu yang hanya dimiliki n8n dan dashboard.</td></tr>
+          <tr><td>Variabel lingkungan (.env)</td><td>Pengaturan bernama yang dibaca program saat menyala; ditaruh di file .env agar rahasia terpisah dari kode.</td></tr>
+          <tr><td>Sesi / QR</td><td>Login WhatsApp Web yang dilakukan dengan memindai kode QR dari ponsel — sama seperti fitur "Perangkat Tertaut".</td></tr>
+          <tr><td>Database</td><td>Lemari penyimpanan data yang terstruktur dan bisa dicari dengan cepat.</td></tr>
+          <tr><td>SQLite</td><td>Database seluruh isinya dalam satu file — tanpa server, tanpa pemasangan.</td></tr>
+          <tr><td>SQL</td><td>Bahasa perintah untuk membaca/mengubah isi database.</td></tr>
+          <tr><td>Knowledge Base</td><td>Kumpulan dokumen milik Anda (SOP, FAQ, harga) yang dijadikan rujukan AI.</td></tr>
+          <tr><td>RAG</td><td>Teknik membuat AI "membuka dokumen" dulu sebelum menjawab, sehingga jawaban berbasis data Anda, bukan karangan.</td></tr>
+          <tr><td>Workflow</td><td>Alur kerja di n8n — rangkaian langkah otomatis yang digambarkan sebagai diagram.</td></tr>
+          <tr><td>Node</td><td>Satu kotak langkah dalam workflow (misalnya "kirim HTTP request").</td></tr>
+          <tr><td>RAM</td><td>Memori kerja komputer. Model AI "tinggal" di RAM saat bekerja — 8 GB cukup untuk model 3b.</td></tr>
+          <tr><td>Open source</td><td>Perangkat lunak gratis dengan kode terbuka yang bisa diperiksa siapa saja.</td></tr>
+          <tr><td>Reverse proxy</td><td>"Pintu depan" yang berdiri di depan layanan Anda, menambah HTTPS dan pengamanan.</td></tr>
+          <tr><td>HTTPS</td><td>Versi terenkripsi dari koneksi web — ditandai gembok di browser.</td></tr>
+          <tr><td>Backup</td><td>Salinan cadangan data agar sistem bisa dipulihkan bila terjadi musibah.</td></tr>
+          <tr><td>Deduplikasi</td><td>Mengenali dan mengabaikan pesan yang sama yang terkirim dua kali, agar pelanggan tidak menerima balasan ganda.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="panel chapter" id="bab17">
+      <h2>Bab 17. Pertanyaan Umum (FAQ)</h2>
+
+      <details>
+        <summary>Apakah semua ini benar-benar gratis?</summary>
+        <p>Semua perangkat lunaknya (Docker, WAHA, n8n, Ollama, Open WebUI, FastHTML, SQLite) gratis dan open source. Biaya yang Anda keluarkan hanya listrik, internet, dan perangkat. Bila kelak ingin beralih ke WhatsApp resmi (Cloud API), barulah ada biaya per percakapan ke Meta.</p>
+      </details>
+
+      <details>
+        <summary>Berapa risiko nomor WhatsApp saya diblokir?</summary>
+        <p>Risikonya nyata namun bisa diperkecil: gunakan nomor khusus, hanya balas orang yang menghubungi duluan, jangan kirim pesan massal/promosi, dan mulai dari volume kecil. Bila nomor terblokir, biasanya bisa dipulihkan lewat prosedur WhatsApp, tetapi tidak ada jaminan. Untuk kebutuhan kritikal, gunakan WhatsApp Business Cloud API resmi (lihat Bab 7).</p>
+      </details>
+
+      <details>
+        <summary>Bisakah memakai ChatGPT/Gemini daripada model lokal?</summary>
+        <p>Bisa — ganti node "Ask Open WebUI" menjadi memanggil API penyedia tersebut. Konsekuensinya: ada biaya langganan per pemakaian, isi percakapan pelanggan keluar dari komputer Anda, dan layanan bergantung internet. Model lokal dipilih di panduan ini untuk biaya nol dan privasi penuh.</p>
+      </details>
+
+      <details>
+        <summary>Kenapa balasan AI kadang lambat?</summary>
+        <p>Umumnya karena model baru dimuat ke RAM (balasan pertama), RAM penuh oleh aplikasi lain, atau pertanyaan panjang. Setelah model hangat, balasan biasanya datang dalam hitungan detik hingga belasan detik pada komputer 8 GB.</p>
+      </details>
+
+      <details>
+        <summary>Apakah AI bisa mengarang jawaban yang salah?</summary>
+        <p>Ya — semua AI bisa "halusinasi". Itulah gunanya Knowledge Base, instruksi sistem yang tegas, dan daftar "Perlu ditindaklanjut" untuk pertanyaan yang AI tidak yakin. Uji sistem dengan beragam pertanyaan sebelum dipakai untuk pelanggan sungguhan.</p>
+      </details>
+
+      <details>
+        <summary>Apakah data pelanggan aman?</summary>
+        <p>Semua data tersimpan di komputer Anda dan tidak dikirim ke pihak ketiga. Namun Anda kini pengendali data pribadi pelanggan — ikuti praktik Bab 12 (akses terbatas, retensi, backup, dan UU PDP).</p>
+      </details>
+
+      <details>
+        <summary>Bisakah berjalan 24 jam?</summary>
+        <p>Bisa selama komputer menyala. Pengaturan <code>restart: unless-stopped</code> membuat semua layanan bangkit sendiri setelah listrik mati/komputer restart. Untuk 24 jam sungguhan, pertimbangkan komputer khusus (mini PC) atau VPS — pastikan RAM VPS minimal 8 GB.</p>
+      </details>
+
+      <details>
+        <summary>Bagaimana menambah pengetahuan AI?</summary>
+        <p>Unggah dokumen baru ke koleksi Knowledge di Open WebUI (Bab 6), tunggu pemrosesan selesai, lalu uji. Tidak perlu mengubah workflow — AI otomatis memakai dokumen terbaru pada pertanyaan berikutnya.</p>
+      </details>
+
+      <details>
+        <summary>Bisakah membalas gambar, katalog, atau tombol menu?</summary>
+        <p>Bisa sebagai pengembangan lanjutan: WAHA memiliki endpoint kirim gambar, dan n8n bisa menambahkan percabangan (misalnya balas "ketik 1 untuk harga") — lihat ide di bawah. Starter kit ini sengaja hanya menangani teks agar sederhana dan stabil.</p>
+      </details>
+
+      <details>
+        <summary>Komputer saya mati — apakah pesan pelanggan hilang?</summary>
+        <p>Pesan yang terkirim saat sistem mati tidak diproses (pelanggan tidak menerima balasan). Begitu sistem menyala kembali, WAHA tidak mengulang event lama, jadi ada baiknya memeriksa WhatsApp di HP untuk pesan yang tertinggal. Data lama di database tetap aman.</p>
+      </details>
+
+      <details>
+        <summary>Kenapa harus nomor terpisah, tidak nomor pribadi?</summary>
+        <p>Dua alasan: risiko pemblokiran (Anda tidak mau nomor utama hilang) dan kerapian data (percakapan pribadi terpisah dari percakapan pelanggan, dan memori AI tidak tercampur dengan obrolan Anda sendiri).</p>
+      </details>
+
+      <h3>Ke mana lagi setelah ini?</h3>
+      <p>Setelah sistem stabil, ide pengembangan yang populer:</p>
+      <ul>
+        <li>Balasan sambutan otomatis untuk pelanggan baru (node IF di n8n).</li>
+        <li>Larangan jam malam: di luar jam kerja, balas dengan "akan dijawab esok hari".</li>
+        <li>Eskalasi otomatis: kata kunci "petugas/manusia" langsung meneruskan notifikasi ke WhatsApp/email Anda.</li>
+        <li>Kirim gambar produk atau katalog (endpoint WAHA selain sendText).</li>
+        <li>Statistik mingguan otomatis ke email Anda dari data dashboard.</li>
+        <li>Galeri template siap pakai: <a target="_blank" rel="noopener" href="https://waha-n8n-workflows.devlikeapro.pro">waha-n8n-workflows</a>.</li>
+      </ul>
+    </section>
+
+    <section class="panel chapter" id="bab18">
+      <h2>Bab 18. Referensi dan Tautan</h2>
+      <p>Semua tautan resmi yang dipakai panduan ini, dikelompokkan agar mudah dicari. Simpan halaman ini sebagai markah.</p>
+      <h3>Instalasi dan alat bantu</h3>
+      <ul>
+        <li><a target="_blank" rel="noopener" href="https://docs.docker.com/desktop/setup/install/windows-install/">Docker Desktop untuk Windows</a> · <a target="_blank" rel="noopener" href="https://docs.docker.com/desktop/setup/install/mac-install/">macOS</a> · <a target="_blank" rel="noopener" href="https://docs.docker.com/engine/install/ubuntu/">Docker Engine untuk Ubuntu</a> · <a target="_blank" rel="noopener" href="https://learn.microsoft.com/en-us/windows/wsl/install">WSL 2 (Windows)</a></li>
+        <li><a target="_blank" rel="noopener" href="https://www.python.org/downloads/">Python</a> (untuk menjalankan dashboard manual &amp; membuat token)</li>
+        <li><a target="_blank" rel="noopener" href="https://sqlitebrowser.org/">DB Browser for SQLite</a> — melihat database tanpa koding</li>
+      </ul>
+      <h3>Dokumentasi inti</h3>
+      <ul>
+        <li><a target="_blank" rel="noopener" href="https://docs.docker.com/compose/">Docker Compose</a></li>
+        <li><a target="_blank" rel="noopener" href="https://waha.devlike.pro/">WAHA</a> — khususnya <a target="_blank" rel="noopener" href="https://waha.devlike.pro/docs/overview/quick-start">Quick Start</a>, <a target="_blank" rel="noopener" href="https://waha.devlike.pro/docs/how-to/sessions">Sessions</a>, <a target="_blank" rel="noopener" href="https://waha.devlike.pro/docs/how-to/receive-messages">Receive messages</a>, <a target="_blank" rel="noopener" href="https://waha.devlike.pro/docs/how-to/send-messages">Send messages</a>, <a target="_blank" rel="noopener" href="https://waha.devlike.pro/docs/how-to/dashboard">Dashboard</a>, <a target="_blank" rel="noopener" href="https://waha.devlike.pro/docs/how-to/security">Security</a></li>
+        <li><a target="_blank" rel="noopener" href="https://docs.n8n.io/">n8n</a> — khususnya <a target="_blank" rel="noopener" href="https://docs.n8n.io/build/manage-workflows/export-and-import">Ekspor/impor workflow</a> dan <a target="_blank" rel="noopener" href="https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.webhook/">Node Webhook</a></li>
+        <li><a target="_blank" rel="noopener" href="https://ollama.com/">Ollama</a> — <a target="_blank" rel="noopener" href="https://ollama.com/library/llama3.2">model llama3.2</a> · <a target="_blank" rel="noopener" href="https://github.com/ollama/ollama/blob/main/docs/faq.mdx">FAQ</a></li>
+        <li><a target="_blank" rel="noopener" href="https://docs.openwebui.com/">Open WebUI</a> — <a target="_blank" rel="noopener" href="https://docs.openwebui.com/reference/api">API dan kunci API</a></li>
+        <li><a target="_blank" rel="noopener" href="https://fastht.ml/docs/">FastHTML</a> · <a target="_blank" rel="noopener" href="https://www.sqlite.org/docs.html">SQLite</a></li>
+      </ul>
+      <h3>Akses jarak jauh yang aman</h3>
+      <ul>
+        <li><a target="_blank" rel="noopener" href="https://tailscale.com/">Tailscale</a> · <a target="_blank" rel="noopener" href="https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/">Cloudflare Tunnel</a> · <a target="_blank" rel="noopener" href="https://caddyserver.com/docs/">Caddy</a> · <a target="_blank" rel="noopener" href="https://nginx.org/en/docs/">Nginx</a></li>
+      </ul>
+      <h3>WhatsApp resmi dan regulasi</h3>
+      <ul>
+        <li><a target="_blank" rel="noopener" href="https://www.whatsapp.com/legal/terms-of-service">Ketentuan layanan WhatsApp</a> · <a target="_blank" rel="noopener" href="https://developers.facebook.com/docs/whatsapp/cloud-api/">WhatsApp Business Cloud API (resmi, berbayar)</a> · <a target="_blank" rel="noopener" href="https://business.whatsapp.com/">WhatsApp Business</a></li>
+        <li><a target="_blank" rel="noopener" href="https://peraturan.bpk.go.id/Details/229798/uu-no-27-tahun-2022">UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi</a></li>
+      </ul>
+      <h3>Komunitas dan bantuan</h3>
+      <ul>
+        <li><a target="_blank" rel="noopener" href="https://community.n8n.io/">Forum n8n</a> · <a target="_blank" rel="noopener" href="https://github.com/n8n-io/n8n">GitHub n8n</a></li>
+        <li><a target="_blank" rel="noopener" href="https://github.com/devlikeapro/waha">GitHub WAHA</a> · <a target="_blank" rel="noopener" href="https://waha.devlike.pro/docs/integrations/n8n">Integrasi WAHA + n8n</a> · <a target="_blank" rel="noopener" href="https://waha-n8n-workflows.devlikeapro.pro">Galeri template WAHA-n8n</a></li>
+        <li><a target="_blank" rel="noopener" href="https://github.com/ollama/ollama">GitHub Ollama</a> · <a target="_blank" rel="noopener" href="https://github.com/open-webui/open-webui">GitHub Open WebUI</a> · <a target="_blank" rel="noopener" href="https://github.com/AnswerDotAI/fasthtml">GitHub FastHTML</a></li>
+        <li><a target="_blank" rel="noopener" href="https://stackoverflow.com/">Stack Overflow</a> — pertanyaan teknis umum</li>
+      </ul>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      const header = document.getElementById("stickyHeader");
+      const updateOffset = () => {
+        if (!header) return;
+        document.documentElement.style.setProperty("--header-offset", (header.offsetHeight + 18) + "px");
+      };
+      updateOffset();
+      window.addEventListener("resize", updateOffset);
+
+      // Copy buttons on all <pre> blocks
+      document.querySelectorAll("pre").forEach((pre) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "btn-ghost copy-btn";
+        btn.textContent = "Salin";
+        btn.style.cssText = "position:relative;float:right;margin:-4px 0 6px 8px;padding:4px 10px;font-size:0.78rem;";
+        btn.addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText(pre.textContent);
+            btn.textContent = "Tersalin";
+            setTimeout(() => (btn.textContent = "Salin"), 1400);
+          } catch {
+            btn.textContent = "Gagal";
+          }
+        });
+        pre.parentNode.insertBefore(btn, pre);
+      });
+
+      // Search filter
+      const search = document.getElementById("waSearch");
+      const clearBtn = document.getElementById("clearSearchBtn");
+      const countEl = document.getElementById("searchCount");
+      const chapters = Array.from(document.querySelectorAll(".chapter"));
+
+      const applyFilter = () => {
+        const q = (search?.value || "").trim().toLowerCase();
+        let visible = 0;
+        chapters.forEach((ch) => {
+          const match = !q || ch.textContent.toLowerCase().includes(q);
+          ch.classList.toggle("hidden-search", !match);
+          if (match) visible++;
+        });
+        if (countEl) {
+          countEl.textContent = q ? `${visible} dari ${chapters.length} bab` : `${chapters.length} bab`;
+        }
+      };
+
+      search?.addEventListener("input", applyFilter);
+      clearBtn?.addEventListener("click", () => {
+        if (search) search.value = "";
+        applyFilter();
+      });
+
+      // Active nav link on scroll
+      const navLinks = Array.from(document.querySelectorAll("#waNav a"));
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              navLinks.forEach((a) => a.classList.toggle("active", a.getAttribute("href") === "#" + entry.target.id));
+            }
+          });
+        },
+        { rootMargin: "-25% 0px -65% 0px" }
+      );
+      chapters.forEach((ch) => observer.observe(ch));
+
+      // Checklist progress + localStorage
+      const boxes = Array.from(document.querySelectorAll('#waChecklist input[type="checkbox"]'));
+      const progressText = document.getElementById("waProgress");
+      const progressBar = document.getElementById("waProgressBar");
+      const resetChecklistBtn = document.getElementById("resetChecklistBtn");
+      const STORAGE_KEY = "wa_ai_guide_checklist_v2";
+
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      boxes.forEach((box, idx) => {
+        if (saved[idx]) box.checked = true;
+        box.addEventListener("change", () => {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(boxes.map((b) => b.checked)));
+          updateChecklist();
+        });
+      });
+
+      const updateChecklist = () => {
+        const done = boxes.filter((b) => b.checked).length;
+        if (progressText) progressText.textContent = `${done} dari ${boxes.length} pemeriksaan selesai.`;
+        if (progressBar) progressBar.style.width = `${boxes.length ? (done / boxes.length) * 100 : 0}%`;
+      };
+      updateChecklist();
+
+      resetChecklistBtn?.addEventListener("click", () => {
+        boxes.forEach((b) => (b.checked = false));
+        localStorage.removeItem(STORAGE_KEY);
+        updateChecklist();
+      });
+
+      // Tombol kembali ke atas
+      const topBtn = document.createElement("button");
+      topBtn.type = "button";
+      topBtn.className = "btn-ghost btn-top";
+      topBtn.textContent = "Ke atas";
+      topBtn.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+      document.body.appendChild(topBtn);
+      window.addEventListener(
+        "scroll",
+        () => {
+          topBtn.style.display = window.scrollY > 400 ? "inline-flex" : "none";
+        },
+        { passive: true }
+      );
+    })();
+  </script>
+</body>
+</html>
