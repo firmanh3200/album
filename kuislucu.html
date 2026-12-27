@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<!-- HTML murni: satu file, tanpa framework, bisa dibuka offline -->
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kuis Lucu-Lucuan Ice Breaking</title>
+<style>
+  *{box-sizing:border-box}
+  :root{
+    --ungu:#6d28d9; --biru:#2563eb; --toska:#06b6d4; --pink:#ec4899;
+    --teks:#172033; --abu:#64748b; --bg:#eef2ff; --kartu:#ffffff;
+    --hijau:#16a34a; --merah:#dc2626; --kuning:#f59e0b;
+  }
+  body{
+    margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    color:var(--teks);
+    background:
+      radial-gradient(circle at 10% 0%, rgba(236,72,153,.22), transparent 34rem),
+      radial-gradient(circle at 95% 10%, rgba(6,182,212,.25), transparent 32rem),
+      linear-gradient(180deg,#eef2ff,#f8fafc);
+    min-height:100vh;
+  }
+  header{
+    position:sticky; top:0; z-index:50;
+    background:linear-gradient(90deg,var(--ungu),var(--biru),var(--toska));
+    color:#fff; box-shadow:0 8px 28px rgba(37,99,235,.28);
+  }
+  .header-inner{
+    max-width:920px; margin:0 auto; padding:12px 16px;
+    display:flex; align-items:center; gap:12px; flex-wrap:wrap;
+  }
+  .brand{display:flex; align-items:center; gap:10px; margin-right:auto; min-width:210px}
+  .logo{
+    width:42px;height:42px;border-radius:14px;display:grid;place-items:center;
+    background:rgba(255,255,255,.2); font-size:24px; flex:0 0 auto;
+  }
+  .brand h1{font-size:18px;line-height:1.15;margin:0}
+  .brand small{opacity:.9;font-size:12px}
+  .controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  select,button{font:inherit}
+  select{
+    border:0;border-radius:999px;padding:10px 14px;font-weight:700;
+    color:var(--teks);background:#fff;cursor:pointer;max-width:100%;
+  }
+  select:disabled{opacity:.65;cursor:not-allowed}
+  .timer{
+    min-width:92px;text-align:center;font-weight:900;font-size:18px;
+    background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.35);
+    padding:8px 12px;border-radius:999px;font-variant-numeric:tabular-nums;
+  }
+  .timer.danger{background:var(--merah);animation:denyut 1s infinite}
+  @keyframes denyut{50%{transform:scale(1.06)}}
+  .btn{
+    border:0;border-radius:999px;padding:11px 18px;font-weight:900;cursor:pointer;
+    background:#fff;color:var(--ungu);box-shadow:0 6px 18px rgba(0,0,0,.16);
+    transition:transform .15s ease, opacity .15s ease;
+  }
+  .btn:hover{transform:translateY(-1px)}
+  .btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+  .btn-primary{background:linear-gradient(90deg,var(--pink),var(--kuning));color:#fff}
+  .btn-ghost{background:#e2e8f0;color:var(--teks);box-shadow:none}
+  main{max-width:920px;margin:0 auto;padding:22px 16px 42px}
+  .card{
+    background:var(--kartu);border-radius:24px;padding:26px;
+    box-shadow:0 18px 45px rgba(15,23,42,.10);border:1px solid rgba(148,163,184,.22);
+  }
+  .hero{text-align:center;padding:34px 24px}
+  .hero .emoji{font-size:58px;line-height:1}
+  .hero h2{font-size:clamp(28px,5vw,44px);margin:12px 0 8px;line-height:1.1}
+  .hero h2 span{background:linear-gradient(90deg,var(--ungu),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero p{color:var(--abu);max-width:650px;margin:0 auto 20px;line-height:1.65}
+  .badges{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:18px 0 24px}
+  .badge{background:#eef2ff;color:var(--ungu);font-weight:800;border-radius:999px;padding:8px 12px;font-size:13px}
+  .hidden{display:none!important}
+  .meta{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--abu);font-weight:800;font-size:14px;margin-bottom:10px}
+  .progress{height:12px;background:#e2e8f0;border-radius:999px;overflow:hidden;margin-bottom:22px}
+  .progress-bar{height:100%;width:0;background:linear-gradient(90deg,var(--toska),var(--biru),var(--pink));border-radius:999px;transition:width .3s ease}
+  .question{font-size:clamp(21px,3.6vw,30px);line-height:1.35;margin:0 0 22px}
+  .options{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .option{
+    text-align:left;border:2px solid #e2e8f0;background:#f8fafc;color:var(--teks);
+    border-radius:18px;padding:15px;cursor:pointer;display:flex;gap:12px;align-items:flex-start;
+    line-height:1.45;transition:border-color .15s,background .15s,transform .15s;
+  }
+  .option:hover{border-color:var(--toska);transform:translateY(-1px)}
+  .option.selected{border-color:var(--ungu);background:#f5f3ff;box-shadow:0 8px 22px rgba(109,40,217,.14)}
+  .letter{
+    flex:0 0 auto;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;
+    background:linear-gradient(135deg,var(--biru),var(--toska));color:#fff;font-weight:900;
+  }
+  .option.selected .letter{background:linear-gradient(135deg,var(--ungu),var(--pink))}
+  .nav{display:flex;justify-content:space-between;gap:10px;margin-top:24px;flex-wrap:wrap}
+  .hint{color:var(--abu);font-size:13px;margin-top:14px;text-align:center}
+  .result{text-align:center}
+  .score{
+    width:168px;height:168px;margin:8px auto 14px;border-radius:50%;
+    display:grid;place-items:center;color:#fff;
+    background:conic-gradient(var(--pink),var(--kuning),var(--toska),var(--ungu),var(--pink));
+    box-shadow:0 18px 40px rgba(109,40,217,.28);
+  }
+  .score-inner{width:138px;height:138px;border-radius:50%;background:#fff;color:var(--teks);display:grid;place-items:center;align-content:center}
+  .score b{font-size:46px;line-height:1}
+  .score small{color:var(--abu);font-weight:800}
+  .predikat{font-size:26px;margin:6px 0}
+  .ringkas{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:16px 0 22px}
+  .review{text-align:left;display:grid;gap:12px;margin-top:22px}
+  .review-item{border:1px solid #e2e8f0;border-left:6px solid var(--merah);border-radius:16px;padding:16px;background:#fff}
+  .review-item.benar{border-left-color:var(--hijau)}
+  .review-item h3{margin:0 0 8px;font-size:16px;line-height:1.45}
+  .review-item p{margin:5px 0;color:#334155;line-height:1.55}
+  .tag{display:inline-block;font-size:12px;font-weight:900;border-radius:999px;padding:4px 9px;margin-bottom:8px}
+  .tag.ok{background:#dcfce7;color:#166534}.tag.no{background:#fee2e2;color:#991b1b}
+  footer{text-align:center;color:var(--abu);font-size:13px;padding:0 16px 28px}
+  @media (max-width:640px){
+    .brand{min-width:0}.brand h1{font-size:16px}.brand small{display:none}
+    .controls{width:100%}.controls select{flex:1}.timer{min-width:82px}
+    .card{padding:20px 16px;border-radius:20px}.options{grid-template-columns:1fr}
+    .nav .btn{flex:1}.hero{padding:28px 16px}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <div class="logo">😂</div>
+      <div>
+        <h1>Kuis Lucu-Lucuan</h1>
+        <small>Ice breaking • 5 soal acak dari 100 stok</small>
+      </div>
+    </div>
+    <div class="controls">
+      <select id="difficulty" aria-label="Pilih tingkat kesulitan">
+        <option value="mudah">Mudah • 3 menit</option>
+        <option value="sedang" selected>Sedang • 5 menit</option>
+        <option value="sulit">Sulit • 7 menit</option>
+      </select>
+      <div class="timer" id="timer">05:00</div>
+      <button class="btn" id="topBtn" type="button">Mulai</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- Layar awal -->
+  <section class="card hero" id="startScreen">
+    <div class="emoji">🎉</div>
+    <h2>Siap ketawa sambil <span>mikir receh?</span></h2>
+    <p>Pilih tingkat kesulitan di header, lalu mulai. Kamu akan mendapat <b>5 soal acak</b> dari <b>100 stok pertanyaan lucu-lucuan</b> untuk ice breaking. Poin capaian baru muncul setelah semua soal selesai atau waktu habis.</p>
+    <div class="badges">
+      <span class="badge">🟢 Mudah: 3 menit</span>
+      <span class="badge">🟡 Sedang: 5 menit</span>
+      <span class="badge">🔴 Sulit: 7 menit</span>
+      <span class="badge">⭐ 20 poin / jawaban benar</span>
+    </div>
+    <button class="btn btn-primary" id="startBtn" type="button" style="font-size:18px;padding:14px 28px">▶ Mulai Kuis</button>
+    <p class="hint">Setiap main lagi, soal dan urutan pilihan jawaban akan diacak ulang.</p>
+  </section>
+
+  <!-- Layar kuis -->
+  <section class="card hidden" id="quizScreen">
+    <div class="meta">
+      <span id="progressText">Soal 1 dari 5</span>
+      <span id="levelText">Tingkat: Sedang</span>
+    </div>
+    <div class="progress"><div class="progress-bar" id="progressBar"></div></div>
+    <h2 class="question" id="questionText"></h2>
+    <div class="options" id="options"></div>
+    <div class="nav">
+      <button class="btn btn-ghost" id="prevBtn" type="button">← Sebelumnya</button>
+      <button class="btn btn-primary" id="nextBtn" type="button">Berikutnya →</button>
+    </div>
+    <p class="hint" id="quizHint">Pilih satu jawaban untuk lanjut. Soal yang belum dijawab dihitung salah jika waktu habis.</p>
+  </section>
+
+  <!-- Layar hasil -->
+  <section class="card result hidden" id="resultScreen">
+    <div style="font-size:46px" id="resultEmoji">🏆</div>
+    <h2 style="margin:4px 0">Poin Capaian Kamu</h2>
+    <div class="score"><div class="score-inner"><b id="scoreValue">0</b><small>dari 100 poin</small></div></div>
+    <div class="predikat" id="predikat"></div>
+    <p id="resultMessage" style="color:var(--abu);line-height:1.65;max-width:620px;margin:0 auto"></p>
+    <div class="ringkas">
+      <span class="badge" id="correctBadge"></span>
+      <span class="badge" id="timeBadge"></span>
+      <span class="badge" id="finishBadge"></span>
+    </div>
+    <button class="btn btn-primary" id="againBtn" type="button" style="font-size:17px;padding:13px 26px">🔀 Main Lagi, Acak Soal Baru</button>
+    <div class="review" id="review"></div>
+  </section>
+</main>
+
+<footer>Kuis lucu-lucuan untuk ice breaking • HTML murni satu file • Bisa dibuka offline</footer>
+
+<script>
+"use strict";
+
+/* 100 stok pertanyaan. a = jawaban benar, w = 3 pilihan pengecoh, e = penjelasan lucu/informatif */
+const BANK = [
+/* 1-10 */
+{q:"Kenapa pohon kelapa di depan rumah sebaiknya ditebang, bukan dicabut?",a:"Karena kalau dicabut, berat banget",w:["Karena kelapanya malu","Karena akarnya bisa lari","Karena daunnya takut ketinggian"],e:"Logika receh: menebang saja sudah capek, apalagi mencabut pohon kelapa utuh."},
+{q:"Hewan apa yang paling tidak sopan?",a:"Kutu rambut, karena berani menginjak kepala orang",w:["Kucing, karena suka tidur di sofa","Ayam, karena bangun terlalu pagi","Ikan, karena tidak pernah menyapa"],e:"Kutu rambut memang kecil, tapi keberaniannya naik ke kepala orang tidak ada lawan."},
+{q:"Ikan apa yang matanya banyak sekali?",a:"Ikan teri sekilo",w:["Ikan paus biru","Ikan cupang hias","Ikan lele jumbo"],e:"Satu ikan teri matanya dua, sekilo teri matanya jadi sangat banyak."},
+{q:"Hewan apa yang sering jadi korban pemerasan?",a:"Sapi, karena selalu diperah",w:["Kambing, karena suka mengembik","Bebek, karena jalannya berbaris","Kuda, karena larinya kencang"],e:"Diperah di sini maksudnya diambil susunya, bukan diperas uangnya."},
+{q:"Burung apa yang paling bisa menolak?",a:"Burung gagak",w:["Burung merpati","Burung perkutut","Burung nuri"],e:"Ga-gak terdengar seperti enggak, jadi cocok jadi burung penolak."},
+{q:"Hewan apa yang bersaudara?",a:"Katak beradik",w:["Kucing tetangga","Semut sebaris","Ikan sekolam"],e:"Katak beradik adalah plesetan dari kakak beradik."},
+{q:"Ikan apa yang sudah tidak bisa berenang?",a:"Ikan asin",w:["Ikan mas","Ikan nila","Ikan gurame"],e:"Ikan asin sudah pensiun dari dunia renang dan pindah ke piring nasi."},
+{q:"Gajah apa yang belalainya pendek?",a:"Gajah pesek",w:["Gajah mini","Gajah terbang","Gajah lucu"],e:"Kalau belalainya pendek, gelar resminya gajah pesek."},
+{q:"Ayam apa yang bikin sebel di warteg?",a:"Ayamnya habis, tinggal nasinya saja",w:["Ayam goreng tepung","Ayam bakar madu","Ayam geprek pedas"],e:"Sudah membayangkan ayam, ternyata yang tersisa hanya nasi dan harapan."},
+{q:"Kenapa kucing kalau dikejar anjing suka naik pohon?",a:"Karena kalau naik ojek, harus bayar",w:["Karena pohonnya ada WiFi","Karena anjingnya takut daun","Karena kucingnya mau piknik"],e:"Naik pohon gratis dan cepat, pilihan paling hemat saat darurat."},
+/* 11-20 */
+{q:"Apa yang selalu datang, tetapi tidak pernah benar-benar tiba?",a:"Besok",w:["Paket belanja","Bus kota","Hujan sore"],e:"Besok selalu dijanjikan, tetapi saat tiba namanya berubah jadi hari ini."},
+{q:"Apa yang punya tangan, tetapi tidak bisa tepuk tangan?",a:"Jam dinding",w:["Boneka lucu","Robot mainan","Sarung tangan"],e:"Jarum jam sering disebut tangan jam, tetapi tugasnya menunjuk waktu."},
+{q:"Apa yang bisa ditangkap, tetapi tidak bisa dilempar?",a:"Masuk angin",w:["Bola tenis","Kertas pesawat","Balon udara"],e:"Masuk angin bisa terasa datang, tetapi tidak bisa dilempar balik."},
+{q:"Kenapa baju Superman ketat banget?",a:"Karena ukurannya S",w:["Karena habis dicuci air panas","Karena dia suka gaya slim fit","Karena jubahnya menarik bajunya"],e:"S di dada bukan cuma logo, ternyata sekalian ukuran baju."},
+{q:"Apa yang punya leher, tetapi tidak punya kepala?",a:"Botol",w:["Kaos oblong","Gitar akustik","Payung lipat"],e:"Bagian sempit botol disebut leher botol."},
+{q:"Apa yang punya mata, tetapi tidak bisa melihat?",a:"Jarum",w:["Kamera ponsel","Lampu senter","Kaca pembesar"],e:"Lubang kecil di jarum disebut mata jarum."},
+{q:"Apa yang selalu naik, tetapi tidak pernah turun?",a:"Umur",w:["Harga cabai","Tangga rumah","Layangan sore"],e:"Umur bertambah terus, jadi manfaatkan waktu untuk hal seru."},
+{q:"Kenapa ayam kalau berkokok matanya merem?",a:"Karena sudah hafal teksnya",w:["Karena masih mengantuk berat","Karena silau matahari pagi","Karena takut lihat peternak"],e:"Sudah latihan tiap pagi, jadi tidak perlu lihat contekan lagi."},
+{q:"Benda apa yang kalau dibalik namanya jadi rusak?",a:"Kasur",w:["Meja","Kursi","Lemari"],e:"Kasur dibaca terbalik menjadi rusak. Anagram yang sangat jujur."},
+{q:"Pintu apa yang didorong sekuat apa pun tetap susah dibuka?",a:"Pintu yang tulisannya TARIK",w:["Pintu gerbang","Pintu kamar","Pintu lemari"],e:"Kadang masalahnya bukan kurang tenaga, tetapi kurang membaca petunjuk."},
+/* 21-30 */
+{q:"Kota apa yang rasanya pahit?",a:"Parepare",w:["Surabaya","Bandung","Semarang"],e:"Pare itu pahit, jadi Parepare terasa pahitnya dobel."},
+{q:"Buah apa yang tidak bisa dimakan?",a:"Buah pikiran",w:["Buah mangga","Buah pisang","Buah semangka"],e:"Buah pikiran enaknya dibahas, bukan dikunyah."},
+{q:"Nasi apa yang bisa membuat orang jadi lebih bijak?",a:"Nasihat",w:["Nasi goreng","Nasi uduk","Nasi kuning"],e:"Nasihat memang tidak mengenyangkan perut, tetapi bisa mengenyangkan pikiran."},
+{q:"Kopi apa yang paling menyakitkan?",a:"Kopilih dia daripada aku",w:["Kopi susu gula aren","Kopi tubruk panas","Kopi hitam pahit"],e:"Pahitnya kopi masih kalah dari pahitnya tidak dipilih."},
+{q:"Sate apa yang tidak bisa dimakan?",a:"Satelit",w:["Sate ayam","Sate kambing","Sate lilit"],e:"Satelit adanya di orbit, bukan di atas panggangan."},
+{q:"Roti apa yang tidak bisa dimakan?",a:"Rotasi bumi",w:["Roti tawar","Roti cokelat","Roti sobek"],e:"Rotasi bumi membuat siang dan malam bergantian."},
+{q:"Kue apa yang paling dicari saat akhir bulan?",a:"Kuota internet",w:["Kue lapis","Kue bolu","Kue nastar"],e:"Kuota memang bukan kue, tetapi kehilangannya terasa sangat nyata."},
+{q:"Permen apa yang awetnya kebangetan?",a:"Permanen",w:["Permen karet","Permen jahe","Permen susu"],e:"Permanen artinya tetap, jadi awetnya memang level maksimal."},
+{q:"Kenapa donat bolong di tengah?",a:"Kalau tidak bolong, namanya roti goreng",w:["Karena dimakan semut raksasa","Karena takut jarum suntik","Karena lupa diisi"],e:"Lubang donat membantu bagian tengahnya matang lebih merata."},
+{q:"Kenapa bakso bentuknya bulat?",a:"Kalau gepeng, namanya perkedel",w:["Karena takut sudut tajam","Karena ingin jadi bola","Karena dicetak pakai sendok ajaib"],e:"Bakso bulat juga lebih gampang digelindingkan ke mulut, eh, disendok."},
+/* 31-40 */
+{q:"Kenapa mouse kantor tidak pernah makan keju?",a:"Karena dia mouse komputer",w:["Karena sedang diet","Karena kejunya habis","Karena takut kucing"],e:"Mouse komputer makannya klik, bukan keju."},
+{q:"Kenapa laptop tidak pernah lapar?",a:"Karena di layarnya sudah ada menu",w:["Karena baterainya kenyang","Karena keyboardnya empuk","Karena sering dibawa rapat"],e:"Ada menu di layar, tetapi tetap tidak bisa dimakan."},
+{q:"Benda kantor apa yang paling sabar?",a:"Penghapus, karena selalu menghapus kesalahan orang lain",w:["Stapler, karena suka menekan","Printer, karena sering macet","Kursi, karena selalu diduduki"],e:"Penghapus mengajarkan bahwa kesalahan bisa diperbaiki."},
+{q:"Kenapa printer paling sering macet saat kita lagi buru-buru?",a:"Karena dia ikut panik lihat deadline",w:["Karena kertasnya lagi mager","Karena tintanya mau libur","Karena tombolnya ngambek"],e:"Hukum tidak tertulis kantor: makin buru-buru, makin drama printernya."},
+{q:"Kenapa AC kantor dianggap paling keren?",a:"Karena dia yang paling cool",w:["Karena dia paling berisik","Karena dia paling tinggi","Karena dia paling putih"],e:"Cool bisa berarti dingin dan juga keren."},
+{q:"File apa yang namanya paling tidak bisa dipercaya?",a:"Laporan_FINAL_fix_banget2.xlsx",w:["Laporan_awal_banget.xlsx","Catatan_rapat_kemarin.docx","Daftar_hadir_peserta.xlsx"],e:"Kalau sudah ada final_fix_banget2, biasanya masih ada final_fix_banget3."},
+{q:"Chat apa yang paling bikin deg-degan kalau dari atasan?",a:"Cuma huruf P, tanpa penjelasan",w:["Selamat pagi, semangat ya","Rapatnya jadi jam sepuluh","Tolong kirim file kemarin"],e:"Satu huruf P bisa membuat orang mengingat semua kesalahan minggu ini."},
+{q:"Benda apa yang paling sering hilang di kantor?",a:"Pulpen bagus yang baru dibeli kemarin",w:["Meja kerja yang besar","Kursi rapat yang empuk","Papan tulis di dinding"],e:"Pulpen bagus punya kemampuan teleportasi ke meja orang lain."},
+{q:"Apa yang terjadi kalau WiFi kantor mati lima menit?",a:"Semua keluar ruangan dan ngobrol kayak zaman dulu",w:["Semua langsung pulang ke rumah","Semua tidur di meja masing-masing","Semua menulis surat pakai kertas"],e:"Ternyata rekan kerja kita bisa diajak ngobrol tanpa layar."},
+{q:"Apa yang paling dicari saat rapat panjang dan laptop lowbat?",a:"Colokan listrik",w:["Kursi kosong","Air mineral","Jadwal pulang"],e:"Colokan listrik adalah pahlawan tanpa tanda jasa di ruang rapat."},
+/* 41-50 */
+{q:"Kenapa air laut rasanya asin?",a:"Karena ikannya keringetan",w:["Karena garamnya tumpah semua","Karena lautnya habis olahraga","Karena pasirnya asin"],e:"Faktanya, air laut asin karena mengandung garam mineral dari sungai dan batuan."},
+{q:"Kenapa burung terbang jauh ke selatan saat musim tertentu?",a:"Karena kalau jalan kaki, kejauhan",w:["Karena mau liburan saja","Karena kompasnya rusak","Karena takut ketinggian"],e:"Migrasi burung biasanya untuk mencari makanan dan tempat berkembang biak."},
+{q:"Kenapa leher jerapah panjang?",a:"Karena kepalanya jauh dari badannya",w:["Karena suka mengintip tetangga","Karena sering ditarik teman","Karena ingin jadi tiang bendera"],e:"Leher panjang membantu jerapah menjangkau daun di pohon tinggi."},
+{q:"Sayur apa yang jadi band terkenal luar negeri?",a:"Kolplay",w:["Bayam Jovi","Sawi Direction","Terong Swift"],e:"Kol ditambah play, jadilah Kolplay. Sayur naik panggung."},
+{q:"Ular apa yang tidak menggigit, tapi bikin naik turun?",a:"Ular tangga",w:["Ular sanca besar","Ular kobra galak","Ular sawah panjang"],e:"Di ular tangga, naiknya senang, turunnya bikin teriak."},
+{q:"Kenapa nyamuk bunyinya nging?",a:"Kalau bunyinya meong, dikira kucing",w:["Karena nyamuk suka bernyanyi","Karena sayapnya pakai speaker","Karena nyamuk sedang latihan vokal"],e:"Bunyi nging berasal dari kepakan sayap nyamuk yang sangat cepat."},
+{q:"Ada 5 burung di pohon, 1 ditembak jatuh. Sisa berapa di pohon?",a:"Nol, sisanya kabur semua",w:["Empat, masih santai di pohon","Satu, yang paling berani","Lima, karena tembakannya meleset"],e:"Burung lain tidak akan menunggu giliran."},
+{q:"Hewan apa yang paling kaya?",a:"Beruang",w:["Kucing rumahan","Ayam kampung","Ikan mas"],e:"Beruang terdengar seperti ber-uang."},
+{q:"Benda apa yang dicari ke mana-mana padahal nempel di kepala?",a:"Kacamata yang nangkring di atas kepala",w:["Dompet di dalam tas","Kunci di gantungan pintu","HP yang sedang dicas"],e:"Klasik: panik mencari, ternyata kacamatanya ikut mencari."},
+{q:"Kenapa laba-laba tidak pernah kesepian?",a:"Karena dia selalu ada di web",w:["Karena temannya banyak di pohon","Karena dia suka menyendiri","Karena jaringnya besar"],e:"Web bisa berarti jaring laba-laba dan juga jaringan internet."},
+/* 51-60 */
+{q:"Apa yang punya kota dan hutan, tetapi tidak punya rumah dan pohon sungguhan?",a:"Peta",w:["Buku cerita","Mainan balok","Poster film"],e:"Di peta, kota dan hutan hanya berupa gambar dan simbol."},
+{q:"Apa yang bisa pecah tanpa disentuh?",a:"Keheningan",w:["Gelas kaca","Telur ayam","Piring keramik"],e:"Satu suara kecil saja bisa memecah keheningan."},
+{q:"Apa yang selalu ada di depan mata, tetapi jarang terlihat?",a:"Hidung sendiri",w:["Matahari pagi","Papan tulis","Teman sebangku"],e:"Otak kita biasanya mengabaikan bayangan hidung sendiri."},
+{q:"Apa yang bisa dipegang tangan kanan, tetapi tidak bisa dipegang tangan kiri?",a:"Siku kanan",w:["Pulpen biru","Gelas air","Buku catatan"],e:"Coba saja, siku kanan memang sulit dipegang tangan kiri dengan cara biasa."},
+{q:"Apa yang semakin banyak diambil, semakin besar jadinya?",a:"Lubang",w:["Tumpukan pasir","Isi dompet","Air di ember"],e:"Mengambil tanah dari lubang membuat lubangnya makin besar."},
+{q:"Apa yang punya banyak kunci, tetapi tidak bisa membuka pintu?",a:"Piano",w:["Gembok besar","Lemari arsip","Kotak perkakas"],e:"Tuts piano dalam bahasa Inggris juga disebut keys."},
+{q:"Apa yang punya daun, tetapi bukan pohon?",a:"Pintu",w:["Bunga mawar","Rumput taman","Pohon mangga"],e:"Bagian pintu yang bisa dibuka disebut daun pintu."},
+{q:"Apa yang punya kaki, tetapi tidak bisa berjalan?",a:"Meja",w:["Kucing kecil","Sepeda anak","Robot mainan"],e:"Kaki meja tugasnya menopang, bukan melangkah."},
+{q:"Apa yang punya jarum, tetapi tidak dipakai menjahit?",a:"Jam dinding",w:["Benang warna","Kain perca","Baju baru"],e:"Jarum jam menunjuk angka, bukan menusuk kain."},
+{q:"Apa yang larinya paling kencang saat deadline?",a:"Waktu",w:["Kuda pacu di lapangan","Atlet lari sprint","Motor di jalan kosong"],e:"Saat santai waktu lambat, saat deadline waktu seperti ngebut."},
+/* 61-70 */
+{q:"Kenapa kereta tidak pernah ikut macet?",a:"Jalurnya eksklusif, tidak bisa disalip motor",w:["Masinisnya selalu berangkat pagi","Keretanya lebih besar dari mobil","Penumpangnya tidak bawa kendaraan"],e:"Di rel, tidak ada yang tiba-tiba motong dari kiri."},
+{q:"Kereta listrik jalan ke timur, asapnya tertiup ke mana?",a:"Tidak ada asapnya, kan kereta listrik",w:["Ke barat, melawan arah jalan","Ke utara, ikut angin kencang","Ke belakang, seperti kereta uap"],e:"Ini jebakan klasik: kereta listrik tidak mengeluarkan asap."},
+{q:"Kenapa pesawat terbang tinggi sekali?",a:"Karena kalau rendah, takut nabrak jemuran",w:["Karena pilot suka pemandangan","Karena awannya empuk","Karena burung menyuruh begitu"],e:"Terbang tinggi membantu pesawat lebih hemat bahan bakar dan menghindari cuaca buruk."},
+{q:"Jam apa yang paling elastis?",a:"Jam karet, janji jam 7 datang jam 8",w:["Jam dinding di ruang rapat","Jam tangan anti air","Jam weker bunyi keras"],e:"Jam karet adalah satuan waktu yang hanya ada saat janjian."},
+{q:"Apa isi grup WA keluarga yang paling sering muncul pagi hari?",a:"Stiker selamat pagi ukuran raksasa",w:["Laporan keuangan keluarga","Jadwal rapat mingguan","Daftar belanja bulanan"],e:"Belum baca chat, stiker bunganya sudah memenuhi layar."},
+{q:"Bulan apa yang jumlah harinya 28?",a:"Semua bulan punya tanggal 28",w:["Februari saja, yang lain tidak","Januari saja, awal tahun","Desember saja, akhir tahun"],e:"Februari memang spesial, tetapi tanggal 28 ada di semua bulan."},
+{q:"Kalau kamu menyalip orang di posisi kedua, kamu jadi posisi berapa?",a:"Posisi kedua",w:["Posisi pertama, langsung juara","Posisi ketiga, malah mundur","Posisi terakhir, kelelahan"],e:"Menyalip posisi kedua berarti mengambil tempatnya, bukan jadi pertama."},
+{q:"Lebih berat mana, 1 kg kapas atau 1 kg besi?",a:"Sama berat, sama-sama 1 kg",w:["Besi, karena keras dan padat","Kapas, karena jumlahnya banyak","Tergantung yang mengangkat"],e:"Volumenya beda jauh, beratnya tetap sama."},
+{q:"Apa yang ada di tengah-tengah Jakarta?",a:"Huruf R",w:["Monas yang tinggi","Macet di jalan raya","Gedung-gedung pencakar langit"],e:"Ja-ka-R-ta, huruf R memang pas di tengah."},
+{q:"Kenapa badan Hulk warnanya hijau?",a:"Karena belum matang",w:["Karena habis makan bayam","Karena bajunya luntur ke badan","Karena dia suka warna hijau"],e:"Kalau sudah matang, mungkin warnanya berubah seperti pisang."},
+/* 71-80 */
+{q:"Kenapa cabai terasa pedas?",a:"Karena dia lagi emosi, warnanya saja merah",w:["Karena cabai habis berjemur","Karena cabai suka marah-marah","Karena bijinya kecil-kecil galak"],e:"Rasa pedas cabai berasal dari senyawa capsaicin."},
+{q:"Kenapa mie instan buatan warung terasa lebih enak?",a:"Karena kita tinggal makan, orang lain yang masak",w:["Karena warung pakai mie rahasia","Karena mangkuknya lebih besar","Karena makannya sambil berdiri"],e:"Makanan yang dimasakin orang lain memang punya bumbu tambahan: tidak capek."},
+{q:"Kenapa nasi padang dibungkus terasa lebih banyak?",a:"Karena nasinya seperti ditambah diam-diam",w:["Karena kertas bungkusnya bisa dimakan","Karena lauknya beranak di jalan","Karena makannya di rumah sendiri"],e:"Ini misteri nasional yang membuat banyak orang memilih dibungkus."},
+{q:"Kenapa makanan harus difoto dulu sebelum dimakan?",a:"Karena kameranya makan duluan",w:["Karena makanannya malu-malu","Karena piringnya minta izin","Karena fotonya bikin kenyang"],e:"Kamera kenyang duluan, kita yang menunggu sambil menelan ludah."},
+{q:"Kenapa pisang bentuknya melengkung?",a:"Kalau lurus, dikira tongkat",w:["Karena pisang suka yoga","Karena pohonnya miring","Karena pisang malu-malu"],e:"Pisang melengkung ke atas saat tumbuh melawan gravitasi, disebut geotropisme negatif."},
+{q:"Kenapa disebut tugas kelompok?",a:"Yang kerja satu, yang dapat nilai sekelompok",w:["Karena dikerjakan di kelompok tani","Karena soalnya berkelompok-kelompok","Karena gurunya suka berkelompok"],e:"Misteri abadi: satu orang begadang, lima orang ikut presentasi."},
+{q:"Kalimat apa yang paling menakutkan setelah presentasi?",a:"Ada yang mau bertanya?",w:["Presentasinya bagus sekali","Silakan duduk kembali","Terima kasih atas waktunya"],e:"Padahal yang presentasi juga masih punya banyak pertanyaan di kepala."},
+{q:"Kalimat apa yang paling sering bohong di kantor?",a:"Ini revisi final, terakhir beneran",w:["Rapat dimulai jam sembilan","File sudah saya kirim barusan","Besok kita libur bersama"],e:"Revisi final biasanya punya adik bernama revisi final banget."},
+{q:"Kenapa mie bentuknya panjang?",a:"Karena dia tidak mau dipotong pembicaraan",w:["Karena mie suka antre","Karena mie takut pendek","Karena mie ingin jadi tali"],e:"Mie panjang juga simbol umur panjang dalam beberapa budaya."},
+{q:"Dokter memberi 3 obat, diminum tiap setengah jam. Habis dalam berapa lama?",a:"Satu jam",w:["Satu setengah jam pas","Dua jam kalau santai","Tiga jam biar aman"],e:"Obat pertama sekarang, kedua 30 menit lagi, ketiga 1 jam lagi."},
+/* 81-90 */
+{q:"Apa bahasa Jepangnya saya dicopet?",a:"Sakukudiraba",w:["Dompetkuhilangdesu","Kantongkosong-san","Uangmelayang-sama"],e:"Saku ku diraba, plesetan yang sudah jadi legenda tebak-tebakan."},
+{q:"Apa bedanya kucing dan kucring?",a:"Kucing kakinya empat, kucring kakinya emprat",w:["Kucing suka ikan, kucring suka ayam","Kucing di rumah, kucring di jalan","Kucing mengeong, kucring mengaong"],e:"Joke Sunda klasik yang punchline-nya ada di kata emprat."},
+{q:"Profesi apa yang paling cocok untuk Spiderman?",a:"Web developer",w:["Tukang jahit jaring ikan","Petugas kebersihan gedung","Atlet panjat tebing"],e:"Dia sudah ahli urusan web sejak lama, tinggal belajar coding."},
+{q:"Kenapa rapat 30 menit sering jadi 1 jam?",a:"30 menit pertama habis buat share screen dulu",w:["Pesertanya terlalu semangat bicara","Kopinya baru datang belakangan","Jam dindingnya berjalan lambat"],e:"Kalimat sakti rapat online: sebentar ya, ini kok tidak bisa share screen."},
+{q:"Apa yang paling cepat berubah setelah gajian?",a:"Gaya hidup, dari sultan jadi mode bertahan",w:["Warna rambut jadi lebih cerah","Jadwal tidur jadi lebih pagi","Selera musik jadi lebih kalem"],e:"Tanggal muda terasa kaya, tanggal tua terasa bijaksana."},
+{q:"Kenapa dompet sekarang terasa ringan?",a:"Isinya sudah pindah ke e-wallet dan QRIS",w:["Dompetnya habis diet ketat","Uangnya terbang sendiri","Kantongnya terlalu besar"],e:"Dompet ringan, tetapi riwayat transaksi digitalnya yang berat dilihat."},
+{q:"Kenapa buku matematika terlihat sedih?",a:"Karena isinya masalah terus",w:["Karena sampulnya gelap","Karena tidak pernah dibaca","Karena angkanya terlalu banyak"],e:"Soal matematika memang sering disebut masalah, tetapi bisa diselesaikan satu per satu."},
+{q:"Apa yang paling panik saat hujan tiba-tiba turun?",a:"Jemuran yang masih di luar",w:["Payung di dalam tas","Sepatu di rak sepatu","Tanaman di halaman rumah"],e:"Satu teriakan hujan, satu rumah langsung lari ke jemuran."},
+{q:"Apa yang paling sulit dilakukan Senin pagi?",a:"Bangun tanpa menekan snooze lima kali",w:["Sarapan sambil berdiri santai","Memilih baju warna cerah","Menyapa tetangga sebelah rumah"],e:"Snooze adalah tombol menunda kenyataan selama lima menit."},
+{q:"Kenapa tas sekolah kadang terasa berat?",a:"Karena isinya ilmu yang berbobot",w:["Karena tasnya ikut olahraga","Karena bukunya makan banyak","Karena resletingnya besar"],e:"Ilmu memang berbobot, tetapi tas tetap sebaiknya tidak terlalu berat untuk punggung."},
+/* 91-100 */
+{q:"Apa yang dikatakan satu dinding ke dinding lainnya?",a:"Sampai ketemu di pojok",w:["Jangan bersandar padaku","Kita berdua sama-sama keras","Hari ini catnya bagus"],e:"Dua dinding memang bertemu di sudut ruangan."},
+{q:"Kenapa password kantor harus diganti berkala?",a:"Biar kita bisa lupa bareng-bareng",w:["Biar keyboard tidak bosan","Biar hurufnya jalan-jalan","Biar komputer merasa baru"],e:"Demi keamanan memang penting, efek sampingnya semua orang klik lupa password."},
+{q:"Kenapa payung dipakai di atas kepala saat hujan?",a:"Kalau di bawah kaki, namanya keset",w:["Karena payung takut basah","Karena hujan datang dari atas saja","Karena kepala butuh atap portabel"],e:"Payung melindungi dari hujan dan juga bisa melindungi dari panas matahari."},
+{q:"Kenapa baterai HP 1 persen kadang awet banget?",a:"Karena itu perjuangan terakhirnya",w:["Karena HP-nya lagi hemat energi","Karena layarnya jadi lebih redup","Karena kita jadi jarang membuka HP"],e:"Di 1 persen, HP seperti bilang: tenang, saya masih bisa satu chat lagi."},
+{q:"Apa yang punya gigi, tetapi tidak bisa menggigit?",a:"Sisir",w:["Buaya kecil","Kucing lucu","Anjing penjaga"],e:"Gerigi sisir membantu merapikan rambut."},
+{q:"Mie apa yang selalu kepikiran mantan?",a:"Mie-kirin dia terus",w:["Mie ayam jamur spesial","Mie goreng telur mata sapi","Mie rebus kuah kaldu"],e:"Sudah move on, tetapi mie-nya masih mikirin."},
+{q:"Apa yang semakin kering, semakin basah jadinya?",a:"Handuk",w:["Kertas tisu saja","Baju kering","Payung lipat"],e:"Handuk mengeringkan badan dengan menyerap air, jadi handuknya yang basah."},
+{q:"Minuman apa yang paling susah move on?",a:"Susu-sah move on dari dia",w:["Es teh manis segar","Kopi susu gula aren","Jus alpukat cokelat"],e:"Susu-sah, karena yang manis memang susah dilupakan."},
+{q:"Apa yang tidak bisa dipakai sebelum dipecahkan?",a:"Telur",w:["Gelas kaca","Piring keramik","Botol plastik"],e:"Telur harus dipecahkan dulu sebelum isinya dimasak."},
+{q:"Kenapa ice breaking perlu yang lucu-lucuan?",a:"Biar yang tadinya kaku jadi cair, kayak es teh",w:["Biar ruangannya jadi lebih dingin","Biar es batunya tidak mencair","Biar pesertanya bawa jaket"],e:"Ice breaking yang berhasil membuat orang berani bicara dan tertawa bareng."}
+];
+
+const DURASI = { mudah: 3*60, sedang: 5*60, sulit: 7*60 };
+const LABEL = { mudah: "Mudah", sedang: "Sedang", sulit: "Sulit" };
+
+const difficultyEl = document.getElementById("difficulty");
+const timerEl = document.getElementById("timer");
+const topBtn = document.getElementById("topBtn");
+const startScreen = document.getElementById("startScreen");
+const quizScreen = document.getElementById("quizScreen");
+const resultScreen = document.getElementById("resultScreen");
+const progressText = document.getElementById("progressText");
+const levelText = document.getElementById("levelText");
+const progressBar = document.getElementById("progressBar");
+const questionText = document.getElementById("questionText");
+const optionsEl = document.getElementById("options");
+const prevBtn = document.getElementById("prevBtn");
+const nextBtn = document.getElementById("nextBtn");
+
+let soal = [];
+let jawaban = [];
+let current = 0;
+let timeLeft = DURASI[difficultyEl.value];
+let totalTime = timeLeft;
+let timerId = null;
+let playing = false;
+
+function formatTime(sec){
+  const m = String(Math.floor(sec/60)).padStart(2,"0");
+  const s = String(sec%60).padStart(2,"0");
+  return m + ":" + s;
+}
+function renderTimer(){
+  timerEl.textContent = formatTime(Math.max(0,timeLeft));
+  timerEl.classList.toggle("danger", playing && timeLeft <= 30);
+}
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+function show(screen){
+  [startScreen,quizScreen,resultScreen].forEach(el=>el.classList.add("hidden"));
+  screen.classList.remove("hidden");
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function startGame(){
+  clearInterval(timerId);
+  totalTime = DURASI[difficultyEl.value];
+  timeLeft = totalTime;
+  soal = shuffle(BANK).slice(0,5).map(item=>{
+    const pilihan = shuffle([item.a, ...item.w]);
+    return {...item, pilihan, benarIndex: pilihan.indexOf(item.a)};
+  });
+  jawaban = Array(soal.length).fill(null);
+  current = 0;
+  playing = true;
+  difficultyEl.disabled = true;
+  topBtn.textContent = "↻ Ulangi";
+  levelText.textContent = "Tingkat: " + LABEL[difficultyEl.value] + " • " + formatTime(totalTime);
+  show(quizScreen);
+  renderQuestion();
+  renderTimer();
+  timerId = setInterval(()=>{
+    timeLeft--;
+    renderTimer();
+    if(timeLeft <= 0) finishGame(true);
+  },1000);
+}
+function renderQuestion(){
+  const item = soal[current];
+  progressText.textContent = "Soal " + (current+1) + " dari " + soal.length;
+  progressBar.style.width = ((current+1)/soal.length*100) + "%";
+  questionText.textContent = item.q;
+  optionsEl.innerHTML = "";
+  item.pilihan.forEach((text,idx)=>{
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "option" + (jawaban[current]===idx ? " selected" : "");
+    btn.innerHTML = '<span class="letter">' + "ABCD"[idx] + '</span><span></span>';
+    btn.querySelector("span:last-child").textContent = text;
+    btn.addEventListener("click",()=>{
+      jawaban[current] = idx;
+      renderQuestion();
+    });
+    optionsEl.appendChild(btn);
+  });
+  prevBtn.disabled = current === 0;
+  nextBtn.textContent = current === soal.length-1 ? "Selesai & Lihat Poin ✓" : "Berikutnya →";
+  nextBtn.disabled = jawaban[current] === null;
+}
+function finishGame(waktuHabis){
+  if(!playing) return;
+  playing = false;
+  clearInterval(timerId);
+  timeLeft = Math.max(0,timeLeft);
+  renderTimer();
+  difficultyEl.disabled = false;
+  topBtn.textContent = "Mulai Lagi";
+
+  let benar = 0;
+  soal.forEach((item,idx)=>{ if(jawaban[idx] === item.benarIndex) benar++; });
+  const poin = benar * 20;
+  const terpakai = totalTime - timeLeft;
+
+  document.getElementById("scoreValue").textContent = poin;
+  document.getElementById("correctBadge").textContent = "✅ Benar " + benar + " dari " + soal.length + " soal";
+  document.getElementById("timeBadge").textContent = "⏱ Waktu terpakai " + formatTime(terpakai);
+  document.getElementById("finishBadge").textContent = waktuHabis ? "⌛ Selesai karena waktu habis" : "🎯 Selesai sebelum waktu habis";
+
+  let predikat, pesan, emoji;
+  if(poin === 100){ predikat="🏆 Master Ice Breaking!"; pesan="Sempurna. Logika recehmu tajam, ruangan siap dipanaskan olehmu."; emoji="🏆"; }
+  else if(poin >= 80){ predikat="🌟 Bintang Receh!"; pesan="Hampir sempurna. Tinggal satu langkah lagi jadi legenda tebak-tebakan."; emoji="🌟"; }
+  else if(poin >= 60){ predikat="😄 Cukup Kocak!"; pesan="Sudah modal bagus buat ice breaking. Main lagi, siapa tahu dapat soal yang lebih cocok."; emoji="😄"; }
+  else if(poin >= 40){ predikat="🙂 Pemanasan Dulu!"; pesan="Otak recehmu baru pemanasan. Coba ronde berikutnya, stok soalnya masih banyak."; emoji="🙂"; }
+  else { predikat="🤣 Terlalu Serius!"; pesan="Kamu mungkin mikirnya terlalu logis untuk kuis selucu ini. Santai, main lagi saja."; emoji="🤣"; }
+
+  document.getElementById("predikat").textContent = predikat;
+  document.getElementById("resultMessage").textContent = pesan;
+  document.getElementById("resultEmoji").textContent = emoji;
+
+  const review = document.getElementById("review");
+  review.innerHTML = "<h3 style='margin:6px 0 0'>Pembahasan Jawaban</h3>";
+  soal.forEach((item,idx)=>{
+    const isBenar = jawaban[idx] === item.benarIndex;
+    const div = document.createElement("div");
+    div.className = "review-item" + (isBenar ? " benar" : "");
+    const jawabanUser = jawaban[idx] === null ? "Tidak dijawab" : item.pilihan[jawaban[idx]];
+    div.innerHTML =
+      '<span class="tag ' + (isBenar ? "ok" : "no") + '">' + (isBenar ? "BENAR +20" : "SALAH +0") + '</span>' +
+      "<h3></h3><p><b>Jawabanmu:</b> <span class='u'></span></p>" +
+      "<p><b>Jawaban benar:</b> <span class='b'></span></p><p class='e'></p>";
+    div.querySelector("h3").textContent = (idx+1) + ". " + item.q;
+    div.querySelector(".u").textContent = jawabanUser;
+    div.querySelector(".b").textContent = item.a;
+    div.querySelector(".e").textContent = "💡 " + item.e;
+    review.appendChild(div);
+  });
+
+  show(resultScreen);
+}
+
+difficultyEl.addEventListener("change",()=>{
+  if(!playing){
+    totalTime = DURASI[difficultyEl.value];
+    timeLeft = totalTime;
+    renderTimer();
+  }
+});
+document.getElementById("startBtn").addEventListener("click",startGame);
+document.getElementById("againBtn").addEventListener("click",startGame);
+topBtn.addEventListener("click",startGame);
+prevBtn.addEventListener("click",()=>{ if(current>0){ current--; renderQuestion(); }});
+nextBtn.addEventListener("click",()=>{
+  if(jawaban[current] === null) return;
+  if(current < soal.length-1){ current++; renderQuestion(); }
+  else finishGame(false);
+});
+
+renderTimer();
+console.log("Stok pertanyaan:", BANK.length);
+</script>
+</body>
+</html>
