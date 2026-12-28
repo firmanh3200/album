@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PEKPPP Mandiri BPS Kabupaten/Kota 2027</title>
+<style>
+:root{--blue:#0b4f8c;--blue2:#0e7c86;--ink:#16324a;--muted:#5b7186;--bg:#eef4f8;--line:#dbe7f0;--red:#c62828;--amber:#ef8f00}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+header{position:sticky;top:0;z-index:60;background:linear-gradient(120deg,#083a68,#0b4f8c 55%,#0e7c86);color:#fff;box-shadow:0 4px 18px rgba(8,58,104,.28)}
+.header-inner{max-width:1240px;margin:0 auto;padding:14px 16px 12px}
+.title-row{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap}
+h1{margin:0;font-size:21px;line-height:1.25;letter-spacing:.2px}
+.subtitle{margin:3px 0 0;font-size:13px;opacity:.92}
+.deadline{background:#fff;color:var(--red);font-weight:800;border-radius:999px;padding:7px 12px;font-size:13px;white-space:nowrap}
+.controls{display:grid;grid-template-columns:250px 1fr 250px;gap:10px;margin-top:12px}
+.controls select,.controls input{width:100%;padding:11px 12px;border:0;border-radius:11px;font-size:14px;color:var(--ink);background:#fff;outline:none}
+.controls select:focus,.controls input:focus{box-shadow:0 0 0 3px rgba(255,193,7,.75)}
+main{max-width:1240px;margin:0 auto;padding:16px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 12px;scrollbar-width:thin}
+.chip{flex:0 0 auto;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:8px 12px;font-size:13px;cursor:pointer}
+.chip b{color:var(--blue)}
+.chip:hover{border-color:var(--blue2)}
+.chip.active{background:var(--blue);color:#fff;border-color:var(--blue)}
+.chip.active b{color:#ffd54f}
+.panel{display:none;background:#fff;border-radius:18px;padding:20px;box-shadow:0 6px 24px rgba(22,50,74,.08)}
+.panel.active{display:block}
+.panel h2{margin:0 0 6px;font-size:20px;color:var(--blue)}
+.lead{margin:0 0 14px;color:var(--muted);font-size:14px;line-height:1.55}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 0 10px}
+.info{font-size:13px;color:var(--muted)}
+.exports{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:0;border-radius:10px;padding:9px 13px;font-size:13px;font-weight:700;cursor:pointer;background:#e8f2fa;color:var(--blue)}
+.btn:hover{background:#d3e7f7}
+.btn.primary{background:var(--blue);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:13px}
+table{border-collapse:collapse;width:100%;min-width:980px;font-size:14px}
+th{background:var(--blue);color:#fff;text-align:left;padding:11px 10px;cursor:pointer;user-select:none;white-space:nowrap;font-size:13px}
+th:hover{background:#0d5fa8}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.45}
+tbody tr:hover{background:#f4f9fc}
+.empty{text-align:center;color:var(--muted);padding:22px!important}
+.badge{display:inline-block;border-radius:999px;padding:3px 9px;font-size:12px;font-weight:700;line-height:1.35}
+.a1{background:#e3f0fb;color:#0b4f8c}.a2{background:#e0f2f1;color:#00695c}.a3{background:#e8f5e9;color:#2e7d32}
+.a4{background:#f3e8fd;color:#6a1b9a}.a5{background:#fff3e0;color:#e65100}.a6{background:#fce4ec;color:#ad1457}
+.a0{background:#eceff1;color:#37474f}
+.risk{background:#fdecea;color:#b71c1c}.opp{background:#e8f5e9;color:#1b5e20}
+.high{background:#fdecea;color:#b71c1c}.mid{background:#fff8e1;color:#8d6e00}.low{background:#e8f5e9;color:#2e7d32}
+.raci{display:inline-flex;align-items:center;justify-content:center;width:27px;height:27px;border-radius:50%;font-weight:800;font-size:13px}
+.raci-R{background:#e3f0fb;color:#0b4f8c}.raci-A{background:#0b4f8c;color:#fff}.raci-C{background:#fff3e0;color:#e65100}.raci-I{background:#eceff1;color:#546e7a}
+.pagination{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px;font-size:13px;color:var(--muted)}
+.pagination select{padding:8px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink)}
+.tree-card{max-width:780px;margin:0 auto;text-align:center;border-radius:16px;padding:15px 18px;line-height:1.5}
+.tree-root{background:linear-gradient(120deg,#083a68,#0e7c86);color:#fff;font-weight:800;font-size:16px}
+.tree-outcome{background:#fff8e1;border:2px solid #ffd54f;font-weight:700}
+.tree-card small{display:block;font-weight:600;opacity:.88;margin-top:4px}
+.arrow{text-align:center;font-size:22px;color:var(--blue2);line-height:1.25;margin:5px 0}
+.aspek-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:11px;margin-top:6px}
+.aspek-card{border:1px solid var(--line);border-top:7px solid var(--blue);border-radius:14px;padding:13px;background:#fbfdff;line-height:1.45;font-size:13px}
+.aspek-card h3{margin:0 0 5px;font-size:14px}
+.aspek-card .bobot{font-size:22px;font-weight:900;color:var(--blue)}
+.aspek-card ul{margin:8px 0 0;padding-left:17px;color:var(--muted)}
+.c1{border-top-color:#1565c0}.c2{border-top-color:#00897b}.c3{border-top-color:#43a047}.c4{border-top-color:#8e24aa}.c5{border-top-color:#fb8c00}.c6{border-top-color:#d81b60}
+.level-strip{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;margin:4px 0 14px;font-size:13px}
+.level-pill{background:#f4f9fc;border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-weight:800;color:var(--blue)}
+.level-pill span{font-weight:600;color:var(--muted)}
+.level-sep{color:var(--blue2);font-weight:900}
+.jenjang-label{display:inline-block;font-size:11px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:4px 9px;margin-bottom:7px}
+.ketua-label{background:#ffd54f;color:#5d4037}
+.koordinator-label{background:#e3f0fb;color:#0b4f8c}
+.anggota-label{background:#e8f5e9;color:#2e7d32}
+.arrow span{display:block;font-size:12px;font-weight:800;letter-spacing:.02em}
+.kinerja{margin:6px 0}
+.indikator-line{margin:6px 0 0;color:var(--muted);font-size:12px;line-height:1.45}
+.branch-arrow{text-align:center;color:var(--blue2);font-weight:800;font-size:12px;margin:11px 0 8px}
+.anggota-box{background:#f7fbf7;border:1px dashed #a5d6a7;border-radius:11px;padding:10px}
+.anggota-box ul{margin:2px 0 0}
+.dim{opacity:.22;filter:grayscale(.55)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin:10px 0}
+.gantt-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:13px;padding:10px}
+.gantt{min-width:900px}
+.g-row{display:grid;grid-template-columns:250px repeat(12,1fr);align-items:center;min-height:34px;border-bottom:1px solid #eef3f7}
+.g-row:last-child{border-bottom:0}
+.g-head{font-size:12px;font-weight:800;color:var(--muted);text-align:center}
+.g-head .jul{color:var(--red);background:#fdecea;border-radius:7px;padding:3px 0}
+.g-label{font-size:13px;font-weight:650;padding-right:10px;line-height:1.35}
+.g-bar{height:21px;border-radius:999px;background:linear-gradient(90deg,var(--blue),var(--blue2));color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 7px;white-space:nowrap;overflow:hidden}
+.g-bar.deadline-bar{background:linear-gradient(90deg,#c62828,#ef5350)}
+.g-bar.after{background:linear-gradient(90deg,#78909c,#90a4ae)}
+.note{background:#f4f9fc;border-left:5px solid var(--blue2);border-radius:10px;padding:11px 13px;font-size:13px;color:var(--muted);line-height:1.55;margin-top:14px}
+footer{max-width:1240px;margin:0 auto;padding:0 16px 22px;color:var(--muted);font-size:12px;line-height:1.55}
+@media(max-width:760px){
+  h1{font-size:17px}.subtitle{font-size:12px}.deadline{font-size:12px}
+  .controls{grid-template-columns:1fr}
+  main{padding:11px}.panel{padding:15px 13px;border-radius:15px}
+  .panel h2{font-size:18px}
+  table{min-width:860px;font-size:13px}
+  .toolbar{align-items:flex-start;flex-direction:column}
+  .g-row{grid-template-columns:190px repeat(12,1fr)}
+}
+@media print{
+  header,.chips,.toolbar,.pagination,footer{display:none!important}
+  body{background:#fff}main{padding:0}.panel{box-shadow:none;padding:0}
+  table{min-width:0;font-size:10px}.table-wrap{overflow:visible;border:0}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="header-inner">
+    <div class="title-row">
+      <div>
+        <h1>PEKPPP Mandiri BPS Kabupaten/Kota 2027</h1>
+        <p class="subtitle">Pohon Kinerja • Cascading Ketua Tim - Koordinator Aspek - Anggota • RACI • Rencana Aksi • Gantt • Risiko dan Peluang</p>
+      </div>
+      <div class="deadline">Bukti dukung tuntas ≤ 31 Juli 2027</div>
+    </div>
+    <div class="controls">
+      <select id="menu" aria-label="Pilih konten">
+        <option value="pohon" selected>Pohon Kinerja</option>
+        <option value="cascading">Matriks Cascading Kinerja</option>
+        <option value="peran">Matriks Peran Hasil</option>
+        <option value="raci">Matriks RACI</option>
+        <option value="aksi">Rencana Aksi</option>
+        <option value="gantt">Timeline dan Gantt Chart 2027</option>
+        <option value="risiko">Daftar Risiko dan Peluang</option>
+        <option value="regulasi">Dasar Regulasi</option>
+      </select>
+      <input id="globalSearch" type="search" placeholder="Cari pada konten aktif… contoh: koordinator, SKM, inovasi" aria-label="Pencarian">
+      <select id="filterAspek" aria-label="Penyaring aspek">
+        <option value="">Semua Aspek</option>
+        <option>1. Kebijakan Pelayanan</option>
+        <option>2. Profesionalisme SDM</option>
+        <option>3. Sarana Prasarana</option>
+        <option>4. SIPP</option>
+        <option>5. Konsultasi &amp; Pengaduan</option>
+        <option>6. Inovasi</option>
+        <option>Lintas Aspek</option>
+      </select>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="chips" id="chips" aria-label="Bobot aspek PEKPPP">
+    <button class="chip" data-aspek="1. Kebijakan Pelayanan">1. Kebijakan Pelayanan <b>30%</b></button>
+    <button class="chip" data-aspek="2. Profesionalisme SDM">2. Profesionalisme SDM <b>18%</b></button>
+    <button class="chip" data-aspek="3. Sarana Prasarana">3. Sarana Prasarana <b>15%</b></button>
+    <button class="chip" data-aspek="4. SIPP">4. SIPP <b>15%</b></button>
+    <button class="chip" data-aspek="5. Konsultasi & Pengaduan">5. Konsultasi &amp; Pengaduan <b>15%</b></button>
+    <button class="chip" data-aspek="6. Inovasi">6. Inovasi <b>7%</b></button>
+    <button class="chip" data-aspek="Lintas Aspek">Lintas Aspek</button>
+  </div>
+
+  <section class="panel" id="sec-pohon">
+    <h2>Pohon Kinerja</h2>
+    <p class="lead">Pohon kinerja berjenjang tiga tingkat: <b>Ketua Tim</b> menurunkan outcome Indeks Pelayanan Publik (IPP) ke enam <b>Koordinator Aspek</b>, lalu setiap Koordinator Aspek menurunkan output ke <b>Anggota</b> aspeknya. Redaksi kinerja berorientasi hasil dan diawali “ter”.</p>
+    <div class="level-strip" aria-label="Jenjang pohon kinerja">
+      <span class="level-pill">Tingkat 1: Ketua Tim <span>(penanggung jawab outcome)</span></span>
+      <span class="level-sep">→</span>
+      <span class="level-pill">Tingkat 2: Koordinator Aspek <span>(6 koordinator)</span></span>
+      <span class="level-sep">→</span>
+      <span class="level-pill">Tingkat 3: Anggota <span>(anggota per aspek)</span></span>
+    </div>
+    <div class="tree-card tree-root filterable keep-parent" data-aspek="Lintas Aspek" data-text="ketua tim tingkat 1 level 1 outcome indeks pelayanan publik ipp ikm bukti dukung 31 juli 2027 koordinator aspek anggota perpustakaan konsultasi rekomendasi">
+      <span class="jenjang-label ketua-label">Tingkat 1 • Ketua Tim PEKPPP Mandiri</span>
+      <div>Terwujudnya peningkatan Indeks Pelayanan Publik dan kepuasan pengguna data</div>
+      <small>Terpenuhinya seluruh bukti dukung PEKPPP Mandiri paling lambat 31 Juli 2027</small>
+      <small>Indikator Ketua Tim: Nilai IPP • IKM PST • Persentase bukti dukung terverifikasi dan terarsip</small>
+      <small>3 layanan PST BPS Kabupaten/Kota: perpustakaan, konsultasi statistik, rekomendasi kegiatan statistik</small>
+    </div>
+    <div class="arrow">↓<span>diturunkan ke 6 Koordinator Aspek</span></div>
+    <div class="aspek-grid">
+      <article class="aspek-card c1 filterable" data-aspek="1. Kebijakan Pelayanan" data-text="koordinator aspek 1 anggota kebijakan pelayanan standar pelayanan maklumat skm forum konsultasi publik perpustakaan konsultasi rekomendasi">
+        <span class="jenjang-label koordinator-label">Tingkat 2 • Koordinator Aspek 1</span>
+        <h3>1. Kebijakan Pelayanan</h3><div class="bobot">30%</div>
+        <p class="kinerja">Terpenuhinya kebijakan pelayanan PST yang mutakhir, partisipatif, dan dipublikasikan.</p>
+        <p class="indikator-line"><b>Indikator Koordinator:</b> Persentase komponen standar pelayanan terpenuhi; nilai IKM.</p>
+        <div class="branch-arrow">↓ diturunkan ke Anggota</div>
+        <div class="anggota-box">
+          <span class="jenjang-label anggota-label">Tingkat 3 • Anggota Aspek 1</span>
+          <ul><li>Tersedianya standar pelayanan dan maklumat untuk 3 layanan PST</li><li>Terlaksananya SKM beserta tindak lanjut unsur terendah</li></ul>
+          <p class="indikator-line"><b>Indikator Anggota:</b> Jumlah standar pelayanan yang terpublikasi; persentase rencana tindak lanjut SKM yang terlaksana.</p>
+        </div>
+      </article>
+      <article class="aspek-card c2 filterable" data-aspek="2. Profesionalisme SDM" data-text="koordinator aspek 2 anggota profesionalisme sdm petugas pst kode etik pelatihan pelayanan prima penghargaan reward">
+        <span class="jenjang-label koordinator-label">Tingkat 2 • Koordinator Aspek 2</span>
+        <h3>2. Profesionalisme SDM</h3><div class="bobot">18%</div>
+        <p class="kinerja">Terwujudnya petugas PST yang kompeten, beretika, dan berorientasi pelayanan.</p>
+        <p class="indikator-line"><b>Indikator Koordinator:</b> Persentase petugas PST memenuhi standar kompetensi dan perilaku pelayanan.</p>
+        <div class="branch-arrow">↓ diturunkan ke Anggota</div>
+        <div class="anggota-box">
+          <span class="jenjang-label anggota-label">Tingkat 3 • Anggota Aspek 2</span>
+          <ul><li>Terlaksananya pelatihan pelayanan prima dan pengarahan petugas PST</li><li>Tersedianya kode etik, atribut, jadwal piket, dan hasil penilaian petugas</li></ul>
+          <p class="indikator-line"><b>Indikator Anggota:</b> Persentase petugas terlatih, beratribut, dan ternilai kinerjanya.</p>
+        </div>
+      </article>
+      <article class="aspek-card c3 filterable" data-aspek="3. Sarana Prasarana" data-text="koordinator aspek 3 anggota sarana prasarana ruang pst disabilitas laktasi parkir toilet wifi">
+        <span class="jenjang-label koordinator-label">Tingkat 2 • Koordinator Aspek 3</span>
+        <h3>3. Sarana Prasarana</h3><div class="bobot">15%</div>
+        <p class="kinerja">Terwujudnya ruang PST yang nyaman, aman, inklusif, dan siap melayani.</p>
+        <p class="indikator-line"><b>Indikator Koordinator:</b> Persentase sarana prasarana wajib tersedia dan berfungsi.</p>
+        <div class="branch-arrow">↓ diturunkan ke Anggota</div>
+        <div class="anggota-box">
+          <span class="jenjang-label anggota-label">Tingkat 3 • Anggota Aspek 3</span>
+          <ul><li>Tersedianya dan tertatanya sarana prasarana utama PST</li><li>Terpenuhinya fasilitas bagi penyandang disabilitas dan kelompok rentan dan terpeliharanya sarana prasarana</li></ul>
+          <p class="indikator-line"><b>Indikator Anggota:</b> Jumlah butir sarana prasarana terdokumentasi; persentase temuan kerusakan tertindaklanjuti.</p>
+        </div>
+      </article>
+      <article class="aspek-card c4 filterable" data-aspek="4. SIPP" data-text="koordinator aspek 4 anggota sipp sistem informasi pelayanan publik situs web website media sosial publikasi daring online">
+        <span class="jenjang-label koordinator-label">Tingkat 2 • Koordinator Aspek 4</span>
+        <h3>4. SIPP</h3><div class="bobot">15%</div>
+        <p class="kinerja">Terpublikasikannya informasi pelayanan yang lengkap, mutakhir, dan mudah diakses.</p>
+        <p class="indikator-line"><b>Indikator Koordinator:</b> Persentase informasi pelayanan wajib terpublikasi dan mutakhir.</p>
+        <div class="branch-arrow">↓ diturunkan ke Anggota</div>
+        <div class="anggota-box">
+          <span class="jenjang-label anggota-label">Tingkat 3 • Anggota Aspek 4</span>
+          <ul><li>Terintegrasinya standar pelayanan, maklumat, SKM, dan pengaduan pada kanal daring dan SIPPN</li><li>Terlaksananya pengecekan dan pemutakhiran tautan dan konten informasi</li></ul>
+          <p class="indikator-line"><b>Indikator Anggota:</b> Jumlah kanal daring aktif; persentase tautan informasi aktif.</p>
+        </div>
+      </article>
+      <article class="aspek-card c5 filterable" data-aspek="5. Konsultasi & Pengaduan" data-text="koordinator aspek 5 anggota konsultasi pengaduan sp4n lapor sop tindak lanjut">
+        <span class="jenjang-label koordinator-label">Tingkat 2 • Koordinator Aspek 5</span>
+        <h3>5. Konsultasi &amp; Pengaduan</h3><div class="bobot">15%</div>
+        <p class="kinerja">Tertanganinya konsultasi dan pengaduan secara cepat, tercatat, dan transparan.</p>
+        <p class="indikator-line"><b>Indikator Koordinator:</b> Persentase pengaduan tertangani sesuai SOP.</p>
+        <div class="branch-arrow">↓ diturunkan ke Anggota</div>
+        <div class="anggota-box">
+          <span class="jenjang-label anggota-label">Tingkat 3 • Anggota Aspek 5</span>
+          <ul><li>Tersedianya sarana konsultasi dan pengaduan luring, daring, dan SP4N-LAPOR!</li><li>Tersedianya register, bukti tindak lanjut, dan rekapitulasi pengaduan yang terpublikasi</li></ul>
+          <p class="indikator-line"><b>Indikator Anggota:</b> Jumlah kanal aktif; persentase register pengaduan terisi lengkap.</p>
+        </div>
+      </article>
+      <article class="aspek-card c6 filterable" data-aspek="6. Inovasi" data-text="koordinator aspek 6 anggota inovasi pelayanan publik dampak keberlanjutan replikasi">
+        <span class="jenjang-label koordinator-label">Tingkat 2 • Koordinator Aspek 6</span>
+        <h3>6. Inovasi</h3><div class="bobot">7%</div>
+        <p class="kinerja">Terciptanya inovasi pelayanan statistik yang bermanfaat dan berkelanjutan.</p>
+        <p class="indikator-line"><b>Indikator Koordinator:</b> Jumlah inovasi terimplementasi dan terevaluasi dampaknya.</p>
+        <div class="branch-arrow">↓ diturunkan ke Anggota</div>
+        <div class="anggota-box">
+          <span class="jenjang-label anggota-label">Tingkat 3 • Anggota Aspek 6</span>
+          <ul><li>Terlaksananya implementasi dan sosialisasi inovasi kepada pengguna sasaran</li><li>Tersedianya data pengguna, testimoni, dan evaluasi dampak inovasi</li></ul>
+          <p class="indikator-line"><b>Indikator Anggota:</b> Jumlah pengguna inovasi; persentase pengguna menyatakan terbantu atau puas.</p>
+        </div>
+      </article>
+    </div>
+    <div class="toolbar"><span class="info" id="info-pohon"></span><span class="exports">
+      <button class="btn" data-export="csv" data-table="pohon">Ekspor CSV</button>
+      <button class="btn" data-export="excel" data-table="pohon">Ekspor Excel</button>
+      <button class="btn primary" data-export="pdf" data-table="pohon">Ekspor PDF</button></span></div>
+    <div class="table-wrap" id="box-pohon"></div><div class="pagination" id="pag-pohon"></div>
+  </section>
+
+  <section class="panel" id="sec-cascading">
+    <h2>Matriks Cascading Kinerja</h2>
+    <p class="lead">Penjenjangan Ketua Tim - Koordinator Aspek - Anggota. Seluruh rencana kinerja diawali “ter” dan dilengkapi indikator serta bukti dukung.</p>
+    <div class="toolbar"><span class="info" id="info-cascading"></span><span class="exports">
+      <button class="btn" data-export="csv" data-table="cascading">Ekspor CSV</button>
+      <button class="btn" data-export="excel" data-table="cascading">Ekspor Excel</button>
+      <button class="btn primary" data-export="pdf" data-table="cascading">Ekspor PDF</button></span></div>
+    <div class="table-wrap" id="box-cascading"></div><div class="pagination" id="pag-cascading"></div>
+  </section>
+
+  <section class="panel" id="sec-peran">
+    <h2>Matriks Peran Hasil</h2>
+    <p class="lead">Peran setiap jenjang dikaitkan langsung dengan hasil yang diharapkan dan indikatornya, selaras dengan pengelolaan kinerja ASN.</p>
+    <div class="toolbar"><span class="info" id="info-peran"></span><span class="exports">
+      <button class="btn" data-export="csv" data-table="peran">Ekspor CSV</button>
+      <button class="btn" data-export="excel" data-table="peran">Ekspor Excel</button>
+      <button class="btn primary" data-export="pdf" data-table="peran">Ekspor PDF</button></span></div>
+    <div class="table-wrap" id="box-peran"></div><div class="pagination" id="pag-peran"></div>
+  </section>
+
+  <section class="panel" id="sec-raci">
+    <h2>Matriks RACI</h2>
+    <p class="lead">Satu penanggung jawab akhir (A) pada setiap aktivitas agar keputusan dan akuntabilitas tidak tumpang tindih.</p>
+    <div class="legend"><span><span class="raci raci-R">R</span> Responsible: yang mengerjakan</span><span><span class="raci raci-A">A</span> Accountable: penanggung jawab akhir</span><span><span class="raci raci-C">C</span> Consulted: dimintai masukan</span><span><span class="raci raci-I">I</span> Informed: menerima informasi</span></div>
+    <div class="toolbar"><span class="info" id="info-raci"></span><span class="exports">
+      <button class="btn" data-export="csv" data-table="raci">Ekspor CSV</button>
+      <button class="btn" data-export="excel" data-table="raci">Ekspor Excel</button>
+      <button class="btn primary" data-export="pdf" data-table="raci">Ekspor PDF</button></span></div>
+    <div class="table-wrap" id="box-raci"></div><div class="pagination" id="pag-raci"></div>
+  </section>
+
+  <section class="panel" id="sec-aksi">
+    <h2>Rencana Aksi</h2>
+    <p class="lead">Aksi disusun mundur dari tenggat 31 Juli 2027: pemenuhan selesai Juni, verifikasi dan finalisasi pada Juli.</p>
+    <div class="toolbar"><span class="info" id="info-aksi"></span><span class="exports">
+      <button class="btn" data-export="csv" data-table="aksi">Ekspor CSV</button>
+      <button class="btn" data-export="excel" data-table="aksi">Ekspor Excel</button>
+      <button class="btn primary" data-export="pdf" data-table="aksi">Ekspor PDF</button></span></div>
+    <div class="table-wrap" id="box-aksi"></div><div class="pagination" id="pag-aksi"></div>
+  </section>
+
+  <section class="panel" id="sec-gantt">
+    <h2>Timeline dan Gantt Chart 2027</h2>
+    <p class="lead">Fase pemenuhan bukti dukung berakhir 31 Juli 2027. Agustus–Desember difokuskan pada tindak lanjut dan keberlanjutan.</p>
+    <div class="gantt-wrap"><div class="gantt" id="ganttVisual"></div></div>
+    <div class="toolbar"><span class="info" id="info-timeline"></span><span class="exports">
+      <button class="btn" data-export="csv" data-table="timeline">Ekspor CSV</button>
+      <button class="btn" data-export="excel" data-table="timeline">Ekspor Excel</button>
+      <button class="btn primary" data-export="pdf" data-table="timeline">Ekspor PDF</button></span></div>
+    <div class="table-wrap" id="box-timeline"></div><div class="pagination" id="pag-timeline"></div>
+  </section>
+
+  <section class="panel" id="sec-risiko">
+    <h2>Daftar Risiko dan Peluang</h2>
+    <p class="lead">Risiko yang mengancam ketuntasan bukti dukung dan peluang peningkatan IPP, beserta mitigasi risiko dan pemanfaatan peluang.</p>
+    <div class="toolbar"><span class="info" id="info-risiko"></span><span class="exports">
+      <button class="btn" data-export="csv" data-table="risiko">Ekspor CSV</button>
+      <button class="btn" data-export="excel" data-table="risiko">Ekspor Excel</button>
+      <button class="btn primary" data-export="pdf" data-table="risiko">Ekspor PDF</button></span></div>
+    <div class="table-wrap" id="box-risiko"></div><div class="pagination" id="pag-risiko"></div>
+  </section>
+
+  <section class="panel" id="sec-regulasi">
+    <h2>Dasar Regulasi</h2>
+    <p class="lead">Rujukan utama penyusunan pohon kinerja, cascading, dan pemenuhan bukti dukung PEKPPP Mandiri.</p>
+    <div class="toolbar"><span class="info" id="info-regulasi"></span><span class="exports">
+      <button class="btn" data-export="csv" data-table="regulasi">Ekspor CSV</button>
+      <button class="btn" data-export="excel" data-table="regulasi">Ekspor Excel</button>
+      <button class="btn primary" data-export="pdf" data-table="regulasi">Ekspor PDF</button></span></div>
+    <div class="table-wrap" id="box-regulasi"></div><div class="pagination" id="pag-regulasi"></div>
+    <div class="note">Catatan penerapan: sesuaikan nama layanan, target IKM dan IPP, dan kanal inovasi dengan SK Standar Pelayanan PST serta instrumen PEKPPP yang berlaku pada tahun penilaian. Bukti dukung yang dinilai adalah bukti yang valid, mutakhir, dapat diakses, dan menunjukkan implementasi nyata, bukan sekadar dokumen perencanaan.</div>
+  </section>
+</main>
+<footer>PEKPPP Mandiri BPS Kabupaten/Kota Tahun 2027 • Klik judul kolom untuk pengurutan • Ekspor mengambil seluruh data hasil pencarian atau penyaring, bukan hanya halaman yang tampil.</footer>
+
+<script>
+"use strict";
+const A1="1. Kebijakan Pelayanan",A2="2. Profesionalisme SDM",A3="3. Sarana Prasarana",A4="4. SIPP",A5="5. Konsultasi & Pengaduan",A6="6. Inovasi",AX="Lintas Aspek";
+const TABLES={
+pohon:{title:"Pohon Kinerja PEKPPP Mandiri 2027",columns:["Aspek","Jenjang","Tingkat Kinerja","Kinerja yang Diharapkan","Indikator Kinerja"],rows:[
+[AX,"1. Ketua Tim","Outcome","Terwujudnya peningkatan Indeks Pelayanan Publik (IPP) dan kepuasan pengguna data","Nilai IPP dan Indeks Kepuasan Masyarakat (IKM) PST"],
+[AX,"1. Ketua Tim","Outcome","Terpenuhinya seluruh bukti dukung PEKPPP Mandiri paling lambat 31 Juli 2027","Persentase bukti dukung terverifikasi dan terarsip"],
+[A1,"2. Koordinator Aspek 1","Intermediate Outcome","Terpenuhinya kebijakan pelayanan PST yang mutakhir, partisipatif, dan dipublikasikan","Persentase komponen standar pelayanan terpenuhi; nilai IKM"],
+[A1,"3. Anggota Aspek 1","Output","Tersedianya standar pelayanan dan maklumat untuk 3 layanan PST (perpustakaan, konsultasi statistik, rekomendasi kegiatan statistik)","Jumlah standar pelayanan yang ditetapkan dan terpublikasi"],
+[A1,"3. Anggota Aspek 1","Output","Terlaksananya Survei Kepuasan Masyarakat beserta tindak lanjut unsur terendah","Persentase rencana tindak lanjut SKM yang terlaksana"],
+[A2,"2. Koordinator Aspek 2","Intermediate Outcome","Terwujudnya petugas PST yang kompeten, beretika, dan berorientasi pelayanan","Persentase petugas PST memenuhi standar kompetensi dan perilaku pelayanan"],
+[A2,"3. Anggota Aspek 2","Output","Terlaksananya pelatihan pelayanan prima dan pengarahan petugas PST","Persentase petugas PST terlatih"],
+[A2,"3. Anggota Aspek 2","Output","Tersedianya kode etik, atribut, jadwal piket, dan hasil penilaian petugas PST","Persentase petugas beratribut dan ternilai kinerjanya"],
+[A3,"2. Koordinator Aspek 3","Intermediate Outcome","Terwujudnya ruang PST yang nyaman, aman, inklusif, dan siap melayani","Persentase sarana prasarana wajib tersedia dan berfungsi"],
+[A3,"3. Anggota Aspek 3","Output","Tersedianya dan tertatanya sarana prasarana utama PST","Jumlah butir sarana prasarana terdokumentasi kondisinya"],
+[A3,"3. Anggota Aspek 3","Output","Terpenuhinya fasilitas bagi penyandang disabilitas dan kelompok rentan dan terpeliharanya sarana prasarana PST","Jumlah fasilitas inklusif berfungsi; persentase temuan kerusakan tertindaklanjuti"],
+[A4,"2. Koordinator Aspek 4","Intermediate Outcome","Terpublikasikannya informasi pelayanan yang lengkap, mutakhir, dan mudah diakses","Persentase informasi pelayanan wajib terpublikasi dan mutakhir"],
+[A4,"3. Anggota Aspek 4","Output","Terintegrasinya standar pelayanan, maklumat, SKM, dan pengaduan pada kanal daring dan SIPPN","Jumlah kanal daring aktif dengan informasi pelayanan lengkap"],
+[A4,"3. Anggota Aspek 4","Output","Terlaksananya pengecekan dan pemutakhiran tautan dan konten informasi pelayanan","Persentase tautan informasi aktif"],
+[A5,"2. Koordinator Aspek 5","Intermediate Outcome","Tertanganinya konsultasi dan pengaduan secara cepat, tercatat, dan transparan","Persentase pengaduan tertangani sesuai SOP"],
+[A5,"3. Anggota Aspek 5","Output","Tersedianya sarana konsultasi dan pengaduan luring, daring, dan SP4N-LAPOR!","Jumlah kanal konsultasi dan pengaduan aktif"],
+[A5,"3. Anggota Aspek 5","Output","Tersedianya register, bukti tindak lanjut, dan rekapitulasi pengaduan yang terpublikasi","Persentase register pengaduan terisi lengkap"],
+[A6,"2. Koordinator Aspek 6","Intermediate Outcome","Terciptanya inovasi pelayanan statistik yang bermanfaat dan berkelanjutan","Jumlah inovasi terimplementasi dan terevaluasi dampaknya"],
+[A6,"3. Anggota Aspek 6","Output","Terlaksananya implementasi dan sosialisasi inovasi kepada pengguna sasaran","Jumlah pengguna yang memanfaatkan inovasi"],
+[A6,"3. Anggota Aspek 6","Output","Tersedianya data pengguna, testimoni, dan evaluasi dampak inovasi","Persentase pengguna inovasi menyatakan terbantu atau puas"]
+]},
+cascading:{title:"Matriks Cascading Kinerja PEKPPP Mandiri 2027",columns:["Aspek","Rencana Kinerja Ketua Tim","Indikator Ketua Tim","Rencana Kinerja Koordinator Aspek","Indikator Koordinator Aspek","Rencana Kinerja Anggota","Indikator Anggota","Bukti Dukung Utama","Batas Waktu"],rows:[
+[AX,"Terwujudnya tata kelola PEKPPP Mandiri yang terencana, terkoordinasi, dan terdokumentasi","Persentase tahapan PEKPPP Mandiri terlaksana sesuai jadwal","Terlaksananya koordinasi pemenuhan bukti dukung lintas aspek","Persentase bukti dukung aspek terverifikasi","Tersedianya dokumen bukti dukung yang valid, mutakhir, dan terarsip rapi","Persentase dokumen sesuai daftar periksa terarsip","SK Tim, rencana kerja, daftar periksa, arsip digital bukti dukung","31 Jul 2027"],
+[AX,"Terwujudnya hasil penilaian mandiri yang objektif dan dapat dipertanggungjawabkan","Nilai IPP hasil penilaian mandiri","Terlaksananya penilaian mandiri dan verifikasi silang antar-Koordinator Aspek","Persentase indikator aspek dinilai dengan bukti valid","Tersedianya skor, catatan kesenjangan, dan dokumen perbaikan per indikator","Jumlah indikator terisi lengkap beserta buktinya","Instrumen PEKPPP terisi, berita acara verifikasi, catatan kesenjangan","Jul 2027"],
+[AX,"Terwujudnya perbaikan berkelanjutan atas hasil PEKPPP Mandiri","Persentase rencana tindak lanjut hasil penilaian terlaksana","Terlaksananya pemantauan tindak lanjut perbaikan aspek","Persentase tindak lanjut aspek selesai tepat waktu","Tersedianya bukti implementasi perbaikan pelayanan","Jumlah bukti tindak lanjut terarsip","Rencana tindak lanjut, laporan pemantauan, bukti perbaikan","Nov 2027"],
+[A1,"Terpenuhinya standar pelayanan PST yang mutakhir dan sesuai ketentuan","Persentase layanan PST yang komponen standar pelayanannya terpenuhi","Terlaksananya reviu standar pelayanan 3 layanan PST (perpustakaan, konsultasi statistik, rekomendasi kegiatan statistik) secara partisipatif","Jumlah standar pelayanan yang tereviu dengan melibatkan pengguna dan pemangku kepentingan","Tersedianya dokumen standar pelayanan yang komponennya lengkap","Persentase komponen standar pelayanan terdokumentasi","SK Standar Pelayanan PST, berita acara forum konsultasi publik dan reviu","Mar 2027"],
+[A1,"Terpublikasikannya maklumat dan standar pelayanan kepada pengguna layanan","Persentase layanan PST dengan maklumat terpublikasi","Terlaksananya publikasi maklumat dan standar pelayanan luring dan daring","Jumlah titik publikasi maklumat dan standar pelayanan aktif","Tersedianya media publikasi maklumat dan standar pelayanan yang mudah dibaca","Jumlah foto dan tautan publikasi yang terverifikasi","Maklumat pelayanan, foto publikasi, tautan situs web dan media sosial","Apr 2027"],
+[A1,"Terwujudnya pengukuran kepuasan pengguna layanan yang valid dan transparan","Nilai Indeks Kepuasan Masyarakat (IKM)","Terlaksananya SKM sesuai pedoman dan publikasi hasilnya","Persentase tahapan SKM terlaksana dan hasil terpublikasi","Tersedianya data responden, hasil pengolahan, dan laporan SKM","Jumlah responden valid dan laporan SKM tersusun","Laporan SKM, kuesioner, rekapitulasi responden, publikasi hasil SKM","Jun 2027"],
+[A1,"Terwujudnya perbaikan pelayanan berdasarkan hasil SKM dan masukan pengguna","Persentase rencana tindak lanjut SKM yang terlaksana","Terlaksananya tindak lanjut unsur SKM dengan nilai terendah","Persentase tindakan perbaikan unsur SKM yang selesai","Tersedianya bukti perbaikan layanan sesuai rencana tindak lanjut SKM","Jumlah bukti perbaikan terarsip","Rencana tindak lanjut SKM, bukti perbaikan, publikasi tindak lanjut","Jul 2027"],
+[A2,"Terwujudnya petugas PST yang kompeten dalam pelayanan statistik dan pelayanan prima","Persentase petugas PST mengikuti peningkatan kompetensi pelayanan","Terlaksananya pelatihan dan pengarahan pelayanan prima bagi petugas PST","Persentase petugas PST terlatih","Tersedianya materi, daftar hadir, dan dokumentasi peningkatan kompetensi","Jumlah kegiatan dan peserta terdokumentasi","SK petugas PST, sertifikat atau daftar hadir pelatihan, materi pengarahan","Apr 2027"],
+[A2,"Terwujudnya perilaku petugas PST yang beretika dan mudah dikenali pengguna","Persentase petugas PST mematuhi kode etik dan atribut pelayanan","Terlaksananya penerapan kode etik, atribut, dan jadwal piket PST","Persentase jadwal piket terisi petugas beratribut lengkap","Tersedianya kode etik, tanda nama dan atribut, dan jadwal piket petugas","Jumlah dokumen dan foto penerapan terverifikasi","Kode etik petugas, SK dan jadwal piket, foto atribut petugas","Apr 2027"],
+[A2,"Terwujudnya budaya pelayanan melalui penilaian, penghargaan, dan sanksi yang adil","Persentase petugas PST ternilai kinerjanya","Terlaksananya penilaian kinerja petugas serta pemberian penghargaan dan sanksi","Jumlah petugas menerima hasil penilaian dan tindak lanjutnya","Tersedianya instrumen penilaian dan rekapitulasi hasil penilaian petugas","Persentase formulir penilaian terisi lengkap","Instrumen dan rekapitulasi penilaian, SK atau sertifikat penghargaan, catatan pembinaan","Jun 2027"],
+[A3,"Tersedianya ruang PST yang nyaman, aman, dan mendukung layanan tatap muka","Persentase sarana prasarana utama PST tersedia dan berfungsi","Terlaksananya penataan ruang layanan, ruang tunggu, dan sarana pendukung PST","Persentase butir daftar periksa sarana prasarana terpenuhi","Tersedianya daftar inventaris dan dokumentasi kondisi sarana prasarana PST","Jumlah butir sarana prasarana terdokumentasi kondisinya","Foto sarana prasarana, daftar inventaris, daftar periksa kondisi","Mei 2027"],
+[A3,"Terpenuhinya fasilitas pelayanan bagi kelompok rentan dan penyandang disabilitas","Jumlah fasilitas inklusif tersedia dan berfungsi","Terlaksananya pemenuhan fasilitas bagi penyandang disabilitas dan kelompok rentan","Persentase fasilitas inklusif prioritas terpenuhi","Tersedianya jalur landai, kursi roda, toilet penyandang disabilitas, dan ruang laktasi sesuai kondisi kantor","Jumlah fasilitas inklusif terdokumentasi dan berfungsi","Foto fasilitas inklusif, daftar periksa aksesibilitas","Mei 2027"],
+[A3,"Terpeliharanya sarana prasarana PST dalam kondisi bersih, aman, dan siap melayani","Persentase jadwal pemeliharaan sarana prasarana terlaksana","Terlaksananya pemeliharaan, kebersihan, dan pengecekan keselamatan sarana prasarana","Jumlah pengecekan sarana prasarana terlaksana","Tersedianya catatan pemeliharaan dan tindak lanjut kerusakan sarana prasarana","Persentase temuan kerusakan tertindaklanjuti","Jadwal dan catatan pemeliharaan, foto sebelum dan sesudah","Jun 2027"],
+[A4,"Terpublikasikannya informasi pelayanan PST secara lengkap pada kanal daring","Persentase informasi pelayanan wajib terpublikasi daring","Terlaksananya pemutakhiran situs web, media sosial, dan kanal PST daring","Jumlah kanal daring yang informasinya mutakhir","Tersedianya konten standar pelayanan, maklumat, SKM, dan pengaduan yang aktif dan dapat diakses","Jumlah tautan aktif terverifikasi","Tangkapan layar dan tautan situs web, media sosial, dan PST daring","Jun 2027"],
+[A4,"Terintegrasinya informasi pelayanan BPS Kabupaten/Kota dengan SIPPN","Persentase data layanan terisi dan mutakhir pada SIPPN","Terlaksananya pengisian dan pemutakhiran data layanan pada SIPPN","Persentase layanan PST terdaftar dan mutakhir","Tersedianya bukti pengisian data layanan dan profil penyelenggara","Jumlah layanan terdokumentasi pada sistem","Tangkapan layar SIPPN, rekapitulasi data layanan","Jun 2027"],
+[A4,"Terwujudnya kemudahan akses informasi pelayanan bagi seluruh pengguna","Persentase tautan dan informasi layanan yang dapat diakses tanpa kendala","Terlaksananya pengecekan berkala tautan, konten, dan aksesibilitas informasi","Jumlah pengecekan kanal informasi terlaksana","Tersedianya catatan pengecekan dan perbaikan tautan dan konten informasi","Persentase tautan bermasalah tertindaklanjuti","Catatan pengecekan tautan, bukti perbaikan konten","Jul 2027"],
+[A5,"Tersedianya sarana konsultasi dan pengaduan yang mudah diakses pengguna","Jumlah kanal konsultasi dan pengaduan aktif","Terlaksananya penyediaan kanal luring, daring, dan SP4N-LAPOR!","Persentase kanal konsultasi dan pengaduan yang berfungsi","Tersedianya kotak saran, nomor kontak, tautan pengaduan, dan petugas pengelola","Jumlah kanal yang terdokumentasi dan dipublikasikan","Foto sarana pengaduan, tautan SP4N-LAPOR!, SK petugas pengelola","Apr 2027"],
+[A5,"Tertanganinya pengaduan pengguna secara cepat dan sesuai SOP","Persentase pengaduan yang tertangani sesuai batas waktu dalam SOP","Terlaksananya pencatatan, disposisi, dan tindak lanjut pengaduan","Persentase pengaduan tercatat dan tertindaklanjuti","Tersedianya register pengaduan dan bukti tindak lanjut kepada pelapor","Persentase register pengaduan terisi lengkap","SOP pengaduan, register pengaduan, bukti tindak lanjut","Jul 2027"],
+[A5,"Terpublikasikannya rekapitulasi dan evaluasi pengelolaan pengaduan secara transparan","Persentase rekapitulasi pengaduan berkala yang terpublikasi","Terlaksananya penyusunan rekapitulasi, analisis, dan publikasi pengaduan","Jumlah rekapitulasi pengaduan yang tersusun dan terpublikasi","Tersedianya data rekapitulasi jumlah, jenis, dan status tindak lanjut pengaduan","Persentase data pengaduan terklasifikasi","Rekap pengaduan, publikasi melalui situs web, media sosial, dan ruang PST","Jul 2027"],
+[A6,"Terciptanya inovasi pelayanan statistik yang menjawab masalah pengguna data","Jumlah inovasi pelayanan terpilih dan terdokumentasi","Terlaksananya perancangan inovasi berbasis kebutuhan dan masukan pengguna","Persentase tahapan perancangan inovasi selesai sesuai jadwal","Tersedianya dokumen rancangan, SK tim, dan jadwal implementasi inovasi","Jumlah dokumen inovasi tersusun","Proposal inovasi, SK tim inovasi, hasil identifikasi masalah pengguna","Mar 2027"],
+[A6,"Terlaksananya implementasi inovasi pelayanan statistik secara nyata","Persentase tahapan implementasi inovasi terlaksana","Terlaksananya sosialisasi dan penerapan inovasi kepada pengguna sasaran","Jumlah pengguna yang memanfaatkan inovasi","Tersedianya dokumentasi, data pengguna, dan testimoni pemanfaatan inovasi","Jumlah dokumentasi dan data pengguna terarsip","Dokumentasi implementasi, data pengguna, testimoni, publikasi inovasi","Jun 2027"],
+[A6,"Terwujudnya keberlanjutan dan peluang replikasi inovasi pelayanan statistik","Persentase indikator dampak inovasi tercapai","Terlaksananya evaluasi dampak dan penyusunan rencana keberlanjutan inovasi","Persentase indikator dampak inovasi terevaluasi","Tersedianya data sebelum dan sesudah implementasi serta masukan pengguna inovasi","Persentase data evaluasi terkumpul lengkap","Laporan evaluasi inovasi, rencana keberlanjutan dan replikasi","Jul 2027"]
+]},
+peran:{title:"Matriks Peran Hasil PEKPPP Mandiri 2027",columns:["Aspek","Peran","Peran dalam PEKPPP Mandiri","Hasil yang Diharapkan","Indikator Hasil","Penerima Hasil"],rows:[
+[AX,"Kepala BPS Kabupaten/Kota","Penanggung jawab penyelenggaraan pelayanan publik dan PEKPPP Mandiri","Terwujudnya komitmen, kebijakan, dan dukungan sumber daya pelayanan publik","Persentase keputusan dan kebijakan pelayanan yang ditetapkan tepat waktu","Pengguna data dan seluruh tim"],
+[AX,"Ketua Tim PEKPPP Mandiri","Pengoordinasian perencanaan, pemenuhan bukti, penilaian mandiri, dan tindak lanjut","Terwujudnya PEKPPP Mandiri yang tuntas dan terdokumentasi paling lambat 31 Juli 2027","Persentase tahapan dan bukti dukung tuntas tepat waktu","Kepala BPS Kabupaten/Kota"],
+[A1,"Koordinator Aspek 1 Kebijakan Pelayanan","Pengawalan standar pelayanan, maklumat, SKM, dan tindak lanjutnya","Terpenuhinya kebijakan pelayanan PST yang mutakhir dan partisipatif","Persentase komponen standar pelayanan dan tahapan SKM terpenuhi","Ketua Tim dan pengguna layanan"],
+[A2,"Koordinator Aspek 2 Profesionalisme SDM","Pengawalan kompetensi, etika, atribut, dan penilaian petugas PST","Terwujudnya petugas PST yang kompeten dan berorientasi pelayanan","Persentase petugas terlatih, beratribut, dan ternilai","Ketua Tim dan pengguna layanan"],
+[A3,"Koordinator Aspek 3 Sarana Prasarana","Pengawalan ketersediaan, inklusivitas, dan pemeliharaan sarana prasarana PST","Tersedianya sarana prasarana PST yang nyaman, aman, dan inklusif","Persentase sarana prasarana wajib tersedia dan berfungsi","Ketua Tim dan pengguna layanan"],
+[A4,"Koordinator Aspek 4 SIPP","Pengawalan publikasi dan pemutakhiran informasi pelayanan daring","Terpublikasikannya informasi pelayanan yang lengkap dan mutakhir","Persentase informasi wajib terpublikasi dan tautan aktif","Ketua Tim dan pengguna daring"],
+[A5,"Koordinator Aspek 5 Konsultasi & Pengaduan","Pengawalan kanal, SOP, tindak lanjut, dan publikasi pengaduan","Tertanganinya konsultasi dan pengaduan sesuai SOP","Persentase pengaduan tertangani tepat waktu","Ketua Tim dan pelapor dan pengguna"],
+[A6,"Koordinator Aspek 6 Inovasi","Pengawalan perancangan, implementasi, dan evaluasi inovasi pelayanan","Terciptanya inovasi yang bermanfaat dan berkelanjutan","Jumlah inovasi terimplementasi dan terevaluasi","Ketua Tim dan pengguna sasaran"],
+[AX,"Anggota Tim","Penyiapan, implementasi, dan pendokumentasian bukti dukung aspek di bawah Koordinator Aspek","Tersedianya bukti dukung yang valid, mutakhir, dan terarsip rapi","Persentase bukti dukung sesuai daftar periksa","Koordinator Aspek"],
+[AX,"Sekretariat, PPID, dan Pengelola Arsip","Pengelolaan administrasi tim, publikasi informasi, dan arsip digital bukti dukung","Terarsipkannya seluruh dokumen PEKPPP Mandiri secara tertib dan mudah ditelusuri","Persentase dokumen terarsip dengan penamaan dan struktur folder yang baku","Ketua Tim dan Koordinator Aspek"],
+[AX,"BPS Provinsi","Pembina dan pemberi masukan atas kesiapan PEKPPP Mandiri Kabupaten/Kota","Terwujudnya keselarasan pemenuhan bukti dukung dengan pedoman dan arahan pembina","Jumlah masukan pembinaan tertindaklanjuti","Tim PEKPPP Mandiri Kabupaten/Kota"]
+]},
+raci:{title:"Matriks RACI PEKPPP Mandiri 2027",columns:["Aspek","Aktivitas dan Keputusan","Kepala BPS","Ketua Tim","Koordinator Aspek","Anggota","Sekretariat dan PPID","BPS Provinsi"],rows:[
+[AX,"Penetapan SK Tim dan pembagian peran","A","R","C","I","R","I"],
+[AX,"Penyusunan rencana kerja dan daftar periksa bukti dukung","C","A","R","R","R","I"],
+[A1,"Reviu dan penetapan standar pelayanan PST","A","R","R","R","C","C"],
+[A1,"Pelaksanaan dan publikasi SKM","I","A","R","R","C","I"],
+[A2,"Pelatihan pelayanan prima dan penerapan kode etik","I","A","R","R","C","I"],
+[A2,"Penilaian petugas serta penghargaan dan sanksi","A","R","R","I","C","I"],
+[A3,"Penataan sarana prasarana dan fasilitas bagi penyandang disabilitas","A","R","R","R","C","I"],
+[A3,"Pemeliharaan dan pengecekan sarana prasarana","I","A","R","R","C","I"],
+[A4,"Pemutakhiran situs web, SIPPN, dan media sosial","I","A","R","R","R","I"],
+[A4,"Publikasi standar pelayanan, maklumat, dan SKM daring","I","A","R","R","R","I"],
+[A5,"Pengelolaan konsultasi dan pengaduan termasuk SP4N-LAPOR!","I","A","R","R","R","C"],
+[A5,"Tindak lanjut dan publikasi rekapitulasi pengaduan","I","A","R","R","R","I"],
+[A6,"Perancangan dan implementasi inovasi pelayanan","A","R","R","R","C","C"],
+[A6,"Evaluasi dampak dan keberlanjutan inovasi","I","A","R","R","C","C"],
+[AX,"Penilaian mandiri dan verifikasi silang bukti dukung","I","A","R","R","R","C"],
+[AX,"Finalisasi instrumen dan pengarsipan bukti dukung ≤ 31 Juli","A","R","R","R","R","C"],
+[AX,"Penyusunan dan pemantauan rencana tindak lanjut","A","R","R","R","C","C"]
+]},
+aksi:{title:"Rencana Aksi PEKPPP Mandiri 2027",columns:["Aspek","Rencana Aksi","Output dan Bukti Dukung","Koordinator Aspek","Anggota","Periode","Target Selesai"],rows:[
+[AX,"Pembentukan tim, pembagian Koordinator Aspek, dan analisis kesenjangan hasil tahun sebelumnya","SK Tim, matriks peran, daftar kesenjangan dan prioritas perbaikan","Ketua Tim","Sekretariat dan seluruh Koordinator Aspek","Jan 2027","31 Jan 2027"],
+[AX,"Penyusunan daftar periksa bukti dukung dan struktur folder arsip digital yang baku","Daftar periksa per indikator dan struktur folder arsip","Ketua Tim","Sekretariat dan PPID","Jan–Feb 2027","28 Feb 2027"],
+[A1,"Forum konsultasi publik dan reviu standar pelayanan 3 layanan PST","Berita acara, daftar hadir, masukan pengguna, draf standar tereviu","Koordinator Aspek 1","Anggota Aspek 1","Feb 2027","28 Feb 2027"],
+[A1,"Penetapan dan publikasi standar pelayanan serta maklumat pelayanan","SK Standar Pelayanan, maklumat, foto dan tautan publikasi","Koordinator Aspek 1","Anggota Aspek 1 dan PPID","Mar 2027","31 Mar 2027"],
+[A1,"Pelaksanaan SKM, pengolahan, publikasi, dan rencana tindak lanjut","Laporan SKM, nilai IKM, publikasi hasil, rencana tindak lanjut","Koordinator Aspek 1","Anggota Aspek 1","Mar–Jun 2027","30 Jun 2027"],
+[A2,"Pelatihan dan pengarahan pelayanan prima, kode etik, dan pengetahuan layanan PST","Materi, daftar hadir, dokumentasi, hasil evaluasi pelatihan","Koordinator Aspek 2","Seluruh petugas PST","Feb–Apr 2027","30 Apr 2027"],
+[A2,"Penetapan jadwal piket, atribut petugas, dan instrumen penilaian petugas","Jadwal piket, foto atribut, instrumen penilaian","Koordinator Aspek 2","Petugas PST","Mar–Apr 2027","30 Apr 2027"],
+[A2,"Penilaian kinerja petugas dan pemberian penghargaan dan pembinaan","Rekapitulasi penilaian, sertifikat penghargaan, catatan pembinaan","Koordinator Aspek 2","Ketua Tim dan petugas PST","Jun 2027","30 Jun 2027"],
+[A3,"Inventarisasi dan penataan ruang PST serta sarana pendukung","Daftar inventaris, foto kondisi, daftar periksa sarana prasarana","Koordinator Aspek 3","Anggota Aspek 3","Feb–Mei 2027","31 Mei 2027"],
+[A3,"Pemenuhan fasilitas prioritas bagi penyandang disabilitas dan kelompok rentan","Foto fasilitas inklusif dan daftar periksa aksesibilitas","Koordinator Aspek 3","Anggota Aspek 3","Feb–Mei 2027","31 Mei 2027"],
+[A3,"Pemeliharaan, kebersihan, dan pengecekan keselamatan sarana prasarana","Catatan pemeliharaan dan foto sebelum dan sesudah","Koordinator Aspek 3","Anggota Aspek 3","Jan–Jul 2027","31 Jul 2027"],
+[A4,"Pemutakhiran situs web, media sosial, dan kanal PST daring","Tangkapan layar dan tautan aktif informasi pelayanan","Koordinator Aspek 4","PPID dan pengelola media","Mar–Jun 2027","30 Jun 2027"],
+[A4,"Pengisian dan pemutakhiran data layanan pada SIPPN dan pengecekan tautan","Bukti data layanan mutakhir dan catatan pengecekan tautan","Koordinator Aspek 4","PPID","Apr–Jul 2027","31 Jul 2027"],
+[A5,"Penyediaan dan publikasi kanal konsultasi dan pengaduan, termasuk SP4N-LAPOR!","Foto sarana, tautan kanal, SK petugas pengelola","Koordinator Aspek 5","Petugas PST dan PPID","Jan–Apr 2027","30 Apr 2027"],
+[A5,"Pencatatan, tindak lanjut, rekapitulasi, dan publikasi pengaduan","SOP, register, bukti tindak lanjut, rekapitulasi terpublikasi","Koordinator Aspek 5","Petugas pengelola pengaduan","Jan–Jul 2027","31 Jul 2027"],
+[A6,"Identifikasi masalah pengguna dan perancangan inovasi pelayanan","Proposal inovasi dan dokumen identifikasi masalah","Koordinator Aspek 6","Tim inovasi","Jan–Mar 2027","31 Mar 2027"],
+[A6,"Implementasi, sosialisasi, dan pengumpulan data pengguna inovasi","Dokumentasi, data pengguna, testimoni, publikasi","Koordinator Aspek 6","Tim inovasi dan PST","Apr–Jun 2027","30 Jun 2027"],
+[A6,"Evaluasi dampak dan penyusunan rencana keberlanjutan inovasi","Laporan evaluasi dan rencana keberlanjutan dan replikasi","Koordinator Aspek 6","Tim inovasi","Jul 2027","31 Jul 2027"],
+[AX,"Penilaian mandiri, verifikasi silang, dan perbaikan kesenjangan bukti dukung","Instrumen terisi, berita acara verifikasi, bukti perbaikan kesenjangan","Ketua Tim","Seluruh Koordinator Aspek dan Anggota","Jun–Jul 2027","25 Jul 2027"],
+[AX,"Finalisasi, validasi pimpinan, pengisian instrumen, dan pengarsipan bukti dukung","Instrumen final, arsip bukti lengkap, tanda terima atau bukti unggah bila dipersyaratkan","Ketua Tim","Sekretariat dan seluruh Koordinator Aspek","Jul 2027","31 Jul 2027"],
+[AX,"Implementasi dan pemantauan rencana tindak lanjut hasil penilaian","Laporan tindak lanjut dan bukti perbaikan berkelanjutan","Ketua Tim","Seluruh Koordinator Aspek","Agu–Nov 2027","30 Nov 2027"]
+]},
+timeline:{title:"Timeline PEKPPP Mandiri 2027",columns:["Aspek","Periode","Tonggak Kinerja","Output dan Bukti Dukung","Penanggung Jawab","Batas Waktu"],rows:[
+[AX,"Jan 2027","Terbentuknya tim dan terpetakannya kesenjangan PEKPPP Mandiri","SK Tim, pembagian Koordinator Aspek, daftar kesenjangan","Ketua Tim","31 Jan 2027"],
+[AX,"Feb 2027","Tersusunnya daftar periksa dan arsip digital bukti dukung","Daftar periksa per indikator, folder arsip baku","Ketua Tim","28 Feb 2027"],
+[A1,"Feb–Mar 2027","Terpenuhinya standar pelayanan dan maklumat PST yang tereviu","SK Standar Pelayanan, maklumat, berita acara reviu","Koordinator Aspek 1","31 Mar 2027"],
+[A6,"Jan–Mar 2027","Terciptanya rancangan inovasi berbasis masalah pengguna","Proposal inovasi dan jadwal implementasi","Koordinator Aspek 6","31 Mar 2027"],
+[A2,"Feb–Apr 2027","Terwujudnya petugas PST yang terlatih dan beretika","Bukti pelatihan, kode etik, jadwal piket, atribut","Koordinator Aspek 2","30 Apr 2027"],
+[A5,"Jan–Apr 2027","Tersedianya kanal konsultasi dan pengaduan yang aktif","Sarana pengaduan, SP4N-LAPOR!, SOP, SK petugas","Koordinator Aspek 5","30 Apr 2027"],
+[A3,"Feb–Mei 2027","Tersedianya sarana prasarana PST yang nyaman dan inklusif","Foto sarana prasarana dan fasilitas bagi penyandang disabilitas","Koordinator Aspek 3","31 Mei 2027"],
+[A1,"Mar–Jun 2027","Terlaksananya SKM dan tersusunnya rencana tindak lanjutnya","Laporan SKM, IKM, publikasi, rencana tindak lanjut","Koordinator Aspek 1","30 Jun 2027"],
+[A4,"Mar–Jun 2027","Terpublikasikannya informasi pelayanan yang lengkap dan mutakhir","Situs web, media sosial, dan SIPPN mutakhir dan tautan aktif","Koordinator Aspek 4","30 Jun 2027"],
+[A6,"Apr–Jun 2027","Terlaksananya implementasi inovasi kepada pengguna sasaran","Dokumentasi, data pengguna, testimoni inovasi","Koordinator Aspek 6","30 Jun 2027"],
+[AX,"Jun 2027","Terlaksananya penilaian mandiri awal dan identifikasi kesenjangan akhir","Skor awal, catatan kesenjangan, daftar perbaikan","Ketua Tim","30 Jun 2027"],
+[AX,"Jul 2027","Terwujudnya bukti dukung yang lengkap, valid, dan terverifikasi","Instrumen final dan arsip bukti dukung lengkap","Ketua Tim","31 Jul 2027"],
+[AX,"Agu–Nov 2027","Terlaksananya tindak lanjut hasil PEKPPP Mandiri","Laporan dan bukti perbaikan berkelanjutan","Ketua Tim","30 Nov 2027"],
+[AX,"Des 2027","Terwujudnya pembelajaran dan kesiapan PEKPPP Mandiri tahun berikutnya","Laporan reviu akhir dan rekomendasi 2028","Ketua Tim","31 Des 2027"]
+]},
+risiko:{title:"Daftar Risiko dan Peluang PEKPPP Mandiri 2027",columns:["Aspek","Jenis","Risiko dan Peluang","Penyebab dan Pemicu","Dampak dan Manfaat","Tingkat","Mitigasi dan Pemanfaatan Peluang","Koordinator Aspek"],rows:[
+[AX,"Risiko","Bukti dukung tidak tuntas pada akhir Juli 2027","Pekerjaan menumpuk di akhir periode dan prioritas bersaing dengan kegiatan statistik rutin","Nilai IPP tidak optimal dan penilaian mandiri terlambat","Tinggi","Penyusunan jadwal mundur dari 31 Juli 2027, daftar periksa mingguan, tenggat internal Koordinator Aspek 25 Juli 2027, dan eskalasi kesenjangan sejak Juni","Ketua Tim"],
+[AX,"Risiko","Bukti dukung tercecer, tidak valid, atau versi dokumen tidak terkendali","Arsip tersebar di perangkat pribadi dan penamaan berkas tidak baku","Verifikasi lambat dan bukti berisiko tidak diakui","Tinggi","Satu folder arsip digital, penamaan berkas yang baku, dan Sekretariat sebagai pengendali versi","Sekretariat dan PPID"],
+[AX,"Risiko","Penilaian mandiri terlalu tinggi dan tidak objektif","Penilai menilai aspeknya sendiri tanpa verifikasi silang","Kesenjangan nyata tidak terdeteksi dan tindak lanjut salah sasaran","Sedang","Verifikasi silang antar-Koordinator Aspek, bukti wajib untuk setiap skor, dan validasi oleh Ketua Tim","Ketua Tim"],
+[A1,"Risiko","Standar pelayanan tidak mutakhir atau tidak melibatkan pengguna","Reviu hanya administratif dan forum konsultasi publik tidak terdokumentasi","Komponen kebijakan pelayanan berisiko tidak memperoleh nilai","Tinggi","Pelaksanaan forum konsultasi publik pada Februari serta pendokumentasian berita acara dan tindak lanjut masukan","Koordinator Aspek 1"],
+[A1,"Risiko","Responden SKM tidak representatif dan tindak lanjut tidak terbukti","Pengumpulan responden tidak terencana dan perbaikan hanya berupa rencana","IKM diragukan dan unsur terendah tidak membaik","Tinggi","Penetapan target responden untuk setiap layanan, pemantauan mingguan, serta bukti foto dan tautan perbaikan SKM","Koordinator Aspek 1"],
+[A2,"Risiko","Petugas PST berganti sehingga kompetensi dan atribut tidak merata","Mutasi atau penugasan lain dan tidak ada petugas cadangan terlatih","Pelayanan tidak konsisten dan bukti pelatihan tidak mencakup petugas aktif","Sedang","Pelatihan petugas cadangan, pengarahan berkala, dan pemutakhiran daftar petugas aktif secara berkala","Koordinator Aspek 2"],
+[A3,"Risiko","Fasilitas bagi penyandang disabilitas dan kelompok rentan belum lengkap","Keterbatasan anggaran dan kondisi gedung","Aspek sarana prasarana dan inklusivitas layanan tidak optimal","Tinggi","Penentuan prioritas fasilitas berdampak tinggi, solusi bertahap, dan pendokumentasian rencana serta realisasi","Koordinator Aspek 3"],
+[A4,"Risiko","Informasi SIPPN dan situs web tidak mutakhir dan tautan rusak","Tidak ada jadwal pemutakhiran dan penanggung jawab konten","Pengguna sulit mengakses layanan dan bukti publikasi gugur","Sedang","Jadwal pengecekan tautan bulanan, satu pengelola konten, tangkapan layar bertanggal","Koordinator Aspek 4"],
+[A5,"Risiko","Pengaduan tidak tercatat atau tindak lanjut melewati SOP","Kanal beragam tanpa register terpusat","Kepercayaan pengguna menurun dan rekapitulasi pengaduan tidak valid","Tinggi","Penggunaan register terpusat, pengingat tenggat SOP, serta rekapitulasi dan publikasi berkala","Koordinator Aspek 5"],
+[A6,"Risiko","Inovasi hanya seremonial, minim pengguna, dan tidak berkelanjutan","Inovasi dipilih tanpa masalah pengguna yang jelas","Nilai inovasi rendah dan manfaat layanan tidak terasa","Tinggi","Pemilihan inovasi berdasarkan masukan SKM dan pengaduan, penetapan target pengguna yang terukur, dan evaluasi sebelum dan sesudah implementasi","Koordinator Aspek 6"],
+[A3,"Risiko","Sarana prasarana rusak menjelang penilaian","Pemeliharaan reaktif dan tidak ada catatan pengecekan","Foto bukti tidak mencerminkan kondisi siap melayani","Sedang","Daftar periksa pemeliharaan bulanan dan perbaikan prioritas sebelum Juni","Koordinator Aspek 3"],
+[A4,"Peluang","Kanal daring memperluas jangkauan PST tanpa menambah beban tatap muka","Pengguna terbiasa mencari data dan konsultasi secara daring","Akses layanan lebih cepat dan bukti aspek SIPP semakin kuat","Tinggi","Pengoptimalan situs web, media sosial, dan tautan PST daring dalam satu halaman layanan","Koordinator Aspek 4"],
+[A5,"Peluang","Data konsultasi, pengaduan, dan SKM menjadi sumber inovasi yang tepat sasaran","Masukan pengguna tercatat dan dapat dianalisis","Inovasi relevan dan dampaknya mudah dibuktikan","Tinggi","Analisis tema masukan setiap triwulan sebagai dasar proposal inovasi","Koordinator Aspek 5"],
+[A6,"Peluang","Replikasi inovasi BPS lain yang sudah terbukti bermanfaat","Praktik baik inovasi tersedia di lingkungan BPS","Implementasi lebih cepat dan risiko gagal lebih rendah","Sedang","Penyesuaian inovasi dengan konteks daerah dan pendokumentasian penyesuaiannya","Koordinator Aspek 6"],
+[AX,"Peluang","Kolaborasi pemerintah daerah, Mall Pelayanan Publik (MPP), dan perguruan tinggi memperluas titik layanan","Kebutuhan data daerah dan literasi statistik meningkat","Konsultasi statistik lebih dekat dengan pengguna","Sedang","Penjajakan layanan atau pojok statistik serta pendokumentasian kerja sama dan pemanfaatannya","Ketua Tim"],
+[A2,"Peluang","Penghargaan bagi petugas PST memperkuat budaya pelayanan prima","Penghargaan yang transparan memotivasi petugas","Konsistensi perilaku pelayanan dan kepuasan pengguna meningkat","Sedang","Publikasi kriteria dan penerima penghargaan secara berkala","Koordinator Aspek 2"],
+[A1,"Peluang","Publikasi SKM dan tindak lanjutnya meningkatkan kepercayaan pengguna","Transparansi hasil dan perbaikan mudah ditunjukkan","Partisipasi SKM dan citra pelayanan meningkat","Sedang","Publikasi IKM, unsur terendah, dan bukti perbaikan dalam format ringkas","Koordinator Aspek 1"]
+]},
+regulasi:{title:"Dasar Regulasi PEKPPP Mandiri",columns:["Aspek","Regulasi","Pokok Pengaturan","Penerapan pada BPS Kabupaten/Kota"],rows:[
+[AX,"UU Nomor 25 Tahun 2009 tentang Pelayanan Publik","Hak pengguna, kewajiban penyelenggara, standar pelayanan, maklumat, pengaduan, dan evaluasi pelayanan publik","Landasan penyelenggaraan PST dan pemenuhan hak pengguna data"],
+[AX,"PermenPANRB Nomor 29 Tahun 2022 jo. PermenPANRB Nomor 4 Tahun 2023 tentang PEKPPP","Pemantauan dan evaluasi kinerja penyelenggaraan pelayanan publik, termasuk PEKPPP Mandiri oleh organisasi penyelenggara","Dasar kewajiban penilaian mandiri dan pengukuran Indeks Pelayanan Publik"],
+[AX,"Pedoman Menteri PANRB Nomor 5 Tahun 2023 tentang Mekanisme dan Instrumen PEKPPP","Mekanisme, instrumen, aspek, indikator, dan pembobotan PEKPPP","Acuan enam aspek: Kebijakan 30%, SDM 18%, Sarana Prasarana 15%, SIPP 15%, Konsultasi dan Pengaduan 15%, Inovasi 7%"],
+[AX,"UU Nomor 20 Tahun 2023 tentang ASN","Manajemen ASN berbasis kinerja dan pengembangan kompetensi","Pengaitan peran tim PEKPPP dengan kinerja dan kompetensi pegawai"],
+[AX,"PP Nomor 30 Tahun 2019 tentang Penilaian Kinerja PNS","Perencanaan, pelaksanaan, pemantauan, dan penilaian kinerja","Dasar penjenjangan target dan penilaian capaian anggota tim"],
+[AX,"PermenPANRB Nomor 6 Tahun 2022 tentang Pengelolaan Kinerja Pegawai ASN","Dialog kinerja, cascading, matriks peran hasil, ekspektasi, dan umpan balik berkelanjutan","Dasar pohon kinerja, cascading Ketua Tim - Koordinator Aspek - Anggota serta matriks peran hasil"],
+[A1,"PermenPANRB Nomor 15 Tahun 2014 tentang Pedoman Standar Pelayanan","Komponen dan tata cara penyusunan, penetapan, dan publikasi standar pelayanan","Acuan standar pelayanan perpustakaan, konsultasi statistik, dan rekomendasi kegiatan statistik"],
+[A1,"PermenPANRB Nomor 16 Tahun 2017 tentang Pedoman Penyelenggaraan Forum Konsultasi Publik","Partisipasi masyarakat dalam penyusunan dan evaluasi kebijakan dan standar pelayanan","Dasar reviu standar pelayanan PST bersama pengguna dan pemangku kepentingan"],
+[A1,"PermenPANRB Nomor 14 Tahun 2017 tentang Pedoman Penyusunan SKM","Unsur, metode, pengolahan, publikasi, dan tindak lanjut Survei Kepuasan Masyarakat","Acuan pelaksanaan SKM PST dan perhitungan IKM"],
+[A1,"Peraturan Kepala BPS Nomor 65 Tahun 2024 tentang Standar Pelayanan Statistik Terpadu","Standar PST di lingkungan BPS","Acuan layanan PST BPS Kabupaten/Kota yang dinilai dalam PEKPPP Mandiri"],
+[A4,"PermenPANRB Nomor 13 Tahun 2017 tentang Pedoman Penyelenggaraan Sistem Informasi Pelayanan Publik Nasional","Penyelenggaraan SIPPN dan publikasi informasi pelayanan","Dasar pemutakhiran data layanan dan informasi pelayanan daring"],
+[A5,"PermenPANRB Nomor 62 Tahun 2018 tentang Pedoman Sistem Pengelolaan Pengaduan Pelayanan Publik Nasional","Pengelolaan pengaduan melalui SP4N-LAPOR! secara berjenjang dan terintegrasi","Dasar pengelolaan, tindak lanjut, dan rekapitulasi pengaduan PST"],
+[A6,"PermenPANRB Nomor 91 Tahun 2021 tentang Pembinaan Inovasi Pelayanan Publik","Pembinaan, pengembangan, dan keberlanjutan inovasi pelayanan publik","Acuan perancangan, implementasi, evaluasi, dan replikasi inovasi PST"]
+]}
+};
+const GANTT=[
+[AX,"Tim, analisis kesenjangan, daftar periksa",1,2,""],[A1,"Reviu standar pelayanan dan maklumat",2,3,""],
+[A1,"SKM dan tindak lanjut",3,6,""],[A2,"Pelatihan dan budaya pelayanan prima",2,4,""],
+[A3,"Penataan sarana prasarana inklusif",2,5,""],[A4,"Pemutakhiran SIPPN dan publikasi",3,6,""],
+[A5,"Konsultasi, pengaduan, dan SP4N-LAPOR!",1,7,""],[A6,"Implementasi inovasi",4,6,""],
+[AX,"Penilaian mandiri dan verifikasi bukti",6,7,""],[AX,"Finalisasi bukti dukung",7,7,"deadline-bar"],
+[AX,"Tindak lanjut hasil penilaian",8,11,"after"],[AX,"Reviu akhir dan persiapan 2028",12,12,"after"]
+];
+const state={};Object.keys(TABLES).forEach(id=>state[id]={page:1,pageSize:5,sortCol:-1,sortDir:1});
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function aspekClass(v){if(v.startsWith("1."))return"a1";if(v.startsWith("2."))return"a2";if(v.startsWith("3."))return"a3";if(v.startsWith("4."))return"a4";if(v.startsWith("5."))return"a5";if(v.startsWith("6."))return"a6";return"a0"}
+function cellHTML(v,col){
+  if(["R","A","C","I"].includes(v))return '<span class="raci raci-'+v+'">'+v+"</span>";
+  if(col===0)return '<span class="badge '+aspekClass(v)+'">'+esc(v)+"</span>";
+  if(v==="Risiko")return '<span class="badge risk">Risiko</span>';
+  if(v==="Peluang")return '<span class="badge opp">Peluang</span>';
+  if(v==="Tinggi")return '<span class="badge high">Tinggi</span>';
+  if(v==="Sedang")return '<span class="badge mid">Sedang</span>';
+  if(v==="Rendah")return '<span class="badge low">Rendah</span>';
+  return esc(v);
+}
+function filteredRows(id){
+  const q=$("globalSearch").value.trim().toLowerCase(),f=$("filterAspek").value;
+  let rows=TABLES[id].rows.filter(r=>(!f||r[0]===f)&&(!q||r.join(" ").toLowerCase().includes(q)));
+  const st=state[id];
+  if(st.sortCol>=0)rows=rows.slice().sort((a,b)=>String(a[st.sortCol]).localeCompare(String(b[st.sortCol]),"id",{numeric:true})*st.sortDir);
+  return rows;
+}
+function renderTable(id){
+  const t=TABLES[id],st=state[id],rows=filteredRows(id);
+  const totalPages=Math.max(1,Math.ceil(rows.length/st.pageSize));
+  if(st.page>totalPages)st.page=totalPages;
+  const start=(st.page-1)*st.pageSize,pageRows=rows.slice(start,start+st.pageSize);
+  let html="<table><thead><tr>"+t.columns.map((c,i)=>{
+    const arrow=st.sortCol===i?(st.sortDir===1?" ▲":" ▼"):" ↕";
+    return '<th data-sort="'+id+":"+i+'" title="Klik untuk pengurutan">'+esc(c)+arrow+"</th>";
+  }).join("")+"</tr></thead><tbody>";
+  if(!pageRows.length)html+='<tr><td class="empty" colspan="'+t.columns.length+'">Tidak ada data yang sesuai pencarian atau penyaring.</td></tr>';
+  else html+=pageRows.map(r=>"<tr>"+r.map((v,i)=>"<td>"+cellHTML(v,i)+"</td>").join("")+"</tr>").join("");
+  html+="</tbody></table>";
+  $("box-"+id).innerHTML=html;
+  const from=rows.length?start+1:0,to=Math.min(start+st.pageSize,rows.length);
+  $("info-"+id).textContent="Menampilkan "+from+"–"+to+" dari "+rows.length+" data";
+  $("pag-"+id).innerHTML=
+    '<button class="btn" data-page="'+id+':prev" '+(st.page<=1?"disabled":"")+">‹ Sebelumnya</button>"+
+    "<span>Halaman <b>"+st.page+"</b> dari <b>"+totalPages+"</b></span>"+
+    '<button class="btn" data-page="'+id+':next" '+(st.page>=totalPages?"disabled":"")+">Berikutnya ›</button>"+
+    '<label>Per halaman <select data-pagesize="'+id+'">'+[5,10,25,100].map(n=>'<option value="'+n+'"'+(st.pageSize===n?" selected":"")+">"+n+"</option>").join("")+"</select></label>";
+}
+function renderAll(){Object.keys(TABLES).forEach(renderTable);applyVisualFilter()}
+function applyVisualFilter(){
+  const q=$("globalSearch").value.trim().toLowerCase(),f=$("filterAspek").value;
+  document.querySelectorAll(".filterable").forEach(el=>{
+    const ok=(el.classList.contains("keep-parent")||!f||el.dataset.aspek===f)&&(!q||(el.dataset.text+" "+el.textContent).toLowerCase().includes(q));
+    el.classList.toggle("dim",!ok);
+  });
+  document.querySelectorAll("#chips .chip").forEach(ch=>ch.classList.toggle("active",ch.dataset.aspek===f));
+}
+function renderGantt(){
+  const months=["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
+  let html='<div class="g-row g-head"><div style="text-align:left">Kegiatan</div>'+months.map((m,i)=>'<div class="'+(i===6?"jul":"")+'">'+m+"</div>").join("")+"</div>";
+  html+=GANTT.map(g=>{
+    const label=g[0]+" — "+g[1];
+    return '<div class="g-row filterable" data-aspek="'+esc(g[0])+'" data-text="'+esc(label.toLowerCase())+'"><div class="g-label">'+esc(g[1])+'<br><small>'+esc(g[0])+"</small></div>"+
+      '<div class="g-bar '+g[4]+'" style="grid-column:'+(g[2]+1)+" / "+(g[3]+2)+'">'+(g[4]==="deadline-bar"?"31 Jul":months[g[2]-1]+"–"+months[g[3]-1])+"</div></div>";
+  }).join("");
+  $("ganttVisual").innerHTML=html;
+}
+function showSection(id){
+  document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("active",p.id==="sec-"+id));
+  $("menu").value=id;
+}
+function download(name,content,type){
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([content],{type:type}));
+  a.download=name;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),800);
+}
+function exportData(id,format){
+  const t=TABLES[id],rows=filteredRows(id);
+  if(format==="csv"){
+    const csv="\ufeff"+[t.columns].concat(rows).map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(";")).join("\r\n");
+    download(id+"-pekppp-mandiri-2027.csv",csv,"text/csv;charset=utf-8");
+  }else if(format==="excel"){
+    const table="<html><head><meta charset='UTF-8'></head><body><h3>"+esc(t.title)+"</h3><table border='1'><tr>"+
+      t.columns.map(c=>"<th>"+esc(c)+"</th>").join("")+"</tr>"+
+      rows.map(r=>"<tr>"+r.map(v=>"<td>"+esc(v)+"</td>").join("")+"</tr>").join("")+"</table></body></html>";
+    download(id+"-pekppp-mandiri-2027.xls",table,"application/vnd.ms-excel;charset=utf-8");
+  }else if(format==="pdf"){
+    const w=window.open("","_blank");
+    if(!w){alert("Pop-up diblokir browser. Izinkan pop-up untuk ekspor PDF.");return}
+    w.document.write("<!DOCTYPE html><html lang='id'><head><meta charset='UTF-8'><title>"+esc(t.title)+"</title>"+
+      "<style>body{font-family:Arial,sans-serif;color:#16324a}h2{color:#0b4f8c}table{border-collapse:collapse;width:100%;font-size:10px}th{background:#0b4f8c;color:#fff}th,td{border:1px solid #b9cddd;padding:5px;text-align:left;vertical-align:top}@page{size:A4 landscape;margin:10mm}</style></head><body>"+
+      "<h2>"+esc(t.title)+"</h2><p>BPS Kabupaten/Kota • Bukti dukung tuntas paling lambat 31 Juli 2027 • "+rows.length+" data hasil pencarian atau penyaring</p><table><thead><tr>"+
+      t.columns.map(c=>"<th>"+esc(c)+"</th>").join("")+"</tr></thead><tbody>"+
+      rows.map(r=>"<tr>"+r.map(v=>"<td>"+esc(v)+"</td>").join("")+"</tr>").join("")+
+      "</tbody></table><script>window.onload=function(){window.print()}<\/script></body></html>");
+    w.document.close();
+  }
+}
+document.addEventListener("click",e=>{
+  const sort=e.target.closest("[data-sort]");
+  if(sort){const[id,col]=sort.dataset.sort.split(":");const st=state[id],c=Number(col);
+    if(st.sortCol===c)st.sortDir*=-1;else{st.sortCol=c;st.sortDir=1}st.page=1;renderTable(id);return}
+  const page=e.target.closest("[data-page]");
+  if(page&&!page.disabled){const[id,dir]=page.dataset.page.split(":");state[id].page+=dir==="next"?1:-1;renderTable(id);return}
+  const exp=e.target.closest("[data-export]");
+  if(exp){exportData(exp.dataset.table,exp.dataset.export);return}
+  const chip=e.target.closest("#chips .chip");
+  if(chip){$("filterAspek").value=$("filterAspek").value===chip.dataset.aspek?"":chip.dataset.aspek;
+    Object.values(state).forEach(st=>st.page=1);renderAll()}
+});
+document.addEventListener("change",e=>{
+  const sel=e.target.closest("[data-pagesize]");
+  if(sel){const id=sel.dataset.pagesize;state[id].pageSize=Number(sel.value);state[id].page=1;renderTable(id)}
+});
+$("menu").addEventListener("change",e=>{showSection(e.target.value);window.scrollTo({top:0,behavior:"smooth"})});
+$("globalSearch").addEventListener("input",()=>{Object.values(state).forEach(st=>st.page=1);renderAll()});
+$("filterAspek").addEventListener("change",()=>{Object.values(state).forEach(st=>st.page=1);renderAll()});
+renderGantt();renderAll();showSection("pohon");
+</script>
+</body>
+</html>
