@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RKT 2027 — Layanan Edukasi dan Promosi Statistik yang Prima</title>
+<style>
+:root{
+  --blue:#0b4f8a; --blue2:#083a66; --teal:#0e9594; --orange:#f59e0b;
+  --ink:#172b3a; --muted:#5b7183; --line:#d7e3ec; --bg:#eef4f8; --card:#fff;
+  --soft:#e8f2f8; --soft2:#e6f5f4; --danger:#b42318; --warn:#b54708; --ok:#027a48;
+  --radius:16px; --shadow:0 10px 30px rgba(8,58,102,.10);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
+a{color:var(--blue)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px 42px}
+/* Header sticky */
+header{position:sticky;top:0;z-index:60;background:rgba(8,58,102,.96);backdrop-filter:blur(8px);color:#fff;box-shadow:0 6px 20px rgba(0,0,0,.18)}
+.header-in{max-width:1240px;margin:0 auto;padding:10px 18px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.brand{font-weight:800;letter-spacing:.2px;white-space:nowrap}
+.brand small{display:block;font-weight:600;color:#bcd7ee;font-size:.72rem;letter-spacing:.6px;text-transform:uppercase}
+header input,header select{border:1px solid rgba(255,255,255,.35);background:#fff;color:var(--ink);border-radius:10px;padding:9px 11px;font:inherit;font-size:.92rem;min-height:40px}
+header input{flex:1 1 240px;min-width:180px}
+header select{flex:0 1 220px}
+#globalInfo{font-size:.82rem;color:#d6e8f5;white-space:nowrap}
+/* Hero */
+.hero{margin-top:20px;background:linear-gradient(125deg,var(--blue2),var(--blue) 55%,var(--teal));color:#fff;border-radius:22px;padding:28px;box-shadow:var(--shadow)}
+.eyebrow{text-transform:uppercase;letter-spacing:1.4px;font-size:.75rem;font-weight:800;color:#a9e6e5}
+.hero h1{margin:.35rem 0 .6rem;font-size:clamp(1.55rem,3.4vw,2.45rem);line-height:1.18;max-width:980px}
+.hero p{margin:.35rem 0;max-width:980px;color:#e3f0f9}
+.hero-grid{display:grid;grid-template-columns:1.35fr .85fr;gap:18px;margin-top:18px}
+.panel{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:var(--radius);padding:16px}
+.panel h3{margin:0 0 8px;font-size:1rem}
+.panel ul{margin:0;padding-left:1.15rem}
+.formula{background:#fff;color:var(--ink);border-radius:12px;padding:12px 14px;font-weight:700}
+.formula small{display:block;font-weight:500;color:var(--muted);margin-top:6px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:16px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow)}
+.kpi b{display:block;font-size:1.55rem;color:var(--blue);line-height:1.1}
+.kpi span{color:var(--muted);font-size:.9rem}
+.note{font-size:.88rem;color:var(--muted);margin-top:10px}
+/* Sections & tables */
+section.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;margin-top:20px;box-shadow:var(--shadow);scroll-margin-top:92px}
+.section-head{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;flex-wrap:wrap;margin-bottom:14px}
+.section-head h2{margin:0;font-size:1.35rem;color:var(--blue2)}
+.section-head p{margin:.3rem 0 0;color:var(--muted);max-width:860px}
+.chip{display:inline-block;background:var(--soft);color:var(--blue2);border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:.8rem;font-weight:700;white-space:nowrap}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:#f6fafc;border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:12px}
+.toolbar input,.toolbar select{border:1px solid #b9cddd;border-radius:10px;padding:8px 10px;font:inherit;font-size:.9rem;background:#fff;min-height:38px}
+.toolbar input{flex:1 1 190px;min-width:150px}
+.toolbar select{flex:0 1 210px}
+.btn{border:1px solid #b9cddd;background:#fff;color:var(--blue2);border-radius:10px;padding:8px 11px;font:inherit;font-size:.88rem;font-weight:700;cursor:pointer;min-height:38px}
+.btn:hover{background:var(--soft)}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.exports{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px;-webkit-overflow-scrolling:touch}
+table.data-table{width:100%;border-collapse:collapse;min-width:820px;background:#fff}
+.data-table th{background:var(--blue);color:#fff;text-align:left;padding:11px 12px;font-size:.86rem;line-height:1.35;cursor:pointer;user-select:none;vertical-align:top}
+.data-table th:hover{background:var(--blue2)}
+.data-table td{padding:11px 12px;border-top:1px solid var(--line);vertical-align:top;font-size:.92rem}
+.data-table tbody tr:nth-child(even){background:#f8fbfd}
+.data-table tbody tr:hover{background:#eef7fb}
+.sort-ind{opacity:.85;font-size:.78rem;margin-left:4px}
+.badge{display:inline-block;border-radius:999px;padding:2px 9px;font-size:.78rem;font-weight:800;white-space:nowrap}
+.b-blue{background:var(--soft);color:var(--blue2)} .b-teal{background:var(--soft2);color:#067271}
+.b-orange{background:#fff4e0;color:var(--warn)} .b-red{background:#fef0ef;color:var(--danger)}
+.b-green{background:#e7f6ef;color:var(--ok)} .b-grey{background:#eef2f5;color:#43586a}
+.pagination{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.page-info{color:var(--muted);font-size:.9rem;margin-right:auto}
+.page-btns{display:flex;gap:5px;flex-wrap:wrap}
+.page-btns .btn{min-width:38px;padding:7px 9px}
+.page-btns .btn.active{background:var(--blue);color:#fff;border-color:var(--blue)}
+/* Pohon kinerja */
+.tree-level{max-width:860px;margin:0 auto;text-align:center}
+.node{border:1.5px solid #b9d2e6;background:#f4f9fc;border-radius:16px;padding:15px 17px;text-align:left}
+.node.center{text-align:center}
+.node .lvl{font-size:.74rem;font-weight:900;letter-spacing:1px;text-transform:uppercase;color:var(--teal)}
+.node h3{margin:.25rem 0 .4rem;color:var(--blue2);font-size:1.05rem}
+.node p{margin:.25rem 0}
+.node .ind{font-size:.88rem;color:var(--muted)}
+.connector{width:2px;height:26px;background:#9dbfd8;margin:0 auto}
+.aspects{display:grid;grid-template-columns:repeat(5,1fr);gap:13px;margin-top:4px}
+.aspect{border:1px solid var(--line);border-top:5px solid var(--teal);border-radius:16px;padding:14px;background:#fff}
+.aspect:nth-child(2){border-top-color:var(--blue)} .aspect:nth-child(3){border-top-color:var(--orange)}
+.aspect:nth-child(4){border-top-color:#7c5cbf} .aspect:nth-child(5){border-top-color:#d64570}
+.aspect h3{margin:.2rem 0 .5rem;font-size:.98rem;color:var(--blue2)}
+.aspect h4{margin:.75rem 0 .25rem;font-size:.82rem;text-transform:uppercase;letter-spacing:.5px;color:var(--muted)}
+.aspect p,.aspect li{font-size:.88rem}
+.aspect ul{margin:.2rem 0;padding-left:1.05rem}
+.dim{opacity:.28}
+.match{outline:3px solid var(--orange);outline-offset:2px}
+/* RACI */
+.raci{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;font-weight:900;font-size:.85rem}
+.raci.r{background:#e0f2f1;color:#067271}.raci.a{background:var(--blue);color:#fff}
+.raci.c{background:#fff4e0;color:var(--warn)}.raci.i{background:#eef2f5;color:#5b7183}
+.legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:.9rem;margin-top:10px}
+/* Gantt & heatmap */
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:14px}
+.gantt{min-width:860px;display:grid;grid-template-columns:250px repeat(12,1fr);background:#fff}
+.gantt>div{border-top:1px solid var(--line);border-left:1px solid #e6eef4;padding:7px 6px;min-height:38px;display:flex;align-items:center;justify-content:center;font-size:.85rem}
+.gantt>.g-head{background:var(--blue);color:#fff;font-weight:800;border-top:0}
+.gantt>.g-label{justify-content:flex-start;font-weight:650;padding-left:12px;border-left:0}
+.bar{width:100%;height:15px;border-radius:999px;background:linear-gradient(90deg,var(--blue),var(--teal))}
+.bar.light{background:#bcd7ee}.bar.orange{background:linear-gradient(90deg,var(--orange),#d64570)}
+.dot{width:15px;height:15px;border-radius:50%;background:var(--orange);border:2px solid #fff;box-shadow:0 0 0 1px #e3b25c}
+.dot.eval{background:#d64570;box-shadow:0 0 0 1px #e39bb2}
+table.heat{width:100%;min-width:860px;border-collapse:collapse;background:#fff}
+.heat th{background:var(--blue2);color:#fff;padding:9px 6px;font-size:.84rem}
+.heat td{border-top:1px solid var(--line);padding:8px 6px;text-align:center;font-weight:750}
+.heat td:first-child{text-align:left;font-weight:650;padding-left:12px}
+.h1{background:#e7f6ef}.h2{background:#e6f5f4}.h3{background:#fff7df}.h4{background:#ffe8c7}.h5{background:#ffd6d1;color:var(--danger)}
+details{margin-top:16px;border:1px solid var(--line);border-radius:14px;padding:13px 15px;background:#fbfdff}
+summary{cursor:pointer;font-weight:800;color:var(--blue2)}
+footer{color:var(--muted);font-size:.88rem;text-align:center;padding:24px 10px 0}
+#printArea{display:none}
+@media(max-width:1020px){.aspects{grid-template-columns:repeat(2,1fr)}.kpis{grid-template-columns:repeat(2,1fr)}.hero-grid{grid-template-columns:1fr}}
+@media(max-width:760px){
+  .wrap{padding:0 12px 32px}.hero{padding:20px}section.card{padding:16px;scroll-margin-top:150px}
+  .aspects{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}
+  header input,header select{flex:1 1 100%}
+  .toolbar input,.toolbar select{flex:1 1 100%}.exports{margin-left:0}
+  /* Tabel menjadi kartu mengikuti lebar layar */
+  .table-wrap{overflow:visible;border:0;border-radius:0}
+  table.data-table{min-width:0;display:block}
+  .data-table thead{display:none}
+  .data-table tbody,.data-table tr,.data-table td{display:block;width:100%}
+  .data-table tbody tr{border:1px solid var(--line);border-radius:14px;margin-bottom:12px;padding:6px 12px;background:#fff!important;box-shadow:0 4px 14px rgba(8,58,102,.06)}
+  .data-table td{border-top:1px dashed var(--line);padding:9px 0;display:grid;grid-template-columns:128px 1fr;gap:10px}
+  .data-table td:first-child{border-top:0}
+  .data-table td::before{content:attr(data-label);font-weight:800;color:var(--blue2);font-size:.8rem;text-transform:uppercase;letter-spacing:.3px}
+}
+@media(max-width:460px){.kpis{grid-template-columns:1fr}.data-table td{grid-template-columns:1fr;gap:2px}}
+@media print{
+  header,.toolbar,.pagination,.exports{display:none!important}
+  body{background:#fff}.wrap{max-width:none;padding:0}
+  section.card,.hero,.kpi{box-shadow:none;break-inside:avoid}
+  .table-wrap{overflow:visible}table.data-table{min-width:0;font-size:10pt}
+  body.printing header,body.printing main,body.printing footer{display:none!important}
+  body.printing #printArea{display:block}
+  #printArea h2{color:#083a66}#printArea table{width:100%;border-collapse:collapse;font-size:9.5pt}
+  #printArea th{background:#0b4f8a;color:#fff;text-align:left;padding:7px}
+  #printArea td{border:1px solid #d7e3ec;padding:7px;vertical-align:top}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="header-in">
+    <div class="brand">RKT 2027<small>Edukasi &amp; Promosi Statistik</small></div>
+    <input id="globalSearch" type="search" placeholder="Cari kegiatan, peran, indikator, risiko..." aria-label="Pencarian global">
+    <select id="sectionJump" aria-label="Pindah ke bagian">
+      <option value="">Pindah ke bagian...</option>
+      <option value="pohon">Pohon Kinerja</option>
+      <option value="cascading">Matriks Cascading</option>
+      <option value="peran">Matriks Peran Hasil</option>
+      <option value="raci">Matriks RACI</option>
+      <option value="aksi">Rencana Aksi</option>
+      <option value="timeline">Timeline / Gantt 2027</option>
+      <option value="risiko">Risiko / Peluang</option>
+      <option value="dasar">Dasar Peraturan</option>
+    </select>
+    <select id="globalAspect" aria-label="Filter aspek">
+      <option value="">Semua aspek</option>
+      <option value="A">A. Perencanaan &amp; Standarisasi</option>
+      <option value="B">B. Pojok Statistik &amp; Edukasi Tatap Muka</option>
+      <option value="C">C. Promosi Digital</option>
+      <option value="D">D. Kemitraan &amp; Diseminasi Publik</option>
+      <option value="E">E. Monitoring, Evaluasi &amp; Pelaporan</option>
+    </select>
+    <span id="globalInfo" aria-live="polite"></span>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="hero">
+    <div class="eyebrow">Rancangan Kinerja Tahun 2027 &bull; Level 1 sampai Level 3</div>
+    <h1>Terwujudnya Layanan Edukasi dan Promosi Statistik yang Prima</h1>
+    <p><strong>Tujuan:</strong> Mewujudkan Penyelenggaraan Sistem Statistik Nasional yang Andal, Efektif, dan Efisien.</p>
+    <p><strong>Indikator:</strong> Persentase Kegiatan Edukasi dan Promosi Statistik yang Terselenggara dengan Baik.</p>
+    <div class="hero-grid">
+      <div class="panel">
+        <h3>Definisi operasional indikator</h3>
+        <div class="formula">
+          (Jumlah kegiatan yang terselenggara dengan baik &divide; jumlah seluruh kegiatan dalam Kalender Edukasi dan Promosi 2027) &times; 100%
+          <small>Kegiatan adalah sesi terjadwal yang memiliki sasaran peserta, materi, penanggung jawab, dokumentasi, dan evaluasi. Konten media sosial merupakan keluaran promosi pendukung dan tidak masuk penyebut indikator ini.</small>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>Kegiatan dinyatakan terselenggara dengan baik apabila:</h3>
+        <ul>
+          <li>terlaksana sesuai jadwal atau dijadwal ulang dan tetap terlaksana pada tahun berjalan;</li>
+          <li>materi akurat, mutakhir, dan telah ditelaah substansinya;</li>
+          <li>narasumber dan peserta sesuai sasaran yang direncanakan;</li>
+          <li>daftar hadir, dokumentasi, dan materi tersimpan lengkap;</li>
+          <li>umpan balik peserta terekam dan ditindaklanjuti.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><b>100%</b><span>Target kegiatan edukasi dan promosi yang terselenggara dengan baik</span></div>
+    <div class="kpi"><b>&ge; 3,60</b><span>Indeks kepuasan peserta dari skala 4,00</span></div>
+    <div class="kpi"><b>100%</b><span>Kelengkapan bukti dukung setiap kegiatan</span></div>
+    <div class="kpi"><b>100%</b><span>Rekomendasi evaluasi yang ditindaklanjuti</span></div>
+  </div>
+  <p class="note">Target numerik pada halaman ini merupakan rancangan tahun 2027. Penetapan akhir menyesuaikan Perjanjian Kinerja, ketersediaan anggaran, arahan BPS RI, dan perjanjian kerja sama yang berlaku. Seluruh rumusan rencana kinerja ditulis sebagai hasil dengan awalan &ldquo;ter-&rdquo;.</p>
+
+  <!-- POHON KINERJA -->
+  <section class="card" id="pohon">
+    <div class="section-head">
+      <div><h2>Pohon Kinerja</h2><p>Penurunan kinerja dari sasaran Level 1 kepada Ketua Tim pada Level 2, kemudian kepada Koordinator Aspek/PIC dan Pelaksana pada Level 3.</p></div>
+      <span class="chip">Level 1 &rarr; 2 &rarr; 3</span>
+    </div>
+    <div class="tree-level">
+      <div class="node center searchable-node">
+        <div class="lvl">Level 1 &bull; Sasaran</div>
+        <h3>Terwujudnya Layanan Edukasi dan Promosi Statistik yang Prima</h3>
+        <p class="ind">Indikator: Persentase Kegiatan Edukasi dan Promosi Statistik yang Terselenggara dengan Baik &bull; Target 100%</p>
+      </div>
+      <div class="connector"></div>
+      <div class="node center searchable-node">
+        <div class="lvl">Level 2 &bull; Ketua Tim Edukasi dan Promosi Statistik</div>
+        <h3>Terwujudnya layanan edukasi dan promosi statistik yang terencana, terstandar, tepat sasaran, dan terevaluasi</h3>
+        <p class="ind">Indikator: kegiatan terselenggara dengan baik 100% &bull; kepuasan peserta &ge; 3,60 &bull; tindak lanjut evaluasi 100%</p>
+      </div>
+      <div class="connector"></div>
+    </div>
+    <div class="aspects">
+      <article class="aspect searchable-node" data-aspek="A">
+        <span class="badge b-blue">Aspek A</span>
+        <h3>Perencanaan, Kurikulum, dan Standarisasi</h3>
+        <h4>PIC / Koordinator Aspek</h4>
+        <p>Tersedianya rencana tahunan, kurikulum, dan standar materi yang selaras dengan kebutuhan pengguna.</p>
+        <h4>Pelaksana</h4>
+        <ul><li>Analisis kebutuhan dan kurikulum</li><li>Materi dan media pembelajaran</li></ul>
+      </article>
+      <article class="aspect searchable-node" data-aspek="B">
+        <span class="badge b-teal">Aspek B</span>
+        <h3>Pojok Statistik dan Edukasi Tatap Muka</h3>
+        <h4>PIC / Koordinator Aspek</h4>
+        <p>Terselenggaranya layanan Pojok Statistik dan edukasi tatap muka yang aktif, terjadwal, dan tepat sasaran.</p>
+        <h4>Pelaksana</h4>
+        <ul><li>Pojok Statistik dan agen statistik</li><li><em>Statistics Goes to School/Campus</em> dan kelas statistik</li></ul>
+      </article>
+      <article class="aspect searchable-node" data-aspek="C">
+        <span class="badge b-orange">Aspek C</span>
+        <h3>Promosi Digital</h3>
+        <h4>PIC / Koordinator Aspek</h4>
+        <p>Terwujudnya promosi digital yang konsisten, akurat, menarik, dan mudah dipahami publik.</p>
+        <h4>Pelaksana</h4>
+        <ul><li>Konten media sosial dan visual</li><li>Webinar dan siniar (<em>podcast</em>)</li></ul>
+      </article>
+      <article class="aspect searchable-node" data-aspek="D">
+        <span class="badge b-grey">Aspek D</span>
+        <h3>Kemitraan dan Diseminasi Publik</h3>
+        <h4>PIC / Koordinator Aspek</h4>
+        <p>Terbangunnya kemitraan yang aktif dan terselenggaranya diseminasi publik yang menjangkau sasaran prioritas.</p>
+        <h4>Pelaksana</h4>
+        <ul><li>Kemitraan sekolah, kampus, instansi, dan komunitas</li><li>Pameran, media, dan kampanye publik</li></ul>
+      </article>
+      <article class="aspect searchable-node" data-aspek="E">
+        <span class="badge b-red">Aspek E</span>
+        <h3>Monitoring, Evaluasi, dan Pelaporan</h3>
+        <h4>PIC / Koordinator Aspek</h4>
+        <p>Tersedianya hasil monitoring dan evaluasi serta laporan kinerja yang akurat dan tepat waktu.</p>
+        <h4>Pelaksana</h4>
+        <ul><li>Monitoring dan dasbor capaian</li><li>Evaluasi, dokumentasi, dan pelaporan</li></ul>
+      </article>
+    </div>
+    <p class="note">Ruang lingkup Pojok Statistik meliputi 4 perguruan tinggi binaan langsung serta koordinasi 6 perguruan tinggi melalui BPS Kabupaten/Kota pengampu, yaitu Universitas Indonesia, IPB University, Universitas Pelita Bangsa Bekasi, Universitas Singaperbangsa Karawang, Universitas Siliwangi Tasikmalaya, dan Universitas Wiralodra Indramayu.</p>
+  </section>
+
+  <!-- CASCADING -->
+  <section class="card" id="cascading">
+    <div class="section-head">
+      <div><h2>Matriks Cascading Kinerja</h2><p>Rencana kinerja Ketua Tim diturunkan kepada Koordinator Aspek/PIC dan Pelaksana. Rumusan ini menjadi bahan penyusunan Sasaran Kinerja Pegawai (SKP) melalui dialog kinerja.</p></div>
+      <span class="chip">Ketua Tim &bull; PIC &bull; Pelaksana</span>
+    </div>
+    <div class="toolbar"></div>
+    <div class="table-wrap"><table class="data-table" data-export-title="Matriks Cascading Kinerja Edukasi dan Promosi Statistik 2027">
+      <thead><tr><th>Kode</th><th>Level dan Peran</th><th>Aspek</th><th>Rencana Kinerja</th><th>Indikator Kinerja</th><th>Target 2027</th><th>Bukti Dukung</th></tr></thead>
+      <tbody>
+        <tr data-filter="Ketua Tim"><td>L2-01</td><td><strong>Level 2</strong><br>Ketua Tim Edukasi dan Promosi Statistik</td><td>Seluruh aspek</td><td>Terwujudnya layanan edukasi dan promosi statistik yang terencana, terstandar, tepat sasaran, dan terevaluasi.</td><td>Persentase kegiatan yang terselenggara dengan baik; indeks kepuasan peserta; persentase rekomendasi evaluasi yang ditindaklanjuti.</td><td>100%; &ge; 3,60; 100%</td><td>Kalender kegiatan, laporan triwulanan, dasbor monitoring, notulen dialog kinerja.</td></tr>
+        <tr data-aspek="A" data-filter="A. Perencanaan dan Standarisasi"><td>L3-A0</td><td><strong>Level 3</strong><br>Koordinator Aspek/PIC Perencanaan</td><td>A. Perencanaan dan Standarisasi</td><td>Tersedianya rencana tahunan, kurikulum, dan standar materi edukasi dan promosi statistik yang selaras dengan kebutuhan pengguna.</td><td>Persentase dokumen rencana dan standar yang disahkan tepat waktu; jumlah paket materi terstandar.</td><td>100% pada Februari; 10 paket</td><td>Dokumen rencana, kurikulum, standar materi, lembar pengesahan.</td></tr>
+        <tr data-aspek="A" data-filter="A. Perencanaan dan Standarisasi"><td>L3-A1</td><td><strong>Level 3</strong><br>Pelaksana Analisis Kebutuhan dan Kurikulum</td><td>A. Perencanaan dan Standarisasi</td><td>Tersedianya peta kebutuhan edukasi menurut segmen pengguna dan tersusunnya kurikulum yang berjenjang.</td><td>Persentase segmen pengguna yang terpetakan; jumlah dokumen analisis kebutuhan dan kurikulum.</td><td>100% dari 6 segmen; 1 dokumen pada Januari</td><td>Hasil survei kebutuhan, peta segmen, dokumen kurikulum.</td></tr>
+        <tr data-aspek="A" data-filter="A. Perencanaan dan Standarisasi"><td>L3-A2</td><td><strong>Level 3</strong><br>Pelaksana Materi dan Media Pembelajaran</td><td>A. Perencanaan dan Standarisasi</td><td>Tersedianya modul, bahan tayang, lembar kerja, dan kuis yang akurat serta mudah dipahami peserta.</td><td>Jumlah paket materi; persentase materi yang lolos telaah substansi.</td><td>10 paket; 100%</td><td>Modul, bahan tayang, lembar telaah, riwayat versi materi.</td></tr>
+        <tr data-aspek="B" data-filter="B. Pojok Statistik dan Edukasi Tatap Muka"><td>L3-B0</td><td><strong>Level 3</strong><br>Koordinator Aspek/PIC Pojok Statistik</td><td>B. Pojok Statistik dan Edukasi Tatap Muka</td><td>Terselenggaranya layanan Pojok Statistik dan edukasi tatap muka yang aktif, terjadwal, dan tepat sasaran.</td><td>Persentase kegiatan Aspek B yang terselenggara dengan baik; persentase Pojok Statistik yang aktif.</td><td>100%; 100%</td><td>Jadwal layanan, laporan Pojok Statistik, laporan kegiatan.</td></tr>
+        <tr data-aspek="B" data-filter="B. Pojok Statistik dan Edukasi Tatap Muka"><td>L3-B1</td><td><strong>Level 3</strong><br>Pelaksana Pojok Statistik dan Agen Statistik</td><td>B. Pojok Statistik dan Edukasi Tatap Muka</td><td>Terbinanya agen statistik dan terselenggaranya layanan Pojok Statistik yang tertib serta terdokumentasi.</td><td>Jumlah pembinaan agen statistik; persentase Pojok Statistik yang menyampaikan laporan bulanan.</td><td>4 kali; 100%</td><td>Daftar agen statistik, materi pembinaan, laporan bulanan, dokumentasi layanan.</td></tr>
+        <tr data-aspek="B" data-filter="B. Pojok Statistik dan Edukasi Tatap Muka"><td>L3-B2</td><td><strong>Level 3</strong><br>Pelaksana Goes to School/Campus dan Kelas Statistik</td><td>B. Pojok Statistik dan Edukasi Tatap Muka</td><td>Terselenggaranya edukasi statistik di sekolah, kampus, dan kelas statistik sesuai kebutuhan peserta.</td><td>Jumlah kegiatan; persentase kegiatan yang terselenggara dengan baik; indeks kepuasan peserta.</td><td>12 kegiatan; 100%; &ge; 3,60</td><td>Surat tugas, daftar hadir, materi, dokumentasi, hasil evaluasi peserta.</td></tr>
+        <tr data-aspek="C" data-filter="C. Promosi Digital"><td>L3-C0</td><td><strong>Level 3</strong><br>Koordinator Aspek/PIC Promosi Digital</td><td>C. Promosi Digital</td><td>Terwujudnya promosi digital yang konsisten, akurat, menarik, dan mudah dipahami publik.</td><td>Persentase konten yang terbit sesuai kalender; persentase konten yang lolos verifikasi substansi.</td><td>&ge; 95%; 100%</td><td>Kalender konten, tautan publikasi, lembar verifikasi.</td></tr>
+        <tr data-aspek="C" data-filter="C. Promosi Digital"><td>L3-C1</td><td><strong>Level 3</strong><br>Pelaksana Konten Media Sosial dan Visual</td><td>C. Promosi Digital</td><td>Tersedianya konten edukasi dan promosi statistik yang akurat, menarik, dan terbit tepat waktu.</td><td>Jumlah konten; persentase konten yang terbit sesuai jadwal.</td><td>96 konten; &ge; 95%</td><td>Arsip konten, kalender publikasi, tautan unggahan.</td></tr>
+        <tr data-aspek="C" data-filter="C. Promosi Digital"><td>L3-C2</td><td><strong>Level 3</strong><br>Pelaksana Webinar dan Siniar</td><td>C. Promosi Digital</td><td>Terselenggaranya webinar dan siniar literasi statistik yang interaktif dan tepat sasaran.</td><td>Jumlah sesi; persentase sesi yang terselenggara dengan baik; indeks kepuasan peserta.</td><td>6 webinar dan 6 siniar; 100%; &ge; 3,60</td><td>Rekaman, daftar peserta, materi, dokumentasi, hasil evaluasi.</td></tr>
+        <tr data-aspek="D" data-filter="D. Kemitraan dan Diseminasi Publik"><td>L3-D0</td><td><strong>Level 3</strong><br>Koordinator Aspek/PIC Kemitraan</td><td>D. Kemitraan dan Diseminasi Publik</td><td>Terbangunnya kemitraan yang aktif dan terselenggaranya diseminasi publik yang menjangkau sasaran prioritas.</td><td>Persentase mitra yang aktif; persentase kegiatan bersama yang terselenggara dengan baik.</td><td>&ge; 90%; 100%</td><td>Daftar mitra, rencana kegiatan bersama, laporan kegiatan.</td></tr>
+        <tr data-aspek="D" data-filter="D. Kemitraan dan Diseminasi Publik"><td>L3-D1</td><td><strong>Level 3</strong><br>Pelaksana Kemitraan</td><td>D. Kemitraan dan Diseminasi Publik</td><td>Terwujudnya kesepakatan dan jadwal kegiatan bersama dengan sekolah, kampus, instansi, dan komunitas.</td><td>Jumlah mitra aktif; persentase tindak lanjut kesepakatan yang terlaksana.</td><td>15 mitra; 100%</td><td>Perjanjian kerja sama atau surat kesepakatan, jadwal bersama, notulen koordinasi.</td></tr>
+        <tr data-aspek="D" data-filter="D. Kemitraan dan Diseminasi Publik"><td>L3-D2</td><td><strong>Level 3</strong><br>Pelaksana Pameran, Media, dan Kampanye Publik</td><td>D. Kemitraan dan Diseminasi Publik</td><td>Terselenggaranya pameran, kampanye publik, dan publikasi media yang akurat serta menjangkau sasaran prioritas.</td><td>Jumlah kegiatan; persentase kegiatan yang terselenggara dengan baik.</td><td>6 kegiatan; 100%</td><td>Materi kampanye, dokumentasi, kliping publikasi, laporan kegiatan.</td></tr>
+        <tr data-aspek="E" data-filter="E. Monitoring, Evaluasi, dan Pelaporan"><td>L3-E0</td><td><strong>Level 3</strong><br>Koordinator Aspek/PIC Monitoring dan Evaluasi</td><td>E. Monitoring, Evaluasi, dan Pelaporan</td><td>Tersedianya hasil monitoring dan evaluasi serta laporan kinerja yang akurat dan tepat waktu.</td><td>Persentase laporan triwulanan yang tepat waktu; persentase rekomendasi yang ditindaklanjuti.</td><td>100%; 100%</td><td>Laporan triwulanan, matriks tindak lanjut, notulen evaluasi.</td></tr>
+        <tr data-aspek="E" data-filter="E. Monitoring, Evaluasi, dan Pelaporan"><td>L3-E1</td><td><strong>Level 3</strong><br>Pelaksana Monitoring dan Dasbor Capaian</td><td>E. Monitoring, Evaluasi, dan Pelaporan</td><td>Tersedianya dasbor capaian kegiatan yang mutakhir dan mudah digunakan untuk pengambilan keputusan.</td><td>Jumlah pembaruan dasbor; persentase kegiatan yang terekam paling lambat 3 hari kerja setelah pelaksanaan.</td><td>12 kali; 100%</td><td>Dasbor capaian, register kegiatan, catatan pembaruan data.</td></tr>
+        <tr data-aspek="E" data-filter="E. Monitoring, Evaluasi, dan Pelaporan"><td>L3-E2</td><td><strong>Level 3</strong><br>Pelaksana Evaluasi, Dokumentasi, dan Pelaporan</td><td>E. Monitoring, Evaluasi, dan Pelaporan</td><td>Tersedianya laporan evaluasi dan arsip bukti dukung yang lengkap, tertib, dan mudah ditelusuri.</td><td>Persentase kegiatan dengan bukti dukung lengkap; jumlah laporan evaluasi.</td><td>100%; 4 laporan triwulanan dan 1 laporan tahunan</td><td>Laporan evaluasi, arsip digital, daftar periksa kelengkapan bukti dukung.</td></tr>
+      </tbody>
+    </table></div>
+    <div class="pagination"></div>
+  </section>
+
+  <!-- PERAN HASIL -->
+  <section class="card" id="peran">
+    <div class="section-head">
+      <div><h2>Matriks Peran Hasil</h2><p>Setiap peran menghasilkan keluaran yang jelas, memiliki penerima hasil, dan diukur dengan indikator hasil.</p></div>
+      <span class="chip">Hasil &bull; Penerima &bull; Indikator</span>
+    </div>
+    <div class="toolbar"></div>
+    <div class="table-wrap"><table class="data-table" data-export-title="Matriks Peran Hasil Edukasi dan Promosi Statistik 2027">
+      <thead><tr><th>Peran</th><th>Hasil Utama</th><th>Penerima Hasil</th><th>Indikator Hasil</th><th>Periode</th></tr></thead>
+      <tbody>
+        <tr data-filter="Ketua Tim"><td><strong>Ketua Tim</strong></td><td>Terwujudnya layanan edukasi dan promosi statistik yang prima dan terevaluasi.</td><td>Kepala BPS Provinsi, peserta, dan mitra</td><td>Kegiatan terselenggara dengan baik 100%; kepuasan &ge; 3,60</td><td>Tahunan dan triwulanan</td></tr>
+        <tr data-aspek="A" data-filter="Koordinator Aspek/PIC"><td><strong>PIC A — Perencanaan</strong></td><td>Tersedianya rencana, kurikulum, dan standar materi yang siap digunakan.</td><td>Ketua Tim dan seluruh pelaksana</td><td>Dokumen disahkan tepat waktu 100%</td><td>Januari–Februari</td></tr>
+        <tr data-aspek="B" data-filter="Koordinator Aspek/PIC"><td><strong>PIC B — Pojok Statistik</strong></td><td>Terselenggaranya layanan Pojok Statistik dan edukasi tatap muka yang aktif.</td><td>Mahasiswa, pelajar, agen statistik, dan perguruan tinggi</td><td>Pojok Statistik aktif 100%</td><td>Bulanan</td></tr>
+        <tr data-aspek="C" data-filter="Koordinator Aspek/PIC"><td><strong>PIC C — Promosi Digital</strong></td><td>Terwujudnya promosi digital yang konsisten dan akurat.</td><td>Publik dan pengikut media sosial</td><td>Konten sesuai kalender &ge; 95%</td><td>Mingguan</td></tr>
+        <tr data-aspek="D" data-filter="Koordinator Aspek/PIC"><td><strong>PIC D — Kemitraan</strong></td><td>Terbangunnya kemitraan aktif dan diseminasi publik yang tepat sasaran.</td><td>Mitra, media, dan masyarakat</td><td>Mitra aktif &ge; 90%</td><td>Triwulanan</td></tr>
+        <tr data-aspek="E" data-filter="Koordinator Aspek/PIC"><td><strong>PIC E — Monitoring dan Evaluasi</strong></td><td>Tersedianya laporan capaian dan rekomendasi perbaikan yang dapat ditindaklanjuti.</td><td>Ketua Tim dan Kepala BPS Provinsi</td><td>Laporan tepat waktu 100%</td><td>Triwulanan</td></tr>
+        <tr data-aspek="A" data-filter="Pelaksana"><td><strong>Pelaksana Aspek A</strong></td><td>Tersedianya peta kebutuhan, kurikulum, dan paket materi terstandar.</td><td>PIC A dan narasumber</td><td>10 paket materi lolos telaah 100%</td><td>Januari–Maret</td></tr>
+        <tr data-aspek="B" data-filter="Pelaksana"><td><strong>Pelaksana Aspek B</strong></td><td>Terbinanya agen statistik dan terselenggaranya kelas serta kunjungan edukasi.</td><td>Peserta dan mitra pendidikan</td><td>12 kegiatan tatap muka terselenggara dengan baik</td><td>Maret–November</td></tr>
+        <tr data-aspek="C" data-filter="Pelaksana"><td><strong>Pelaksana Aspek C</strong></td><td>Tersedianya konten digital dan terselenggaranya webinar serta siniar.</td><td>Publik digital</td><td>96 konten; 12 sesi webinar dan siniar</td><td>Sepanjang tahun</td></tr>
+        <tr data-aspek="D" data-filter="Pelaksana"><td><strong>Pelaksana Aspek D</strong></td><td>Terwujudnya kegiatan bersama mitra dan kampanye publik.</td><td>Mitra dan masyarakat</td><td>15 mitra aktif; 6 kegiatan publik</td><td>Sepanjang tahun</td></tr>
+        <tr data-aspek="E" data-filter="Pelaksana"><td><strong>Pelaksana Aspek E</strong></td><td>Tersedianya dasbor, laporan evaluasi, dan arsip bukti dukung yang lengkap.</td><td>Ketua Tim dan PIC aspek</td><td>Dasbor diperbarui 12 kali; bukti dukung lengkap 100%</td><td>Bulanan dan triwulanan</td></tr>
+      </tbody>
+    </table></div>
+    <div class="pagination"></div>
+  </section>
+
+  <!-- RACI -->
+  <section class="card" id="raci">
+    <div class="section-head">
+      <div><h2>Matriks RACI</h2><p>Satu aktivitas hanya memiliki satu penanggung jawab akhir (<em>Accountable</em>) agar keputusan dan pertanggungjawaban tidak tumpang tindih.</p></div>
+      <span class="chip">R &bull; A &bull; C &bull; I</span>
+    </div>
+    <div class="toolbar"></div>
+    <div class="table-wrap"><table class="data-table" data-export-title="Matriks RACI Edukasi dan Promosi Statistik 2027">
+      <thead><tr><th>Aktivitas Kunci</th><th>Kepala BPS Provinsi</th><th>Ketua Tim</th><th>Koordinator Aspek/PIC</th><th>Pelaksana</th><th>Mitra / Agen Statistik</th></tr></thead>
+      <tbody>
+        <tr data-filter="Perencanaan"><td>Penetapan kalender kegiatan dan target tahunan</td><td><span class="raci a">A</span></td><td><span class="raci r">R</span></td><td><span class="raci c">C</span></td><td><span class="raci c">C</span></td><td><span class="raci i">I</span></td></tr>
+        <tr data-filter="Perencanaan"><td>Penyusunan kurikulum dan paket materi</td><td><span class="raci i">I</span></td><td><span class="raci a">A</span></td><td><span class="raci r">R</span></td><td><span class="raci r">R</span></td><td><span class="raci c">C</span></td></tr>
+        <tr data-filter="Perencanaan"><td>Persetujuan materi, narasumber, dan jadwal kegiatan</td><td><span class="raci i">I</span></td><td><span class="raci a">A</span></td><td><span class="raci r">R</span></td><td><span class="raci c">C</span></td><td><span class="raci i">I</span></td></tr>
+        <tr data-filter="Pelaksanaan"><td>Pelaksanaan layanan Pojok Statistik dan pembinaan agen statistik</td><td><span class="raci i">I</span></td><td><span class="raci a">A</span></td><td><span class="raci r">R</span></td><td><span class="raci r">R</span></td><td><span class="raci r">R</span></td></tr>
+        <tr data-filter="Pelaksanaan"><td>Pelaksanaan kelas, kunjungan sekolah/kampus, webinar, dan siniar</td><td><span class="raci i">I</span></td><td><span class="raci a">A</span></td><td><span class="raci r">R</span></td><td><span class="raci r">R</span></td><td><span class="raci c">C</span></td></tr>
+        <tr data-filter="Pelaksanaan"><td>Produksi dan publikasi konten promosi digital</td><td><span class="raci i">I</span></td><td><span class="raci a">A</span></td><td><span class="raci r">R</span></td><td><span class="raci r">R</span></td><td><span class="raci c">C</span></td></tr>
+        <tr data-filter="Pelaksanaan"><td>Penyusunan dan tindak lanjut kesepakatan kemitraan</td><td><span class="raci a">A</span></td><td><span class="raci r">R</span></td><td><span class="raci r">R</span></td><td><span class="raci c">C</span></td><td><span class="raci c">C</span></td></tr>
+        <tr data-filter="Pelaksanaan"><td>Penanganan keluhan, koreksi informasi, dan isu reputasi</td><td><span class="raci a">A</span></td><td><span class="raci r">R</span></td><td><span class="raci r">R</span></td><td><span class="raci c">C</span></td><td><span class="raci i">I</span></td></tr>
+        <tr data-filter="Evaluasi"><td>Monitoring capaian dan pembaruan dasbor</td><td><span class="raci i">I</span></td><td><span class="raci a">A</span></td><td><span class="raci r">R</span></td><td><span class="raci r">R</span></td><td><span class="raci i">I</span></td></tr>
+        <tr data-filter="Evaluasi"><td>Evaluasi kegiatan dan tindak lanjut rekomendasi</td><td><span class="raci i">I</span></td><td><span class="raci a">A</span></td><td><span class="raci r">R</span></td><td><span class="raci r">R</span></td><td><span class="raci c">C</span></td></tr>
+        <tr data-filter="Evaluasi"><td>Pelaporan triwulanan dan tahunan</td><td><span class="raci a">A</span></td><td><span class="raci r">R</span></td><td><span class="raci c">C</span></td><td><span class="raci r">R</span></td><td><span class="raci i">I</span></td></tr>
+      </tbody>
+    </table></div>
+    <div class="pagination"></div>
+    <div class="legend">
+      <span><span class="raci r">R</span> <em>Responsible</em>: melaksanakan pekerjaan</span>
+      <span><span class="raci a">A</span> <em>Accountable</em>: penanggung jawab akhir</span>
+      <span><span class="raci c">C</span> <em>Consulted</em>: dimintai masukan</span>
+      <span><span class="raci i">I</span> <em>Informed</em>: menerima informasi hasil</span>
+    </div>
+  </section>
+
+  <!-- RENCANA AKSI -->
+  <section class="card" id="aksi">
+    <div class="section-head">
+      <div><h2>Rencana Aksi</h2><p>Aksi disusun per aspek dengan keluaran, penanggung jawab, waktu, bukti dukung, dan indikator keberhasilan yang terukur.</p></div>
+      <span class="chip">Tahun 2027</span>
+    </div>
+    <div class="toolbar"></div>
+    <div class="table-wrap"><table class="data-table" data-export-title="Rencana Aksi Edukasi dan Promosi Statistik 2027">
+      <thead><tr><th>Kode</th><th>Aspek</th><th>Aksi</th><th>Keluaran</th><th>PIC / Pelaksana</th><th>Waktu 2027</th><th>Bukti Dukung</th><th>Indikator Keberhasilan</th></tr></thead>
+      <tbody>
+        <tr data-filter="Tata Kelola Tim"><td>RA-01</td><td>Tata Kelola Tim</td><td>Dialog kinerja, pembagian peran, dan penetapan kalender kegiatan.</td><td>Tersedianya kalender kegiatan dan pembagian peran yang disepakati.</td><td>Ketua Tim</td><td>Januari; dialog bulanan</td><td>Kalender kegiatan, notulen dialog kinerja</td><td>Kalender disahkan pada Januari; dialog terlaksana 12 kali</td></tr>
+        <tr data-aspek="A" data-filter="A. Perencanaan dan Standarisasi"><td>RA-02</td><td>A. Perencanaan dan Standarisasi</td><td>Analisis kebutuhan edukasi menurut segmen pengguna.</td><td>Tersedianya peta kebutuhan dan prioritas topik edukasi.</td><td>PIC A / Pelaksana A1</td><td>Januari</td><td>Hasil survei, peta segmen pengguna</td><td>6 segmen terpetakan 100%</td></tr>
+        <tr data-aspek="A" data-filter="A. Perencanaan dan Standarisasi"><td>RA-03</td><td>A. Perencanaan dan Standarisasi</td><td>Penyusunan kurikulum dan standar layanan edukasi.</td><td>Tersedianya kurikulum berjenjang dan standar penyelenggaraan kegiatan.</td><td>PIC A / Pelaksana A1</td><td>Januari–Februari</td><td>Dokumen kurikulum dan standar layanan</td><td>Dokumen disahkan pada Februari</td></tr>
+        <tr data-aspek="A" data-filter="A. Perencanaan dan Standarisasi"><td>RA-04</td><td>A. Perencanaan dan Standarisasi</td><td>Penyusunan dan telaah paket materi pembelajaran.</td><td>Tersedianya paket materi yang akurat dan siap digunakan.</td><td>PIC A / Pelaksana A2</td><td>Februari–Maret; pemutakhiran Juli</td><td>Paket materi, lembar telaah substansi</td><td>10 paket; lolos telaah 100%</td></tr>
+        <tr data-aspek="B" data-filter="B. Pojok Statistik dan Edukasi Tatap Muka"><td>RA-05</td><td>B. Pojok Statistik dan Edukasi Tatap Muka</td><td>Pengelolaan layanan Pojok Statistik dan koordinasi BPS Kabupaten/Kota pengampu.</td><td>Terselenggaranya layanan Pojok Statistik yang aktif dan terdokumentasi.</td><td>PIC B / Pelaksana B1</td><td>Januari–Desember</td><td>Jadwal layanan, laporan bulanan Pojok Statistik</td><td>Pojok Statistik aktif dan melapor 100%</td></tr>
+        <tr data-aspek="B" data-filter="B. Pojok Statistik dan Edukasi Tatap Muka"><td>RA-06</td><td>B. Pojok Statistik dan Edukasi Tatap Muka</td><td>Pembinaan dan regenerasi agen statistik.</td><td>Terbinanya agen statistik yang kompeten dan siap melayani pengguna.</td><td>PIC B / Pelaksana B1</td><td>Februari, Mei, Agustus, November</td><td>Daftar agen, materi pembinaan, dokumentasi</td><td>Pembinaan terlaksana 4 kali</td></tr>
+        <tr data-aspek="B" data-filter="B. Pojok Statistik dan Edukasi Tatap Muka"><td>RA-07</td><td>B. Pojok Statistik dan Edukasi Tatap Muka</td><td>Pelaksanaan <em>Statistics Goes to School/Campus</em> dan kelas statistik.</td><td>Terselenggaranya edukasi tatap muka yang tepat sasaran.</td><td>PIC B / Pelaksana B2</td><td>Maret–November</td><td>Daftar hadir, materi, dokumentasi, evaluasi peserta</td><td>12 kegiatan; terselenggara dengan baik 100%</td></tr>
+        <tr data-aspek="C" data-filter="C. Promosi Digital"><td>RA-08</td><td>C. Promosi Digital</td><td>Penyusunan kalender konten dan produksi konten media sosial.</td><td>Tersedianya konten edukasi yang akurat dan terbit tepat waktu.</td><td>PIC C / Pelaksana C1</td><td>Januari–Desember</td><td>Kalender konten, arsip dan tautan unggahan</td><td>96 konten; tepat jadwal &ge; 95%</td></tr>
+        <tr data-aspek="C" data-filter="C. Promosi Digital"><td>RA-09</td><td>C. Promosi Digital</td><td>Pelaksanaan webinar literasi statistik.</td><td>Terselenggaranya webinar yang interaktif dan tepat sasaran.</td><td>PIC C / Pelaksana C2</td><td>Maret, Mei, Juli, September, November, Desember</td><td>Rekaman, daftar peserta, materi, evaluasi</td><td>6 webinar; terselenggara dengan baik 100%</td></tr>
+        <tr data-aspek="C" data-filter="C. Promosi Digital"><td>RA-10</td><td>C. Promosi Digital</td><td>Produksi dan publikasi siniar literasi statistik.</td><td>Tersedianya episode siniar yang informatif dan mudah diakses.</td><td>PIC C / Pelaksana C2</td><td>Februari, April, Juni, Agustus, Oktober, Desember</td><td>Arsip audio/video, naskah, tautan publikasi</td><td>6 episode terbit sesuai jadwal</td></tr>
+        <tr data-aspek="D" data-filter="D. Kemitraan dan Diseminasi Publik"><td>RA-11</td><td>D. Kemitraan dan Diseminasi Publik</td><td>Pemetaan mitra dan penyusunan jadwal kegiatan bersama.</td><td>Terwujudnya kesepakatan kegiatan bersama yang terjadwal.</td><td>PIC D / Pelaksana D1</td><td>Januari–Maret</td><td>Daftar mitra, kesepakatan, jadwal bersama</td><td>15 mitra aktif</td></tr>
+        <tr data-aspek="D" data-filter="D. Kemitraan dan Diseminasi Publik"><td>RA-12</td><td>D. Kemitraan dan Diseminasi Publik</td><td>Pelaksanaan pameran, kampanye publik, dan publikasi media, termasuk Hari Statistik Nasional pada September.</td><td>Terselenggaranya diseminasi publik yang menjangkau sasaran prioritas.</td><td>PIC D / Pelaksana D2</td><td>April, Juni, September, Oktober, November, Desember</td><td>Materi kampanye, dokumentasi, kliping publikasi</td><td>6 kegiatan; terselenggara dengan baik 100%</td></tr>
+        <tr data-aspek="E" data-filter="E. Monitoring, Evaluasi, dan Pelaporan"><td>RA-13</td><td>E. Monitoring, Evaluasi, dan Pelaporan</td><td>Pembangunan dan pembaruan dasbor capaian kegiatan.</td><td>Tersedianya dasbor capaian yang mutakhir.</td><td>PIC E / Pelaksana E1</td><td>Januari; diperbarui bulanan</td><td>Dasbor capaian, register kegiatan</td><td>Pembaruan 12 kali; data terekam tepat waktu 100%</td></tr>
+        <tr data-aspek="E" data-filter="E. Monitoring, Evaluasi, dan Pelaporan"><td>RA-14</td><td>E. Monitoring, Evaluasi, dan Pelaporan</td><td>Monitoring dan evaluasi triwulanan serta tindak lanjut rekomendasi.</td><td>Tersedianya rekomendasi perbaikan yang ditindaklanjuti.</td><td>PIC E / Pelaksana E2</td><td>April, Juli, Oktober, Desember</td><td>Laporan triwulanan, matriks tindak lanjut</td><td>Rekomendasi ditindaklanjuti 100%</td></tr>
+        <tr data-aspek="E" data-filter="E. Monitoring, Evaluasi, dan Pelaporan"><td>RA-15</td><td>E. Monitoring, Evaluasi, dan Pelaporan</td><td>Evaluasi tahunan, penertiban arsip bukti dukung, dan penyusunan pembelajaran untuk tahun berikutnya.</td><td>Tersedianya laporan tahunan dan arsip bukti dukung yang lengkap.</td><td>Ketua Tim / PIC E</td><td>Desember</td><td>Laporan tahunan, arsip digital, daftar periksa</td><td>Bukti dukung lengkap 100%</td></tr>
+      </tbody>
+    </table></div>
+    <div class="pagination"></div>
+  </section>
+
+  <!-- TIMELINE -->
+  <section class="card" id="timeline">
+    <div class="section-head">
+      <div><h2>Timeline / Gantt Chart Tahun 2027</h2><p>Balok menunjukkan masa pelaksanaan, titik oranye menunjukkan kegiatan berkala, dan titik merah muda menunjukkan evaluasi.</p></div>
+      <span class="chip">Januari–Desember 2027</span>
+    </div>
+    <div class="scroll-x">
+      <div class="gantt" id="gantt" aria-label="Gantt chart tahun 2027">
+        <div class="g-head g-label">Kegiatan</div><div class="g-head">Jan</div><div class="g-head">Feb</div><div class="g-head">Mar</div><div class="g-head">Apr</div><div class="g-head">Mei</div><div class="g-head">Jun</div><div class="g-head">Jul</div><div class="g-head">Agu</div><div class="g-head">Sep</div><div class="g-head">Okt</div><div class="g-head">Nov</div><div class="g-head">Des</div>
+
+        <div class="g-label gantt-row" data-aspek="A">Analisis kebutuhan, kalender, dan kurikulum</div><div><span class="bar"></span></div><div><span class="bar"></span></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div>
+        <div class="g-label gantt-row" data-aspek="A">Paket materi dan pemutakhiran</div><div><span class="bar light"></span></div><div><span class="bar"></span></div><div><span class="bar"></span></div><div></div><div></div><div></div><div><span class="dot"></span></div><div></div><div></div><div></div><div></div><div></div>
+        <div class="g-label gantt-row" data-aspek="B">Layanan Pojok Statistik</div><div><span class="bar light"></span></div><div><span class="bar light"></span></div><div><span class="bar light"></span></div><div><span class="bar light"></span></div><div><span class="bar light"></span></div><div><span class="bar light"></span></div><div><span class="bar light"></span></div><div><span class="bar light"></span></div><div><span class="bar light"></span></div><div><span class="bar light"></span></div><div><span class="bar light"></span></div><div><span class="bar light"></span></div>
+        <div class="g-label gantt-row" data-aspek="B">Pembinaan agen statistik</div><div></div><div><span class="dot"></span></div><div></div><div></div><div><span class="dot"></span></div><div></div><div></div><div><span class="dot"></span></div><div></div><div></div><div><span class="dot"></span></div><div></div>
+        <div class="g-label gantt-row" data-aspek="B">Goes to School/Campus dan kelas statistik</div><div></div><div></div><div><span class="bar"></span></div><div><span class="bar"></span></div><div><span class="bar"></span></div><div><span class="bar"></span></div><div><span class="bar"></span></div><div><span class="bar"></span></div><div><span class="bar"></span></div><div><span class="bar"></span></div><div><span class="bar"></span></div><div></div>
+        <div class="g-label gantt-row" data-aspek="C">Konten media sosial dan visual</div><div><span class="bar light"></span></div><div><span class="bar light"></span></div><div><span class="bar light"></span></div><div><span class="bar light"></span></div><div><span class="bar light"></span></div><div><span class="bar light"></span></div><div><span class="bar light"></span></div><div><span class="bar light"></span></div><div><span class="bar orange"></span></div><div><span class="bar light"></span></div><div><span class="bar light"></span></div><div><span class="bar light"></span></div>
+        <div class="g-label gantt-row" data-aspek="C">Webinar literasi statistik</div><div></div><div></div><div><span class="dot"></span></div><div></div><div><span class="dot"></span></div><div></div><div><span class="dot"></span></div><div></div><div><span class="dot"></span></div><div></div><div><span class="dot"></span></div><div><span class="dot"></span></div>
+        <div class="g-label gantt-row" data-aspek="C">Siniar literasi statistik</div><div></div><div><span class="dot"></span></div><div></div><div><span class="dot"></span></div><div></div><div><span class="dot"></span></div><div></div><div><span class="dot"></span></div><div></div><div><span class="dot"></span></div><div></div><div><span class="dot"></span></div>
+        <div class="g-label gantt-row" data-aspek="D">Kemitraan dan jadwal kegiatan bersama</div><div><span class="bar"></span></div><div><span class="bar"></span></div><div><span class="bar"></span></div><div><span class="bar light"></span></div><div><span class="bar light"></span></div><div><span class="bar light"></span></div><div><span class="bar light"></span></div><div><span class="bar light"></span></div><div><span class="bar light"></span></div><div><span class="bar light"></span></div><div><span class="bar light"></span></div><div></div>
+        <div class="g-label gantt-row" data-aspek="D">Pameran, media, dan kampanye publik</div><div></div><div></div><div></div><div><span class="dot"></span></div><div></div><div><span class="dot"></span></div><div></div><div></div><div><span class="bar orange"></span></div><div><span class="dot"></span></div><div><span class="dot"></span></div><div><span class="dot"></span></div>
+        <div class="g-label gantt-row" data-aspek="E">Dasbor dan monitoring bulanan</div><div><span class="bar light"></span></div><div><span class="bar light"></span></div><div><span class="bar light"></span></div><div><span class="bar light"></span></div><div><span class="bar light"></span></div><div><span class="bar light"></span></div><div><span class="bar light"></span></div><div><span class="bar light"></span></div><div><span class="bar light"></span></div><div><span class="bar light"></span></div><div><span class="bar light"></span></div><div><span class="bar light"></span></div>
+        <div class="g-label gantt-row" data-aspek="E">Evaluasi triwulanan dan tahunan</div><div></div><div></div><div></div><div><span class="dot eval"></span></div><div></div><div></div><div><span class="dot eval"></span></div><div></div><div></div><div><span class="dot eval"></span></div><div></div><div><span class="dot eval"></span></div>
+      </div>
+    </div>
+
+    <details>
+      <summary>Peta panas beban kerja PIC per bulan (skor 1–5)</summary>
+      <p class="note">Skor 1 berarti sangat ringan dan skor 5 berarti sangat padat. Puncak beban terjadi pada Agustus–September karena pembinaan agen statistik, evaluasi Pojok Statistik, webinar, dan Hari Statistik Nasional.</p>
+      <div class="scroll-x"><table class="heat" aria-label="Peta panas beban kerja PIC">
+        <thead><tr><th>PIC</th><th>Jan</th><th>Feb</th><th>Mar</th><th>Apr</th><th>Mei</th><th>Jun</th><th>Jul</th><th>Agu</th><th>Sep</th><th>Okt</th><th>Nov</th><th>Des</th></tr></thead>
+        <tbody>
+          <tr><td>A. Perencanaan</td><td class="h5">5</td><td class="h5">5</td><td class="h4">4</td><td class="h3">3</td><td class="h3">3</td><td class="h3">3</td><td class="h4">4</td><td class="h3">3</td><td class="h3">3</td><td class="h3">3</td><td class="h3">3</td><td class="h4">4</td></tr>
+          <tr><td>B. Pojok Statistik</td><td class="h3">3</td><td class="h4">4</td><td class="h4">4</td><td class="h4">4</td><td class="h5">5</td><td class="h4">4</td><td class="h4">4</td><td class="h5">5</td><td class="h5">5</td><td class="h4">4</td><td class="h5">5</td><td class="h3">3</td></tr>
+          <tr><td>C. Promosi Digital</td><td class="h3">3</td><td class="h4">4</td><td class="h4">4</td><td class="h4">4</td><td class="h4">4</td><td class="h4">4</td><td class="h4">4</td><td class="h4">4</td><td class="h5">5</td><td class="h4">4</td><td class="h4">4</td><td class="h5">5</td></tr>
+          <tr><td>D. Kemitraan</td><td class="h4">4</td><td class="h4">4</td><td class="h5">5</td><td class="h4">4</td><td class="h3">3</td><td class="h4">4</td><td class="h3">3</td><td class="h4">4</td><td class="h5">5</td><td class="h5">5</td><td class="h4">4</td><td class="h3">3</td></tr>
+          <tr><td>E. Monitoring dan Evaluasi</td><td class="h4">4</td><td class="h3">3</td><td class="h4">4</td><td class="h5">5</td><td class="h3">3</td><td class="h4">4</td><td class="h5">5</td><td class="h4">4</td><td class="h4">4</td><td class="h5">5</td><td class="h4">4</td><td class="h5">5</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">Pengendalian puncak beban: materi dan konten September diselesaikan paling lambat 14 hari sebelumnya, tugas dibagi lintas aspek, dan kegiatan baru pada Agustus–September memerlukan persetujuan Ketua Tim.</p>
+    </details>
+  </section>
+
+  <!-- RISIKO -->
+  <section class="card" id="risiko">
+    <div class="section-head">
+      <div><h2>Daftar Risiko dan Peluang</h2><p>Level risiko dihitung dari kemungkinan (1–5) dikalikan dampak (1–5): rendah 1–4, sedang 5–9, tinggi 10–16, dan sangat tinggi 17–25.</p></div>
+      <span class="chip">Kemungkinan &times; Dampak</span>
+    </div>
+    <div class="toolbar"></div>
+    <div class="table-wrap"><table class="data-table" data-export-title="Daftar Risiko dan Peluang Edukasi dan Promosi Statistik 2027">
+      <thead><tr><th>Kode</th><th>Tahapan</th><th>Risiko dan Penyebab</th><th>Dampak</th><th>Level Risiko</th><th>Mitigasi</th><th>Peluang dan Tindak Lanjut</th><th>PIC</th></tr></thead>
+      <tbody>
+        <tr data-filter="Tinggi"><td>R-01</td><td>Perencanaan</td><td>Kalender kegiatan berubah karena penyesuaian anggaran atau arahan mendadak.</td><td>Kegiatan tertunda dan target tahunan tidak tercapai.</td><td><span class="badge b-orange">3 &times; 4 = 12 Tinggi</span></td><td>Kalender disusun berjenjang, kegiatan prioritas ditetapkan, dan jadwal pengganti disiapkan sejak awal.</td><td>Format daring dan hibrida memperluas jangkauan dengan biaya lebih efisien.</td><td>Ketua Tim</td></tr>
+        <tr data-aspek="A" data-filter="Tinggi"><td>R-02</td><td>Materi</td><td>Materi tidak akurat atau tidak mutakhir karena perubahan konsep dan data rujukan.</td><td>Kepercayaan publik menurun dan peserta menerima informasi keliru.</td><td><span class="badge b-orange">2 &times; 5 = 10 Tinggi</span></td><td>Telaah substansi berlapis, sumber resmi dicantumkan, dan riwayat versi materi dikendalikan.</td><td>Paket materi terstandar dapat digunakan ulang oleh BPS Kabupaten/Kota dan mitra.</td><td>PIC A</td></tr>
+        <tr data-aspek="B" data-filter="Sedang"><td>R-03</td><td>Pelaksanaan edukasi</td><td>Jumlah peserta rendah karena jadwal bentrok dengan kalender akademik atau kegiatan instansi.</td><td>Sasaran peserta tidak tercapai dan kegiatan kurang efektif.</td><td><span class="badge b-teal">4 &times; 2 = 8 Sedang</span></td><td>Jadwal diselaraskan dengan kalender akademik, pengingat dikirim berkala, dan peserta cadangan disiapkan.</td><td>Rekaman dan materi digital menjangkau peserta yang tidak dapat hadir.</td><td>PIC B</td></tr>
+        <tr data-aspek="B" data-filter="Tinggi"><td>R-04</td><td>Pojok Statistik</td><td>Agen statistik berhenti karena lulus atau berganti kepengurusan.</td><td>Layanan Pojok Statistik tidak aktif dan pengetahuan layanan terputus.</td><td><span class="badge b-orange">4 &times; 3 = 12 Tinggi</span></td><td>Regenerasi dilakukan setiap semester, prosedur layanan dibukukan, dan pendampingan berjenjang diterapkan.</td><td>Alumni agen statistik menjadi duta literasi statistik di komunitasnya.</td><td>PIC B</td></tr>
+        <tr data-filter="Sedang"><td>R-05</td><td>Pelaksanaan kegiatan</td><td>Narasumber berhalangan hadir pada waktu yang telah dijadwalkan.</td><td>Kegiatan tertunda atau kualitas materi menurun.</td><td><span class="badge b-teal">3 &times; 3 = 9 Sedang</span></td><td>Narasumber cadangan dan bahan tayang disiapkan, konfirmasi dilakukan H-3 dan H-1.</td><td>Bank narasumber internal dan mitra memperkaya variasi topik.</td><td>Ketua Tim</td></tr>
+        <tr data-aspek="C" data-filter="Tinggi"><td>R-06</td><td>Promosi digital</td><td>Konten disalahartikan atau memicu tanggapan negatif karena penyederhanaan data yang berlebihan.</td><td>Reputasi BPS terganggu dan informasi keliru menyebar.</td><td><span class="badge b-orange">3 &times; 4 = 12 Tinggi</span></td><td>Verifikasi substansi, uji keterbacaan, tautan sumber resmi, dan prosedur koreksi yang cepat diterapkan.</td><td>Konten klarifikasi yang jernih meningkatkan kepercayaan dan literasi publik.</td><td>PIC C</td></tr>
+        <tr data-aspek="C" data-filter="Tinggi"><td>R-07</td><td>Promosi digital</td><td>Akun media sosial terganggu atau diambil alih pihak yang tidak berwenang.</td><td>Publikasi terhenti dan akun dapat disalahgunakan.</td><td><span class="badge b-orange">2 &times; 5 = 10 Tinggi</span></td><td>Autentikasi dua faktor, pembatasan hak akses, kata sandi berkala, dan cadangan arsip konten diterapkan.</td><td>Arsip konten yang tertib memudahkan publikasi ulang dan audit.</td><td>PIC C</td></tr>
+        <tr data-aspek="D" data-filter="Sedang"><td>R-08</td><td>Kemitraan</td><td>Kesepakatan kemitraan tidak diikuti kegiatan nyata.</td><td>Target mitra aktif dan jangkauan peserta tidak tercapai.</td><td><span class="badge b-teal">3 &times; 3 = 9 Sedang</span></td><td>Rencana kegiatan bersama, penanggung jawab mitra, dan jadwal triwulanan ditetapkan sejak awal.</td><td>Mitra aktif membuka akses kepada komunitas dan segmen pengguna baru.</td><td>PIC D</td></tr>
+        <tr data-aspek="E" data-filter="Tinggi"><td>R-09</td><td>Dokumentasi</td><td>Bukti dukung tidak lengkap karena pengarsipan dilakukan setelah kegiatan selesai.</td><td>Capaian sulit diverifikasi dan laporan terlambat.</td><td><span class="badge b-orange">4 &times; 3 = 12 Tinggi</span></td><td>Daftar periksa digunakan sejak persiapan dan arsip dilengkapi paling lambat 3 hari kerja setelah kegiatan.</td><td>Arsip digital yang rapi mempercepat pelaporan dan pembelajaran organisasi.</td><td>PIC E</td></tr>
+        <tr data-filter="Tinggi"><td>R-10</td><td>Seluruh tahapan</td><td>Beban kerja memuncak pada Agustus–September dan bersamaan dengan kegiatan statistik lain.</td><td>Kelelahan tim, penurunan kualitas, dan keterlambatan kegiatan.</td><td><span class="badge b-orange">4 &times; 4 = 16 Tinggi</span></td><td>Materi diselesaikan lebih awal, tugas dibagi lintas aspek, dan penambahan kegiatan dibatasi.</td><td>Kolaborasi lintas tim memperkuat kapasitas dan jejaring internal.</td><td>Ketua Tim</td></tr>
+      </tbody>
+    </table></div>
+    <div class="pagination"></div>
+  </section>
+
+  <!-- DASAR PERATURAN -->
+  <section class="card" id="dasar">
+    <div class="section-head">
+      <div><h2>Dasar Peraturan dan Acuan</h2><p>Acuan utama penyusunan cascading, dialog kinerja, penilaian, dan tindak lanjut hasil evaluasi.</p></div>
+      <span class="chip">Manajemen Kinerja ASN</span>
+    </div>
+    <div class="toolbar"></div>
+    <div class="table-wrap"><table class="data-table" data-export-title="Dasar Peraturan RKT Edukasi dan Promosi Statistik 2027">
+      <thead><tr><th>Kelompok</th><th>Peraturan / Acuan</th><th>Relevansi</th></tr></thead>
+      <tbody>
+        <tr data-filter="Statistik"><td>Statistik</td><td>Undang-Undang Nomor 16 Tahun 1997 tentang Statistik</td><td>Landasan penyelenggaraan statistik dan peran BPS dalam Sistem Statistik Nasional.</td></tr>
+        <tr data-filter="Statistik"><td>Statistik</td><td>Peraturan Pemerintah Nomor 51 Tahun 1999 tentang Penyelenggaraan Statistik</td><td>Pengaturan penyelenggaraan statistik, termasuk pembinaan dan penyebarluasan informasi statistik.</td></tr>
+        <tr data-filter="Pelayanan Publik"><td>Pelayanan Publik</td><td>Undang-Undang Nomor 25 Tahun 2009 tentang Pelayanan Publik</td><td>Prinsip pelayanan yang berkualitas, mudah diakses, dan berorientasi pada pengguna.</td></tr>
+        <tr data-filter="Kinerja ASN"><td>Kinerja ASN</td><td>Undang-Undang Nomor 20 Tahun 2023 tentang Aparatur Sipil Negara</td><td>Landasan pengelolaan ASN, termasuk kinerja dan pengembangan kompetensi.</td></tr>
+        <tr data-filter="Kinerja ASN"><td>Kinerja ASN</td><td>Peraturan Pemerintah Nomor 30 Tahun 2019 tentang Penilaian Kinerja Pegawai Negeri Sipil</td><td>Landasan penilaian kinerja berdasarkan perencanaan kinerja dan indikator yang terukur.</td></tr>
+        <tr data-filter="Kinerja ASN"><td>Kinerja ASN</td><td>Peraturan Menteri PANRB Nomor 6 Tahun 2022 tentang Pengelolaan Kinerja Pegawai Aparatur Sipil Negara</td><td>Acuan perencanaan, pelaksanaan, pemantauan, pembinaan melalui dialog kinerja, penilaian, dan tindak lanjut hasil evaluasi kinerja.</td></tr>
+        <tr data-filter="Kinerja ASN"><td>Kinerja ASN</td><td>Peraturan Menteri PANRB Nomor 1 Tahun 2023 tentang Jabatan Fungsional</td><td>Acuan pengelolaan jabatan fungsional dan penilaian kinerja pejabat fungsional.</td></tr>
+        <tr data-filter="Akuntabilitas Kinerja"><td>Akuntabilitas Kinerja</td><td>Peraturan Presiden Nomor 29 Tahun 2014 tentang Sistem Akuntabilitas Kinerja Instansi Pemerintah</td><td>Landasan perencanaan, pengukuran, pelaporan, dan evaluasi akuntabilitas kinerja.</td></tr>
+        <tr data-filter="Akuntabilitas Kinerja"><td>Akuntabilitas Kinerja</td><td>Peraturan Menteri PANRB Nomor 88 Tahun 2021 tentang Evaluasi Akuntabilitas Kinerja Instansi Pemerintah</td><td>Acuan evaluasi keselarasan perencanaan, pengukuran, pelaporan, dan capaian kinerja.</td></tr>
+        <tr data-filter="Organisasi BPS"><td>Organisasi BPS</td><td>Peraturan BPS Nomor 5 Tahun 2023 tentang Organisasi dan Tata Kerja BPS Provinsi dan BPS Kabupaten/Kota beserta perubahannya</td><td>Acuan kedudukan, tugas, fungsi, dan tata kerja BPS Provinsi serta BPS Kabupaten/Kota.</td></tr>
+        <tr data-filter="Organisasi BPS"><td>Organisasi BPS</td><td>Rencana Strategis BPS Tahun 2025–2029</td><td>Acuan tujuan, sasaran, dan arah kebijakan BPS yang diturunkan ke dalam rencana kinerja tahunan.</td></tr>
+      </tbody>
+    </table></div>
+    <div class="pagination"></div>
+  </section>
+
+  <footer>Dokumen rancangan internal tahun 2027. Target dan jadwal final mengikuti Perjanjian Kinerja, dokumen anggaran, arahan BPS RI, serta perjanjian kerja sama yang berlaku.</footer>
+</main>
+<div id="printArea" aria-hidden="true"></div>
+
+<script>
+(function(){
+  "use strict";
+  var globalSearch = document.getElementById('globalSearch');
+  var globalAspect = document.getElementById('globalAspect');
+  var globalInfo = document.getElementById('globalInfo');
+  var tables = [];
+
+  function norm(s){ return (s || '').toString().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''); }
+  function esc(s){ return (s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+  function cellText(td){ return td.textContent.replace(/\s+/g,' ').trim(); }
+
+  function download(filename, content, type){
+    var blob = new Blob([content], {type:type});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 800);
+  }
+  function slug(s){ return norm(s).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''); }
+
+  function initTable(table){
+    var section = table.closest('section');
+    var toolbar = section.querySelector('.toolbar');
+    var pager = section.querySelector('.pagination');
+    var headers = Array.prototype.slice.call(table.querySelectorAll('thead th'));
+    var rows = Array.prototype.slice.call(table.querySelectorAll('tbody tr'));
+    rows.forEach(function(tr, i){
+      tr.dataset.order = i;
+      Array.prototype.forEach.call(tr.children, function(td, j){
+        td.dataset.label = headers[j] ? headers[j].textContent.replace(/[↕↑↓]/g,'').trim() : '';
+      });
+    });
+
+    var filterValues = [];
+    rows.forEach(function(tr){
+      var v = tr.dataset.filter;
+      if(v && filterValues.indexOf(v) === -1) filterValues.push(v);
+    });
+    filterValues.sort();
+
+    toolbar.innerHTML =
+      '<input type="search" class="tbl-search" placeholder="Cari pada tabel ini..." aria-label="Cari pada tabel ini">' +
+      '<select class="tbl-filter" aria-label="Filter tabel"><option value="">Semua kategori</option>' +
+        filterValues.map(function(v){ return '<option value="'+esc(v)+'">'+esc(v)+'</option>'; }).join('') +
+      '</select>' +
+      '<select class="tbl-sort" aria-label="Urutkan tabel"><option value="">Urutkan: bawaan</option>' +
+        headers.map(function(th,i){ return '<option value="'+i+'">Urutkan: '+esc(th.textContent.trim())+'</option>'; }).join('') +
+      '</select>' +
+      '<button type="button" class="btn tbl-dir" title="Balik arah urutan" aria-label="Balik arah urutan">↑</button>' +
+      '<select class="tbl-size" aria-label="Jumlah baris per halaman">' +
+        '<option value="5" selected>5 / halaman</option><option value="10">10 / halaman</option>' +
+        '<option value="25">25 / halaman</option><option value="all">Semua baris</option>' +
+      '</select>' +
+      '<span class="exports">' +
+        '<button type="button" class="btn" data-export="csv">CSV</button>' +
+        '<button type="button" class="btn" data-export="excel">Excel</button>' +
+        '<button type="button" class="btn primary" data-export="pdf">PDF</button>' +
+      '</span>';
+
+    pager.innerHTML = '<span class="page-info" aria-live="polite"></span>' +
+      '<button type="button" class="btn prev">‹ Sebelumnya</button>' +
+      '<span class="page-btns"></span>' +
+      '<button type="button" class="btn next">Berikutnya ›</button>';
+
+    var state = {search:'', filter:'', page:1, size:5, sortCol:-1, sortDir:1, filtered:rows.slice()};
+    var searchInput = toolbar.querySelector('.tbl-search');
+    var filterSelect = toolbar.querySelector('.tbl-filter');
+    var sortSelect = toolbar.querySelector('.tbl-sort');
+    var dirBtn = toolbar.querySelector('.tbl-dir');
+    var sizeSelect = toolbar.querySelector('.tbl-size');
+    var info = pager.querySelector('.page-info');
+    var pageBtns = pager.querySelector('.page-btns');
+    var prevBtn = pager.querySelector('.prev');
+    var nextBtn = pager.querySelector('.next');
+
+    var emptyRow = document.createElement('tr');
+    emptyRow.innerHTML = '<td colspan="'+headers.length+'" style="text-align:center;color:#5b7183">Tidak ada data yang sesuai dengan pencarian atau filter.</td>';
+    emptyRow.style.display = 'none';
+    table.querySelector('tbody').appendChild(emptyRow);
+
+    headers.forEach(function(th, i){
+      var ind = document.createElement('span');
+      ind.className = 'sort-ind'; ind.textContent = '↕';
+      th.appendChild(ind);
+      th.title = 'Klik untuk mengurutkan';
+      th.addEventListener('click', function(){
+        if(state.sortCol === i){ state.sortDir *= -1; }
+        else { state.sortCol = i; state.sortDir = 1; }
+        sortSelect.value = String(i);
+        dirBtn.textContent = state.sortDir === 1 ? '↑' : '↓';
+        apply(false);
+      });
+    });
+
+    function numericValue(s){
+      var cleaned = s.replace(/\./g,'').replace(',','.').replace(/[^0-9.\-]/g,'');
+      if(cleaned === '' || cleaned === '-' || cleaned === '.') return null;
+      var n = parseFloat(cleaned);
+      return isNaN(n) ? null : n;
+    }
+
+    function apply(resetPage){
+      if(resetPage) state.page = 1;
+      var gq = norm(globalSearch.value.trim());
+      var aspect = globalAspect.value;
+      var lq = norm(state.search.trim());
+
+      state.filtered = rows.filter(function(tr){
+        var text = norm(tr.textContent);
+        if(gq && text.indexOf(gq) === -1) return false;
+        if(lq && text.indexOf(lq) === -1) return false;
+        if(state.filter && tr.dataset.filter !== state.filter) return false;
+        if(aspect && tr.dataset.aspek && tr.dataset.aspek !== aspect) return false;
+        return true;
+      });
+
+      if(state.sortCol >= 0){
+        var col = state.sortCol;
+        state.filtered.sort(function(a,b){
+          var av = cellText(a.children[col]), bv = cellText(b.children[col]);
+          var an = numericValue(av), bn = numericValue(bv);
+          var cmp;
+          if(an !== null && bn !== null && /[0-9]/.test(av) && /[0-9]/.test(bv)) cmp = an - bn;
+          else cmp = av.localeCompare(bv, 'id', {numeric:true, sensitivity:'base'});
+          if(cmp === 0) cmp = Number(a.dataset.order) - Number(b.dataset.order);
+          return cmp * state.sortDir;
+        });
+      } else {
+        state.filtered.sort(function(a,b){ return Number(a.dataset.order) - Number(b.dataset.order); });
+      }
+
+      var total = state.filtered.length;
+      var size = state.size === 'all' ? Math.max(total,1) : state.size;
+      var pages = Math.max(1, Math.ceil(total / size));
+      if(state.page > pages) state.page = pages;
+      if(state.page < 1) state.page = 1;
+      var start = (state.page - 1) * size;
+      var visible = state.filtered.slice(start, start + size);
+
+      rows.forEach(function(tr){ tr.style.display = 'none'; });
+      var tbody = table.querySelector('tbody');
+      state.filtered.forEach(function(tr){ tbody.appendChild(tr); });
+      tbody.appendChild(emptyRow);
+      visible.forEach(function(tr){ tr.style.display = ''; });
+      emptyRow.style.display = total === 0 ? '' : 'none';
+
+      headers.forEach(function(th, i){
+        var ind = th.querySelector('.sort-ind');
+        if(ind) ind.textContent = state.sortCol === i ? (state.sortDir === 1 ? '↑' : '↓') : '↕';
+        th.setAttribute('aria-sort', state.sortCol === i ? (state.sortDir === 1 ? 'ascending' : 'descending') : 'none');
+      });
+
+      info.textContent = total === 0 ? 'Menampilkan 0 dari 0 baris' :
+        'Menampilkan ' + (start + 1) + '–' + Math.min(start + size, total) + ' dari ' + total + ' baris';
+      prevBtn.disabled = state.page <= 1;
+      nextBtn.disabled = state.page >= pages;
+      pageBtns.innerHTML = '';
+      for(var p = 1; p <= pages; p++){
+        (function(page){
+          var b = document.createElement('button');
+          b.type = 'button'; b.className = 'btn' + (page === state.page ? ' active' : '');
+          b.textContent = page;
+          b.setAttribute('aria-label', 'Halaman ' + page);
+          b.addEventListener('click', function(){ state.page = page; apply(false); });
+          pageBtns.appendChild(b);
+        })(p);
+      }
+      return total;
+    }
+
+    function exportData(){
+      var head = headers.map(function(th){ return th.textContent.replace(/[↕↑↓]/g,'').trim(); });
+      var body = state.filtered.map(function(tr){
+        return Array.prototype.map.call(tr.children, cellText);
+      });
+      return {head:head, body:body, title:table.dataset.exportTitle || 'Data RKT 2027'};
+    }
+
+    toolbar.addEventListener('click', function(e){
+      var btn = e.target.closest('[data-export]');
+      if(!btn) return;
+      var data = exportData();
+      var name = slug(data.title);
+      if(btn.dataset.export === 'csv'){
+        var lines = [data.head].concat(data.body).map(function(row){
+          return row.map(function(v){ return '"' + v.replace(/"/g,'""') + '"'; }).join(';');
+        });
+        download(name + '.csv', '\ufeff' + lines.join('\r\n'), 'text/csv;charset=utf-8');
+      } else if(btn.dataset.export === 'excel'){
+        var html = '<html xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"></head><body>' +
+          '<h3>' + esc(data.title) + '</h3><table border="1"><thead><tr>' +
+          data.head.map(function(h){ return '<th>' + esc(h) + '</th>'; }).join('') +
+          '</tr></thead><tbody>' +
+          data.body.map(function(row){
+            return '<tr>' + row.map(function(v){ return '<td>' + esc(v) + '</td>'; }).join('') + '</tr>';
+          }).join('') + '</tbody></table></body></html>';
+        download(name + '.xls', '\ufeff' + html, 'application/vnd.ms-excel;charset=utf-8');
+      } else if(btn.dataset.export === 'pdf'){
+        var printArea = document.getElementById('printArea');
+        printArea.innerHTML = '<h2>' + esc(data.title) + '</h2>' +
+          '<p>Diekspor dari Rancangan Kinerja Tahun 2027 — Layanan Edukasi dan Promosi Statistik yang Prima.</p>' +
+          '<table><thead><tr>' + data.head.map(function(h){ return '<th>' + esc(h) + '</th>'; }).join('') +
+          '</tr></thead><tbody>' +
+          data.body.map(function(row){
+            return '<tr>' + row.map(function(v){ return '<td>' + esc(v) + '</td>'; }).join('') + '</tr>';
+          }).join('') + '</tbody></table>';
+        document.body.classList.add('printing');
+        setTimeout(function(){ window.print(); }, 60);
+      }
+    });
+
+    searchInput.addEventListener('input', function(){ state.search = searchInput.value; apply(true); updateGlobalInfo(); });
+    filterSelect.addEventListener('change', function(){ state.filter = filterSelect.value; apply(true); });
+    sortSelect.addEventListener('change', function(){
+      state.sortCol = sortSelect.value === '' ? -1 : Number(sortSelect.value);
+      apply(false);
+    });
+    dirBtn.addEventListener('click', function(){
+      state.sortDir *= -1;
+      dirBtn.textContent = state.sortDir === 1 ? '↑' : '↓';
+      apply(false);
+    });
+    sizeSelect.addEventListener('change', function(){
+      state.size = sizeSelect.value === 'all' ? 'all' : Number(sizeSelect.value);
+      apply(true);
+    });
+    prevBtn.addEventListener('click', function(){ state.page--; apply(false); });
+    nextBtn.addEventListener('click', function(){ state.page++; apply(false); });
+
+    var api = {apply:apply, state:state, table:table};
+    tables.push(api);
+    apply(true);
+    return api;
+  }
+
+  function updateGlobalInfo(){
+    var q = globalSearch.value.trim();
+    var aspect = globalAspect.value;
+    if(!q && !aspect){ globalInfo.textContent = ''; return; }
+    var total = tables.reduce(function(sum,t){ return sum + t.state.filtered.length; }, 0);
+    globalInfo.textContent = total + ' baris tabel sesuai';
+  }
+
+  function applyGlobal(){
+    tables.forEach(function(t){ t.apply(true); });
+    var q = norm(globalSearch.value.trim());
+    var aspect = globalAspect.value;
+    document.querySelectorAll('.searchable-node').forEach(function(node){
+      var matchText = !q || norm(node.textContent).indexOf(q) !== -1;
+      var matchAspect = !aspect || !node.dataset.aspek || node.dataset.aspek === aspect;
+      node.classList.toggle('dim', !(matchText && matchAspect));
+      node.classList.toggle('match', !!q && matchText && matchAspect);
+    });
+    updateGlobalInfo();
+  }
+
+  document.querySelectorAll('table.data-table').forEach(initTable);
+  globalSearch.addEventListener('input', applyGlobal);
+  globalAspect.addEventListener('change', applyGlobal);
+  document.getElementById('sectionJump').addEventListener('change', function(){
+    if(!this.value) return;
+    var target = document.getElementById(this.value);
+    if(target) target.scrollIntoView({behavior:'smooth', block:'start'});
+    this.value = '';
+  });
+  window.addEventListener('afterprint', function(){
+    document.body.classList.remove('printing');
+  });
+})();
+</script>
+</body>
+</html>

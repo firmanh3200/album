@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rancangan Kinerja Dukungan Manajemen 2027</title>
+<style>
+:root{
+  --biru:#0b4f8a; --biru2:#0e6ba8; --toska:#0e9594; --kuning:#f2b705;
+  --latar:#f4f7fa; --kartu:#ffffff; --teks:#1c2b36; --redup:#5b6b76;
+  --garis:#dce6ee; --radius:14px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--latar);color:var(--teks);line-height:1.55}
+a{color:var(--biru)}
+header.sticky{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.96);backdrop-filter:blur(6px);border-bottom:1px solid var(--garis)}
+.header-isi{max-width:1180px;margin:0 auto;padding:10px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.judul-kecil{font-weight:700;color:var(--biru);margin-right:auto;font-size:15px}
+.judul-kecil span{display:block;font-weight:400;color:var(--redup);font-size:12px}
+input[type="search"],select{padding:9px 11px;border:1px solid var(--garis);border-radius:10px;font-size:14px;background:#fff;color:var(--teks);max-width:100%}
+input[type="search"]{min-width:210px}
+main{max-width:1180px;margin:0 auto;padding:20px 16px 48px}
+.hero{background:linear-gradient(135deg,var(--biru),var(--biru2) 55%,var(--toska));color:#fff;border-radius:18px;padding:26px 24px;margin-bottom:18px}
+.hero h1{margin:0 0 6px;font-size:clamp(22px,4vw,34px);line-height:1.2}
+.hero p{margin:0;opacity:.94;max-width:820px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:18px}
+.kartu{background:var(--kartu);border:1px solid var(--garis);border-radius:var(--radius);padding:16px}
+.kartu h3{margin:0 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--toska)}
+.kartu p{margin:0;font-weight:600}
+.kartu small{color:var(--redup);font-weight:400}
+section{background:var(--kartu);border:1px solid var(--garis);border-radius:18px;padding:20px;margin-bottom:18px;scroll-margin-top:86px}
+section h2{margin:0 0 4px;color:var(--biru);font-size:clamp(19px,3vw,25px)}
+section .sub{margin:0 0 16px;color:var(--redup)}
+.dasar{display:flex;flex-wrap:wrap;gap:8px}
+.dasar span{background:#eaf3fa;color:var(--biru);border:1px solid #cfe3f2;padding:6px 10px;border-radius:999px;font-size:13px;font-weight:600}
+/* Pohon kinerja */
+.pohon-atas{display:grid;grid-template-columns:1fr;gap:10px;margin-bottom:14px}
+.node{border:1.5px solid var(--biru2);border-radius:var(--radius);padding:13px 15px;background:#f2f8fc;text-align:center}
+.node b{color:var(--biru)}
+.node small{display:block;color:var(--redup)}
+.pohon-pic{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.pic{border:1px solid var(--garis);border-top:4px solid var(--toska);border-radius:var(--radius);padding:13px;background:#fff}
+.pic h4{margin:0 0 4px;font-size:14px;color:var(--biru)}
+.pic .bobot{display:inline-block;background:#e6f5f5;color:#087f7e;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;margin-bottom:8px}
+.pic p{margin:0 0 9px;font-size:13px}
+.pic ul{margin:0;padding-left:17px;font-size:13px;color:var(--redup)}
+/* Tabel */
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.toolbar .info{color:var(--redup);font-size:13px;margin-right:auto}
+button{padding:8px 12px;border:1px solid var(--garis);border-radius:10px;background:#fff;color:var(--biru);font-weight:600;cursor:pointer;font-size:13px}
+button:hover{background:#eaf3fa}
+button:disabled{opacity:.45;cursor:not-allowed}
+.bungkus-tabel{width:100%;overflow-x:auto;border:1px solid var(--garis);border-radius:12px}
+table{width:100%;border-collapse:collapse;font-size:14px;table-layout:auto}
+th{background:var(--biru);color:#fff;text-align:left;padding:11px 12px;cursor:pointer;white-space:nowrap;user-select:none}
+th:hover{background:var(--biru2)}
+td{padding:10px 12px;border-top:1px solid var(--garis);vertical-align:top;word-break:break-word;overflow-wrap:anywhere}
+tbody tr:nth-child(even){background:#f7fafc}
+td.utama{font-weight:600}
+.paginasi{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.paginasi span{color:var(--redup);font-size:13px}
+.kosong{padding:22px;text-align:center;color:var(--redup)}
+/* Gantt */
+.gantt{border:1px solid var(--garis);border-radius:12px;overflow:hidden}
+.gantt-baris{display:grid;grid-template-columns:minmax(190px,2.2fr) repeat(12,1fr);align-items:stretch;border-top:1px solid var(--garis)}
+.gantt-baris:first-child{border-top:none;background:var(--biru);color:#fff;font-weight:700}
+.gantt-baris>div{padding:8px 6px;font-size:12.5px;border-left:1px solid var(--garis);text-align:center}
+.gantt-baris>div:first-child{border-left:none;text-align:left;padding-left:12px;font-size:13.5px}
+.gantt-baris .aktif{background:var(--toska);color:#fff;font-weight:700}
+.catatan{color:var(--redup);font-size:13px;margin-top:10px}
+footer{color:var(--redup);font-size:13px;text-align:center;padding:8px 16px 30px}
+@media(max-width:980px){
+  .pohon-pic{grid-template-columns:repeat(2,1fr)}
+  .grid3{grid-template-columns:1fr}
+}
+@media(max-width:760px){
+  main{padding:14px 10px 40px}
+  section{padding:16px 13px}
+  .header-isi{padding:9px 10px}
+  .judul-kecil{width:100%;margin-right:0}
+  input[type="search"],select{flex:1 1 100%;width:100%;min-width:0}
+  .pohon-pic{grid-template-columns:1fr}
+  .toolbar button,.toolbar select{flex:1 1 auto}
+  .toolbar .info{width:100%}
+  /* Tabel menjadi kartu bertumpuk, tanpa gulir horizontal */
+  .bungkus-tabel{overflow-x:visible;border:none;border-radius:0}
+  table,thead,tbody,tr,td{display:block;width:100%}
+  thead{display:none}
+  tbody tr{border:1px solid var(--garis);border-radius:12px;margin-bottom:11px;padding:6px 12px;background:#fff}
+  tbody tr:nth-child(even){background:#fff}
+  td{border-top:1px dashed var(--garis);padding:8px 0;display:grid;grid-template-columns:118px 1fr;gap:10px}
+  td:first-child{border-top:none}
+  td::before{content:attr(data-label);font-weight:700;color:var(--biru);font-size:12px;text-transform:uppercase;letter-spacing:.03em;padding-top:2px}
+  .paginasi button{flex:1 1 auto}
+  /* Gantt menjadi daftar bertumpuk */
+  .gantt{border:none;overflow:visible}
+  .gantt-baris{display:block;border:1px solid var(--garis);border-radius:12px;margin-bottom:11px;padding:10px 12px}
+  .gantt-baris.kepala{display:none}
+  .gantt-baris>div{display:inline-block;border:none;padding:3px 0;text-align:left}
+  .gantt-baris>div:first-child{display:block;font-weight:700;color:var(--biru);padding:0 0 7px}
+  .gantt-baris .bulan{display:inline-block;border:1px solid var(--garis);border-radius:999px;padding:2px 8px;margin:0 4px 5px 0;font-size:12px;color:var(--redup)}
+  .gantt-baris .bulan.aktif{background:var(--toska);border-color:var(--toska);color:#fff}
+}
+@media print{
+  header.sticky,.toolbar,.paginasi{display:none}
+  body{background:#fff}
+  section{border:none}
+}
+</style>
+</head>
+<body>
+
+<header class="sticky">
+  <div class="header-isi">
+    <div class="judul-kecil">Dukungan Manajemen dan SAKIP 2027
+      <span>BPS Provinsi dan BPS Kabupaten/Kota</span>
+    </div>
+    <input type="search" id="cariGlobal" placeholder="Cari di semua tabel..." aria-label="Pencarian global">
+    <select id="filterAspek" aria-label="Filter aspek">
+      <option value="">Semua aspek</option>
+      <option>Perencanaan Kinerja</option>
+      <option>Pengukuran Kinerja</option>
+      <option>Pelaporan Kinerja</option>
+      <option>Evaluasi Internal</option>
+      <option>Dukungan Manajemen Terpadu</option>
+    </select>
+    <select id="lompatBagian" aria-label="Pilih bagian">
+      <option value="">Pilih bagian...</option>
+      <option value="pohon">Pohon Kinerja</option>
+      <option value="cascading">Matriks Cascading</option>
+      <option value="peran">Matriks Peran Hasil</option>
+      <option value="raci">Matriks RACI</option>
+      <option value="aksi">Rencana Aksi</option>
+      <option value="gantt">Timeline 2027</option>
+      <option value="risiko">Risiko dan Peluang</option>
+    </select>
+  </div>
+</header>
+
+<main>
+  <div class="hero">
+    <h1>Rancangan Kinerja Dukungan Manajemen Tahun 2027</h1>
+    <p>Cascading sampai pelaksana untuk mewujudkan tata kelola yang berkualitas, akuntabel, efektif, dan efisien. Seluruh kalimat rencana kinerja dirumuskan sebagai hasil berawalan “ter-”.</p>
+  </div>
+
+  <div class="grid3">
+    <div class="kartu"><h3>Tujuan</h3><p>Mewujudkan Tata Kelola Badan Pusat Statistik yang Berkualitas, Akuntabel, Efektif, dan Efisien</p></div>
+    <div class="kartu"><h3>Sasaran</h3><p>Tersedianya Dukungan Manajemen pada BPS Provinsi dan BPS Kabupaten/Kota</p></div>
+    <div class="kartu"><h3>Indikator</h3><p>Nilai SAKIP oleh Inspektorat<br><small>Target mengikuti Perjanjian Kinerja Kepala BPS Provinsi</small></p></div>
+  </div>
+
+  <section id="dasar">
+    <h2>Dasar Peraturan</h2>
+    <p class="sub">Rancangan ini mengacu pada ketentuan berikut.</p>
+    <div class="dasar">
+      <span>UU Nomor 20 Tahun 2023 tentang ASN</span>
+      <span>PP Nomor 30 Tahun 2019 tentang Penilaian Kinerja PNS</span>
+      <span>Perpres Nomor 29 Tahun 2014 tentang SAKIP</span>
+      <span>PermenPANRB Nomor 88 Tahun 2021 tentang Evaluasi AKIP</span>
+      <span>PermenPANRB Nomor 6 Tahun 2022 tentang Pengelolaan Kinerja Pegawai ASN</span>
+    </div>
+    <p class="catatan">Bobot komponen evaluasi AKIP: Perencanaan Kinerja 30%, Pengukuran Kinerja 30%, Pelaporan Kinerja 15%, dan Evaluasi Akuntabilitas Kinerja Internal 25%.</p>
+  </section>
+
+  <section id="pohon">
+    <h2>Pohon Kinerja</h2>
+    <p class="sub">Level organisasi diturunkan ke Ketua Tim, kemudian PIC atau Koordinator Aspek, kemudian Pelaksana.</p>
+    <div class="pohon-atas">
+      <div class="node"><b>Level Organisasi: Kepala BPS Provinsi</b>
+        <small>Tersedianya Dukungan Manajemen pada BPS Provinsi dan BPS Kabupaten/Kota. Indikator: Nilai SAKIP oleh Inspektorat.</small></div>
+      <div class="node"><b>Level 1: Ketua Tim Dukungan Manajemen dan SAKIP</b>
+        <small>Terwujudnya dukungan manajemen yang berkualitas, akuntabel, efektif, dan efisien pada BPS Provinsi dan BPS Kabupaten/Kota.</small></div>
+    </div>
+    <div class="pohon-pic" id="pohonPic"></div>
+  </section>
+
+  <section id="cascading">
+    <h2>Matriks Cascading Kinerja</h2>
+    <p class="sub">Rencana kinerja Ketua Tim, PIC, dan Pelaksana beserta indikator dan target atau bukti hasilnya. Klik judul kolom untuk mengurutkan.</p>
+    <div data-tabel="cascading"></div>
+  </section>
+
+  <section id="peran">
+    <h2>Matriks Peran Hasil</h2>
+    <p class="sub">Hasil yang menjadi tanggung jawab setiap peran beserta bukti hasilnya.</p>
+    <div data-tabel="peran"></div>
+  </section>
+
+  <section id="raci">
+    <h2>Matriks RACI</h2>
+    <p class="sub">R: Responsible, A: Accountable, C: Consulted, I: Informed. Satu Accountable pada setiap tahapan.</p>
+    <div data-tabel="raci"></div>
+  </section>
+
+  <section id="aksi">
+    <h2>Rencana Aksi</h2>
+    <p class="sub">Aksi per aspek selama tahun 2027 beserta waktu, penanggung jawab, dan keluarannya.</p>
+    <div data-tabel="aksi"></div>
+  </section>
+
+  <section id="gantt">
+    <h2>Timeline Tahun 2027</h2>
+    <p class="sub">Jadwal pelaksanaan per bulan. Jadwal evaluasi Inspektorat bersifat indikatif dan mengikuti penetapan Inspektorat.</p>
+    <div class="gantt" id="ganttChart"></div>
+    <p class="catatan">Pengukuran triwulan IV dilaksanakan pada Januari 2028 sebagai bagian dari penyusunan Laporan Kinerja 2027.</p>
+  </section>
+
+  <section id="risiko">
+    <h2>Daftar Risiko dan Peluang</h2>
+    <p class="sub">Risiko dan peluang per tahapan beserta dampak, tingkat, serta mitigasi atau pemanfaatannya.</p>
+    <div data-tabel="risiko"></div>
+  </section>
+</main>
+
+<footer>Rancangan Kinerja Dukungan Manajemen dan SAKIP Tahun 2027</footer>
+
+<script>
+"use strict";
+var PAGE_SIZE = 5;
+
+var PIC = [
+  {nama:"PIC 1 Perencanaan Kinerja", bobot:"Bobot AKIP 30%",
+   hasil:"Tersedianya perencanaan kinerja yang selaras antara Renstra, Renja, Perjanjian Kinerja, dan RKA-K/L.",
+   pelaksana:["Pelaksana Dokumen Perencanaan","Pelaksana Cascading dan SKP","Pelaksana Penganggaran"]},
+  {nama:"PIC 2 Pengukuran Kinerja", bobot:"Bobot AKIP 30%",
+   hasil:"Terselenggaranya pengukuran kinerja yang valid, berkala, dan dimanfaatkan untuk pengendalian kinerja.",
+   pelaksana:["Pelaksana Pengumpulan Data Kinerja","Pelaksana Verifikasi dan Validasi Data","Pelaksana Analisis Capaian dan Pengendalian"]},
+  {nama:"PIC 3 Pelaporan Kinerja", bobot:"Bobot AKIP 15%",
+   hasil:"Tersedianya laporan kinerja yang akurat, tepat waktu, dan menggambarkan capaian serta efisiensi penggunaan sumber daya.",
+   pelaksana:["Pelaksana Penyusunan Laporan Kinerja","Pelaksana Analisis Efisiensi dan Akuntabilitas Keuangan","Pelaksana Publikasi dan Pengarsipan Dokumen AKIP"]},
+  {nama:"PIC 4 Evaluasi Internal", bobot:"Bobot AKIP 25%",
+   hasil:"Terselenggaranya evaluasi akuntabilitas kinerja internal yang mendalam dan berorientasi perbaikan berkelanjutan.",
+   pelaksana:["Pelaksana Evaluasi Internal Provinsi","Pelaksana Evaluasi dan Pembinaan BPS Kabupaten/Kota","Pelaksana Tindak Lanjut Rekomendasi Inspektorat"]},
+  {nama:"PIC 5 Dukungan Manajemen Terpadu", bobot:"Penopang SAKIP",
+   hasil:"Tersedianya dukungan manajemen keuangan, SDM, BMN, hukum, dan umum yang tepat waktu untuk penyelenggaraan SAKIP.",
+   pelaksana:["Pelaksana Keuangan dan BMN","Pelaksana SDM dan Organisasi","Pelaksana Umum, Hukum, dan Kehumasan"]}
+];
+
+var TABEL = {
+  cascading:{
+    judul:"Matriks Cascading Kinerja", aspek:true, filterKolom:1,
+    kolom:["Level","Aspek","Peran","Rencana Kinerja","Indikator Kinerja","Target atau Bukti"],
+    baris:[
+      ["Level 1","Seluruh Aspek","Ketua Tim","Terwujudnya dukungan manajemen yang berkualitas, akuntabel, efektif, dan efisien pada BPS Provinsi dan BPS Kabupaten/Kota","Nilai SAKIP oleh Inspektorat; persentase rekomendasi hasil evaluasi AKIP yang ditindaklanjuti tepat waktu; persentase dokumen AKIP BPS Kabupaten/Kota yang terverifikasi tepat waktu","Sesuai Perjanjian Kinerja; 100%; 100%"],
+      ["Level 2","Perencanaan Kinerja","PIC 1 Perencanaan Kinerja","Tersedianya perencanaan kinerja yang selaras antara Renstra, Renja, Perjanjian Kinerja, dan RKA-K/L","Persentase keselarasan sasaran, indikator, dan target antar dokumen; ketepatan waktu penetapan Perjanjian Kinerja; persentase indikator dengan definisi operasional, formula, sumber data, dan target terukur","100%; tepat waktu; 100%"],
+      ["Level 3","Perencanaan Kinerja","Pelaksana Dokumen Perencanaan","Tersedianya dokumen Renstra, Renja, dan Perjanjian Kinerja yang selaras dan tepat waktu","Jumlah dokumen perencanaan yang terverifikasi keselarasan sasarannya; ketepatan waktu penyampaian dokumen","Seluruh dokumen; tepat waktu"],
+      ["Level 3","Perencanaan Kinerja","Pelaksana Cascading dan SKP","Terbangunnya cascading kinerja sampai pelaksana yang selaras dengan Perjanjian Kinerja","Persentase pegawai dengan rencana kinerja selaras cascading; persentase dialog kinerja yang terdokumentasi","100%; 100%"],
+      ["Level 3","Perencanaan Kinerja","Pelaksana Penganggaran","Tersedianya RKA-K/L dan DIPA yang selaras dengan sasaran dan target kinerja","Persentase kegiatan dan anggaran yang terpetakan ke sasaran kinerja; ketepatan waktu usulan revisi anggaran yang berdampak pada target","100%; tepat waktu"],
+      ["Level 2","Pengukuran Kinerja","PIC 2 Pengukuran Kinerja","Terselenggaranya pengukuran kinerja yang valid, berkala, dan dimanfaatkan untuk pengendalian kinerja","Persentase indikator yang terukur tepat waktu setiap triwulan; persentase data kinerja yang terverifikasi validitasnya; persentase hasil pengukuran yang ditindaklanjuti dalam rapat pengendalian kinerja","100%; 100%; 100%"],
+      ["Level 3","Pengukuran Kinerja","Pelaksana Pengumpulan Data Kinerja","Tersedianya data capaian indikator yang lengkap dan tepat waktu","Persentase data capaian yang terkumpul sesuai jadwal; persentase data yang dilengkapi bukti dukung","100%; 100%"],
+      ["Level 3","Pengukuran Kinerja","Pelaksana Verifikasi dan Validasi Data","Terverifikasinya data kinerja yang akurat dan dapat ditelusur sumbernya","Persentase data yang lolos verifikasi tanpa koreksi material; jumlah temuan inkonsistensi data yang terselesaikan","Minimal 95%; seluruh temuan"],
+      ["Level 3","Pengukuran Kinerja","Pelaksana Analisis Capaian dan Pengendalian","Tersedianya analisis capaian, hambatan, dan rekomendasi perbaikan kinerja setiap triwulan","Jumlah laporan analisis triwulanan; persentase rekomendasi pengendalian yang ditindaklanjuti","4 laporan; 100%"],
+      ["Level 2","Pelaporan Kinerja","PIC 3 Pelaporan Kinerja","Tersedianya laporan kinerja yang akurat, tepat waktu, dan menggambarkan capaian serta efisiensi penggunaan sumber daya","Ketepatan waktu penyampaian Laporan Kinerja; persentase indikator yang terlaporkan capaian, analisis, dan bukti dukungnya; persentase rekomendasi perbaikan pelaporan tahun sebelumnya yang ditindaklanjuti","Tepat waktu; 100%; 100%"],
+      ["Level 3","Pelaporan Kinerja","Pelaksana Penyusunan Laporan Kinerja","Tersusunnya draf Laporan Kinerja yang selaras dengan Perjanjian Kinerja dan data capaian terverifikasi","Ketepatan waktu draf laporan; persentase sasaran yang teranalisis capaiannya","Tepat waktu; 100%"],
+      ["Level 3","Pelaporan Kinerja","Pelaksana Analisis Efisiensi dan Akuntabilitas Keuangan","Tersedianya analisis keterkaitan capaian kinerja dengan realisasi anggaran dan efisiensi sumber daya","Persentase program yang teranalisis efisiensi anggarannya; kesesuaian data anggaran laporan kinerja dengan laporan keuangan","100%; sesuai"],
+      ["Level 3","Pelaporan Kinerja","Pelaksana Publikasi dan Pengarsipan Dokumen AKIP","Tersedianya dokumen AKIP yang terpublikasi dan terarsip secara tertib dan mudah ditelusur","Persentase dokumen AKIP yang terunggah tepat waktu; persentase dokumen yang terarsip dengan penamaan dan versi yang tertib","100%; 100%"],
+      ["Level 2","Evaluasi Internal","PIC 4 Evaluasi Internal","Terselenggaranya evaluasi akuntabilitas kinerja internal yang mendalam dan berorientasi perbaikan berkelanjutan","Persentase unit dan BPS Kabupaten/Kota yang terevaluasi internal; persentase rekomendasi evaluasi internal yang ditindaklanjuti; ketepatan waktu laporan hasil evaluasi internal","100%; 100%; tepat waktu"],
+      ["Level 3","Evaluasi Internal","Pelaksana Evaluasi Internal Provinsi","Tersedianya hasil evaluasi internal atas perencanaan, pengukuran, dan pelaporan kinerja BPS Provinsi","Jumlah komponen AKIP yang terevaluasi dengan kertas kerja; ketepatan waktu laporan hasil evaluasi","4 komponen; tepat waktu"],
+      ["Level 3","Evaluasi Internal","Pelaksana Evaluasi dan Pembinaan BPS Kabupaten/Kota","Terselenggaranya evaluasi internal dan pembinaan AKIP BPS Kabupaten/Kota secara berkala","Persentase BPS Kabupaten/Kota yang terevaluasi; persentase BPS Kabupaten/Kota yang memperoleh umpan balik tertulis","100%; 100%"],
+      ["Level 3","Evaluasi Internal","Pelaksana Tindak Lanjut Rekomendasi Inspektorat","Tertindaklanjutinya rekomendasi hasil evaluasi AKIP Inspektorat secara tepat waktu dan terbukti","Persentase rekomendasi yang selesai ditindaklanjuti; persentase tindak lanjut yang dilengkapi bukti dukung terverifikasi","100%; 100%"],
+      ["Level 2","Dukungan Manajemen Terpadu","PIC 5 Dukungan Manajemen Terpadu","Tersedianya dukungan manajemen keuangan, SDM, BMN, hukum, dan umum yang tepat waktu untuk penyelenggaraan SAKIP","Persentase layanan dukungan manajemen yang selesai tepat waktu; persentase BPS Kabupaten/Kota yang terkoordinasi jadwal dan dokumen AKIP-nya; tingkat kepuasan internal atas layanan dukungan manajemen","100%; 100%; sesuai target survei internal"],
+      ["Level 3","Dukungan Manajemen Terpadu","Pelaksana Keuangan dan BMN","Tersedianya layanan keuangan dan pengelolaan BMN yang akuntabel dan tepat waktu","Ketepatan waktu laporan keuangan dan BMN; persentase temuan pengelolaan keuangan dan BMN yang ditindaklanjuti","Tepat waktu; 100%"],
+      ["Level 3","Dukungan Manajemen Terpadu","Pelaksana SDM dan Organisasi","Tersedianya dukungan pengelolaan SDM dan organisasi yang selaras dengan kebutuhan kinerja","Persentase dokumen kepegawaian dan SKP yang terverifikasi tepat waktu; persentase kebutuhan pengembangan kompetensi yang terpetakan","100%; 100%"],
+      ["Level 3","Dukungan Manajemen Terpadu","Pelaksana Umum, Hukum, dan Kehumasan","Tersedianya layanan umum, hukum, dan kehumasan yang tertib, responsif, dan terdokumentasi","Persentase layanan umum dan hukum yang selesai sesuai standar waktu; persentase dokumen kerja sama dan publikasi yang terarsip tertib","100%; 100%"]
+    ]
+  },
+  peran:{
+    judul:"Matriks Peran Hasil", aspek:false, filterKolom:0,
+    kolom:["Peran","Hasil","Bukti Hasil"],
+    baris:[
+      ["Kepala BPS Provinsi","Terwujudnya akuntabilitas kinerja BPS Provinsi dan BPS Kabupaten/Kota","Perjanjian Kinerja dan Laporan Kinerja yang ditandatangani"],
+      ["Ketua Tim","Terwujudnya dukungan manajemen yang berkualitas, akuntabel, efektif, dan efisien","Nilai SAKIP oleh Inspektorat dan laporan tindak lanjut rekomendasi"],
+      ["PIC 1 Perencanaan Kinerja","Tersedianya perencanaan kinerja yang selaras dan terukur","Renstra, Renja, Perjanjian Kinerja, dan matriks cascading"],
+      ["PIC 2 Pengukuran Kinerja","Terselenggaranya pengukuran kinerja yang valid dan berkala","Data capaian terverifikasi dan notula rapat pengendalian kinerja"],
+      ["PIC 3 Pelaporan Kinerja","Tersedianya laporan kinerja yang akurat dan tepat waktu","Laporan Kinerja dan dokumen AKIP terpublikasi"],
+      ["PIC 4 Evaluasi Internal","Terselenggaranya evaluasi internal yang berorientasi perbaikan","Laporan hasil evaluasi internal dan kertas kerja evaluasi"],
+      ["PIC 5 Dukungan Manajemen Terpadu","Tersedianya layanan dukungan manajemen yang tepat waktu","Laporan layanan keuangan, SDM, BMN, hukum, dan umum"],
+      ["Pelaksana","Tersedianya keluaran teknis sesuai rencana kinerja masing-masing","Dokumen, data, analisis, dan bukti dukung per pelaksana"],
+      ["Kepala BPS Kabupaten/Kota","Terwujudnya akuntabilitas kinerja BPS Kabupaten/Kota","Perjanjian Kinerja, data capaian, dan Laporan Kinerja Kabupaten/Kota"],
+      ["Inspektorat","Tersedianya hasil evaluasi AKIP yang independen","Laporan hasil evaluasi AKIP dan rekomendasi perbaikan"]
+    ]
+  },
+  raci:{
+    judul:"Matriks RACI", aspek:false, filterKolom:0,
+    kolom:["Tahapan","R","A","C","I","Bukti"],
+    baris:[
+      ["Penetapan Perjanjian Kinerja","Ketua Tim dan PIC 1","Kepala BPS Provinsi","Seluruh PIC","BPS Kabupaten/Kota","Perjanjian Kinerja"],
+      ["Cascading kinerja dan SKP","PIC 1 dan Pelaksana Cascading","Ketua Tim","PIC 5","Seluruh pegawai","Matriks cascading dan SKP"],
+      ["Pengumpulan dan verifikasi data triwulanan","PIC 2 dan Pelaksana Data","Ketua Tim","PIC 1 dan PIC 3","Kepala BPS Provinsi","Data capaian terverifikasi"],
+      ["Rapat pengendalian kinerja","Ketua Tim dan PIC 2","Kepala BPS Provinsi","Seluruh PIC","BPS Kabupaten/Kota","Notula dan rekomendasi pengendalian"],
+      ["Penyusunan Laporan Kinerja","PIC 3 dan Pelaksana Laporan","Kepala BPS Provinsi","PIC 1, PIC 2, dan PIC 5","Inspektorat","Laporan Kinerja"],
+      ["Evaluasi internal BPS Provinsi","PIC 4","Ketua Tim","PIC 1, PIC 2, dan PIC 3","Kepala BPS Provinsi","Laporan hasil evaluasi internal"],
+      ["Evaluasi dan pembinaan BPS Kabupaten/Kota","PIC 4","Ketua Tim","PIC 5","Kepala BPS Kabupaten/Kota","Umpan balik tertulis per Kabupaten/Kota"],
+      ["Tindak lanjut rekomendasi Inspektorat","PIC terkait dan Pelaksana Tindak Lanjut","Ketua Tim","PIC 4","Kepala BPS Provinsi dan Inspektorat","Bukti tindak lanjut terverifikasi"],
+      ["Publikasi dan pengarsipan dokumen AKIP","PIC 3 dan Pelaksana Publikasi","Ketua Tim","PIC 5","Publik dan unit kerja","Dokumen AKIP terpublikasi dan terarsip"]
+    ]
+  },
+  aksi:{
+    judul:"Rencana Aksi", aspek:true, filterKolom:0,
+    kolom:["Aspek","Aksi","Waktu 2027","Penanggung Jawab","Keluaran"],
+    baris:[
+      ["Perencanaan Kinerja","Penyelarasan Renstra, Renja, Perjanjian Kinerja, dan RKA-K/L","Januari","PIC 1","Dokumen perencanaan yang selaras"],
+      ["Perencanaan Kinerja","Penyusunan cascading kinerja dan SKP sampai pelaksana","Januari","PIC 1","Matriks cascading dan SKP"],
+      ["Perencanaan Kinerja","Penelaahan definisi operasional, formula, dan sumber data indikator","Januari s.d. Februari","PIC 1","Kamus indikator kinerja"],
+      ["Pengukuran Kinerja","Pengumpulan dan verifikasi data capaian triwulanan","April, Juli, Oktober","PIC 2","Data capaian terverifikasi"],
+      ["Pengukuran Kinerja","Rapat pengendalian kinerja triwulanan","April, Juli, Oktober","Ketua Tim","Notula dan rekomendasi perbaikan"],
+      ["Pengukuran Kinerja","Penyusunan analisis capaian, hambatan, dan rekomendasi","April, Juli, Oktober","PIC 2","Laporan analisis triwulanan"],
+      ["Pelaporan Kinerja","Penyusunan Laporan Kinerja 2026","Januari s.d. Februari","PIC 3","Laporan Kinerja 2026"],
+      ["Pelaporan Kinerja","Analisis efisiensi dan keterkaitan capaian dengan anggaran","Februari","PIC 3","Analisis efisiensi program"],
+      ["Pelaporan Kinerja","Publikasi dan pengarsipan dokumen AKIP","Februari s.d. Maret","PIC 3","Dokumen AKIP terpublikasi dan terarsip"],
+      ["Evaluasi Internal","Pembinaan AKIP BPS Kabupaten/Kota","Februari, Juni, September","PIC 4","Materi dan umpan balik pembinaan"],
+      ["Evaluasi Internal","Evaluasi internal semester I","Juni s.d. Juli","PIC 4","Laporan hasil evaluasi semester I"],
+      ["Evaluasi Internal","Praevaluasi AKIP dan penyiapan bukti dukung evaluasi Inspektorat","September","PIC 4","Bukti dukung AKIP yang tertata"],
+      ["Evaluasi Internal","Tindak lanjut rekomendasi hasil evaluasi Inspektorat","Sesuai jadwal Inspektorat","PIC 4 dan PIC terkait","Bukti tindak lanjut terverifikasi"],
+      ["Evaluasi Internal","Evaluasi internal tahunan dan penyusunan rencana perbaikan 2028","November s.d. Desember","PIC 4","Laporan evaluasi tahunan dan rencana perbaikan"],
+      ["Dukungan Manajemen Terpadu","Koordinasi jadwal dan dokumen AKIP BPS Kabupaten/Kota","Sepanjang tahun","PIC 5","Jadwal dan daftar dokumen terkoordinasi"],
+      ["Dukungan Manajemen Terpadu","Penyediaan layanan keuangan, BMN, SDM, hukum, dan umum","Sepanjang tahun","PIC 5","Layanan dukungan manajemen tepat waktu"],
+      ["Dukungan Manajemen Terpadu","Penyusunan rencana dukungan manajemen tahun 2028","November s.d. Desember","PIC 5","Rencana dukungan manajemen 2028"]
+    ]
+  },
+  risiko:{
+    judul:"Daftar Risiko dan Peluang", aspek:true, filterKolom:0,
+    kolom:["Jenis","Tahapan","Uraian","Dampak terhadap Nilai SAKIP","Tingkat","Mitigasi atau Pemanfaatan","PIC"],
+    baris:[
+      ["Risiko","Perencanaan Kinerja","Ketidakselarasan Renstra, Renja, Perjanjian Kinerja, dan anggaran","Penurunan nilai komponen perencanaan kinerja","Tinggi","Penelaahan keselarasan antar dokumen sebelum penetapan Perjanjian Kinerja","PIC 1"],
+      ["Risiko","Perencanaan Kinerja","Indikator tanpa definisi operasional, formula, dan sumber data yang jelas","Pengukuran tidak konsisten dan sulit diverifikasi","Tinggi","Penyusunan kamus indikator dan penelaahan target terukur","PIC 1"],
+      ["Risiko","Pengukuran Kinerja","Data capaian terlambat atau tidak valid","Pengendalian kinerja terlambat dan capaian diragukan","Tinggi","Jadwal pengumpulan data, verifikasi berjenjang, dan pengingat berkala","PIC 2"],
+      ["Risiko","Pelaporan Kinerja","Laporan kinerja hanya deskriptif tanpa analisis capaian dan efisiensi","Penurunan nilai komponen pelaporan kinerja","Sedang","Penyusunan kerangka analisis capaian, hambatan, dan efisiensi per sasaran","PIC 3"],
+      ["Risiko","Evaluasi Internal","Evaluasi internal bersifat formalitas tanpa rekomendasi yang tajam","Perbaikan kinerja tidak berkelanjutan","Tinggi","Penggunaan kertas kerja evaluasi per komponen dan penelaahan sejawat","PIC 4"],
+      ["Risiko","Evaluasi Internal","Tindak lanjut rekomendasi Inspektorat terlambat","Rekomendasi berulang dan nilai evaluasi internal menurun","Tinggi","Pemantauan tindak lanjut berkala dengan bukti dukung terverifikasi","PIC 4"],
+      ["Risiko","Dukungan Manajemen Terpadu","Variasi kualitas AKIP antar BPS Kabupaten/Kota","Capaian dukungan manajemen tidak merata","Sedang","Pembinaan berjenjang dan umpan balik tertulis per Kabupaten/Kota","PIC 4 dan PIC 5"],
+      ["Risiko","Dukungan Manajemen Terpadu","Pergantian pejabat atau pelaksana di tengah tahun","Kehilangan pengetahuan dan keterlambatan dokumen","Sedang","Pengarsipan tertib, dokumentasi proses, dan serah terima pekerjaan","PIC 5"],
+      ["Peluang","Pengukuran Kinerja","Pemanfaatan aplikasi pengelolaan kinerja dan dashboard capaian","Pengukuran lebih cepat dan mudah dipantau","Tinggi","Penggunaan dashboard capaian pada rapat pengendalian kinerja","PIC 2"],
+      ["Peluang","Evaluasi Internal","Praktik baik AKIP dari BPS Kabupaten/Kota dengan nilai tinggi","Replikasi praktik baik mempercepat perbaikan","Sedang","Berbagi praktik baik pada pembinaan AKIP Kabupaten/Kota","PIC 4"],
+      ["Peluang","Perencanaan Kinerja","Dialog kinerja berkala sebagai pengendalian dini","Hambatan terdeteksi sebelum akhir triwulan","Sedang","Dialog kinerja Ketua Tim, PIC, dan Pelaksana secara berkala","Ketua Tim"],
+      ["Peluang","Pelaporan Kinerja","Integrasi data keuangan dan data kinerja","Analisis efisiensi lebih kuat dan meyakinkan","Sedang","Penyandingan capaian kinerja dengan realisasi anggaran per program","PIC 3 dan PIC 5"]
+    ]
+  }
+};
+
+var GANTT = [
+  ["Penetapan Perjanjian Kinerja dan cascading",[1]],
+  ["Penyusunan Laporan Kinerja 2026",[1,2]],
+  ["Pembinaan AKIP BPS Kabupaten/Kota",[2,6,9]],
+  ["Pengukuran dan pengendalian triwulanan",[4,7,10]],
+  ["Evaluasi internal semester I",[6,7]],
+  ["Praevaluasi AKIP",[9]],
+  ["Evaluasi AKIP oleh Inspektorat (indikatif)",[9,10]],
+  ["Tindak lanjut rekomendasi Inspektorat",[2,3,11,12]],
+  ["Evaluasi internal tahunan",[11,12]],
+  ["Penyusunan rencana tahun 2028",[11,12]],
+  ["Publikasi dan pengarsipan dokumen AKIP",[3,12]]
+];
+var BULAN = ["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
+
+var state = {};
+Object.keys(TABEL).forEach(function(id){
+  state[id] = {halaman:1, perHalaman:PAGE_SIZE, urutKolom:-1, urutArah:1, filter:""};
+});
+
+function el(tag, cls, teks){
+  var e = document.createElement(tag);
+  if(cls) e.className = cls;
+  if(teks !== undefined) e.textContent = teks;
+  return e;
+}
+function barisTampil(id){
+  var t = TABEL[id], s = state[id];
+  var q = document.getElementById("cariGlobal").value.trim().toLowerCase();
+  var aspek = document.getElementById("filterAspek").value;
+  var hasil = t.baris.filter(function(r){
+    var gabung = r.join(" ").toLowerCase();
+    if(q && gabung.indexOf(q) === -1) return false;
+    if(aspek && t.aspek && gabung.indexOf(aspek.toLowerCase()) === -1 && gabung.indexOf("seluruh aspek") === -1) return false;
+    if(s.filter && r[t.filterKolom] !== s.filter) return false;
+    return true;
+  });
+  if(s.urutKolom >= 0){
+    hasil = hasil.slice().sort(function(a,b){
+      return a[s.urutKolom].localeCompare(b[s.urutKolom],"id") * s.urutArah;
+    });
+  }
+  return hasil;
+}
+function unduh(nama, isi, tipe){
+  var blob = new Blob([isi], {type:tipe});
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = nama;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 300);
+}
+function eksporCSV(id){
+  var t = TABEL[id], rows = [t.kolom].concat(barisTampil(id));
+  var csv = rows.map(function(r){
+    return r.map(function(c){ return '"' + String(c).replace(/"/g,'""') + '"'; }).join(";");
+  }).join("\r\n");
+  unduh(t.judul.replace(/\s+/g,"-") + ".csv", "\ufeff" + csv, "text/csv;charset=utf-8");
+}
+function tabelHTML(id){
+  var t = TABEL[id];
+  var html = "<table border='1' cellspacing='0' cellpadding='6'><thead><tr>" +
+    t.kolom.map(function(k){ return "<th>" + k + "</th>"; }).join("") + "</tr></thead><tbody>" +
+    barisTampil(id).map(function(r){
+      return "<tr>" + r.map(function(c){ return "<td>" + c + "</td>"; }).join("") + "</tr>";
+    }).join("") + "</tbody></table>";
+  return html;
+}
+function eksporExcel(id){
+  var t = TABEL[id];
+  var isi = "<html><head><meta charset='UTF-8'></head><body><h3>" + t.judul + "</h3>" + tabelHTML(id) + "</body></html>";
+  unduh(t.judul.replace(/\s+/g,"-") + ".xls", isi, "application/vnd.ms-excel;charset=utf-8");
+}
+function eksporPDF(id){
+  var t = TABEL[id];
+  var w = window.open("", "_blank");
+  if(!w){ alert("Jendela ekspor PDF terhalang peramban. Izinkan jendela baru untuk halaman ini."); return; }
+  w.document.write("<html><head><title>" + t.judul + "</title><style>" +
+    "body{font-family:Arial,sans-serif;font-size:12px}table{width:100%;border-collapse:collapse}" +
+    "th{background:#0b4f8a;color:#fff;text-align:left}td,th{border:1px solid #bbb;padding:6px;vertical-align:top}" +
+    "@page{size:landscape;margin:12mm}</style></head><body><h3>" + t.judul + "</h3>" +
+    tabelHTML(id) + "</body></html>");
+  w.document.close();
+  w.focus();
+  setTimeout(function(){ w.print(); }, 350);
+}
+function renderTabel(id){
+  var wadah = document.querySelector('[data-tabel="' + id + '"]');
+  var t = TABEL[id], s = state[id];
+  var semua = barisTampil(id);
+  var totalHalaman = Math.max(1, Math.ceil(semua.length / s.perHalaman));
+  if(s.halaman > totalHalaman) s.halaman = totalHalaman;
+  var awal = (s.halaman - 1) * s.perHalaman;
+  var halamanIni = semua.slice(awal, awal + s.perHalaman);
+  wadah.innerHTML = "";
+
+  var toolbar = el("div","toolbar");
+  toolbar.appendChild(el("span","info",
+    semua.length + " baris" + (semua.length ? ", menampilkan " + (awal+1) + " s.d. " + (awal+halamanIni.length) : "")));
+  var nilaiFilter = [];
+  t.baris.forEach(function(r){ if(nilaiFilter.indexOf(r[t.filterKolom]) === -1) nilaiFilter.push(r[t.filterKolom]); });
+  var sel = el("select");
+  sel.setAttribute("aria-label","Filter " + t.kolom[t.filterKolom]);
+  var opt0 = el("option","","Semua " + t.kolom[t.filterKolom].toLowerCase());
+  opt0.value = ""; sel.appendChild(opt0);
+  nilaiFilter.forEach(function(v){
+    var o = el("option","",v); o.value = v; if(s.filter === v) o.selected = true; sel.appendChild(o);
+  });
+  sel.addEventListener("change", function(){ s.filter = sel.value; s.halaman = 1; renderTabel(id); });
+  toolbar.appendChild(sel);
+  [["CSV",eksporCSV],["Excel",eksporExcel],["PDF",eksporPDF]].forEach(function(p){
+    var b = el("button","","Ekspor " + p[0]);
+    b.addEventListener("click", function(){ p[1](id); });
+    toolbar.appendChild(b);
+  });
+  wadah.appendChild(toolbar);
+
+  var bungkus = el("div","bungkus-tabel");
+  if(!halamanIni.length){
+    bungkus.appendChild(el("div","kosong","Tidak ada baris yang sesuai dengan pencarian atau filter."));
+  } else {
+    var table = el("table");
+    var thead = el("thead"), trH = el("tr");
+    t.kolom.forEach(function(k, i){
+      var tanda = s.urutKolom === i ? (s.urutArah === 1 ? " ▲" : " ▼") : "";
+      var th = el("th","",k + tanda);
+      th.title = "Klik untuk mengurutkan";
+      th.addEventListener("click", function(){
+        if(s.urutKolom === i) s.urutArah = -s.urutArah;
+        else { s.urutKolom = i; s.urutArah = 1; }
+        renderTabel(id);
+      });
+      trH.appendChild(th);
+    });
+    thead.appendChild(trH); table.appendChild(thead);
+    var tbody = el("tbody");
+    halamanIni.forEach(function(r){
+      var tr = el("tr");
+      r.forEach(function(c, i){
+        var td = el("td", i === 2 && id === "cascading" ? "utama" : "", c);
+        td.setAttribute("data-label", t.kolom[i]);
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    });
+    table.appendChild(tbody);
+    bungkus.appendChild(table);
+  }
+  wadah.appendChild(bungkus);
+
+  var pag = el("div","paginasi");
+  var sebelum = el("button","","Sebelumnya");
+  sebelum.disabled = s.halaman <= 1;
+  sebelum.addEventListener("click", function(){ s.halaman--; renderTabel(id); });
+  var berikut = el("button","","Berikutnya");
+  berikut.disabled = s.halaman >= totalHalaman;
+  berikut.addEventListener("click", function(){ s.halaman++; renderTabel(id); });
+  var selPer = el("select");
+  selPer.setAttribute("aria-label","Baris per halaman");
+  [5,10,25,100].forEach(function(n){
+    var o = el("option","", n === 100 ? "Semua baris" : n + " per halaman");
+    o.value = n; if(s.perHalaman === n) o.selected = true; selPer.appendChild(o);
+  });
+  selPer.addEventListener("change", function(){
+    s.perHalaman = parseInt(selPer.value,10); s.halaman = 1; renderTabel(id);
+  });
+  pag.appendChild(sebelum);
+  pag.appendChild(el("span","","Halaman " + s.halaman + " dari " + totalHalaman));
+  pag.appendChild(berikut);
+  pag.appendChild(selPer);
+  wadah.appendChild(pag);
+}
+function renderSemua(){
+  Object.keys(TABEL).forEach(renderTabel);
+}
+function renderPohon(){
+  var wadah = document.getElementById("pohonPic");
+  PIC.forEach(function(p){
+    var kartu = el("div","pic");
+    kartu.appendChild(el("h4","",p.nama));
+    kartu.appendChild(el("span","bobot",p.bobot));
+    kartu.appendChild(el("p","",p.hasil));
+    var ul = el("ul");
+    p.pelaksana.forEach(function(n){ ul.appendChild(el("li","",n)); });
+    kartu.appendChild(ul);
+    wadah.appendChild(kartu);
+  });
+}
+function renderGantt(){
+  var wadah = document.getElementById("ganttChart");
+  var kepala = el("div","gantt-baris kepala");
+  kepala.appendChild(el("div","","Kegiatan"));
+  BULAN.forEach(function(b){ kepala.appendChild(el("div","",b)); });
+  wadah.appendChild(kepala);
+  GANTT.forEach(function(g){
+    var baris = el("div","gantt-baris");
+    baris.appendChild(el("div","",g[0]));
+    BULAN.forEach(function(b, i){
+      var aktif = g[1].indexOf(i+1) !== -1;
+      baris.appendChild(el("div","bulan" + (aktif ? " aktif" : ""), aktif ? "● " + b : b));
+    });
+    wadah.appendChild(baris);
+  });
+}
+document.getElementById("cariGlobal").addEventListener("input", function(){
+  Object.keys(state).forEach(function(id){ state[id].halaman = 1; });
+  renderSemua();
+});
+document.getElementById("filterAspek").addEventListener("change", function(){
+  Object.keys(state).forEach(function(id){ state[id].halaman = 1; });
+  renderSemua();
+});
+document.getElementById("lompatBagian").addEventListener("change", function(){
+  if(this.value) document.getElementById(this.value).scrollIntoView({behavior:"smooth"});
+});
+renderPohon();
+renderGantt();
+renderSemua();
+</script>
+</body>
+</html>

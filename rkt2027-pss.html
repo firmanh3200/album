@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RKT 2027 Pembinaan Statistik Sektoral Pemerintah Daerah</title>
+<style>
+:root{
+  --biru:#0b5fa5; --biru-gelap:#073d6b; --toska:#0e7c7b; --oranye:#e8830c;
+  --latar:#f4f7fb; --kartu:#ffffff; --teks:#1c2b3a; --redup:#5b6b7c; --garis:#d8e2ec;
+  --radius:14px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--latar);color:var(--teks);line-height:1.55}
+header{position:sticky;top:0;z-index:50;background:rgba(7,61,107,.97);color:#fff;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+.header-isi{max-width:1180px;margin:0 auto;padding:10px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.header-judul{font-weight:700;font-size:15px;margin-right:auto;min-width:180px}
+.header-judul small{display:block;font-weight:400;font-size:12px;opacity:.85}
+header input,header select{padding:9px 11px;border:0;border-radius:9px;font-size:14px;max-width:100%}
+header input{flex:1 1 200px;min-width:0}
+header select{flex:0 1 240px;min-width:0}
+main{max-width:1180px;margin:0 auto;padding:18px 16px 40px}
+section{background:var(--kartu);border:1px solid var(--garis);border-radius:var(--radius);padding:20px;margin:0 0 18px;scroll-margin-top:118px}
+h1{font-size:clamp(21px,3.4vw,30px);line-height:1.25;margin:0 0 8px;color:var(--biru-gelap)}
+h2{font-size:clamp(18px,2.6vw,23px);margin:0 0 6px;color:var(--biru-gelap)}
+h3{font-size:16px;margin:16px 0 8px;color:var(--biru-gelap)}
+p{margin:6px 0 12px}
+.redup{color:var(--redup);font-size:14px}
+.grid-level1{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:14px}
+.kartu{border:1px solid var(--garis);border-top:4px solid var(--biru);border-radius:12px;padding:14px;background:#fbfdff}
+.kartu:nth-child(2){border-top-color:var(--toska)}
+.kartu:nth-child(3){border-top-color:var(--oranye)}
+.kartu b.label{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--redup);margin-bottom:5px}
+.catatan{background:#eef6fd;border-left:4px solid var(--biru);border-radius:8px;padding:11px 14px;font-size:14px;margin-top:14px}
+.pohon-kotak{border:1.5px solid var(--biru);background:#eef6fd;border-radius:12px;padding:13px 16px;text-align:center;max-width:820px;margin:0 auto}
+.pohon-kotak.ketua{border-color:var(--toska);background:#e9f6f5;max-width:680px}
+.pohon-kotak .tingkat{display:block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--redup)}
+.panah{text-align:center;font-size:20px;color:var(--biru);line-height:1.2;padding:4px 0}
+.grid-pic{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:12px}
+.pic{border:1px solid var(--garis);border-top:4px solid var(--toska);border-radius:12px;padding:13px;background:#fbfdff}
+.pic h3{margin:0 0 6px;font-size:15px}
+.pic p{font-size:13.5px;margin:0 0 9px}
+.pic ul{margin:0;padding-left:17px;font-size:13px}
+.pic li{margin-bottom:6px}
+.kontrol{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+.kontrol input,.kontrol select{padding:8px 10px;border:1px solid var(--garis);border-radius:9px;font-size:14px;background:#fff;max-width:100%}
+.kontrol input[type=search]{flex:1 1 190px;min-width:0}
+.kontrol label{font-size:13px;color:var(--redup);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+button{padding:8px 13px;border:1px solid var(--biru);background:var(--biru);color:#fff;border-radius:9px;font-size:14px;cursor:pointer}
+button.sekunder{background:#fff;color:var(--biru)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #9fd0f5;outline-offset:1px}
+.grup-ekspor{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.pembungkus-tabel{width:100%;max-width:100%;overflow-x:auto;border:1px solid var(--garis);border-radius:12px}
+table{width:100%;border-collapse:collapse;font-size:14px;background:#fff}
+th,td{padding:10px 12px;border-bottom:1px solid var(--garis);text-align:left;vertical-align:top;overflow-wrap:break-word;word-break:break-word}
+th{background:var(--biru-gelap);color:#fff;font-size:13px;white-space:normal}
+tbody tr:nth-child(even){background:#f7fafd}
+tbody tr:hover{background:#eef6fd}
+.paginasi{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:11px;font-size:14px}
+.paginasi .info{margin-right:auto;color:var(--redup)}
+.kosong{text-align:center;color:var(--redup);padding:22px 12px}
+.legenda{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:13.5px;margin:8px 0 2px}
+.legenda b{color:var(--biru-gelap)}
+table.matriks{min-width:720px}
+table.matriks th:first-child,table.matriks td:first-child{position:sticky;left:0;background:#eef6fd;z-index:1;min-width:190px}
+table.matriks th:first-child{background:var(--biru-gelap);z-index:2}
+table.matriks td.tengah,table.matriks th.tengah{text-align:center}
+.pembungkus-gantt{width:100%;max-width:100%;overflow-x:auto;border:1px solid var(--garis);border-radius:12px;padding:12px;background:#fff}
+.gantt{min-width:760px;display:grid;grid-template-columns:230px repeat(12,1fr);gap:5px;align-items:center;font-size:12.5px}
+.gantt .bulan{text-align:center;font-weight:700;color:var(--redup);padding-bottom:4px}
+.gantt .nama{font-size:13.5px;padding-right:8px}
+.batang{height:20px;border-radius:6px;background:var(--biru)}
+.batang.toska{background:var(--toska)}
+.batang.oranye{background:var(--oranye)}
+td.skor{text-align:center;font-weight:700;min-width:44px}
+.s1{background:#e8f4ea}.s2{background:#cdeccd}.s3{background:#f7e7a1}.s4{background:#f6c177}.s5{background:#e8830c;color:#fff}
+footer{max-width:1180px;margin:0 auto;padding:0 16px 34px;color:var(--redup);font-size:13.5px}
+#area-cetak{display:none}
+@media (max-width:760px){
+  main{padding:12px 10px 32px}
+  section{padding:15px 13px;scroll-margin-top:150px}
+  .header-judul{flex:1 1 100%}
+  header input,header select{flex:1 1 100%}
+  .kontrol{flex-direction:column;align-items:stretch}
+  .kontrol input,.kontrol select{width:100%}
+  .kontrol label{flex-direction:column;align-items:stretch}
+  .grup-ekspor{margin-left:0}
+  .grup-ekspor button{flex:1}
+  table.data thead{display:none}
+  table.data,table.data tbody,table.data tr,table.data td{display:block;width:100%}
+  table.data tr{border-bottom:2px solid var(--garis);padding:8px 0}
+  table.data td{display:grid;grid-template-columns:36% 64%;gap:10px;border-bottom:1px dashed var(--garis);padding:8px 12px}
+  table.data td:last-child{border-bottom:0}
+  table.data td::before{content:attr(data-label);font-weight:700;color:var(--biru-gelap);font-size:13px}
+  .paginasi .info{flex:1 1 100%}
+  .paginasi button{flex:1}
+}
+@media print{
+  body.mencetak header,body.mencetak main,body.mencetak footer{display:none}
+  body.mencetak #area-cetak{display:block}
+  #area-cetak table{font-size:11px}
+  #area-cetak th{background:#ddd;color:#000}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="header-isi">
+    <div class="header-judul">RKT 2027 Pembinaan Statistik Sektoral<small>Pemerintah Daerah, BPS Provinsi Jawa Barat</small></div>
+    <input type="search" id="cari-global" placeholder="Cari di semua tabel..." aria-label="Pencarian global">
+    <select id="lompat-seksi" aria-label="Lompat ke seksi">
+      <option value="">Lompat ke seksi...</option>
+      <option value="ringkasan">Ringkasan Level 1</option>
+      <option value="peraturan">Dasar Peraturan</option>
+      <option value="pohon">Pohon Kinerja</option>
+      <option value="cascading">Matriks Cascading Kinerja</option>
+      <option value="peran-hasil">Matriks Peran Hasil</option>
+      <option value="raci">Matriks RACI</option>
+      <option value="rencana-aksi">Rencana Aksi</option>
+      <option value="timeline">Timeline dan Gantt Chart 2027</option>
+      <option value="risiko">Daftar Risiko dan Peluang</option>
+    </select>
+  </div>
+</header>
+
+<main>
+<section id="ringkasan">
+  <h1>Rencana Kinerja Tim 2027: Pembinaan Statistik Sektoral Pemerintah Daerah</h1>
+  <p class="redup">Lingkup koordinasi adalah Pemerintah Provinsi Jawa Barat dan 27 pemerintah kabupaten/kota di Jawa Barat. BPS kabupaten/kota berperan sebagai pembina pemerintah kabupaten/kota di wilayahnya, sedangkan BPS Provinsi Jawa Barat mengoordinasikan pembinaan dan pleno provinsi Evaluasi Penyelenggaraan Statistik Sektoral (EPSS).</p>
+  <div class="grid-level1">
+    <div class="kartu"><b class="label">Level 1, Tujuan</b>Mewujudkan Penyelenggaraan Sistem Statistik Nasional yang Andal, Efektif, dan Efisien.</div>
+    <div class="kartu"><b class="label">Level 1, Sasaran</b>Terwujudnya Penguatan Penyelenggaraan Pembinaan Statistik Sektoral Pemerintah Daerah.</div>
+    <div class="kartu"><b class="label">Level 1, Indikator</b>Tingkat Penyelenggaraan Pembinaan Statistik Sektoral sesuai standar.</div>
+  </div>
+  <div class="catatan">Target resmi indikator Level 1 tahun 2027 mengikuti Perjanjian Kinerja 2027. Definisi operasional internal untuk pemantauan adalah persentase tahapan pembinaan yang terlaksana sesuai standar dari total tahapan yang direncanakan, dengan target operasional tahapan sebesar 100 persen. Jadwal EPSS tahun 2027 menyesuaikan jadwal resmi BPS RI.</div>
+</section>
+
+<section id="peraturan">
+  <h2>Dasar Peraturan</h2>
+  <p class="redup">Gunakan filter kategori atau kotak pencarian untuk menelusuri peraturan dan pokok pengaturannya.</p>
+  <div data-tabel="peraturan"></div>
+</section>
+
+<section id="pohon">
+  <h2>Pohon Kinerja</h2>
+  <p class="redup">Level 1 organisasi diturunkan kepada Ketua Tim pada Level 2, kemudian kepada Koordinator Aspek/PIC pada Level 2, dan Pelaksana pada Level 3. Seluruh rencana hasil kerja berawalan ter-.</p>
+  <div class="pohon-kotak"><span class="tingkat">Level 1, Sasaran dan Indikator</span><strong>Terwujudnya Penguatan Penyelenggaraan Pembinaan Statistik Sektoral Pemerintah Daerah</strong><br>Tingkat Penyelenggaraan Pembinaan Statistik Sektoral sesuai standar</div>
+  <div class="panah">&#8595;</div>
+  <div class="pohon-kotak ketua"><span class="tingkat">Level 2, Ketua Tim</span><strong>Terwujudnya penyelenggaraan pembinaan statistik sektoral pemerintah daerah sesuai standar secara terkoordinasi</strong></div>
+  <div class="panah">&#8595;</div>
+  <div class="grid-pic">
+    <div class="pic"><h3>A1. Perencanaan dan Tata Kelola</h3><p><strong>PIC A1:</strong> Tersedianya perencanaan dan pemetaan pembinaan yang berbasis hasil EPSS dan kebutuhan pemerintah daerah.</p><ul><li><strong>A1.1</strong> Tersedianya basis data profil 28 pemerintah daerah yang terverifikasi</li><li><strong>A1.2</strong> Tersedianya dokumen rencana pembinaan dan jadwal terpadu 2027</li><li><strong>A1.3</strong> Terdokumentasikannya koordinasi dengan BPS kabupaten/kota dan walidata</li></ul></div>
+    <div class="pic"><h3>A2. Satu Data, Metadata, Rekomendasi</h3><p><strong>PIC A2:</strong> Terwujudnya penguatan penerapan Prinsip Satu Data Indonesia, standar data, metadata, dan rekomendasi kegiatan statistik.</p><ul><li><strong>A2.1</strong> Terselenggaranya pembinaan Prinsip Satu Data Indonesia dan standar data</li><li><strong>A2.2</strong> Tersedianya pendampingan metadata yang terverifikasi</li><li><strong>A2.3</strong> Terselesaikannya telaah rekomendasi kegiatan statistik melalui ROMANTIK</li></ul></div>
+    <div class="pic"><h3>A3. Kualitas Data dan Proses Bisnis</h3><p><strong>PIC A3:</strong> Terwujudnya penguatan kualitas data dan proses bisnis statistik sesuai standar dan GSBPM.</p><ul><li><strong>A3.1</strong> Terselenggaranya pembinaan dimensi kualitas data</li><li><strong>A3.2</strong> Tersedianya pendampingan proses bisnis berbasis GSBPM</li><li><strong>A3.3</strong> Terverifikasinya daftar kegiatan dan produk statistik sektoral</li></ul></div>
+    <div class="pic"><h3>A4. Kelembagaan dan SSN</h3><p><strong>PIC A4:</strong> Terbangunnya penguatan kelembagaan statistik sektoral dan jejaring Sistem Statistik Nasional.</p><ul><li><strong>A4.1</strong> Tersedianya pemetaan peran walidata, produsen data, dan pembina data</li><li><strong>A4.2</strong> Terselenggaranya pembinaan kelembagaan dan forum Satu Data daerah</li><li><strong>A4.3</strong> Terdokumentasikannya jejaring koordinasi statistik sektoral</li></ul></div>
+    <div class="pic"><h3>A5. EPSS, Monitoring, Evaluasi</h3><p><strong>PIC A5:</strong> Terwujudnya pendampingan EPSS serta monitoring, evaluasi, dan tindak lanjut rekomendasi secara akuntabel.</p><ul><li><strong>A5.1</strong> Terselenggaranya pendampingan penilaian mandiri EPSS</li><li><strong>A5.2</strong> Terlaksananya verifikasi dan validasi bukti dukung EPSS</li><li><strong>A5.3</strong> Tersedianya laporan monitoring, evaluasi, dan rencana tindak lanjut</li></ul></div>
+  </div>
+</section>
+
+<section id="cascading">
+  <h2>Matriks Cascading Kinerja</h2>
+  <p class="redup">Rencana kinerja Ketua Tim dan PIC berada pada Level 2. Rencana kinerja Pelaksana berada pada Level 3 di bawah PIC masing-masing aspek.</p>
+  <div data-tabel="cascading"></div>
+</section>
+
+<section id="peran-hasil">
+  <h2>Matriks Peran Hasil</h2>
+  <div data-tabel="peranHasil"></div>
+</section>
+
+<section id="raci">
+  <h2>Matriks RACI</h2>
+  <div class="legenda"><span><b>R</b> Melaksanakan (Responsible)</span><span><b>A</b> Bertanggung jawab akhir (Accountable)</span><span><b>C</b> Dimintai masukan (Consulted)</span><span><b>I</b> Menerima informasi (Informed)</span></div>
+  <div data-tabel="raci"></div>
+</section>
+
+<section id="rencana-aksi">
+  <h2>Rencana Aksi per Aspek</h2>
+  <div data-tabel="rencanaAksi"></div>
+</section>
+
+<section id="timeline">
+  <h2>Timeline dan Gantt Chart 2027</h2>
+  <p class="redup">Bulan pelaksanaan EPSS bersifat rencana dan menyesuaikan jadwal resmi BPS RI tahun 2027.</p>
+  <div class="pembungkus-gantt"><div class="gantt" id="gantt"></div></div>
+  <h3>Heatmap Beban Kerja PIC per Bulan</h3>
+  <p class="redup">Skor 1 berarti beban rendah dan skor 5 berarti beban sangat tinggi.</p>
+  <div class="pembungkus-tabel"><table class="matriks" id="heatmap"></table></div>
+</section>
+
+<section id="risiko">
+  <h2>Daftar Risiko dan Peluang</h2>
+  <div data-tabel="risiko"></div>
+</section>
+</main>
+
+<footer>RKT 2027 Pembinaan Statistik Sektoral Pemerintah Daerah. Target resmi indikator mengikuti Perjanjian Kinerja 2027 dan jadwal EPSS mengikuti jadwal resmi BPS RI.</footer>
+<div id="area-cetak"></div>
+
+<script>
+"use strict";
+var A1="A1 Perencanaan dan Tata Kelola", A2="A2 Satu Data, Metadata, Rekomendasi", A3="A3 Kualitas Data dan Proses Bisnis", A4="A4 Kelembagaan dan SSN", A5="A5 EPSS, Monitoring, Evaluasi";
+var TABEL={
+peraturan:{filter:[0],kolom:["Kategori","Peraturan","Pokok Pengaturan","Relevansi"],baris:[
+["Kinerja ASN","Undang-Undang Nomor 20 Tahun 2023 tentang Aparatur Sipil Negara","Pengelolaan ASN, termasuk pengelolaan kinerja pegawai","Landasan pengelolaan kinerja Ketua Tim, PIC, dan Pelaksana"],
+["Kinerja ASN","Peraturan Pemerintah Nomor 30 Tahun 2019 tentang Penilaian Kinerja Pegawai Negeri Sipil","Perencanaan, pelaksanaan, pemantauan, pembinaan, dan penilaian kinerja","Landasan penyusunan rencana hasil kerja dan indikator kinerja individu"],
+["Kinerja ASN","Peraturan Menteri PANRB Nomor 6 Tahun 2022 tentang Pengelolaan Kinerja Pegawai Aparatur Sipil Negara","Pengelolaan kinerja pegawai ASN dan keterkaitan kinerja individu dengan kinerja organisasi","Landasan cascading dari sasaran organisasi kepada Ketua Tim, PIC, dan Pelaksana"],
+["Statistik Sektoral","Undang-Undang Nomor 16 Tahun 1997 tentang Statistik","Penyelenggaraan statistik dasar, statistik sektoral, dan statistik khusus","Landasan penyelenggaraan dan pembinaan statistik sektoral"],
+["Statistik Sektoral","Peraturan Pemerintah Nomor 51 Tahun 1999 tentang Penyelenggaraan Statistik","Tata cara penyelenggaraan statistik, termasuk pemberitahuan kegiatan statistik sektoral kepada BPS","Landasan rekomendasi kegiatan statistik pemerintah daerah"],
+["Satu Data Indonesia","Peraturan Presiden Nomor 39 Tahun 2019 tentang Satu Data Indonesia","Tata kelola data pemerintah; BPS berperan sebagai pembina data dan pemberi rekomendasi dalam perencanaan pengumpulan data","Landasan pembinaan Prinsip Satu Data Indonesia, standar data, metadata, dan rekomendasi"],
+["Statistik Sektoral","Peraturan BPS Nomor 3 Tahun 2022 tentang Evaluasi Penyelenggaraan Statistik Sektoral","EPSS melalui verifikasi dan validasi penilaian mandiri untuk mengukur tingkat kematangan, dengan cakupan 5 domain, 19 aspek, dan 38 indikator serta hasil Indeks Pembangunan Statistik","Landasan pendampingan penilaian mandiri, verifikasi dan validasi, pleno, dan tindak lanjut EPSS"],
+["Satu Data Indonesia","Peraturan BPS Nomor 4 Tahun 2020 tentang Standar Data Statistik","Standar data statistik sebagai acuan data yang dihasilkan instansi pemerintah","Materi pembinaan standar data statistik sektoral"],
+["Satu Data Indonesia","Peraturan BPS Nomor 5 Tahun 2020 tentang Petunjuk Teknis Metadata Statistik","Pengelolaan metadata statistik instansi pusat dan daerah untuk mendukung Sistem Statistik Nasional dan Satu Data Indonesia","Materi pendampingan penyusunan metadata statistik sektoral"]
+]},
+cascading:{filter:[1,2],kolom:["Kode","Level","Aspek","Peran","Rencana Hasil Kerja","Indikator Kinerja","Target","Bukti Dukung"],baris:[
+["KT","Level 2","Seluruh Aspek","Ketua Tim","Terwujudnya penyelenggaraan pembinaan statistik sektoral pemerintah daerah sesuai standar secara terkoordinasi","Tingkat Penyelenggaraan Pembinaan Statistik Sektoral sesuai standar; persentase tahapan pembinaan sesuai standar yang terselenggara","Sesuai Perjanjian Kinerja 2027; tahapan 100 persen","Laporan akhir; rekap capaian per pemerintah daerah; rekomendasi tindak lanjut"],
+["A1","Level 2",A1,"PIC A1","Tersedianya perencanaan dan pemetaan pembinaan statistik sektoral pemerintah daerah yang berbasis hasil EPSS dan kebutuhan pemerintah daerah","Persentase pemerintah daerah sasaran dengan peta kebutuhan dan jadwal pembinaan terverifikasi","100 persen","Dokumen pemetaan; jadwal terpadu; notula koordinasi"],
+["A1.1","Level 3",A1,"Pelaksana A1.1","Tersedianya basis data profil penyelenggaraan statistik sektoral 28 pemerintah daerah yang terverifikasi","Jumlah profil pemerintah daerah yang terverifikasi","28 profil","Basis data profil; hasil verifikasi"],
+["A1.2","Level 3",A1,"Pelaksana A1.2","Tersedianya dokumen rencana pembinaan tahunan per aspek dan jadwal terpadu 2027","Jumlah paket dokumen rencana dan jadwal yang disahkan Ketua Tim","1 paket","Dokumen rencana; jadwal terpadu"],
+["A1.3","Level 3",A1,"Pelaksana A1.3","Terdokumentasikannya koordinasi pembinaan dengan BPS kabupaten/kota dan walidata pemerintah daerah","Persentase koordinasi terjadwal dengan notula dan daftar tindak lanjut","100 persen","Undangan; daftar hadir; notula; daftar tindak lanjut"],
+["A2","Level 2",A2,"PIC A2","Terwujudnya penguatan penerapan Prinsip Satu Data Indonesia, standar data, metadata, dan rekomendasi kegiatan statistik pada pemerintah daerah sasaran","Persentase pemerintah daerah sasaran yang terbina dengan tindak lanjut terdokumentasi","100 persen","Laporan pembinaan; rekap tindak lanjut"],
+["A2.1","Level 3",A2,"Pelaksana A2.1","Terselenggaranya pembinaan Prinsip Satu Data Indonesia dan standar data statistik","Persentase tahapan materi pembinaan yang tersampaikan sesuai jadwal","100 persen","Materi; daftar hadir; laporan kegiatan"],
+["A2.2","Level 3",A2,"Pelaksana A2.2","Tersedianya pendampingan penyusunan metadata statistik sektoral yang terverifikasi","Persentase metadata yang didampingi dan terverifikasi kesesuaiannya","100 persen","Daftar metadata; hasil verifikasi"],
+["A2.3","Level 3",A2,"Pelaksana A2.3","Terselesaikannya telaah rekomendasi kegiatan statistik pemerintah daerah melalui ROMANTIK sesuai ketentuan","Persentase pengajuan rekomendasi yang tertelaah tepat waktu","100 persen","Rekap ROMANTIK; surat rekomendasi"],
+["A3","Level 2",A3,"PIC A3","Terwujudnya penguatan kualitas data dan proses bisnis statistik pemerintah daerah sesuai standar dan GSBPM","Persentase pemerintah daerah sasaran yang terbina kualitas data dan proses bisnis statistik","100 persen","Laporan pembinaan; rekap pendampingan"],
+["A3.1","Level 3",A3,"Pelaksana A3.1","Terselenggaranya pembinaan dimensi kualitas data dan penjaminan kualitas statistik sektoral","Persentase tahapan materi pembinaan yang tersampaikan sesuai jadwal","100 persen","Materi; daftar hadir; laporan kegiatan"],
+["A3.2","Level 3",A3,"Pelaksana A3.2","Tersedianya pendampingan penerapan proses bisnis statistik berbasis GSBPM pada kegiatan statistik sektoral terpilih","Persentase kegiatan statistik terpilih yang terdampingi penerapan GSBPM","100 persen","Dokumen proses bisnis; catatan pendampingan"],
+["A3.3","Level 3",A3,"Pelaksana A3.3","Terverifikasinya daftar kegiatan statistik sektoral dan produk statistik pemerintah daerah sasaran","Persentase daftar kegiatan dan produk statistik yang terverifikasi","100 persen","Daftar kegiatan; daftar produk; hasil verifikasi"],
+["A4","Level 2",A4,"PIC A4","Terbangunnya penguatan kelembagaan statistik sektoral dan jejaring Sistem Statistik Nasional di pemerintah daerah","Persentase pemerintah daerah sasaran dengan pemetaan peran walidata, produsen data, dan pembina data yang terverifikasi","100 persen","Dokumen pemetaan peran; laporan pembinaan kelembagaan"],
+["A4.1","Level 3",A4,"Pelaksana A4.1","Tersedianya pemetaan peran walidata, produsen data, dan pembina data statistik di pemerintah daerah sasaran","Persentase pemerintah daerah sasaran yang terpetakan peran statistiknya","100 persen","Dokumen pemetaan peran"],
+["A4.2","Level 3",A4,"Pelaksana A4.2","Terselenggaranya pembinaan tata kelola kelembagaan, sumber daya manusia statistik, dan forum Satu Data daerah","Persentase tahapan pembinaan kelembagaan yang terselenggara","100 persen","Materi; daftar hadir; laporan kegiatan"],
+["A4.3","Level 3",A4,"Pelaksana A4.3","Terdokumentasikannya jejaring koordinasi statistik sektoral perangkat daerah dan BPS kabupaten/kota","Persentase jejaring koordinasi yang terdokumentasi","100 persen","Daftar jejaring; notula koordinasi"],
+["A5","Level 2",A5,"PIC A5","Terwujudnya pendampingan EPSS serta monitoring, evaluasi, dan tindak lanjut rekomendasi pembinaan secara akuntabel","Persentase pemerintah daerah sasaran yang terdampingi EPSS dan memiliki rencana tindak lanjut","100 persen","Laporan EPSS; laporan monitoring dan evaluasi; rencana tindak lanjut"],
+["A5.1","Level 3",A5,"Pelaksana A5.1","Terselenggaranya pendampingan penilaian mandiri EPSS oleh Tim Penilai Internal pemerintah daerah","Persentase pemerintah daerah sasaran yang terdampingi penilaian mandiri EPSS","100 persen","Jadwal pendampingan; daftar hadir; catatan pendampingan"],
+["A5.2","Level 3",A5,"Pelaksana A5.2","Terlaksananya verifikasi dan validasi bukti dukung EPSS pada tahapan penilaian dokumen, wawancara, dan visitasi sesuai jadwal resmi","Persentase tahapan penilaian EPSS yang terlaksana","100 persen","Hasil penilaian; berita acara pleno provinsi"],
+["A5.3","Level 3",A5,"Pelaksana A5.3","Tersedianya laporan monitoring, evaluasi, dan rencana tindak lanjut rekomendasi EPSS dan pembinaan per pemerintah daerah","Persentase rekomendasi dengan rencana tindak lanjut","100 persen","Laporan monitoring dan evaluasi; rencana tindak lanjut"]
+]},
+peranHasil:{filter:[0],kolom:["Kelompok Peran","Peran","Peran Hasil","Hasil Utama","Penerima Hasil","Indikator Keberhasilan"],baris:[
+["Ketua Tim","Ketua Tim","Terwujudnya penyelenggaraan pembinaan statistik sektoral pemerintah daerah sesuai standar secara terkoordinasi","Laporan capaian indikator dan rekomendasi tindak lanjut","Kepala BPS Provinsi dan pemerintah daerah","Tingkat Penyelenggaraan Pembinaan Statistik Sektoral sesuai standar"],
+["PIC","PIC A1","Tersedianya perencanaan dan pemetaan pembinaan yang berbasis hasil EPSS dan kebutuhan pemerintah daerah","Peta kebutuhan dan jadwal terpadu pembinaan","Ketua Tim, PIC, dan BPS kabupaten/kota","Persentase pemerintah daerah sasaran terpetakan dan terjadwal"],
+["PIC","PIC A2","Terwujudnya penguatan penerapan Prinsip Satu Data Indonesia, standar data, metadata, dan rekomendasi kegiatan statistik","Pemerintah daerah yang terbina dengan tindak lanjut terdokumentasi","Walidata dan perangkat daerah","Persentase pemerintah daerah sasaran yang terbina"],
+["PIC","PIC A3","Terwujudnya penguatan kualitas data dan proses bisnis statistik sesuai standar dan GSBPM","Kegiatan statistik sektoral dengan proses bisnis yang terdampingi","Produsen data perangkat daerah","Persentase pemerintah daerah sasaran yang terbina"],
+["PIC","PIC A4","Terbangunnya penguatan kelembagaan statistik sektoral dan jejaring Sistem Statistik Nasional","Pemetaan peran dan jejaring koordinasi statistik sektoral","Walidata, produsen data, dan BPS kabupaten/kota","Persentase pemerintah daerah sasaran terpetakan perannya"],
+["PIC","PIC A5","Terwujudnya pendampingan EPSS serta monitoring, evaluasi, dan tindak lanjut rekomendasi secara akuntabel","Hasil EPSS, laporan evaluasi, dan rencana tindak lanjut","Ketua Tim dan pemerintah daerah","Persentase rekomendasi dengan rencana tindak lanjut"],
+["Pelaksana","Pelaksana A1","Tersedianya profil pemerintah daerah, dokumen rencana, dan dokumentasi koordinasi pembinaan","Basis data profil, dokumen rencana, dan notula koordinasi","PIC A1","Jumlah profil terverifikasi dan dokumen rencana yang tersedia"],
+["Pelaksana","Pelaksana A2","Terselenggaranya pembinaan Satu Data Indonesia dan standar data, tersedianya pendampingan metadata, dan terselesaikannya telaah rekomendasi","Materi pembinaan, metadata terverifikasi, dan rekomendasi kegiatan statistik","PIC A2 dan perangkat daerah","Persentase tahapan pembinaan, metadata, dan telaah rekomendasi yang selesai"],
+["Pelaksana","Pelaksana A3","Terselenggaranya pembinaan kualitas data, tersedianya pendampingan GSBPM, dan terverifikasinya daftar kegiatan statistik sektoral","Dokumen proses bisnis dan daftar kegiatan terverifikasi","PIC A3 dan produsen data","Persentase kegiatan terpilih terdampingi dan daftar terverifikasi"],
+["Pelaksana","Pelaksana A4","Tersedianya pemetaan peran, terselenggaranya pembinaan kelembagaan, dan terdokumentasikannya jejaring koordinasi","Dokumen pemetaan peran dan jejaring koordinasi","PIC A4 dan walidata","Persentase pemerintah daerah terpetakan dan jejaring terdokumentasi"],
+["Pelaksana","Pelaksana A5","Terselenggaranya pendampingan penilaian mandiri, terlaksananya verifikasi dan validasi EPSS, dan tersedianya laporan tindak lanjut","Hasil penilaian EPSS dan laporan monitoring dan evaluasi","PIC A5 dan pemerintah daerah","Persentase tahapan EPSS terlaksana dan rekomendasi dengan tindak lanjut"]
+]},
+raci:{matriks:true,filter:[],kolom:["Tahapan","Ketua Tim","PIC Terkait","Pelaksana","BPS Kabupaten/Kota","Walidata/Perangkat Daerah"],baris:[
+["Penetapan rencana dan jadwal pembinaan","A","R","C","C","I"],
+["Pemetaan kebutuhan dan profil pemerintah daerah","A","R","R","C","C"],
+["Pembinaan Prinsip Satu Data Indonesia, standar data, metadata, dan rekomendasi","A","R","R","C","C"],
+["Pembinaan kualitas data dan proses bisnis statistik","A","R","R","C","C"],
+["Pembinaan kelembagaan dan Sistem Statistik Nasional","A","R","R","C","C"],
+["Pendampingan penilaian mandiri EPSS","A","R","R","C","R"],
+["Verifikasi dan validasi bukti dukung EPSS","A","R","R","C","C"],
+["Pleno provinsi EPSS","A","R","R","C","I"],
+["Laporan monitoring, evaluasi, dan tindak lanjut rekomendasi","A","R","R","C","I"]
+]},
+rencanaAksi:{filter:[0],kolom:["Aspek","Tahapan Aksi","Output","Penanggung Jawab","Pelaksana","Waktu 2027","Bukti Dukung"],baris:[
+[A1,"Pemetaan profil dan kebutuhan pemerintah daerah","Tersedianya basis data profil 28 pemerintah daerah yang terverifikasi","PIC A1","Pelaksana A1.1","Januari sampai Februari","Basis data profil; hasil verifikasi"],
+[A1,"Penyusunan rencana pembinaan per aspek","Tersedianya dokumen rencana pembinaan dan jadwal terpadu","PIC A1","Pelaksana A1.2","Februari","Dokumen rencana; jadwal terpadu"],
+[A1,"Koordinasi awal dengan BPS kabupaten/kota dan walidata","Terdokumentasikannya kesepakatan jadwal dan daftar tindak lanjut koordinasi","PIC A1","Pelaksana A1.3","Februari sampai Maret","Notula; daftar tindak lanjut"],
+[A2,"Pembinaan Prinsip Satu Data Indonesia dan standar data","Terselenggaranya pembinaan Prinsip Satu Data Indonesia dan standar data statistik","PIC A2","Pelaksana A2.1","Maret sampai April","Materi; daftar hadir; laporan kegiatan"],
+[A2,"Pendampingan penyusunan metadata statistik sektoral","Tersedianya metadata statistik sektoral yang terverifikasi","PIC A2","Pelaksana A2.2","April sampai Mei","Daftar metadata; hasil verifikasi"],
+[A2,"Telaah rekomendasi kegiatan statistik melalui ROMANTIK","Terselesaikannya telaah rekomendasi kegiatan statistik sesuai ketentuan","PIC A2","Pelaksana A2.3","Januari sampai Desember","Rekap ROMANTIK; surat rekomendasi"],
+[A3,"Pembinaan dimensi kualitas data","Terselenggaranya pembinaan dimensi kualitas data dan penjaminan kualitas","PIC A3","Pelaksana A3.1","Mei sampai Juni","Materi; daftar hadir; laporan kegiatan"],
+[A3,"Pendampingan proses bisnis berbasis GSBPM","Tersedianya dokumen proses bisnis kegiatan statistik sektoral terpilih","PIC A3","Pelaksana A3.2","Juni sampai Juli","Dokumen proses bisnis; catatan pendampingan"],
+[A3,"Verifikasi daftar kegiatan dan produk statistik","Terverifikasinya daftar kegiatan dan produk statistik sektoral","PIC A3","Pelaksana A3.3","Juli sampai Agustus","Daftar kegiatan; daftar produk; hasil verifikasi"],
+[A4,"Pemetaan peran walidata, produsen data, dan pembina data","Tersedianya pemetaan peran statistik pemerintah daerah sasaran","PIC A4","Pelaksana A4.1","Februari sampai Maret","Dokumen pemetaan peran"],
+[A4,"Pembinaan kelembagaan dan forum Satu Data daerah","Terselenggaranya pembinaan tata kelola kelembagaan statistik sektoral","PIC A4","Pelaksana A4.2","Juni sampai Juli","Materi; daftar hadir; laporan kegiatan"],
+[A4,"Penguatan jejaring koordinasi statistik sektoral","Terdokumentasikannya jejaring koordinasi perangkat daerah dan BPS kabupaten/kota","PIC A4","Pelaksana A4.3","Juli sampai Agustus","Daftar jejaring; notula koordinasi"],
+[A5,"Pendampingan penilaian mandiri EPSS","Terselenggaranya pendampingan penilaian mandiri oleh Tim Penilai Internal","PIC A5","Pelaksana A5.1","April sampai Juni","Catatan pendampingan; daftar hadir"],
+[A5,"Verifikasi dan validasi bukti dukung EPSS","Terlaksananya penilaian dokumen, wawancara, dan visitasi EPSS","PIC A5","Pelaksana A5.2","Juni sampai Agustus","Hasil penilaian; berita acara pleno provinsi"],
+[A5,"Penyusunan laporan dan rencana tindak lanjut","Tersedianya laporan monitoring, evaluasi, dan rencana tindak lanjut per pemerintah daerah","PIC A5","Pelaksana A5.3","Oktober sampai Desember","Laporan monitoring dan evaluasi; rencana tindak lanjut"]
+]},
+risiko:{filter:[0,4],kolom:["Jenis","Pernyataan","Penyebab/Sumber","Dampak/Manfaat","Level","Mitigasi/Tindak Lanjut","Penanggung Jawab"],baris:[
+["Risiko","Pergantian walidata atau penanggung jawab perangkat daerah","Mutasi pegawai pemerintah daerah","Pembinaan dan tindak lanjut EPSS terhambat","Tinggi","Dokumentasi serah terima, daftar kontak cadangan, dan pengulangan pembinaan singkat","PIC A4"],
+["Risiko","Bukti dukung EPSS tidak lengkap","Pengarsipan kegiatan statistik sektoral belum tertib","Nilai kematangan EPSS tidak mencerminkan kondisi sebenarnya","Tinggi","Daftar periksa bukti dukung per indikator dan pendampingan sejak penilaian mandiri","PIC A5"],
+["Risiko","Perubahan jadwal EPSS","Penyesuaian jadwal resmi BPS RI","Jadwal pembinaan dan pleno provinsi bergeser","Sedang","Jadwal terpadu bersifat fleksibel dan komunikasi berkala dengan BPS kabupaten/kota","Ketua Tim"],
+["Risiko","Kapasitas sumber daya manusia perangkat daerah beragam","Perbedaan latar belakang dan pengalaman pengelola data","Penerapan standar data, metadata, dan GSBPM tidak merata","Tinggi","Pembinaan bertahap, materi daring, dan pendampingan per pemerintah daerah","PIC A2 dan PIC A3"],
+["Risiko","Pengajuan rekomendasi kegiatan statistik mendadak","Perencanaan kegiatan perangkat daerah belum terjadwal","Telaah rekomendasi terburu-buru dan kegiatan berisiko duplikasi","Sedang","Sosialisasi jadwal pengajuan dan pemantauan ROMANTIK berkala","PIC A2"],
+["Risiko","Duplikasi kegiatan dan data sektoral","Koordinasi antarperangkat daerah belum optimal","Beban responden dan inkonsistensi data meningkat","Sedang","Verifikasi daftar kegiatan dan pemanfaatan forum Satu Data daerah","PIC A3 dan PIC A4"],
+["Risiko","Koordinasi 27 kabupaten/kota tidak seragam","Perbedaan kapasitas dan jadwal BPS kabupaten/kota","Capaian pembinaan antarwilayah timpang","Sedang","Jadwal terpadu, rekap capaian berkala, dan pendampingan wilayah prioritas","PIC A1"],
+["Peluang","Forum Satu Data daerah yang aktif","Komitmen walidata dan perangkat daerah","Koordinasi pembinaan dan tindak lanjut lebih cepat","Tinggi","Jadwalkan pembinaan melalui forum Satu Data daerah","PIC A4"],
+["Peluang","Portal data daerah tersedia","Pengembangan layanan data pemerintah daerah","Standar data dan metadata lebih mudah diterapkan","Sedang","Kaitkan pendampingan metadata dengan katalog portal data daerah","PIC A2"],
+["Peluang","Dukungan pimpinan pemerintah daerah","Perhatian pimpinan terhadap kualitas data pembangunan","Kehadiran dan tindak lanjut perangkat daerah meningkat","Tinggi","Sampaikan rekap capaian dan rekomendasi kepada pimpinan pemerintah daerah","Ketua Tim"],
+["Peluang","Indeks Pembangunan Statistik sebagai pendorong perbaikan","Hasil EPSS dipublikasikan sebagai ukuran kematangan","Pemerintah daerah termotivasi memperbaiki tata kelola statistik","Tinggi","Gunakan hasil EPSS sebagai dasar pemetaan kebutuhan pembinaan","PIC A5"],
+["Peluang","Materi pembinaan daring dapat digunakan kembali","Pembinaan daring dan rekaman materi tersedia","Jangkauan pembinaan meluas tanpa menambah jadwal tatap muka","Sedang","Susun paket materi daring per aspek","PIC A1"],
+["Peluang","Jejaring BPS kabupaten/kota kuat","Koordinasi rutin BPS Provinsi dan BPS kabupaten/kota","Pembinaan pemerintah kabupaten/kota lebih merata","Tinggi","Gunakan rekap capaian bersama dan pendampingan wilayah prioritas","Ketua Tim"]
+]}
+};
+var keadaan={};
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function barisTerfilter(id){
+  var cfg=TABEL[id],st=keadaan[id],q=st.q.toLowerCase();
+  var hasil=cfg.baris.filter(function(r){
+    for(var k in st.filter){if(st.filter[k]&&r[k]!==st.filter[k])return false;}
+    if(!q)return true;
+    return r.join(" ").toLowerCase().indexOf(q)>-1;
+  });
+  if(st.sortCol>-1){hasil.sort(function(a,b){return st.sortDir*String(a[st.sortCol]).localeCompare(String(b[st.sortCol]),"id",{numeric:true});});}
+  return hasil;
+}
+function unduh(nama,isi,tipe){
+  var blob=new Blob([isi],{type:tipe}),url=URL.createObjectURL(blob),a=document.createElement("a");
+  a.href=url;a.download=nama;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(url);},500);
+}
+function ekspor(id,jenis){
+  var cfg=TABEL[id],rows=barisTerfilter(id);
+  if(jenis==="csv"){
+    var isi="\ufeff"+[cfg.kolom].concat(rows).map(function(r){return r.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"';}).join(";");}).join("\r\n");
+    unduh(id+".csv",isi,"text/csv;charset=utf-8");
+  }else if(jenis==="excel"){
+    var tabel="<table border='1'><tr>"+cfg.kolom.map(function(c){return "<th>"+esc(c)+"</th>";}).join("")+"</tr>"+
+      rows.map(function(r){return "<tr>"+r.map(function(c){return "<td>"+esc(c)+"</td>";}).join("")+"</tr>";}).join("")+"</table>";
+    unduh(id+".xls","\ufeff<html><head><meta charset='UTF-8'></head><body>"+tabel+"</body></html>","application/vnd.ms-excel;charset=utf-8");
+  }else if(jenis==="pdf"){
+    var area=document.getElementById("area-cetak");
+    area.innerHTML="<h2>"+esc(id)+"</h2><table><thead><tr>"+cfg.kolom.map(function(c){return "<th>"+esc(c)+"</th>";}).join("")+"</tr></thead><tbody>"+
+      rows.map(function(r){return "<tr>"+r.map(function(c){return "<td>"+esc(c)+"</td>";}).join("")+"</tr>";}).join("")+"</tbody></table>";
+    document.body.classList.add("mencetak");window.print();
+    setTimeout(function(){document.body.classList.remove("mencetak");},300);
+  }
+}
+function gambarTabel(id){
+  var cfg=TABEL[id],st=keadaan[id],rows=barisTerfilter(id);
+  var totalHalaman=st.pageSize===0?1:Math.max(1,Math.ceil(rows.length/st.pageSize));
+  if(st.page>totalHalaman)st.page=totalHalaman;
+  var mulai=st.pageSize===0?0:(st.page-1)*st.pageSize;
+  var tampil=st.pageSize===0?rows:rows.slice(mulai,mulai+st.pageSize);
+  var host=document.querySelector("[data-tabel='"+id+"']");
+  var tbody=host.querySelector("tbody"),info=host.querySelector(".info");
+  if(tampil.length===0){tbody.innerHTML="<tr><td class='kosong' colspan='"+cfg.kolom.length+"'>Tidak ada data yang sesuai.</td></tr>";}
+  else{tbody.innerHTML=tampil.map(function(r){return "<tr>"+r.map(function(c,i){
+    var kelas=cfg.matriks&&i>0?" class='tengah'":"";
+    return "<td"+kelas+" data-label='"+esc(cfg.kolom[i])+"'>"+esc(c)+"</td>";}).join("")+"</tr>";}).join("");}
+  info.textContent=rows.length===0?"0 data":"Menampilkan "+(mulai+1)+" sampai "+(mulai+tampil.length)+" dari "+rows.length+" data, halaman "+st.page+" dari "+totalHalaman;
+  host.querySelector("[data-aksi='sebelumnya']").disabled=st.page<=1;
+  host.querySelector("[data-aksi='berikutnya']").disabled=st.page>=totalHalaman;
+}
+function buatTabel(id){
+  var cfg=TABEL[id];
+  keadaan[id]={q:"",filter:{},sortCol:-1,sortDir:1,page:1,pageSize:5};
+  var host=document.querySelector("[data-tabel='"+id+"']");
+  var filterHtml=cfg.filter.map(function(idx){
+    var opsi=[];cfg.baris.forEach(function(r){if(opsi.indexOf(r[idx])<0)opsi.push(r[idx]);});
+    return "<label>"+esc(cfg.kolom[idx])+"<select data-filter='"+idx+"' aria-label='Filter "+esc(cfg.kolom[idx])+"'><option value=''>Semua</option>"+
+      opsi.map(function(o){return "<option>"+esc(o)+"</option>";}).join("")+"</select></label>";
+  }).join("");
+  host.innerHTML=
+    "<div class='kontrol'>"+
+    "<input type='search' data-cari placeholder='Cari pada tabel ini...' aria-label='Pencarian tabel'>"+filterHtml+
+    "<label>Urutkan<select data-urut aria-label='Urutkan berdasarkan'><option value='-1'>Urutan awal</option>"+
+    cfg.kolom.map(function(c,i){return "<option value='"+i+"'>"+esc(c)+"</option>";}).join("")+"</select></label>"+
+    "<button type='button' class='sekunder' data-aksi='arah'>Naik</button>"+
+    "<label>Baris per halaman<select data-ukuran aria-label='Baris per halaman'><option value='5' selected>5</option><option value='10'>10</option><option value='25'>25</option><option value='0'>Semua</option></select></label>"+
+    "<span class='grup-ekspor'><button type='button' data-ekspor='csv'>CSV</button><button type='button' data-ekspor='excel'>Excel</button><button type='button' data-ekspor='pdf'>PDF</button></span></div>"+
+    "<div class='pembungkus-tabel'><table class='"+(cfg.matriks?"matriks":"data")+"'><thead><tr>"+
+    cfg.kolom.map(function(c,i){return "<th"+(cfg.matriks&&i>0?" class='tengah'":"")+">"+esc(c)+"</th>";}).join("")+
+    "</tr></thead><tbody></tbody></table></div>"+
+    "<div class='paginasi'><span class='info'></span><button type='button' class='sekunder' data-aksi='sebelumnya'>Sebelumnya</button><button type='button' class='sekunder' data-aksi='berikutnya'>Berikutnya</button></div>";
+  host.querySelector("[data-cari]").addEventListener("input",function(e){keadaan[id].q=e.target.value;keadaan[id].page=1;gambarTabel(id);});
+  host.querySelectorAll("[data-filter]").forEach(function(sel){sel.addEventListener("change",function(e){keadaan[id].filter[e.target.getAttribute("data-filter")]=e.target.value;keadaan[id].page=1;gambarTabel(id);});});
+  host.querySelector("[data-urut]").addEventListener("change",function(e){keadaan[id].sortCol=parseInt(e.target.value,10);keadaan[id].page=1;gambarTabel(id);});
+  host.querySelector("[data-ukuran]").addEventListener("change",function(e){keadaan[id].pageSize=parseInt(e.target.value,10);keadaan[id].page=1;gambarTabel(id);});
+  host.querySelector("[data-aksi='arah']").addEventListener("click",function(e){keadaan[id].sortDir*=-1;e.target.textContent=keadaan[id].sortDir===1?"Naik":"Turun";gambarTabel(id);});
+  host.querySelector("[data-aksi='sebelumnya']").addEventListener("click",function(){keadaan[id].page--;gambarTabel(id);});
+  host.querySelector("[data-aksi='berikutnya']").addEventListener("click",function(){keadaan[id].page++;gambarTabel(id);});
+  host.querySelectorAll("[data-ekspor]").forEach(function(btn){btn.addEventListener("click",function(){ekspor(id,btn.getAttribute("data-ekspor"));});});
+  gambarTabel(id);
+}
+Object.keys(TABEL).forEach(buatTabel);
+document.getElementById("cari-global").addEventListener("input",function(e){
+  Object.keys(TABEL).forEach(function(id){
+    keadaan[id].q=e.target.value;keadaan[id].page=1;
+    document.querySelector("[data-tabel='"+id+"'] [data-cari]").value=e.target.value;
+    gambarTabel(id);
+  });
+});
+document.getElementById("lompat-seksi").addEventListener("change",function(e){
+  if(e.target.value)document.getElementById(e.target.value).scrollIntoView({behavior:"smooth"});
+});
+var BULAN=["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
+var GANTT=[
+["Perencanaan dan pemetaan kebutuhan",1,2,""],
+["Koordinasi dan pemetaan peran walidata",2,3,"toska"],
+["Pembinaan Satu Data, standar data, metadata, rekomendasi",3,5,""],
+["Pendampingan penilaian mandiri EPSS",4,6,"oranye"],
+["Pembinaan kualitas data dan GSBPM",5,7,"toska"],
+["Pembinaan kelembagaan dan Sistem Statistik Nasional",6,8,""],
+["Verifikasi dan validasi bukti dukung EPSS",6,8,"oranye"],
+["Pleno provinsi EPSS",9,9,"oranye"],
+["Tindak lanjut rekomendasi dan pembinaan lanjutan",10,11,"toska"],
+["Monitoring akhir dan laporan capaian indikator",11,12,""]
+];
+document.getElementById("gantt").innerHTML="<div></div>"+BULAN.map(function(b){return "<div class='bulan'>"+b+"</div>";}).join("")+
+  GANTT.map(function(g){return "<div class='nama'>"+esc(g[0])+"</div><div class='batang "+g[3]+"' style='grid-column:"+(g[1]+1)+" / "+(g[2]+2)+"' title='"+esc(g[0])+"'></div>";}).join("");
+var HEATMAP=[
+["PIC A1",5,5,3,2,2,2,2,2,3,3,3,3],
+["PIC A2",2,3,5,5,5,3,3,2,2,3,2,2],
+["PIC A3",1,2,2,3,5,5,5,4,2,3,2,2],
+["PIC A4",1,3,4,3,3,5,5,4,2,2,2,1],
+["PIC A5",2,2,3,5,5,5,4,4,5,5,4,3]
+];
+document.getElementById("heatmap").innerHTML="<thead><tr><th>PIC</th>"+BULAN.map(function(b){return "<th class='tengah'>"+b+"</th>";}).join("")+"</tr></thead><tbody>"+
+  HEATMAP.map(function(r){return "<tr><td>"+esc(r[0])+"</td>"+r.slice(1).map(function(s){return "<td class='skor s"+s+"'>"+s+"</td>";}).join("")+"</tr>";}).join("")+"</tbody>";
+</script>
+</body>
+</html>
