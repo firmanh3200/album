@@ -9,7 +9,7 @@
  * Contoh: https://script.google.com/macros/s/AKfycb..../exec
  */
 window.LEKAS_BERES_CONFIG = {
-  API_URL: 'https://script.google.com/macros/s/AKfycby_mxOFX4r7Z0govGidT1gBedZPUojH6vo69z7rc5xBtpy2nNIE1R_1fSbqX4YPOOta/exec',
+  API_URL: 'https://script.google.com/macros/s/AKfycbwlIaAylicS8U8qmlTJmtdCDTaMu8ybWN-fF0ZGoCHpaf3AWCgjEPEsKdK0H-KAV1PV/exec',
   ORGANIZATION: 'Tim Hore',
   PERIOD_LABEL: 'Evaluasi Pemanfaatan Lekas Beres',
   DASHBOARD_ENABLED: true,
