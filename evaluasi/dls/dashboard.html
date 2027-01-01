@@ -385,6 +385,7 @@ function doGet(e) {
     "koordinasi","bentuk2027","kendala","kebutuhan","prioritas","praktikBaik","saran"
   ];
   const KUNCI_PENGATURAN = "backendEvaluasiDlsPengaturan";
+  const APPS_SCRIPT_URL_DEFAULT = "https://script.google.com/macros/s/AKfycbxhxRDvXfyu3UI0FmZPyGW76ADjsEqt_QiIN4XBvCaiqNWycPIV7sy0DDV99Mnv7BhN/exec";
   let semuaData = [];
   let dataTerfilter = [];
   let halaman = 1;
@@ -590,24 +591,20 @@ function doGet(e) {
   }
 
   function muatPengaturan() {
-    try {
-      const pengaturan = JSON.parse(localStorage.getItem(KUNCI_PENGATURAN) || "{}");
-      el("urlAppsScript").value = pengaturan.url || "";
-      el("namaSheet").value = pengaturan.sheetName || "Respons_DLS";
-    } catch (e) {}
-    perbaruiCuplikan();
-  }
+  let urlTersimpan = "";
+  let sheetTersimpan = "Respons_DLS";
+  try {
+    const pengaturan = JSON.parse(localStorage.getItem(KUNCI_PENGATURAN) || "{}");
+    urlTersimpan = pengaturan.url || "";
+    sheetTersimpan = pengaturan.sheetName || "Respons_DLS";
+  } catch (e) {}
 
-  function simpanPengaturan() {
-    const url = el("urlAppsScript").value.trim();
-    const sheetName = el("namaSheet").value.trim() || "Respons_DLS";
-    localStorage.setItem(
-      KUNCI_PENGATURAN,
-      JSON.stringify({url:url, sheetName:sheetName})
-    );
-    perbaruiCuplikan();
-    setStatus("Pengaturan sinkronisasi tersimpan di browser ini.", "sukses");
-  }
+  el("urlAppsScript").value = APPS_SCRIPT_URL_DEFAULT.startsWith("http")
+    ? APPS_SCRIPT_URL_DEFAULT
+    : urlTersimpan;
+  el("namaSheet").value = sheetTersimpan;
+  perbaruiCuplikan();
+}
 
   function ambilDataJsonp(url) {
     return new Promise(function(resolve,reject) {
