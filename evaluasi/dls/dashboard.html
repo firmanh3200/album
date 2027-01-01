@@ -45,17 +45,15 @@
     width:100%;padding:11px 12px;border:1px solid var(--border);
     border-radius:10px;font:inherit;background:#fff;
   }
-  textarea{min-height:110px;resize:vertical}
   input:focus,select:focus,textarea:focus{outline:2px solid #93c5fd;border-color:var(--biru)}
   .filter{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:12px}
   .aksi{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px}
-  button.utama,button.sekunder,button.bahaya{
+  button.utama,button.sekunder{
     border:0;border-radius:11px;padding:11px 18px;font:inherit;font-weight:bold;cursor:pointer;
   }
   button.utama{background:var(--biru);color:#fff}
   button.utama:hover{background:#083d6b}
   button.sekunder{background:#e5e7eb;color:var(--teks)}
-  button.bahaya{background:#fee2e2;color:var(--gagal)}
   button:disabled{opacity:.6;cursor:not-allowed}
   #status{font-weight:bold;font-size:14px}
   #status.sukses{color:var(--sukses)}
@@ -72,10 +70,6 @@
   .top-list li{margin:7px 0}
   .badge{display:inline-block;background:var(--biru-muda);color:var(--biru);border-radius:999px;padding:1px 8px;font-weight:bold;font-size:12px}
   .pagination{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
-  code{background:#eef2f7;padding:1px 5px;border-radius:5px}
-  .kode{font-family:Consolas,monospace;font-size:12px;min-height:300px;white-space:pre}
-  .catatan{font-size:13px;color:var(--muted)}
-  .langkah li{margin:9px 0}
   @media (max-width:900px){
     .grid{grid-template-columns:1fr 1fr}
     .filter{grid-template-columns:1fr 1fr}
@@ -105,145 +99,19 @@
   <nav>
     <a href="#dashboard">Dashboard</a>
     <a href="#data">Data</a>
-    <!--
-    <a href="#pengaturan">Pengaturan Sinkronisasi</a>
-    -->
-    <a href="#panduan">Panduan</a>
   </nav>
 </header>
 
 <main>
   <section class="card">
     <h2>Sinkronisasi Google Spreadsheet</h2>
-    <p class="desc" id="infoSinkronisasi"></p>
+    <p class="desc" id="infoSinkronisasi">Data dibaca dari Web App Apps Script yang terhubung ke Google Spreadsheet.</p>
     <div class="aksi" style="margin-top:0">
       <button type="button" class="utama" id="ambilData">Ambil Data Terbaru</button>
-      <!--
-      <a href="#pengaturan"><button type="button" class="sekunder">Buka Pengaturan</button></a>
-      <a href="#panduan"><button type="button" class="sekunder">Buka Panduan</button></a>
-      -->
-      
       <span id="status" role="status"></span>
     </div>
   </section>
-<!--
-  <section class="card" id="pengaturan">
-    <h2>Pengaturan Sinkronisasi Google Spreadsheet</h2>
-    <p class="desc">
-      Tempel URL Web App Apps Script di sini, lalu klik Simpan Pengaturan.
-      Pengaturan tersimpan di browser perangkat ini dan dipakai backend untuk membaca data dari spreadsheet.
-      URL yang sama juga harus ditanam pada konstanta <code>APPS_SCRIPT_URL</code> di <code>index.html</code>
-      agar respons dari frontend masuk ke spreadsheet yang sama.
-    </p>
 
-    <div class="grid2">
-      <div>
-        <label class="judul" for="urlAppsScript">URL Web App Apps Script</label>
-        <input id="urlAppsScript" type="url" placeholder="https://script.google.com/macros/s/.../exec">
-        <p class="catatan">URL hasil deploy Web App, biasanya berakhiran <code>/exec</code>.</p>
-      </div>
-      <div>
-        <label class="judul" for="namaSheet">Nama sheet</label>
-        <input id="namaSheet" type="text" value="Respons_DLS">
-        <p class="catatan">Harus sama dengan <code>SHEET_NAME</code> pada kode Apps Script. Mengubahnya di sini tidak mengubah kode Apps Script.</p>
-      </div>
-    </div>
-
-    <div style="margin-top:16px">
-      <label class="judul" for="cuplikanIndex">Cuplikan untuk index.html</label>
-      <input id="cuplikanIndex" type="text" readonly>
-      <p class="catatan">Salin baris ini untuk mengganti baris <code>APPS_SCRIPT_URL</code> pada frontend responden.</p>
-    </div>
-
-    <div class="aksi">
-      <button type="button" class="utama" id="simpanPengaturan">Simpan Pengaturan</button>
-      <button type="button" class="sekunder" id="salinCuplikan">Salin Cuplikan</button>
-      <button type="button" class="sekunder" id="ujiKoneksi">Uji dan Ambil Data</button>
-      <button type="button" class="bahaya" id="hapusPengaturan">Hapus Pengaturan</button>
-    </div>
-  </section>
-
-  <section class="card" id="panduan">
-    <h2>Panduan Sinkronisasi</h2>
-    <p class="desc">Ikuti langkah ini satu kali saat menyiapkan spreadsheet, Apps Script, dan 【entity-GitHub¦canonical_name=GitHub】 Pages.</p>
-    <ol class="langkah">
-      <li>Buat Google Spreadsheet baru untuk menampung respons evaluasi DLS.</li>
-      <li>Di spreadsheet tersebut, buka menu <strong>Extensions</strong>, lalu <strong>Apps Script</strong>.</li>
-      <li>Hapus kode bawaan, tempel kode Apps Script di bawah ini, lalu simpan.</li>
-      <li>Klik <strong>Deploy</strong>, pilih <strong>New deployment</strong>, lalu pilih jenis <strong>Web app</strong>.</li>
-      <li>Atur <strong>Execute as</strong> menjadi <strong>Me</strong> dan <strong>Who has access</strong> menjadi <strong>Anyone</strong>, lalu deploy.</li>
-      <li>Salin URL Web App yang berakhiran <code>/exec</code>.</li>
-      <li>Tempel URL tersebut pada bagian <strong>Pengaturan Sinkronisasi</strong> di halaman ini, lalu klik <strong>Simpan Pengaturan</strong>.</li>
-      <li>Tempel URL yang sama pada konstanta <code>APPS_SCRIPT_URL</code> di <code>index.html</code>.</li>
-      <li>Unggah <code>index.html</code> dan <code>backend.html</code> ke repo 【entity-GitHub¦canonical_name=GitHub】 yang sama.</li>
-      <li>Aktifkan 【entity-GitHub¦canonical_name=GitHub】 Pages melalui <strong>Settings, Pages, Deploy from a branch, main, root</strong>.</li>
-      <li>Bagikan link <code>index.html</code> ke responden. Link <code>backend.html</code> hanya untuk tim provinsi.</li>
-      <li>Setiap ada perubahan kode Apps Script, buat deployment baru atau perbarui deployment agar URL memakai kode terbaru.</li>
-    </ol>
-
-    <label class="judul" for="kodeAppsScript">Kode Apps Script</label>
-    <textarea class="kode" id="kodeAppsScript" readonly>const SHEET_NAME = 'Respons_DLS';
-const HEADERS = [
-  'timestamp','kabkota','jabatan','masaKerjaBps','masaKerjaTim',
-  'layanan','frekuensi','kejelasan','respons','kompetensi','materi',
-  'pendampingan','monitoring','dampak','koordinasi','bentuk2027',
-  'kendala','kebutuhan','prioritas','praktikBaik','saran'
-];
-
-function getSheet_() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  let sheet = ss.getSheetByName(SHEET_NAME);
-  if (!sheet) sheet = ss.insertSheet(SHEET_NAME);
-  if (sheet.getLastRow() === 0) sheet.appendRow(HEADERS);
-  return sheet;
-}
-
-function doPost(e) {
-  const lock = LockService.getScriptLock();
-  lock.waitLock(30000);
-  try {
-    const data = JSON.parse(e.postData.contents || '{}');
-    if (!data.timestamp) data.timestamp = new Date().toISOString();
-    const sheet = getSheet_();
-    sheet.appendRow(HEADERS.map(function(h) {
-      const v = data[h];
-      return Array.isArray(v) ? v.join('; ') : (v || '');
-    }));
-    return ContentService
-      .createTextOutput(JSON.stringify({ ok: true }))
-      .setMimeType(ContentService.MimeType.JSON);
-  } finally {
-    lock.releaseLock();
-  }
-}
-
-function doGet(e) {
-  const sheet = getSheet_();
-  const values = sheet.getDataRange().getValues();
-  const headers = values.shift() || HEADERS;
-  const rows = values.map(function(row) {
-    const obj = {};
-    headers.forEach(function(h, i) { obj[h] = row[i]; });
-    return obj;
-  });
-  const payload = JSON.stringify({ ok: true, rows: rows });
-  const callback = e &amp;&amp; e.parameter &amp;&amp; e.parameter.callback;
-  if (callback) {
-    return ContentService
-      .createTextOutput(callback + '(' + payload + ');')
-      .setMimeType(ContentService.MimeType.JAVASCRIPT);
-  }
-  return ContentService
-    .createTextOutput(payload)
-    .setMimeType(ContentService.MimeType.JSON);
-}</textarea>
-
-    <div class="aksi">
-      <button type="button" class="utama" id="salinKode">Salin Kode Apps Script</button>
-    </div>
-  </section>
--->
-      
   <section class="card">
     <h2>Filter</h2>
     <p class="desc">Filter berlaku untuk dashboard, tabel data, dan ekspor.</p>
@@ -292,7 +160,7 @@ function doGet(e) {
     </section>
 
     <section class="card">
-      <h2>Rata-rata per subjek</h2>
+      <h2>Rata-rata per Layanan</h2>
       <p class="desc">Nilai kosong berarti responden menyatakan tidak pernah menerima pembinaan untuk layanan tersebut.</p>
       <div class="table-wrap">
         <table>
@@ -384,8 +252,11 @@ function doGet(e) {
     "kejelasan","respons","kompetensi","materi","pendampingan","monitoring","dampak",
     "koordinasi","bentuk2027","kendala","kebutuhan","prioritas","praktikBaik","saran"
   ];
-  const KUNCI_PENGATURAN = "backendEvaluasiDlsPengaturan";
+
+  // URL Web App Apps Script yang sama dengan index.html.
   const APPS_SCRIPT_URL_DEFAULT = "https://script.google.com/macros/s/AKfycbxhxRDvXfyu3UI0FmZPyGW76ADjsEqt_QiIN4XBvCaiqNWycPIV7sy0DDV99Mnv7BhN/exec";
+  const NAMA_SHEET = "Respons_DLS";
+
   let semuaData = [];
   let dataTerfilter = [];
   let halaman = 1;
@@ -541,7 +412,7 @@ function doGet(e) {
             '<td class="angka" data-label="Rata-rata"><strong>' +
               formatAngka(rataSemua(item.rows)) + "</strong></td></tr>";
         }).join("")
-      : '<tr><td data-label="Keterangan" colspan="11">Belum ada data. Isi Pengaturan Sinkronisasi, lalu klik Ambil Data Terbaru.</td></tr>';
+      : '<tr><td data-label="Keterangan" colspan="11">Belum ada data yang tampil. Klik Ambil Data Terbaru.</td></tr>';
 
     renderTop("topKebutuhan", hitungTerbanyak(rows,"kebutuhan",true));
     renderTop("topKendala", hitungTerbanyak(rows,"kendala",false));
@@ -585,27 +456,6 @@ function doGet(e) {
     el("berikutnya").disabled = halaman >= totalHalaman;
   }
 
-  function perbaruiCuplikan() {
-    const url = el("urlAppsScript").value.trim();
-    el("cuplikanIndex").value = 'const APPS_SCRIPT_URL = "' + url + '";';
-  }
-
-  function muatPengaturan() {
-  let urlTersimpan = "";
-  let sheetTersimpan = "Respons_DLS";
-  try {
-    const pengaturan = JSON.parse(localStorage.getItem(KUNCI_PENGATURAN) || "{}");
-    urlTersimpan = pengaturan.url || "";
-    sheetTersimpan = pengaturan.sheetName || "Respons_DLS";
-  } catch (e) {}
-
-  el("urlAppsScript").value = APPS_SCRIPT_URL_DEFAULT.startsWith("http")
-    ? APPS_SCRIPT_URL_DEFAULT
-    : urlTersimpan;
-  el("namaSheet").value = sheetTersimpan;
-  perbaruiCuplikan();
-}
-
   function ambilDataJsonp(url) {
     return new Promise(function(resolve,reject) {
       const callback = "callbackDls" + Date.now();
@@ -613,7 +463,7 @@ function doGet(e) {
       const pemisah = url.includes("?") ? "&" : "?";
       const batas = setTimeout(function() {
         bersih();
-        reject(new Error("Koneksi ke Apps Script melewati batas waktu."));
+        reject(new Error("Koneksi ke Apps Script melewati batas waktu. Periksa fungsi doGet dan versi deployment."));
       }, 20000);
 
       function bersih() {
@@ -636,15 +486,12 @@ function doGet(e) {
   }
 
   async function ambilData() {
-    const url = el("urlAppsScript").value.trim();
+    const url = APPS_SCRIPT_URL_DEFAULT.trim();
     if (!url.startsWith("http")) {
-      setStatus("URL Web App Apps Script belum diatur pada Pengaturan Sinkronisasi.", "gagal");
-      el("pengaturan").scrollIntoView({behavior:"smooth"});
-      el("urlAppsScript").focus();
+      setStatus("URL Web App Apps Script belum diatur pada APPS_SCRIPT_URL_DEFAULT.", "gagal");
       return;
     }
 
-    simpanPengaturan();
     el("ambilData").disabled = true;
     setStatus("Mengambil data dari Google Spreadsheet...", "");
 
@@ -661,7 +508,7 @@ function doGet(e) {
       );
       el("infoSinkronisasi").textContent =
         "Terakhir sinkron: " + sekarang + ". Total " + semuaData.length +
-        " respons dari sheet " + el("namaSheet").value + ".";
+        " respons dari sheet " + NAMA_SHEET + ".";
       setStatus("Data berhasil diambil: " + semuaData.length + " respons.", "sukses");
     } catch (error) {
       setStatus(error.message, "gagal");
@@ -710,16 +557,6 @@ function doGet(e) {
     );
   }
 
-  async function salinTeks(teks, pesan) {
-    try {
-      await navigator.clipboard.writeText(teks);
-      setStatus(pesan, "sukses");
-      window.scrollTo({top:0, behavior:"smooth"});
-    } catch (e) {
-      setStatus("Gagal menyalin otomatis. Salin teksnya secara manual.", "gagal");
-    }
-  }
-
   ["cari","filterLayanan","filterKabkota","filterFrekuensi","urutkan"]
     .forEach(function(id) {
       el(id).addEventListener("input", terapkanFilter);
@@ -738,28 +575,11 @@ function doGet(e) {
     renderData();
   });
   el("ambilData").addEventListener("click", ambilData);
-  el("ujiKoneksi").addEventListener("click", ambilData);
-  el("simpanPengaturan").addEventListener("click", simpanPengaturan);
-  el("urlAppsScript").addEventListener("input", perbaruiCuplikan);
-  el("salinCuplikan").addEventListener("click", function() {
-    salinTeks(el("cuplikanIndex").value, "Cuplikan untuk index.html berhasil disalin.");
-  });
-  el("hapusPengaturan").addEventListener("click", function() {
-    localStorage.removeItem(KUNCI_PENGATURAN);
-    el("urlAppsScript").value = "";
-    el("namaSheet").value = "Respons_DLS";
-    perbaruiCuplikan();
-    setStatus("Pengaturan sinkronisasi di browser ini sudah dihapus.", "sukses");
-  });
   el("eksporCsv").addEventListener("click", eksporCsv);
   el("eksporExcel").addEventListener("click", eksporExcel);
-  el("salinKode").addEventListener("click", function() {
-    salinTeks(el("kodeAppsScript").value, "Kode Apps Script berhasil disalin.");
-  });
 
-  muatPengaturan();
   terapkanFilter();
-  if (el("urlAppsScript").value.trim().startsWith("http")) ambilData();
+  ambilData();
 </script>
 </body>
 </html>
