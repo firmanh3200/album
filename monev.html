@@ -44,8 +44,8 @@
     .hidden{display:none!important}
     .progress-head{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:10px}
     .progress-track{height:10px;background:#e5ecf8;border-radius:999px;overflow:hidden}
-    .progress-bar{height:100%;width:16.66%;background:linear-gradient(90deg,var(--blue),#12b76a);border-radius:999px;transition:width .25s ease}
-    .step-list{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:14px}
+    .progress-bar{height:100%;width:20%;background:linear-gradient(90deg,var(--blue),#12b76a);border-radius:999px;transition:width .25s ease}
+    .step-list{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:14px}
     .step-pill{border:1px solid var(--line);background:#f8fafc;color:var(--muted);border-radius:999px;padding:7px 8px;text-align:center;font-size:.82rem;font-weight:700}
     .step-pill.active{background:var(--blue);border-color:var(--blue);color:#fff}
     .step-pill.done{background:var(--green-soft);border-color:#abefc6;color:var(--green)}
@@ -155,7 +155,7 @@
 
     <section class="card" aria-label="Kemajuan pengisian">
       <div class="progress-head">
-        <strong id="progressText">Tahap 1 dari 6</strong>
+        <strong id="progressText">Tahap 1 dari 5</strong>
         <span class="muted small" id="draftStatus">Draf tersimpan otomatis di browser</span>
       </div>
       <div class="progress-track"><div class="progress-bar" id="progressBar"></div></div>
@@ -218,13 +218,13 @@
           <label class="field" for="alasanAplikasiBerbeda" style="margin-top:12px">Alasan menggunakan aplikasi yang berbeda</label>
           <textarea id="alasanAplikasiBerbeda" name="alasan_aplikasi_berbeda" placeholder="Contoh: hanya memakai template tabel/grafiknya untuk BRS lain."></textarea>
         </div>
-        <div class="actions"><button class="btn ghost prev-step" type="button">Kembali</button><button class="btn primary next-step" type="button">Lanjut ke proses manual</button></div>
+        <div class="actions"><button class="btn ghost prev-step" type="button">Kembali</button><button class="btn primary next-step" id="nextBranchButton" type="button">Lanjut</button></div>
       </section>
 
-      <!-- TAHAP 4 -->
+      <!-- TAHAP 4: PERTANYAAN SESUAI PILIHAN MANUAL ATAU LEKAS BERES -->
       <section class="card form-step hidden" data-step="4">
-        <h2>4. Proses manual yang dilakukan</h2>
-        <p class="muted" id="manualIntro">Jawab berdasarkan proses manual saat ini.</p>
+        <h2 id="branchTitle">4. Pertanyaan sesuai cara kerja</h2>
+        <p class="muted" id="branchIntro">Pertanyaan pada tahap ini menyesuaikan pilihan manual atau aplikasi Lekas Beres.</p>
 
         <div class="grid-2">
           <div>
@@ -251,15 +251,16 @@
           </div>
         </div>
 
+        <div id="manualQuestions" class="hidden">
         <h3>Tahapan yang dilakukan secara manual</h3>
-        <p class="muted small">Pilih semua tahapan yang pernah atau masih dilakukan di luar aplikasi.</p>
+        <p class="muted small">Pilih semua tahapan yang Anda lakukan secara manual.</p>
         <div class="check-grid" id="manualStages"></div>
 
         <h3>Alat manual yang digunakan</h3>
         <div class="check-grid" id="manualTools"></div>
 
         <h3>Bukti kuantitatif proses manual</h3>
-        <p class="muted small">Perkirakan untuk <strong>satu siklus BRS</strong>, dari data sumber diterima sampai naskah/tabel/grafik siap diperiksa. Gunakan definisi yang sama pada tahap berikutnya.</p>
+        <p class="muted small">Perkirakan untuk <strong>satu siklus BRS</strong>, dari data sumber diterima sampai naskah/tabel/grafik siap diperiksa.</p>
         <div class="grid-3">
           <div><label class="field" for="waktuManual">Waktu manual (menit)</label><input id="waktuManual" name="waktu_manual_menit" type="number" min="1" step="1" placeholder="Contoh: 360" required><div class="help">Waktu kerja aktif, bukan waktu menunggu data.</div></div>
           <div><label class="field" for="langkahManual">Jumlah langkah manual</label><input id="langkahManual" name="langkah_manual" type="number" min="1" step="1" placeholder="Contoh: 14" required></div>
@@ -278,14 +279,11 @@
         <label class="field" for="contohKendalaManual" style="margin-top:16px">Contoh kendala manual yang paling terasa</label>
         <textarea id="contohKendalaManual" name="contoh_kendala_manual" placeholder="Tuliskan contoh konkret, misalnya angka tabel dan narasi sering tidak sama setelah revisi."></textarea>
 
-        <div class="actions"><button class="btn ghost prev-step" type="button">Kembali</button><button class="btn primary next-step" type="button">Lanjut</button></div>
-      </section>
+        </div>
 
-      <!-- TAHAP 5 -->
-      <section class="card form-step hidden" data-step="5">
-        <div id="appPanel">
-          <h2>5. Manfaat aplikasi Lekas Beres</h2>
-          <p class="muted">Nilai aplikasi yang Anda gunakan untuk BRS ini. Bandingkan dengan proses manual pada tahap sebelumnya.</p>
+        <div id="appQuestions" class="hidden">
+
+
 
           <div class="grid-2">
             <div>
@@ -314,20 +312,17 @@
           <h3>Fitur/bagian yang digunakan</h3>
           <div class="check-grid" id="appFeatures"></div>
 
-          <h3>Bagian yang masih dilakukan manual</h3>
-          <div class="check-grid" id="stillManual"></div>
-
           <div id="benefitLikert"></div>
 
-          <h3>Bukti kuantitatif setelah menggunakan aplikasi</h3>
-          <p class="muted small">Gunakan satu siklus BRS yang sama seperti tahap proses manual.</p>
+          <h3>Bukti kuantitatif penggunaan aplikasi</h3>
+          <p class="muted small">Perkirakan untuk <strong>satu siklus BRS</strong> dengan menggunakan aplikasi, dari data sumber diterima sampai naskah/tabel/grafik siap diperiksa.</p>
           <div class="grid-3">
-            <div><label class="field" for="waktuSaatIni">Waktu saat ini (menit)</label><input id="waktuSaatIni" name="waktu_saat_ini_menit" type="number" min="0" step="1" placeholder="Contoh: 150"></div>
-            <div><label class="field" for="langkahSaatIni">Jumlah langkah saat ini</label><input id="langkahSaatIni" name="langkah_saat_ini" type="number" min="0" step="1" placeholder="Contoh: 7"></div>
-            <div><label class="field" for="fileSaatIni">Jumlah file saat ini</label><input id="fileSaatIni" name="file_saat_ini" type="number" min="0" step="1" placeholder="Contoh: 2"></div>
-            <div><label class="field" for="inputBerulangSaatIni">Input berulang saat ini (kali)</label><input id="inputBerulangSaatIni" name="input_berulang_saat_ini" type="number" min="0" step="1" placeholder="Contoh: 1"></div>
-            <div><label class="field" for="revisiSaatIni">Rata-rata revisi saat ini (kali)</label><input id="revisiSaatIni" name="revisi_saat_ini" type="number" min="0" step="1" placeholder="Contoh: 1"></div>
-            <div><label class="field" for="serahTerimaSaatIni">Serah-terima saat ini (kali)</label><input id="serahTerimaSaatIni" name="serah_terima_saat_ini" type="number" min="0" step="1" placeholder="Contoh: 2"></div>
+            <div><label class="field" for="waktuSaatIni">Waktu dengan aplikasi (menit)</label><input id="waktuSaatIni" name="waktu_saat_ini_menit" type="number" min="0" step="1" placeholder="Contoh: 150"></div>
+            <div><label class="field" for="langkahSaatIni">Jumlah langkah dengan aplikasi</label><input id="langkahSaatIni" name="langkah_saat_ini" type="number" min="0" step="1" placeholder="Contoh: 7"></div>
+            <div><label class="field" for="fileSaatIni">Jumlah file dengan aplikasi</label><input id="fileSaatIni" name="file_saat_ini" type="number" min="0" step="1" placeholder="Contoh: 2"></div>
+            <div><label class="field" for="inputBerulangSaatIni">Input berulang dengan aplikasi (kali)</label><input id="inputBerulangSaatIni" name="input_berulang_saat_ini" type="number" min="0" step="1" placeholder="Contoh: 1"></div>
+            <div><label class="field" for="revisiSaatIni">Rata-rata revisi dengan aplikasi (kali)</label><input id="revisiSaatIni" name="revisi_saat_ini" type="number" min="0" step="1" placeholder="Contoh: 1"></div>
+            <div><label class="field" for="serahTerimaSaatIni">Serah-terima dengan aplikasi (kali)</label><input id="serahTerimaSaatIni" name="serah_terima_saat_ini" type="number" min="0" step="1" placeholder="Contoh: 2"></div>
           </div>
           <div id="impactPreview" class="notice info hidden"></div>
 
@@ -344,55 +339,14 @@
           <div class="scale-note"><span>0 tidak merekomendasikan</span><span>10 sangat merekomendasikan</span></div>
         </div>
 
-        <div id="manualPanel" class="hidden">
-          <h2>5. Alasan manual dan kebutuhan aplikasi</h2>
-          <p class="muted">Karena Anda tidak menggunakan aplikasi, tahap ini menilai hambatan adopsi, dukungan yang dibutuhkan, dan harapan manfaat. Jawaban ini tidak dihitung sebagai manfaat aktual aplikasi.</p>
-
-          <h3>Alasan utama tidak menggunakan aplikasi</h3>
-          <div class="check-grid" id="manualReasons"></div>
-
-          <div class="grid-3" style="margin-top:18px">
-            <div>
-              <label class="field" for="pengetahuanAplikasi">Pengetahuan tentang Lekas Beres</label>
-              <select id="pengetahuanAplikasi" name="pengetahuan_aplikasi">
-                <option value="">Pilih</option><option>Belum mengetahui</option><option>Pernah mendengar</option><option>Pernah melihat demo</option><option>Pernah mencoba</option><option>Memahami tetapi belum memakai</option>
-              </select>
-            </div>
-            <div>
-              <label class="field" for="aksesAplikasi">Akses aplikasi</label>
-              <select id="aksesAplikasi" name="akses_aplikasi">
-                <option value="">Pilih</option><option>Sudah memiliki akses</option><option>Belum memiliki akses</option><option>Tidak tahu cara memperoleh akses</option><option>Aplikasi belum tersedia untuk BRS/wilayah saya</option>
-              </select>
-            </div>
-            <div>
-              <label class="field" for="pelatihanAplikasi">Pelatihan/pendampingan</label>
-              <select id="pelatihanAplikasi" name="pelatihan_aplikasi">
-                <option value="">Pilih</option><option>Sudah pernah</option><option>Belum pernah</option><option>Pernah, tetapi belum cukup</option><option>Tidak tahu jadwalnya</option>
-              </select>
-            </div>
-          </div>
-
-          <h3>Fitur yang paling dibutuhkan</h3>
-          <div class="check-grid" id="neededFeatures"></div>
-
-          <h3>Harapan apabila menggunakan Lekas Beres</h3>
-          <div id="expectationLikert"></div>
-
-          <label class="field" for="kebutuhanDukungan" style="margin-top:18px">Dukungan yang dibutuhkan agar bersedia menggunakan</label>
-          <textarea id="kebutuhanDukungan" name="kebutuhan_dukungan" placeholder="Contoh: akun, pelatihan praktik memakai data BRS sendiri, panduan, pendampingan satu siklus, atau perbaikan fitur."></textarea>
-
-          <h3>Kesediaan mencoba</h3>
-          <label class="field" for="kesediaan">Seberapa bersedia Anda mencoba pada siklus BRS berikutnya? <span id="kesediaanValue">8</span>/10</label>
-          <input id="kesediaan" name="kesediaan_mencoba_0_10" type="range" min="0" max="10" step="1" value="8" style="width:100%;accent-color:var(--blue)">
-          <div class="scale-note"><span>0 tidak bersedia</span><span>10 sangat bersedia</span></div>
         </div>
 
         <div class="actions"><button class="btn ghost prev-step" type="button">Kembali</button><button class="btn primary next-step" type="button">Lihat ringkasan</button></div>
       </section>
 
-      <!-- TAHAP 6 -->
-      <section class="card form-step hidden" data-step="6">
-        <h2>6. Ringkasan dan kirim</h2>
+      <!-- TAHAP 5 -->
+      <section class="card form-step hidden" data-step="5">
+        <h2>5. Ringkasan dan kirim</h2>
         <p class="muted">Periksa ringkasan berikut sebelum mengirim.</p>
         <div id="summaryBox"></div>
         <label class="check" style="margin-top:18px">
@@ -515,9 +469,9 @@
         'Saya berharap Lekas Beres menyederhanakan langkah dan file kerja.',
         'Saya berharap Lekas Beres meningkatkan konsistensi tabel, grafik, dan narasi.'
       ];
-      const STEP_LABELS = ['Wilayah & nama','BRS','Aplikasi','Proses manual','Manfaat/kebutuhan','Ringkasan'];
-      const DRAFT_KEY = 'lekasBeresEvaluasiDraftV2';
-      const LOCAL_KEY = 'lekasBeresEvaluasiLocalRowsV2';
+      const STEP_LABELS = ['Wilayah & nama','BRS','Aplikasi','Manual/Lekas Beres','Ringkasan'];
+      const DRAFT_KEY = 'lekasBeresEvaluasiDraftV3';
+      const LOCAL_KEY = 'lekasBeresEvaluasiLocalRowsV3';
       let currentStep = 1;
 
       const $ = (s,root=document)=>root.querySelector(s);
@@ -536,12 +490,8 @@
         renderChecks('manualTools','alat_manual',MANUAL_TOOLS);
         renderChecks('manualObstacles','kendala_manual',MANUAL_OBSTACLES);
         renderChecks('appFeatures','fitur_digunakan',APP_FEATURES);
-        renderChecks('stillManual','masih_manual',STILL_MANUAL);
-        renderChecks('manualReasons','alasan_manual',MANUAL_REASONS);
-        renderChecks('neededFeatures','fitur_dibutuhkan',APP_FEATURES);
         $('#manualBurdenLikert').innerHTML = likertHtml('beban_manual',MANUAL_BURDEN);
         $('#benefitLikert').innerHTML = DIMENSIONS.map(d=>'<h3>'+esc(d.title)+'</h3><p class="muted small">'+esc(d.desc)+'</p>'+likertHtml('likert_'+d.key,d.items)).join('');
-        $('#expectationLikert').innerHTML = likertHtml('harapan',EXPECTATIONS);
         bindEvents();
         restoreDraft();
         updateBranch();
@@ -579,13 +529,12 @@
           '</div><div class="scale-note"><span>1 sangat tidak setuju</span><span>5 sangat setuju</span></div>';
       }
       function bindEvents(){
-        $$('.next-step').forEach(btn=>btn.addEventListener('click',()=>{if(validateStep(currentStep)) showStep(Math.min(6,currentStep+1));}));
+        $$('.next-step').forEach(btn=>btn.addEventListener('click',()=>{if(validateStep(currentStep)) showStep(Math.min(5,currentStep+1));}));
         $$('.prev-step').forEach(btn=>btn.addEventListener('click',()=>showStep(Math.max(1,currentStep-1))));
         $('#evaluationForm').addEventListener('input',()=>{saveDraft();updateMismatch();updateBranch();updateImpact();});
         $('#evaluationForm').addEventListener('change',()=>{saveDraft();updateMismatch();updateBranch();updateImpact();});
         $('#evaluationForm').addEventListener('submit',submitForm);
         $('#rekomendasi').addEventListener('input',e=>$('#rekomendasiValue').textContent=e.target.value);
-        $('#kesediaan').addEventListener('input',e=>$('#kesediaanValue').textContent=e.target.value);
         $('#toggleDashboardTop').addEventListener('click',toggleDashboard);
         $('#successDashboard').addEventListener('click',()=>{openDashboard();});
         $('#closeDashboard').addEventListener('click',()=>$('#dashboardPanel').classList.add('hidden'));
@@ -593,7 +542,6 @@
         $('#fillAgain').addEventListener('click',()=>{
           $('#evaluationForm').reset(); localStorage.removeItem(DRAFT_KEY);
           $('#rekomendasiValue').textContent=$('#rekomendasi').value;
-          $('#kesediaanValue').textContent=$('#kesediaan').value;
           $('#successPanel').classList.add('hidden'); $('#evaluationForm').classList.remove('hidden');
           updateBranch(); updateMismatch(); updateImpact(); showStep(1);
         });
@@ -606,10 +554,10 @@
           el.classList.toggle('active',n===step);
           el.classList.toggle('done',n<step);
         });
-        $('#progressText').textContent='Tahap '+step+' dari 6: '+STEP_LABELS[step-1];
-        $('#progressBar').style.width=(step/6*100)+'%';
-        if(step===5) updateBranch();
-        if(step===6) renderSummary();
+        $('#progressText').textContent='Tahap '+step+' dari 5: '+STEP_LABELS[step-1];
+        $('#progressBar').style.width=(step/5*100)+'%';
+        if(step===4) updateBranch();
+        if(step===5) renderSummary();
         if(scroll) window.scrollTo({top:Math.max(0,$('#evaluationForm').offsetTop-90),behavior:'smooth'});
       }
       function checkedValues(name){return $$('input[name="'+name+'"]:checked').map(x=>x.value)}
@@ -630,12 +578,21 @@
         $('#mismatchBox').classList.toggle('hidden',!(app&&exp&&app!=='Tidak menggunakan (manual)'&&app!==exp));
       }
       function updateBranch(){
-        const manual=isManual();
-        $('#appPanel').classList.toggle('hidden',manual);
-        $('#manualPanel').classList.toggle('hidden',!manual);
-        $('#manualIntro').textContent = manual
-          ? 'Jawab berdasarkan proses manual yang Anda lakukan saat ini untuk menyusun BRS.'
-          : 'Jawab berdasarkan proses manual sebelum menggunakan aplikasi, ditambah bagian yang sampai sekarang masih dilakukan manual.';
+        const pilihan=radioValue('aplikasi');
+        const manual=pilihan==='Tidak menggunakan (manual)';
+        const aplikasi=Boolean(pilihan)&&!manual;
+        $('#manualQuestions').classList.toggle('hidden',!manual);
+        $('#appQuestions').classList.toggle('hidden',!aplikasi);
+        $('#branchTitle').textContent=manual
+          ? '4. Proses manual yang dilakukan'
+          : aplikasi ? '4. Manfaat aplikasi Lekas Beres' : '4. Pertanyaan sesuai cara kerja';
+        $('#branchIntro').textContent=manual
+          ? 'Karena Anda memilih tidak menggunakan aplikasi, tahap ini hanya menanyakan proses manual yang dilakukan.'
+          : aplikasi
+            ? 'Karena Anda memilih aplikasi Lekas Beres, tahap ini hanya menanyakan penggunaan dan manfaat aplikasi tersebut.'
+            : 'Pertanyaan pada tahap ini menyesuaikan pilihan manual atau aplikasi Lekas Beres.';
+        const next=$('#nextBranchButton');
+        if(next) next.textContent=manual?'Lanjut ke pertanyaan manual':aplikasi?'Lanjut ke pertanyaan Lekas Beres':'Lanjut';
       }
       function validateStep(step){
         const errors=[];
@@ -648,25 +605,17 @@
         if(step===4){
           if(!fieldValue('peran')) errors.push('peran');
           if(!fieldValue('pengalaman_brs')) errors.push('pengalaman menyusun BRS');
-          if(!checkedValues('tahapan_manual').length) errors.push('minimal satu tahapan manual');
-          if(!checkedValues('alat_manual').length) errors.push('minimal satu alat manual');
-          ['waktu_manual_menit','langkah_manual','file_manual','input_berulang_manual','revisi_manual','serah_terima_manual'].forEach(name=>{
-            const v=numberValue(name); if(v===null||isNaN(v)||v<0) errors.push(name.replaceAll('_',' '));
-          });
-          if(numberValue('waktu_manual_menit')<=0) errors.push('waktu manual harus lebih dari 0');
-          if(numberValue('langkah_manual')<=0) errors.push('langkah manual harus lebih dari 0');
-          if(likertValues('beban_manual',MANUAL_BURDEN.length).some(v=>v===null)) errors.push('semua pernyataan beban manual');
-          if(!checkedValues('kendala_manual').length) errors.push('minimal satu kendala manual');
-        }
-        if(step===5){
           if(isManual()){
-            if(!checkedValues('alasan_manual').length) errors.push('minimal satu alasan manual');
-            if(!fieldValue('pengetahuan_aplikasi')) errors.push('pengetahuan aplikasi');
-            if(!fieldValue('akses_aplikasi')) errors.push('akses aplikasi');
-            if(!fieldValue('pelatihan_aplikasi')) errors.push('pelatihan/pendampingan');
-            if(!checkedValues('fitur_dibutuhkan').length) errors.push('minimal satu fitur yang dibutuhkan');
-            if(likertValues('harapan',EXPECTATIONS.length).some(v=>v===null)) errors.push('semua pernyataan harapan');
-          }else{
+            if(!checkedValues('tahapan_manual').length) errors.push('minimal satu tahapan manual');
+            if(!checkedValues('alat_manual').length) errors.push('minimal satu alat manual');
+            ['waktu_manual_menit','langkah_manual','file_manual','input_berulang_manual','revisi_manual','serah_terima_manual'].forEach(name=>{
+              const v=numberValue(name); if(v===null||isNaN(v)||v<0) errors.push(name.replaceAll('_',' '));
+            });
+            if(!(numberValue('waktu_manual_menit')>0)) errors.push('waktu manual harus lebih dari 0');
+            if(!(numberValue('langkah_manual')>0)) errors.push('langkah manual harus lebih dari 0');
+            if(likertValues('beban_manual',MANUAL_BURDEN.length).some(v=>v===null)) errors.push('semua pernyataan beban manual');
+            if(!checkedValues('kendala_manual').length) errors.push('minimal satu kendala manual');
+          }else if(radioValue('aplikasi')){
             if(!fieldValue('frekuensi_penggunaan')) errors.push('frekuensi penggunaan');
             if(!fieldValue('lama_penggunaan')) errors.push('lama penggunaan');
             if(!checkedValues('fitur_digunakan').length) errors.push('minimal satu fitur yang digunakan');
@@ -674,9 +623,13 @@
             ['waktu_saat_ini_menit','langkah_saat_ini','file_saat_ini','input_berulang_saat_ini','revisi_saat_ini','serah_terima_saat_ini'].forEach(name=>{
               const v=numberValue(name); if(v===null||isNaN(v)||v<0) errors.push(name.replaceAll('_',' '));
             });
+            if(!(numberValue('waktu_saat_ini_menit')>0)) errors.push('waktu dengan aplikasi harus lebih dari 0');
+            if(!(numberValue('langkah_saat_ini')>0)) errors.push('langkah dengan aplikasi harus lebih dari 0');
+          }else{
+            errors.push('pilihan manual atau aplikasi');
           }
         }
-        if(step===6 && !$('#consent').checked) errors.push('persetujuan pernyataan');
+        if(step===5 && !$('#consent').checked) errors.push('persetujuan pernyataan');
         if(errors.length){
           alert('Mohon lengkapi: '+Array.from(new Set(errors)).join(', ')+'.');
           return false;
@@ -692,66 +645,69 @@
         const scores={};
         DIMENSIONS.forEach(d=>scores[d.key]=manual?null:avg(likert[d.key]));
         scores.total=manual?null:avg([scores.mempermudah,scores.mempercepat,scores.menyederhanakan]);
-        const waktuManual=numberValue('waktu_manual_menit'), waktuSaatIni=manual?null:numberValue('waktu_saat_ini_menit');
-        const langkahManual=numberValue('langkah_manual'), langkahSaatIni=manual?null:numberValue('langkah_saat_ini');
+        const waktuManual=manual?numberValue('waktu_manual_menit'):null, waktuSaatIni=manual?null:numberValue('waktu_saat_ini_menit');
+        const langkahManual=manual?numberValue('langkah_manual'):null, langkahSaatIni=manual?null:numberValue('langkah_saat_ini');
         const payload={
           timestamp_client:new Date().toISOString(),
           kode_wilayah:kode,nama_wilayah:wilayah,nama_lengkap:fieldValue('nama_lengkap'),
           brs:radioValue('brs'),aplikasi:radioValue('aplikasi'),aplikasi_sesuai_brs:manual?'Manual':(radioValue('aplikasi')===expectedApp()?'Sesuai':'Berbeda'),
-          alasan_aplikasi_berbeda:fieldValue('alasan_aplikasi_berbeda'),
+          alasan_aplikasi_berbeda:manual?'':fieldValue('alasan_aplikasi_berbeda'),
           peran:fieldValue('peran'),pengalaman_brs:fieldValue('pengalaman_brs'),
-          tahapan_manual:checkedValues('tahapan_manual'),alat_manual:checkedValues('alat_manual'),
-          waktu_manual_menit:waktuManual,langkah_manual:langkahManual,file_manual:numberValue('file_manual'),
-          input_berulang_manual:numberValue('input_berulang_manual'),revisi_manual:numberValue('revisi_manual'),serah_terima_manual:numberValue('serah_terima_manual'),
-          beban_manual:likertValues('beban_manual',MANUAL_BURDEN.length),
-          skor_beban_manual:avg(likertValues('beban_manual',MANUAL_BURDEN.length)),
-          kendala_manual:checkedValues('kendala_manual'),contoh_kendala_manual:fieldValue('contoh_kendala_manual'),
+          tahapan_manual:manual?checkedValues('tahapan_manual'):[],alat_manual:manual?checkedValues('alat_manual'):[],
+          waktu_manual_menit:waktuManual,langkah_manual:langkahManual,file_manual:manual?numberValue('file_manual'):null,
+          input_berulang_manual:manual?numberValue('input_berulang_manual'):null,revisi_manual:manual?numberValue('revisi_manual'):null,serah_terima_manual:manual?numberValue('serah_terima_manual'):null,
+          beban_manual:manual?likertValues('beban_manual',MANUAL_BURDEN.length):[],
+          skor_beban_manual:manual?avg(likertValues('beban_manual',MANUAL_BURDEN.length)):null,
+          kendala_manual:manual?checkedValues('kendala_manual'):[],contoh_kendala_manual:manual?fieldValue('contoh_kendala_manual'):'',
           frekuensi_penggunaan:manual?'':fieldValue('frekuensi_penggunaan'),lama_penggunaan:manual?'':fieldValue('lama_penggunaan'),
-          fitur_digunakan:manual?[]:checkedValues('fitur_digunakan'),masih_manual:manual?[]:checkedValues('masih_manual'),
+          fitur_digunakan:manual?[]:checkedValues('fitur_digunakan'),masih_manual:[],
           likert:likert,skor:scores,
           waktu_saat_ini_menit:waktuSaatIni,langkah_saat_ini:langkahSaatIni,file_saat_ini:manual?null:numberValue('file_saat_ini'),
           input_berulang_saat_ini:manual?null:numberValue('input_berulang_saat_ini'),revisi_saat_ini:manual?null:numberValue('revisi_saat_ini'),
           serah_terima_saat_ini:manual?null:numberValue('serah_terima_saat_ini'),
-          penghematan_waktu_persen:(!manual&&waktuManual>0&&waktuSaatIni!==null)?(waktuManual-waktuSaatIni)/waktuManual*100:null,
-          pengurangan_langkah_persen:(!manual&&langkahManual>0&&langkahSaatIni!==null)?(langkahManual-langkahSaatIni)/langkahManual*100:null,
+          penghematan_waktu_persen:null,
+          pengurangan_langkah_persen:null,
           paling_membantu:manual?'':fieldValue('paling_membantu'),kendala_aplikasi:manual?'':fieldValue('kendala_aplikasi'),
           saran_aplikasi:manual?'':fieldValue('saran_aplikasi'),rekomendasi_0_10:manual?null:Number($('#rekomendasi').value),
-          alasan_manual:manual?checkedValues('alasan_manual'):[],pengetahuan_aplikasi:manual?fieldValue('pengetahuan_aplikasi'):'',
-          akses_aplikasi:manual?fieldValue('akses_aplikasi'):'',pelatihan_aplikasi:manual?fieldValue('pelatihan_aplikasi'):'',
-          fitur_dibutuhkan:manual?checkedValues('fitur_dibutuhkan'):[],harapan:manual?likertValues('harapan',EXPECTATIONS.length):[],
-          skor_harapan:manual?avg(likertValues('harapan',EXPECTATIONS.length)):null,
-          kebutuhan_dukungan:manual?fieldValue('kebutuhan_dukungan'):'',kesediaan_mencoba_0_10:manual?Number($('#kesediaan').value):null
+          alasan_manual:[],pengetahuan_aplikasi:'',
+          akses_aplikasi:'',pelatihan_aplikasi:'',
+          fitur_dibutuhkan:[],harapan:[],
+          skor_harapan:null,
+          kebutuhan_dukungan:'',kesediaan_mencoba_0_10:null
         };
         return payload;
       }
       function updateImpact(){
         const box=$('#impactPreview');
-        if(isManual()){box.classList.add('hidden');return;}
+        if(!box) return;
+        if(isManual()||!radioValue('aplikasi')){box.classList.add('hidden');return;}
         const p=collectPayload();
-        if(p.penghematan_waktu_persen===null&&p.pengurangan_langkah_persen===null){box.classList.add('hidden');return;}
+        if(p.waktu_saat_ini_menit===null&&p.langkah_saat_ini===null){box.classList.add('hidden');return;}
         box.classList.remove('hidden');
-        box.innerHTML='<strong>Pratinjau dampak:</strong> waktu berubah '+pct(p.penghematan_waktu_persen)+' lebih hemat dan langkah berubah '+pct(p.pengurangan_langkah_persen)+' lebih sedikit dibanding proses manual.';
+        box.innerHTML='<strong>Proses dengan aplikasi:</strong> '+fmt(p.waktu_saat_ini_menit,0)+' menit dan '+fmt(p.langkah_saat_ini,0)+' langkah untuk satu siklus BRS.';
       }
       function renderSummary(){
         const p=collectPayload();
         const manual=p.aplikasi==='Tidak menggunakan (manual)';
+        const branchMetrics=manual
+          ? metric('Beban manual',fmt(p.skor_beban_manual)+' / 5','Semakin tinggi semakin berat')+
+            metric('Waktu manual',fmt(p.waktu_manual_menit,0)+' menit',fmt(p.langkah_manual,0)+' langkah')+
+            metric('File manual',fmt(p.file_manual,0)+' file',fmt(p.input_berulang_manual,0)+' input berulang')
+          : metric('Skor total manfaat',fmt(p.skor.total)+' / 5','Mudah '+fmt(p.skor.mempermudah)+' • Cepat '+fmt(p.skor.mempercepat)+' • Sederhana '+fmt(p.skor.menyederhanakan))+
+            metric('Waktu dengan aplikasi',fmt(p.waktu_saat_ini_menit,0)+' menit',fmt(p.langkah_saat_ini,0)+' langkah')+
+            metric('Rekomendasi',fmt(p.rekomendasi_0_10,0)+' / 10',fmt(p.file_saat_ini,0)+' file • '+fmt(p.input_berulang_saat_ini,0)+' input berulang');
         $('#summaryBox').innerHTML =
           '<div class="summary-grid">'+
           metric('Wilayah',p.kode_wilayah+' — '+p.nama_wilayah,p.nama_lengkap)+
           metric('BRS',p.brs,p.peran)+
           metric('Cara kerja',p.aplikasi,p.aplikasi_sesuai_brs)+
-          metric('Beban manual',fmt(p.skor_beban_manual)+' / 5','Semakin tinggi semakin berat')+
-          metric('Waktu manual',fmt(p.waktu_manual_menit,0)+' menit',fmt(p.langkah_manual,0)+' langkah')+
-          (manual
-            ? metric('Kesediaan mencoba',fmt(p.kesediaan_mencoba_0_10,0)+' / 10','Skor harapan '+fmt(p.skor_harapan)+' / 5')
-            : metric('Skor total manfaat',fmt(p.skor.total)+' / 5','Mudah '+fmt(p.skor.mempermudah)+' • Cepat '+fmt(p.skor.mempercepat)+' • Sederhana '+fmt(p.skor.menyederhanakan)))+
-          '</div>'+
-          (!manual?'<div class="notice info"><strong>Dampak kuantitatif:</strong> hemat waktu '+pct(p.penghematan_waktu_persen)+', pengurangan langkah '+pct(p.pengurangan_langkah_persen)+'.</div>':'');
+          branchMetrics+
+          '</div>';
       }
       function metric(label,value,sub){return '<div class="metric"><span>'+esc(label)+'</span><strong>'+esc(value)+'</strong><small>'+esc(sub||'')+'</small></div>'}
       async function submitForm(e){
         e.preventDefault();
-        if(!validateStep(6)) return;
+        if(!validateStep(5)) return;
         const payload=collectPayload();
         const btn=$('#submitButton'), status=$('#submitStatus');
         btn.disabled=true; btn.textContent='Mengirim...'; status.innerHTML='';
@@ -803,7 +759,6 @@
             });
           });
           $('#rekomendasiValue').textContent=$('#rekomendasi').value;
-          $('#kesediaanValue').textContent=$('#kesediaan').value;
         }catch(_){}
       }
       function toggleDashboard(){
@@ -841,14 +796,22 @@
       }
       function computeDashboard(rows,filters){
         const filtered=rows.filter(r=>(!filters.brs||r.brs===filters.brs)&&(!filters.aplikasi||r.aplikasi===filters.aplikasi)&&(!filters.kode_wilayah||r.kode_wilayah===filters.kode_wilayah));
+        const manualRows=filtered.filter(r=>r.aplikasi==='Tidak menggunakan (manual)');
         const appRows=filtered.filter(r=>r.aplikasi!=='Tidak menggunakan (manual)');
-        const group=(key,order)=>{
+        const compare=(manualValues,appValues)=>{
+          const m=avg(manualValues), a=avg(appValues);
+          return (m!==null&&a!==null&&m>0)?(m-a)/m*100:null;
+        };
+        const group=(key,order,compareToOverallManual=false)=>{
           const map={};
           filtered.forEach(r=>{const k=r[key]||'Tidak diketahui';(map[k]=map[k]||[]).push(r);});
           const keys=order?order.filter(k=>map[k]).concat(Object.keys(map).filter(k=>!order.includes(k))):Object.keys(map).sort();
           return keys.map(k=>{
-            const g=map[k], ga=g.filter(r=>r.aplikasi!=='Tidak menggunakan (manual)');
-            return {label:k,total:g.length,pengguna_aplikasi:ga.length,mempermudah:avg(ga.map(r=>r.skor&&r.skor.mempermudah)),mempercepat:avg(ga.map(r=>r.skor&&r.skor.mempercepat)),menyederhanakan:avg(ga.map(r=>r.skor&&r.skor.menyederhanakan)),skor_total:avg(ga.map(r=>r.skor&&r.skor.total)),hemat_waktu:avg(ga.map(r=>r.penghematan_waktu_persen)),kurang_langkah:avg(ga.map(r=>r.pengurangan_langkah_persen))};
+            const g=map[k];
+            const gm=g.filter(r=>r.aplikasi==='Tidak menggunakan (manual)');
+            const ga=g.filter(r=>r.aplikasi!=='Tidak menggunakan (manual)');
+            const comparator=compareToOverallManual?manualRows:gm;
+            return {label:k,total:g.length,pengguna_aplikasi:ga.length,mempermudah:avg(ga.map(r=>r.skor&&r.skor.mempermudah)),mempercepat:avg(ga.map(r=>r.skor&&r.skor.mempercepat)),menyederhanakan:avg(ga.map(r=>r.skor&&r.skor.menyederhanakan)),skor_total:avg(ga.map(r=>r.skor&&r.skor.total)),hemat_waktu:compare(comparator.map(r=>r.waktu_manual_menit),ga.map(r=>r.waktu_saat_ini_menit)),kurang_langkah:compare(comparator.map(r=>r.langkah_manual),ga.map(r=>r.langkah_saat_ini))};
           });
         };
         const countTokens=(field,source)=>{
@@ -857,22 +820,22 @@
         };
         return {
           summary:{
-            total:filtered.length,pengguna_aplikasi:appRows.length,manual:filtered.length-appRows.length,
+            total:filtered.length,pengguna_aplikasi:appRows.length,manual:manualRows.length,
             persen_pengguna_aplikasi:filtered.length?appRows.length/filtered.length*100:null,
             mempermudah:avg(appRows.map(r=>r.skor&&r.skor.mempermudah)),mempercepat:avg(appRows.map(r=>r.skor&&r.skor.mempercepat)),
             menyederhanakan:avg(appRows.map(r=>r.skor&&r.skor.menyederhanakan)),pendukung:avg(appRows.map(r=>r.skor&&r.skor.pendukung)),
-            skor_total:avg(appRows.map(r=>r.skor&&r.skor.total)),beban_manual:avg(filtered.map(r=>r.skor_beban_manual)),
-            hemat_waktu:avg(appRows.map(r=>r.penghematan_waktu_persen)),kurang_langkah:avg(appRows.map(r=>r.pengurangan_langkah_persen)),
+            skor_total:avg(appRows.map(r=>r.skor&&r.skor.total)),beban_manual:avg(manualRows.map(r=>r.skor_beban_manual)),
+            hemat_waktu:compare(manualRows.map(r=>r.waktu_manual_menit),appRows.map(r=>r.waktu_saat_ini_menit)),
+            kurang_langkah:compare(manualRows.map(r=>r.langkah_manual),appRows.map(r=>r.langkah_saat_ini)),
             rekomendasi:avg(appRows.map(r=>r.rekomendasi_0_10)),
-            waktu_manual:avg(filtered.map(r=>r.waktu_manual_menit)),waktu_saat_ini:avg(appRows.map(r=>r.waktu_saat_ini_menit)),
-            langkah_manual:avg(filtered.map(r=>r.langkah_manual)),langkah_saat_ini:avg(appRows.map(r=>r.langkah_saat_ini))
+            waktu_manual:avg(manualRows.map(r=>r.waktu_manual_menit)),waktu_saat_ini:avg(appRows.map(r=>r.waktu_saat_ini_menit)),
+            langkah_manual:avg(manualRows.map(r=>r.langkah_manual)),langkah_saat_ini:avg(appRows.map(r=>r.langkah_saat_ini))
           },
           by_brs:group('brs',['BRS Inflasi','BRS Pariwisata','BRS NTP']),
-          by_aplikasi:group('aplikasi',['Tidak menggunakan (manual)','Lekas Beres Inflasi','Lekas Beres Pariwisata','Lekas Beres NTP']),
+          by_aplikasi:group('aplikasi',['Tidak menggunakan (manual)','Lekas Beres Inflasi','Lekas Beres Pariwisata','Lekas Beres NTP'],true),
           by_wilayah:group('nama_wilayah'),
           fitur_terbanyak:countTokens('fitur_digunakan',appRows),
-          kendala_manual_terbanyak:countTokens('kendala_manual',filtered),
-          masih_manual_terbanyak:countTokens('masih_manual',appRows)
+          kendala_manual_terbanyak:countTokens('kendala_manual',manualRows)
         };
       }
       function renderDashboard(data){
@@ -897,15 +860,14 @@
             metric('Total responden',fmt(s.total,0),'Manual '+fmt(s.manual,0)+' • Aplikasi '+fmt(s.pengguna_aplikasi,0))+
             metric('Pengguna aplikasi',pct(s.persen_pengguna_aplikasi),'Dari seluruh responden terfilter')+
             metric('Skor total manfaat',fmt(s.skor_total)+' / 5','Hanya pengguna aplikasi')+
-            metric('Hemat waktu',pct(s.hemat_waktu),'Rata-rata perubahan per siklus')+
-            metric('Pengurangan langkah',pct(s.kurang_langkah),'Rata-rata perubahan per siklus')+
+            metric('Hemat waktu',pct(s.hemat_waktu),'Rata-rata kelompok manual vs aplikasi')+
+            metric('Pengurangan langkah',pct(s.kurang_langkah),'Rata-rata kelompok manual vs aplikasi')+
             metric('Rekomendasi',fmt(s.rekomendasi,1)+' / 10','Beban manual '+fmt(s.beban_manual)+' / 5')+
           '</div>'+
           '<h3>Tiga fokus utama</h3>'+bar('Mempermudah',s.mempermudah)+bar('Mempercepat',s.mempercepat)+bar('Menyederhanakan',s.menyederhanakan)+bar('Pendukung',s.pendukung)+
-          '<div class="notice info"><strong>Perbandingan proses:</strong> rata-rata waktu manual '+fmt(s.waktu_manual,0)+' menit menjadi '+fmt(s.waktu_saat_ini,0)+' menit; langkah manual '+fmt(s.langkah_manual,1)+' menjadi '+fmt(s.langkah_saat_ini,1)+'.</div>'+
+          '<div class="notice info"><strong>Perbandingan antarkelompok:</strong> rata-rata waktu kelompok manual '+fmt(s.waktu_manual,0)+' menit dan kelompok aplikasi '+fmt(s.waktu_saat_ini,0)+' menit; langkah kelompok manual '+fmt(s.langkah_manual,1)+' dan kelompok aplikasi '+fmt(s.langkah_saat_ini,1)+'.</div>'+
           table('Menurut BRS',data.by_brs)+table('Menurut aplikasi/cara kerja',data.by_aplikasi)+table('Menurut wilayah',data.by_wilayah)+
-          '<div class="grid-2"><div>'+list('Fitur paling banyak digunakan',data.fitur_terbanyak)+'</div><div>'+list('Kendala manual terbanyak',data.kendala_manual_terbanyak)+'</div></div>'+
-          list('Bagian yang masih manual',data.masih_manual_terbanyak);
+          '<div class="grid-2"><div>'+list('Fitur paling banyak digunakan',data.fitur_terbanyak)+'</div><div>'+list('Kendala manual terbanyak',data.kendala_manual_terbanyak)+'</div></div>';
       }
       document.addEventListener('DOMContentLoaded',init);
     })();
