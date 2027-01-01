@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Backend Evaluasi Pembinaan DLS</title>
+<style>
+  :root{
+    --biru:#0b4f8a; --biru-muda:#e8f2fa; --teks:#1f2937; --muted:#6b7280;
+    --border:#d1d5db; --sukses:#047857; --gagal:#b91c1c; --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#f3f6fa;color:var(--teks);line-height:1.5}
+  header{
+    position:sticky;top:0;z-index:20;background:var(--biru);color:#fff;padding:14px 20px;
+    box-shadow:0 2px 10px rgba(0,0,0,.15);display:flex;justify-content:space-between;
+    gap:16px;align-items:center;flex-wrap:wrap;
+  }
+  header h1{margin:0;font-size:21px}
+  header p{margin:3px 0 0;font-size:13px;opacity:.92}
+  nav{display:flex;gap:8px;flex-wrap:wrap}
+  nav a{
+    border:1px solid rgba(255,255,255,.55);color:#fff;text-decoration:none;
+    padding:8px 13px;border-radius:999px;font-weight:bold;font-size:14px;
+  }
+  nav a:hover{background:#fff;color:var(--biru)}
+  main{max-width:1180px;margin:24px auto 48px;padding:0 16px}
+  [id]{scroll-margin-top:112px}
+  .card{
+    background:#fff;border:1px solid #e5e7eb;border-radius:var(--radius);
+    padding:22px;margin-bottom:18px;box-shadow:0 1px 4px rgba(0,0,0,.05);
+  }
+  .card h2{margin:0 0 6px;font-size:18px;color:var(--biru)}
+  .card h3{margin:0 0 12px;font-size:16px;color:var(--biru)}
+  .desc{margin:0 0 18px;color:var(--muted);font-size:14px}
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .kpi{background:var(--biru-muda);border-radius:12px;padding:16px}
+  .kpi .label{font-size:13px;color:var(--muted)}
+  .kpi .nilai{font-size:28px;font-weight:bold;color:var(--biru);line-height:1.2}
+  .kpi .sub{font-size:13px}
+  label.judul{display:block;font-weight:bold;font-size:14px;margin-bottom:7px}
+  input,select,textarea{
+    width:100%;padding:11px 12px;border:1px solid var(--border);
+    border-radius:10px;font:inherit;background:#fff;
+  }
+  textarea{min-height:110px;resize:vertical}
+  input:focus,select:focus,textarea:focus{outline:2px solid #93c5fd;border-color:var(--biru)}
+  .filter{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:12px}
+  .aksi{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px}
+  button.utama,button.sekunder,button.bahaya{
+    border:0;border-radius:11px;padding:11px 18px;font:inherit;font-weight:bold;cursor:pointer;
+  }
+  button.utama{background:var(--biru);color:#fff}
+  button.utama:hover{background:#083d6b}
+  button.sekunder{background:#e5e7eb;color:var(--teks)}
+  button.bahaya{background:#fee2e2;color:var(--gagal)}
+  button:disabled{opacity:.6;cursor:not-allowed}
+  #status{font-weight:bold;font-size:14px}
+  #status.sukses{color:var(--sukses)}
+  #status.gagal{color:var(--gagal)}
+  .baris-dimensi{display:grid;grid-template-columns:190px 1fr 52px;gap:12px;align-items:center;margin:10px 0;font-size:14px}
+  .track{height:16px;background:#e5e7eb;border-radius:999px;overflow:hidden}
+  .fill{height:100%;background:var(--biru);border-radius:999px}
+  .table-wrap{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{border-bottom:1px solid #e5e7eb;padding:10px;text-align:left;vertical-align:top}
+  th{background:var(--biru-muda);color:var(--biru);white-space:nowrap}
+  .angka{text-align:center}
+  .top-list{margin:0;padding-left:20px}
+  .top-list li{margin:7px 0}
+  .badge{display:inline-block;background:var(--biru-muda);color:var(--biru);border-radius:999px;padding:1px 8px;font-weight:bold;font-size:12px}
+  .pagination{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
+  code{background:#eef2f7;padding:1px 5px;border-radius:5px}
+  .kode{font-family:Consolas,monospace;font-size:12px;min-height:300px;white-space:pre}
+  .catatan{font-size:13px;color:var(--muted)}
+  .langkah li{margin:9px 0}
+  @media (max-width:900px){
+    .grid{grid-template-columns:1fr 1fr}
+    .filter{grid-template-columns:1fr 1fr}
+  }
+  @media (max-width:680px){
+    header h1{font-size:18px}
+    .card{padding:17px}
+    .grid,.grid2,.filter{grid-template-columns:1fr}
+    .baris-dimensi{grid-template-columns:118px 1fr 44px;font-size:13px}
+    .table-wrap{overflow:visible}
+    table,thead,tbody,tr,th,td{display:block;width:100%}
+    thead{display:none}
+    tr{border:1px solid #e5e7eb;border-radius:12px;padding:10px 12px;margin-bottom:12px;background:#fff}
+    td{border:0;padding:6px 0;display:flex;justify-content:space-between;gap:16px;text-align:right}
+    td::before{content:attr(data-label);font-weight:bold;color:var(--biru);text-align:left}
+    .aksi button{width:100%}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Backend Evaluasi Pembinaan DLS</h1>
+    <p>Dashboard Hasil &amp; Data untuk Tim Diseminasi dan Layanan Statistik Provinsi</p>
+  </div>
+  <nav>
+    <a href="#dashboard">Dashboard</a>
+    <a href="#data">Data</a>
+    <a href="#pengaturan">Pengaturan Sinkronisasi</a>
+    <a href="#panduan">Panduan</a>
+  </nav>
+</header>
+
+<main>
+  <section class="card">
+    <h2>Sinkronisasi Google Spreadsheet</h2>
+    <p class="desc" id="infoSinkronisasi">Data dibaca dari Web App Apps Script yang terhubung ke Google Spreadsheet. Atur URL-nya pada bagian Pengaturan Sinkronisasi di bawah.</p>
+    <div class="aksi" style="margin-top:0">
+      <button type="button" class="utama" id="ambilData">Ambil Data Terbaru</button>
+      <a href="#pengaturan"><button type="button" class="sekunder">Buka Pengaturan</button></a>
+      <a href="#panduan"><button type="button" class="sekunder">Buka Panduan</button></a>
+      <span id="status" role="status"></span>
+    </div>
+  </section>
+
+  <section class="card" id="pengaturan">
+    <h2>Pengaturan Sinkronisasi Google Spreadsheet</h2>
+    <p class="desc">
+      Tempel URL Web App Apps Script di sini, lalu klik Simpan Pengaturan.
+      Pengaturan tersimpan di browser perangkat ini dan dipakai backend untuk membaca data dari spreadsheet.
+      URL yang sama juga harus ditanam pada konstanta <code>APPS_SCRIPT_URL</code> di <code>index.html</code>
+      agar respons dari frontend masuk ke spreadsheet yang sama.
+    </p>
+
+    <div class="grid2">
+      <div>
+        <label class="judul" for="urlAppsScript">URL Web App Apps Script</label>
+        <input id="urlAppsScript" type="url" placeholder="https://script.google.com/macros/s/.../exec">
+        <p class="catatan">URL hasil deploy Web App, biasanya berakhiran <code>/exec</code>.</p>
+      </div>
+      <div>
+        <label class="judul" for="namaSheet">Nama sheet</label>
+        <input id="namaSheet" type="text" value="Respons_DLS">
+        <p class="catatan">Harus sama dengan <code>SHEET_NAME</code> pada kode Apps Script. Mengubahnya di sini tidak mengubah kode Apps Script.</p>
+      </div>
+    </div>
+
+    <div style="margin-top:16px">
+      <label class="judul" for="cuplikanIndex">Cuplikan untuk index.html</label>
+      <input id="cuplikanIndex" type="text" readonly>
+      <p class="catatan">Salin baris ini untuk mengganti baris <code>APPS_SCRIPT_URL</code> pada frontend responden.</p>
+    </div>
+
+    <div class="aksi">
+      <button type="button" class="utama" id="simpanPengaturan">Simpan Pengaturan</button>
+      <button type="button" class="sekunder" id="salinCuplikan">Salin Cuplikan</button>
+      <button type="button" class="sekunder" id="ujiKoneksi">Uji dan Ambil Data</button>
+      <button type="button" class="bahaya" id="hapusPengaturan">Hapus Pengaturan</button>
+    </div>
+  </section>
+
+  <section class="card" id="panduan">
+    <h2>Panduan Sinkronisasi</h2>
+    <p class="desc">Ikuti langkah ini satu kali saat menyiapkan spreadsheet, Apps Script, dan 【entity-GitHub¦canonical_name=GitHub】 Pages.</p>
+    <ol class="langkah">
+      <li>Buat Google Spreadsheet baru untuk menampung respons evaluasi DLS.</li>
+      <li>Di spreadsheet tersebut, buka menu <strong>Extensions</strong>, lalu <strong>Apps Script</strong>.</li>
+      <li>Hapus kode bawaan, tempel kode Apps Script di bawah ini, lalu simpan.</li>
+      <li>Klik <strong>Deploy</strong>, pilih <strong>New deployment</strong>, lalu pilih jenis <strong>Web app</strong>.</li>
+      <li>Atur <strong>Execute as</strong> menjadi <strong>Me</strong> dan <strong>Who has access</strong> menjadi <strong>Anyone</strong>, lalu deploy.</li>
+      <li>Salin URL Web App yang berakhiran <code>/exec</code>.</li>
+      <li>Tempel URL tersebut pada bagian <strong>Pengaturan Sinkronisasi</strong> di halaman ini, lalu klik <strong>Simpan Pengaturan</strong>.</li>
+      <li>Tempel URL yang sama pada konstanta <code>APPS_SCRIPT_URL</code> di <code>index.html</code>.</li>
+      <li>Unggah <code>index.html</code> dan <code>backend.html</code> ke repo 【entity-GitHub¦canonical_name=GitHub】 yang sama.</li>
+      <li>Aktifkan 【entity-GitHub¦canonical_name=GitHub】 Pages melalui <strong>Settings, Pages, Deploy from a branch, main, root</strong>.</li>
+      <li>Bagikan link <code>index.html</code> ke responden. Link <code>backend.html</code> hanya untuk tim provinsi.</li>
+      <li>Setiap ada perubahan kode Apps Script, buat deployment baru atau perbarui deployment agar URL memakai kode terbaru.</li>
+    </ol>
+
+    <label class="judul" for="kodeAppsScript">Kode Apps Script</label>
+    <textarea class="kode" id="kodeAppsScript" readonly>const SHEET_NAME = 'Respons_DLS';
+const HEADERS = [
+  'timestamp','kabkota','jabatan','masaKerjaBps','masaKerjaTim',
+  'layanan','frekuensi','kejelasan','respons','kompetensi','materi',
+  'pendampingan','monitoring','dampak','koordinasi','bentuk2027',
+  'kendala','kebutuhan','prioritas','praktikBaik','saran'
+];
+
+function getSheet_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sheet = ss.getSheetByName(SHEET_NAME);
+  if (!sheet) sheet = ss.insertSheet(SHEET_NAME);
+  if (sheet.getLastRow() === 0) sheet.appendRow(HEADERS);
+  return sheet;
+}
+
+function doPost(e) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    const data = JSON.parse(e.postData.contents || '{}');
+    if (!data.timestamp) data.timestamp = new Date().toISOString();
+    const sheet = getSheet_();
+    sheet.appendRow(HEADERS.map(function(h) {
+      const v = data[h];
+      return Array.isArray(v) ? v.join('; ') : (v || '');
+    }));
+    return ContentService
+      .createTextOutput(JSON.stringify({ ok: true }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function doGet(e) {
+  const sheet = getSheet_();
+  const values = sheet.getDataRange().getValues();
+  const headers = values.shift() || HEADERS;
+  const rows = values.map(function(row) {
+    const obj = {};
+    headers.forEach(function(h, i) { obj[h] = row[i]; });
+    return obj;
+  });
+  const payload = JSON.stringify({ ok: true, rows: rows });
+  const callback = e &amp;&amp; e.parameter &amp;&amp; e.parameter.callback;
+  if (callback) {
+    return ContentService
+      .createTextOutput(callback + '(' + payload + ');')
+      .setMimeType(ContentService.MimeType.JAVASCRIPT);
+  }
+  return ContentService
+    .createTextOutput(payload)
+    .setMimeType(ContentService.MimeType.JSON);
+}</textarea>
+
+    <div class="aksi">
+      <button type="button" class="utama" id="salinKode">Salin Kode Apps Script</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Filter</h2>
+    <p class="desc">Filter berlaku untuk dashboard, tabel data, dan ekspor.</p>
+    <div class="filter">
+      <div>
+        <label class="judul" for="cari">Cari</label>
+        <input id="cari" type="search" placeholder="Cari Kab/Kota, layanan, kendala, saran">
+      </div>
+      <div>
+        <label class="judul" for="filterLayanan">Layanan</label>
+        <select id="filterLayanan"><option value="">Semua layanan</option></select>
+      </div>
+      <div>
+        <label class="judul" for="filterKabkota">Kab/Kota</label>
+        <select id="filterKabkota"><option value="">Semua Kab/Kota</option></select>
+      </div>
+      <div>
+        <label class="judul" for="filterFrekuensi">Frekuensi</label>
+        <select id="filterFrekuensi">
+          <option value="">Semua frekuensi</option>
+          <option>Tidak pernah</option>
+          <option>1 s.d. 2 kali</option>
+          <option>3 s.d. 5 kali</option>
+          <option>Lebih dari 5 kali</option>
+        </select>
+      </div>
+    </div>
+  </section>
+
+  <div id="dashboard">
+    <section class="card">
+      <h2>Dashboard: Ringkasan</h2>
+      <p class="desc">Ringkasan mengikuti filter yang sedang dipilih.</p>
+      <div class="grid">
+        <div class="kpi"><div class="label">Total respons</div><div class="nilai" id="kpiTotal">0</div><div class="sub">respons terfilter</div></div>
+        <div class="kpi"><div class="label">Kab/Kota terwakili</div><div class="nilai" id="kpiKabkota">0</div><div class="sub">dari 27 BPS Kab/Kota</div></div>
+        <div class="kpi"><div class="label">Rata-rata penilaian</div><div class="nilai" id="kpiRata">-</div><div class="sub">skala 1 s.d. 5</div></div>
+        <div class="kpi"><div class="label">Prioritas terbanyak</div><div class="nilai" id="kpiPrioritas" style="font-size:20px">-</div><div class="sub" id="kpiPrioritasSub"></div></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Rata-rata per Dimensi</h2>
+      <p class="desc">Dimensi dengan nilai terendah menjadi kandidat prioritas perbaikan pembinaan 2027.</p>
+      <div id="chartDimensi"></div>
+    </section>
+
+    <section class="card">
+      <h2>Rata-rata per Layanan</h2>
+      <p class="desc">Nilai kosong berarti responden menyatakan tidak pernah menerima pembinaan untuk layanan tersebut.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Layanan</th><th class="angka">n</th><th class="angka">Kejelasan</th>
+              <th class="angka">Respons</th><th class="angka">Kompetensi</th><th class="angka">Materi</th>
+              <th class="angka">Pendampingan</th><th class="angka">Monitoring</th><th class="angka">Dampak</th>
+              <th class="angka">Koordinasi</th><th class="angka">Rata-rata</th>
+            </tr>
+          </thead>
+          <tbody id="tabelLayanan"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="grid2">
+      <div class="card"><h3>Kebutuhan Terbanyak</h3><ol class="top-list" id="topKebutuhan"></ol></div>
+      <div class="card"><h3>Kendala Terbanyak</h3><ol class="top-list" id="topKendala"></ol></div>
+      <div class="card"><h3>Bentuk Pembinaan 2027</h3><ol class="top-list" id="topBentuk"></ol></div>
+      <div class="card"><h3>Prioritas Perbaikan</h3><ol class="top-list" id="topPrioritas"></ol></div>
+    </section>
+  </div>
+
+  <section class="card" id="data">
+    <h2>Data Respons</h2>
+    <p class="desc">Tabel menampilkan respons terfilter. Ekspor mengunduh seluruh respons terfilter, bukan hanya halaman yang tampil.</p>
+    <div class="filter" style="grid-template-columns:1fr 1fr">
+      <div>
+        <label class="judul" for="urutkan">Urutkan</label>
+        <select id="urutkan">
+          <option value="terbaru">Terbaru</option>
+          <option value="terlama">Terlama</option>
+          <option value="layanan">Layanan A sampai Z</option>
+          <option value="skorTinggi">Rata-rata skor tertinggi</option>
+          <option value="skorRendah">Rata-rata skor terendah</option>
+        </select>
+      </div>
+      <div>
+        <label class="judul" for="perHalaman">Baris per halaman</label>
+        <select id="perHalaman">
+          <option value="5" selected>5</option>
+          <option value="10">10</option>
+          <option value="25">25</option>
+          <option value="50">50</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="table-wrap" style="margin-top:16px">
+      <table>
+        <thead>
+          <tr>
+            <th>Waktu</th><th>Kab/Kota</th><th>Jabatan</th><th>Layanan</th>
+            <th>Frekuensi</th><th class="angka">Rata-rata</th><th>Kendala</th>
+            <th>Prioritas</th><th>Saran</th>
+          </tr>
+        </thead>
+        <tbody id="tabelData"></tbody>
+      </table>
+    </div>
+
+    <div class="pagination">
+      <button type="button" class="sekunder" id="sebelumnya">Sebelumnya</button>
+      <span id="infoHalaman">Halaman 1 dari 1</span>
+      <button type="button" class="sekunder" id="berikutnya">Berikutnya</button>
+    </div>
+
+    <div class="aksi">
+      <button type="button" class="utama" id="eksporCsv">Ekspor CSV</button>
+      <button type="button" class="sekunder" id="eksporExcel">Ekspor Excel</button>
+    </div>
+  </section>
+</main>
+
+<script>
+  const LAYANAN = [
+    "Portal Publikasi","Karissa","SIPPN MenPAN","Portal PPID","Website","PEKPPP",
+    "Perpustakaan","Konsultasi Statistik","Rekomendasi Statistik","Metadata Statistik",
+    "Publikasi Daerah Dalam Angka","Survei Kebutuhan Data"
+  ];
+  const DIMENSI = [
+    ["kejelasan","Kejelasan"],["respons","Respons"],["kompetensi","Kompetensi"],
+    ["materi","Materi"],["pendampingan","Pendampingan"],["monitoring","Monitoring"],
+    ["dampak","Dampak"],["koordinasi","Koordinasi"]
+  ];
+  const HEADERS = [
+    "timestamp","kabkota","jabatan","masaKerjaBps","masaKerjaTim","layanan","frekuensi",
+    "kejelasan","respons","kompetensi","materi","pendampingan","monitoring","dampak",
+    "koordinasi","bentuk2027","kendala","kebutuhan","prioritas","praktikBaik","saran"
+  ];
+  const KUNCI_PENGATURAN = "backendEvaluasiDlsPengaturan";
+  let semuaData = [];
+  let dataTerfilter = [];
+  let halaman = 1;
+
+  const el = function(id) { return document.getElementById(id); };
+  const statusEl = el("status");
+
+  LAYANAN.forEach(function(nama) {
+    const opsi = document.createElement("option");
+    opsi.textContent = nama;
+    el("filterLayanan").appendChild(opsi);
+  });
+
+  function setStatus(pesan, jenis) {
+    statusEl.textContent = pesan || "";
+    statusEl.className = jenis || "";
+  }
+
+  function escapeHtml(value) {
+    return String(value == null ? "" : value)
+      .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+      .replace(/"/g,"&quot;").replace(/'/g,"&#039;");
+  }
+
+  function formatAngka(nilai) {
+    return nilai == null || isNaN(nilai) ? "-" : nilai.toFixed(2).replace(".", ",");
+  }
+
+  function skorBaris(row) {
+    return DIMENSI.map(function(d) { return Number(row[d[0]]); })
+      .filter(function(n) { return n >= 1 && n <= 5; });
+  }
+
+  function rataBaris(row) {
+    const skor = skorBaris(row);
+    return skor.length ? skor.reduce(function(a,b){return a+b;},0) / skor.length : null;
+  }
+
+  function rataDimensi(rows, kunci) {
+    const nilai = rows.map(function(r){return Number(r[kunci]);})
+      .filter(function(n){return n >= 1 && n <= 5;});
+    return nilai.length ? nilai.reduce(function(a,b){return a+b;},0) / nilai.length : null;
+  }
+
+  function rataSemua(rows) {
+    const nilai = [];
+    rows.forEach(function(row) { skorBaris(row).forEach(function(n){nilai.push(n);}); });
+    return nilai.length ? nilai.reduce(function(a,b){return a+b;},0) / nilai.length : null;
+  }
+
+  function hitungTerbanyak(rows, field, pisah) {
+    const hitung = {};
+    rows.forEach(function(row) {
+      const nilai = String(row[field] || "").trim();
+      if (!nilai) return;
+      const daftar = pisah
+        ? nilai.split(";").map(function(x){return x.trim();}).filter(Boolean)
+        : [nilai];
+      daftar.forEach(function(item) { hitung[item] = (hitung[item] || 0) + 1; });
+    });
+    return Object.entries(hitung).sort(function(a,b){
+      return b[1]-a[1] || a[0].localeCompare(b[0]);
+    });
+  }
+
+  function renderTop(id, daftar) {
+    el(id).innerHTML = daftar.length
+      ? daftar.slice(0,5).map(function(item){
+          return "<li>" + escapeHtml(item[0]) +
+            ' <span class="badge">' + item[1] + "</span></li>";
+        }).join("")
+      : "<li>Belum ada data</li>";
+  }
+
+  function perbaruiFilterKabkota() {
+    const terpilih = el("filterKabkota").value;
+    const daftar = Array.from(new Set(
+      semuaData.map(function(r){return r.kabkota;}).filter(Boolean)
+    )).sort();
+    el("filterKabkota").innerHTML = '<option value="">Semua Kab/Kota</option>' +
+      daftar.map(function(nama){
+        return "<option" + (nama === terpilih ? " selected" : "") + ">" +
+          escapeHtml(nama) + "</option>";
+      }).join("");
+  }
+
+  function terapkanFilter() {
+    const kata = el("cari").value.trim().toLowerCase();
+    const layanan = el("filterLayanan").value;
+    const kabkota = el("filterKabkota").value;
+    const frekuensi = el("filterFrekuensi").value;
+
+    dataTerfilter = semuaData.filter(function(row) {
+      if (layanan && row.layanan !== layanan) return false;
+      if (kabkota && row.kabkota !== kabkota) return false;
+      if (frekuensi && row.frekuensi !== frekuensi) return false;
+      if (kata && !Object.values(row).join(" ").toLowerCase().includes(kata)) return false;
+      return true;
+    });
+
+    const urutan = el("urutkan").value;
+    dataTerfilter.sort(function(a,b) {
+      if (urutan === "terlama") return new Date(a.timestamp) - new Date(b.timestamp);
+      if (urutan === "layanan") return String(a.layanan).localeCompare(String(b.layanan));
+      if (urutan === "skorTinggi") return (rataBaris(b) || 0) - (rataBaris(a) || 0);
+      if (urutan === "skorRendah") return (rataBaris(a) || 99) - (rataBaris(b) || 99);
+      return new Date(b.timestamp) - new Date(a.timestamp);
+    });
+
+    halaman = 1;
+    renderDashboard();
+    renderData();
+  }
+
+  function renderDashboard() {
+    const rows = dataTerfilter;
+    el("kpiTotal").textContent = rows.length;
+    el("kpiKabkota").textContent =
+      new Set(rows.map(function(r){return r.kabkota;}).filter(Boolean)).size;
+    el("kpiRata").textContent = formatAngka(rataSemua(rows));
+
+    const prioritas = hitungTerbanyak(rows, "prioritas", false);
+    el("kpiPrioritas").textContent = prioritas.length ? prioritas[0][0] : "-";
+    el("kpiPrioritasSub").textContent =
+      prioritas.length ? prioritas[0][1] + " respons" : "";
+
+    el("chartDimensi").innerHTML = DIMENSI.map(function(d) {
+      const rata = rataDimensi(rows, d[0]);
+      const lebar = rata ? (rata / 5 * 100) : 0;
+      return '<div class="baris-dimensi"><div>' + d[1] + "</div>" +
+        '<div class="track"><div class="fill" style="width:' + lebar + '%"></div></div>' +
+        "<strong>" + formatAngka(rata) + "</strong></div>";
+    }).join("");
+
+    const perLayanan = LAYANAN.map(function(nama) {
+      return {
+        nama: nama,
+        rows: rows.filter(function(r){return r.layanan === nama;})
+      };
+    }).filter(function(item){return item.rows.length;})
+      .sort(function(a,b){return b.rows.length-a.rows.length;});
+
+    el("tabelLayanan").innerHTML = perLayanan.length
+      ? perLayanan.map(function(item) {
+          const selDimensi = DIMENSI.map(function(d) {
+            return '<td class="angka" data-label="' + d[1] + '">' +
+              formatAngka(rataDimensi(item.rows,d[0])) + "</td>";
+          }).join("");
+          return "<tr>" +
+            '<td data-label="Layanan"><strong>' + escapeHtml(item.nama) + "</strong></td>" +
+            '<td class="angka" data-label="n">' + item.rows.length + "</td>" +
+            selDimensi +
+            '<td class="angka" data-label="Rata-rata"><strong>' +
+              formatAngka(rataSemua(item.rows)) + "</strong></td></tr>";
+        }).join("")
+      : '<tr><td data-label="Keterangan" colspan="11">Belum ada data. Isi Pengaturan Sinkronisasi, lalu klik Ambil Data Terbaru.</td></tr>';
+
+    renderTop("topKebutuhan", hitungTerbanyak(rows,"kebutuhan",true));
+    renderTop("topKendala", hitungTerbanyak(rows,"kendala",false));
+    renderTop("topBentuk", hitungTerbanyak(rows,"bentuk2027",false));
+    renderTop("topPrioritas", prioritas);
+  }
+
+  function formatWaktu(nilai) {
+    const tanggal = new Date(nilai);
+    return isNaN(tanggal)
+      ? String(nilai || "-")
+      : tanggal.toLocaleString("id-ID",{dateStyle:"medium",timeStyle:"short"});
+  }
+
+  function renderData() {
+    const perHalaman = Number(el("perHalaman").value || 5);
+    const totalHalaman = Math.max(1, Math.ceil(dataTerfilter.length / perHalaman));
+    if (halaman > totalHalaman) halaman = totalHalaman;
+    const mulai = (halaman - 1) * perHalaman;
+    const tampil = dataTerfilter.slice(mulai, mulai + perHalaman);
+
+    el("tabelData").innerHTML = tampil.length
+      ? tampil.map(function(row) {
+          return "<tr>" +
+            '<td data-label="Waktu">' + escapeHtml(formatWaktu(row.timestamp)) + "</td>" +
+            '<td data-label="Kab/Kota">' + escapeHtml(row.kabkota) + "</td>" +
+            '<td data-label="Jabatan">' + escapeHtml(row.jabatan) + "</td>" +
+            '<td data-label="Layanan"><strong>' + escapeHtml(row.layanan) + "</strong></td>" +
+            '<td data-label="Frekuensi">' + escapeHtml(row.frekuensi) + "</td>" +
+            '<td class="angka" data-label="Rata-rata">' + formatAngka(rataBaris(row)) + "</td>" +
+            '<td data-label="Kendala">' + escapeHtml(row.kendala) + "</td>" +
+            '<td data-label="Prioritas">' + escapeHtml(row.prioritas) + "</td>" +
+            '<td data-label="Saran">' + escapeHtml(row.saran) + "</td></tr>";
+        }).join("")
+      : '<tr><td data-label="Keterangan" colspan="9">Tidak ada data yang sesuai filter.</td></tr>';
+
+    el("infoHalaman").textContent =
+      "Halaman " + halaman + " dari " + totalHalaman +
+      " (" + dataTerfilter.length + " respons)";
+    el("sebelumnya").disabled = halaman <= 1;
+    el("berikutnya").disabled = halaman >= totalHalaman;
+  }
+
+  function perbaruiCuplikan() {
+    const url = el("urlAppsScript").value.trim();
+    el("cuplikanIndex").value = 'const APPS_SCRIPT_URL = "' + url + '";';
+  }
+
+  function muatPengaturan() {
+    try {
+      const pengaturan = JSON.parse(localStorage.getItem(KUNCI_PENGATURAN) || "{}");
+      el("urlAppsScript").value = pengaturan.url || "";
+      el("namaSheet").value = pengaturan.sheetName || "Respons_DLS";
+    } catch (e) {}
+    perbaruiCuplikan();
+  }
+
+  function simpanPengaturan() {
+    const url = el("urlAppsScript").value.trim();
+    const sheetName = el("namaSheet").value.trim() || "Respons_DLS";
+    localStorage.setItem(
+      KUNCI_PENGATURAN,
+      JSON.stringify({url:url, sheetName:sheetName})
+    );
+    perbaruiCuplikan();
+    setStatus("Pengaturan sinkronisasi tersimpan di browser ini.", "sukses");
+  }
+
+  function ambilDataJsonp(url) {
+    return new Promise(function(resolve,reject) {
+      const callback = "callbackDls" + Date.now();
+      const script = document.createElement("script");
+      const pemisah = url.includes("?") ? "&" : "?";
+      const batas = setTimeout(function() {
+        bersih();
+        reject(new Error("Koneksi ke Apps Script melewati batas waktu."));
+      }, 20000);
+
+      function bersih() {
+        clearTimeout(batas);
+        delete window[callback];
+        script.remove();
+      }
+
+      window[callback] = function(data) {
+        bersih();
+        resolve(data);
+      };
+      script.onerror = function() {
+        bersih();
+        reject(new Error("Gagal terhubung ke Apps Script. Periksa URL dan izin deploy Web App."));
+      };
+      script.src = url + pemisah + "callback=" + callback;
+      document.body.appendChild(script);
+    });
+  }
+
+  async function ambilData() {
+    const url = el("urlAppsScript").value.trim();
+    if (!url.startsWith("http")) {
+      setStatus("URL Web App Apps Script belum diatur pada Pengaturan Sinkronisasi.", "gagal");
+      el("pengaturan").scrollIntoView({behavior:"smooth"});
+      el("urlAppsScript").focus();
+      return;
+    }
+
+    simpanPengaturan();
+    el("ambilData").disabled = true;
+    setStatus("Mengambil data dari Google Spreadsheet...", "");
+
+    try {
+      const hasil = await ambilDataJsonp(url);
+      if (!hasil || !Array.isArray(hasil.rows)) {
+        throw new Error("Format data dari Apps Script tidak dikenali.");
+      }
+      semuaData = hasil.rows;
+      perbaruiFilterKabkota();
+      terapkanFilter();
+      const sekarang = new Date().toLocaleString(
+        "id-ID", {dateStyle:"medium", timeStyle:"short"}
+      );
+      el("infoSinkronisasi").textContent =
+        "Terakhir sinkron: " + sekarang + ". Total " + semuaData.length +
+        " respons dari sheet " + el("namaSheet").value + ".";
+      setStatus("Data berhasil diambil: " + semuaData.length + " respons.", "sukses");
+    } catch (error) {
+      setStatus(error.message, "gagal");
+    } finally {
+      el("ambilData").disabled = false;
+    }
+  }
+
+  function unduh(namaFile, isi, tipe) {
+    const blob = new Blob([isi], {type:tipe});
+    const tautan = document.createElement("a");
+    tautan.href = URL.createObjectURL(blob);
+    tautan.download = namaFile;
+    tautan.click();
+    URL.revokeObjectURL(tautan.href);
+  }
+
+  function eksporCsv() {
+    const baris = [HEADERS.join(",")].concat(dataTerfilter.map(function(row) {
+      return HEADERS.map(function(h) {
+        return '"' + String(row[h] == null ? "" : row[h]).replace(/"/g,'""') + '"';
+      }).join(",");
+    }));
+    unduh(
+      "evaluasi-pembinaan-dls.csv",
+      "\ufeff" + baris.join("\n"),
+      "text/csv;charset=utf-8"
+    );
+  }
+
+  function eksporExcel() {
+    const kepala = "<tr>" + HEADERS.map(function(h){
+      return "<th>" + h + "</th>";
+    }).join("") + "</tr>";
+    const isi = dataTerfilter.map(function(row) {
+      return "<tr>" + HEADERS.map(function(h){
+        return "<td>" + escapeHtml(row[h]) + "</td>";
+      }).join("") + "</tr>";
+    }).join("");
+    const html = "<html><head><meta charset='UTF-8'></head><body>" +
+      "<table border='1'>" + kepala + isi + "</table></body></html>";
+    unduh(
+      "evaluasi-pembinaan-dls.xls",
+      html,
+      "application/vnd.ms-excel;charset=utf-8"
+    );
+  }
+
+  async function salinTeks(teks, pesan) {
+    try {
+      await navigator.clipboard.writeText(teks);
+      setStatus(pesan, "sukses");
+      window.scrollTo({top:0, behavior:"smooth"});
+    } catch (e) {
+      setStatus("Gagal menyalin otomatis. Salin teksnya secara manual.", "gagal");
+    }
+  }
+
+  ["cari","filterLayanan","filterKabkota","filterFrekuensi","urutkan"]
+    .forEach(function(id) {
+      el(id).addEventListener("input", terapkanFilter);
+      el(id).addEventListener("change", terapkanFilter);
+    });
+
+  el("perHalaman").addEventListener("change", function() {
+    halaman = 1;
+    renderData();
+  });
+  el("sebelumnya").addEventListener("click", function() {
+    if (halaman > 1) { halaman--; renderData(); }
+  });
+  el("berikutnya").addEventListener("click", function() {
+    halaman++;
+    renderData();
+  });
+  el("ambilData").addEventListener("click", ambilData);
+  el("ujiKoneksi").addEventListener("click", ambilData);
+  el("simpanPengaturan").addEventListener("click", simpanPengaturan);
+  el("urlAppsScript").addEventListener("input", perbaruiCuplikan);
+  el("salinCuplikan").addEventListener("click", function() {
+    salinTeks(el("cuplikanIndex").value, "Cuplikan untuk index.html berhasil disalin.");
+  });
+  el("hapusPengaturan").addEventListener("click", function() {
+    localStorage.removeItem(KUNCI_PENGATURAN);
+    el("urlAppsScript").value = "";
+    el("namaSheet").value = "Respons_DLS";
+    perbaruiCuplikan();
+    setStatus("Pengaturan sinkronisasi di browser ini sudah dihapus.", "sukses");
+  });
+  el("eksporCsv").addEventListener("click", eksporCsv);
+  el("eksporExcel").addEventListener("click", eksporExcel);
+  el("salinKode").addEventListener("click", function() {
+    salinTeks(el("kodeAppsScript").value, "Kode Apps Script berhasil disalin.");
+  });
+
+  muatPengaturan();
+  terapkanFilter();
+  if (el("urlAppsScript").value.trim().startsWith("http")) ambilData();
+</script>
+</body>
+</html>

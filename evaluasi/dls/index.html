@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Evaluasi Pembinaan DLS</title>
+<style>
+  :root{
+    --biru:#0b4f8a;
+    --biru-muda:#e8f2fa;
+    --teks:#1f2937;
+    --muted:#6b7280;
+    --border:#d1d5db;
+    --sukses:#047857;
+    --gagal:#b91c1c;
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    font-family:Arial, Helvetica, sans-serif;
+    background:#f3f6fa;
+    color:var(--teks);
+    line-height:1.5;
+  }
+  header{
+    position:sticky;
+    top:0;
+    z-index:10;
+    background:var(--biru);
+    color:#fff;
+    padding:16px 20px;
+    box-shadow:0 2px 10px rgba(0,0,0,.15);
+  }
+  header h1{margin:0;font-size:22px}
+  header p{margin:4px 0 0;font-size:14px;opacity:.92}
+  main{
+    max-width:920px;
+    margin:24px auto 48px;
+    padding:0 16px;
+  }
+  .card{
+    background:#fff;
+    border:1px solid #e5e7eb;
+    border-radius:var(--radius);
+    padding:22px;
+    margin-bottom:18px;
+    box-shadow:0 1px 4px rgba(0,0,0,.05);
+  }
+  .card h2{margin:0 0 6px;font-size:18px;color:var(--biru)}
+  .card .desc{margin:0 0 18px;color:var(--muted);font-size:14px}
+  .grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:16px;
+  }
+  .full{grid-column:1 / -1}
+  label.judul{
+    display:block;
+    font-weight:bold;
+    font-size:14px;
+    margin-bottom:7px;
+  }
+  .wajib{color:var(--gagal)}
+  select, textarea{
+    width:100%;
+    padding:11px 12px;
+    border:1px solid var(--border);
+    border-radius:10px;
+    font:inherit;
+    background:#fff;
+  }
+  textarea{min-height:96px;resize:vertical}
+  select:focus, textarea:focus{
+    outline:2px solid #93c5fd;
+    border-color:var(--biru);
+  }
+  .likert-item{
+    border:1px solid #e5e7eb;
+    border-radius:12px;
+    padding:16px;
+    margin-bottom:14px;
+    background:#fbfdff;
+  }
+  .likert-item p{margin:0 0 12px;font-weight:bold;font-size:15px}
+  .skala{
+    display:grid;
+    grid-template-columns:repeat(5,1fr);
+    gap:8px;
+  }
+  .skala label{
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:9px 4px;
+    text-align:center;
+    cursor:pointer;
+    background:#fff;
+    font-size:13px;
+  }
+  .skala label:has(input:checked){
+    background:var(--biru-muda);
+    border-color:var(--biru);
+    color:var(--biru);
+    font-weight:bold;
+  }
+  .skala input{display:block;margin:0 auto 5px;accent-color:var(--biru)}
+  .skala .angka{display:block;font-size:17px;font-weight:bold}
+  .cek-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+  }
+  .cek{
+    display:flex;
+    gap:9px;
+    align-items:flex-start;
+    border:1px solid #e5e7eb;
+    border-radius:10px;
+    padding:11px 12px;
+    cursor:pointer;
+    font-size:14px;
+  }
+  .cek input{margin-top:3px;accent-color:var(--biru)}
+  button{
+    border:0;
+    border-radius:11px;
+    padding:13px 22px;
+    font:inherit;
+    font-weight:bold;
+    cursor:pointer;
+    background:var(--biru);
+    color:#fff;
+  }
+  button:hover{background:#083d6b}
+  button:disabled{opacity:.6;cursor:not-allowed}
+  button.sekunder{background:#e5e7eb;color:var(--teks)}
+  .aksi{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+  #status{font-size:14px;font-weight:bold}
+  #status.sukses{color:var(--sukses)}
+  #status.gagal{color:var(--gagal)}
+  #selesai{display:none;text-align:center;padding:38px 22px}
+  #selesai h2{color:var(--sukses)}
+  .catatan{font-size:13px;color:var(--muted)}
+  @media (max-width:680px){
+    header h1{font-size:19px}
+    .card{padding:17px}
+    .grid,.cek-grid{grid-template-columns:1fr}
+    .skala label{font-size:11px;padding:8px 2px}
+    .skala .angka{font-size:16px}
+    button{width:100%}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Evaluasi Pembinaan Diseminasi dan Layanan Statistik</h1>
+  <p>Satu isian menilai satu layanan atau tugas DLS. Jawaban bersifat anonim.</p>
+</header>
+
+<main>
+  <form id="formEvaluasi">
+
+    <section class="card">
+      <h2>Profil Responden</h2>
+      <p class="desc">Profil digunakan untuk membaca kebutuhan pembinaan menurut asal Kab/Kota, jabatan, dan pengalaman kerja.</p>
+      <div class="grid">
+        <div>
+          <label class="judul" for="kabkota">Asal BPS Kabupaten/Kota <span class="wajib">*</span></label>
+          <select id="kabkota" name="kabkota" required>
+            <option value="" disabled selected>Pilih BPS Kabupaten/Kota</option>
+            <option>3201 Kabupaten Bogor</option>
+            <option>3202 Kabupaten Sukabumi</option>
+            <option>3203 Kabupaten Cianjur</option>
+            <option>3204 Kabupaten Bandung</option>
+            <option>3205 Kabupaten Garut</option>
+            <option>3206 Kabupaten Tasikmalaya</option>
+            <option>3207 Kabupaten Ciamis</option>
+            <option>3208 Kabupaten Kuningan</option>
+            <option>3209 Kabupaten Cirebon</option>
+            <option>3210 Kabupaten Majalengka</option>
+            <option>3211 Kabupaten Sumedang</option>
+            <option>3212 Kabupaten Indramayu</option>
+            <option>3213 Kabupaten Subang</option>
+            <option>3214 Kabupaten Purwakarta</option>
+            <option>3215 Kabupaten Karawang</option>
+            <option>3216 Kabupaten Bekasi</option>
+            <option>3217 Kabupaten Bandung Barat</option>
+            <option>3218 Kabupaten Pangandaran</option>
+            <option>3271 Kota Bogor</option>
+            <option>3272 Kota Sukabumi</option>
+            <option>3273 Kota Bandung</option>
+            <option>3274 Kota Cirebon</option>
+            <option>3275 Kota Bekasi</option>
+            <option>3276 Kota Depok</option>
+            <option>3277 Kota Cimahi</option>
+            <option>3278 Kota Tasikmalaya</option>
+            <option>3279 Kota Banjar</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="judul" for="jabatan">Jabatan <span class="wajib">*</span></label>
+          <select id="jabatan" name="jabatan" required>
+            <option value="" disabled selected>Pilih jabatan</option>
+            <option>Struktural</option>
+            <option>Statistisi Ahli</option>
+            <option>Statistisi Terampil</option>
+            <option>Pranata Komputer</option>
+            <option>Fungsional Lainnya</option>
+            <option>Pelaksana</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="judul" for="masaKerjaBps">Masa kerja di BPS <span class="wajib">*</span></label>
+          <select id="masaKerjaBps" name="masaKerjaBps" required>
+            <option value="" disabled selected>Pilih masa kerja di BPS</option>
+            <option>Kurang dari 2 tahun</option>
+            <option>2 s.d. 5 tahun</option>
+            <option>6 s.d. 10 tahun</option>
+            <option>Lebih dari 10 tahun</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="judul" for="masaKerjaTim">Masa kerja di tim kerja/fungsi saat ini <span class="wajib">*</span></label>
+          <select id="masaKerjaTim" name="masaKerjaTim" required>
+            <option value="" disabled selected>Pilih masa kerja di tim kerja/fungsi</option>
+            <option>Kurang dari 1 tahun</option>
+            <option>1 s.d. 2 tahun</option>
+            <option>3 s.d. 5 tahun</option>
+            <option>6 s.d. 10 tahun</option>
+            <option>Lebih dari 10 tahun</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Layanan yang Dinilai</h2>
+      <p class="desc">Pilih satu layanan atau tugas yang pembinaannya akan Anda nilai pada isian ini.</p>
+      <div class="grid">
+        <div>
+          <label class="judul" for="layanan">Layanan atau tugas DLS <span class="wajib">*</span></label>
+          <select id="layanan" name="layanan" required>
+            <option value="" disabled selected>Pilih layanan atau tugas</option>
+            <option>Portal Publikasi</option>
+            <option>Karissa</option>
+            <option>SIPPN MenPAN</option>
+            <option>Portal PPID</option>
+            <option>Website</option>
+            <option>PEKPPP</option>
+            <option>Perpustakaan</option>
+            <option>Konsultasi Statistik</option>
+            <option>Rekomendasi Statistik</option>
+            <option>Metadata Statistik</option>
+            <option>Publikasi Daerah Dalam Angka</option>
+            <option>Survei Kebutuhan Data</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="judul" for="frekuensi">Frekuensi pembinaan dalam 12 bulan terakhir <span class="wajib">*</span></label>
+          <select id="frekuensi" name="frekuensi" required>
+            <option value="" disabled selected>Pilih frekuensi pembinaan</option>
+            <option>Tidak pernah</option>
+            <option>1 s.d. 2 kali</option>
+            <option>3 s.d. 5 kali</option>
+            <option>Lebih dari 5 kali</option>
+          </select>
+        </div>
+      </div>
+      <p class="catatan" id="infoLayanan"></p>
+    </section>
+
+    <section class="card" id="bagianPenilaian">
+      <h2>Penilaian Pembinaan</h2>
+      <p class="desc">Skala 1 berarti sangat tidak setuju dan skala 5 berarti sangat setuju.</p>
+      <div id="daftarPenilaian"></div>
+    </section>
+
+    <section class="card">
+      <h2>Kebutuhan Pembinaan 2027</h2>
+      <p class="desc">Jawaban bagian ini digunakan Tim DLS Provinsi untuk menyusun pembinaan yang lebih baik pada tahun 2027.</p>
+      <div class="grid">
+        <div>
+          <label class="judul" for="bentuk2027">Bentuk pembinaan yang diharapkan <span class="wajib">*</span></label>
+          <select id="bentuk2027" name="bentuk2027" required>
+            <option value="" disabled selected>Pilih bentuk pembinaan</option>
+            <option>Bimbingan teknis tatap muka</option>
+            <option>Bimbingan teknis daring</option>
+            <option>Asistensi langsung ke Kab/Kota</option>
+            <option>Klinik konsultasi terjadwal</option>
+            <option>Pendampingan melalui WhatsApp</option>
+            <option>Panduan tertulis dan video tutorial</option>
+            <option>Monitoring dan evaluasi berkala</option>
+            <option>Lainnya</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="judul" for="kendala">Kendala utama <span class="wajib">*</span></label>
+          <select id="kendala" name="kendala" required>
+            <option value="" disabled selected>Pilih kendala utama</option>
+            <option>Materi kurang relevan</option>
+            <option>Jadwal bentrok dengan pekerjaan lain</option>
+            <option>Instruksi sering berubah</option>
+            <option>Pembina sulit dihubungi</option>
+            <option>Panduan kurang jelas</option>
+            <option>Keterbatasan SDM</option>
+            <option>Keterbatasan waktu</option>
+            <option>Aplikasi atau sistem sering bermasalah</option>
+            <option>Tidak ada kendala berarti</option>
+            <option>Lainnya</option>
+          </select>
+        </div>
+
+        <div class="full">
+          <label class="judul">Kebutuhan pembinaan, boleh pilih lebih dari satu <span class="wajib">*</span></label>
+          <div class="cek-grid">
+            <label class="cek"><input type="checkbox" name="kebutuhan" value="Pemahaman pedoman dan konsep">Pemahaman pedoman dan konsep</label>
+            <label class="cek"><input type="checkbox" name="kebutuhan" value="Praktik penggunaan aplikasi">Praktik penggunaan aplikasi</label>
+            <label class="cek"><input type="checkbox" name="kebutuhan" value="Penyusunan dokumen dan bukti dukung">Penyusunan dokumen dan bukti dukung</label>
+            <label class="cek"><input type="checkbox" name="kebutuhan" value="Pemeriksaan dan peningkatan kualitas">Pemeriksaan dan peningkatan kualitas</label>
+            <label class="cek"><input type="checkbox" name="kebutuhan" value="Strategi memenuhi tenggat">Strategi memenuhi tenggat</label>
+            <label class="cek"><input type="checkbox" name="kebutuhan" value="Penanganan kasus sulit">Penanganan kasus sulit</label>
+            <label class="cek"><input type="checkbox" name="kebutuhan" value="Koordinasi dengan OPD atau pengguna layanan">Koordinasi dengan OPD atau pengguna layanan</label>
+            <label class="cek"><input type="checkbox" name="kebutuhan" value="Lainnya">Lainnya</label>
+          </div>
+        </div>
+
+        <div class="full">
+          <label class="judul" for="prioritas">Prioritas perbaikan pembinaan <span class="wajib">*</span></label>
+          <select id="prioritas" name="prioritas" required>
+            <option value="" disabled selected>Pilih prioritas perbaikan</option>
+            <option>Kejelasan arahan</option>
+            <option>Kecepatan respons</option>
+            <option>Kompetensi pembina</option>
+            <option>Relevansi materi</option>
+            <option>Pendampingan</option>
+            <option>Monitoring dan umpan balik</option>
+            <option>Dampak pada kualitas pekerjaan</option>
+            <option>Koordinasi</option>
+          </select>
+        </div>
+
+        <div class="full">
+          <label class="judul" for="praktikBaik">Contoh pembinaan atau praktik baik yang paling membantu</label>
+          <textarea id="praktikBaik" name="praktikBaik" placeholder="Tuliskan contohnya secara singkat"></textarea>
+        </div>
+
+        <div class="full">
+          <label class="judul" for="saran">Saran untuk Tim DLS Provinsi</label>
+          <textarea id="saran" name="saran" placeholder="Tuliskan saran perbaikan pembinaan"></textarea>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="aksi">
+        <button type="submit" id="tombolKirim">Kirim Evaluasi</button>
+        <span id="status" role="status"></span>
+      </div>
+      <p class="catatan">Setelah terkirim, Anda dapat mengisi kembali untuk layanan atau tugas DLS yang lain.</p>
+    </section>
+  </form>
+
+  <section class="card" id="selesai">
+    <h2>Terima kasih</h2>
+    <p id="pesanSelesai">Evaluasi Anda sudah terkirim.</p>
+    <button type="button" class="sekunder" id="isiLagi">Isi untuk Layanan Lain</button>
+  </section>
+</main>
+
+<script>
+  // Ganti dengan URL Web App Apps Script hasil deploy.
+  const APPS_SCRIPT_URL = "TEMPEL_URL_WEB_APP_APPS_SCRIPT_DI_SINI";
+
+  const dimensi = [
+    ["kejelasan", "Arahan pembinaan untuk layanan ini jelas dan mudah dipahami."],
+    ["respons", "Pembina cepat merespons pertanyaan atau kendala saya."],
+    ["kompetensi", "Pembina menguasai substansi layanan ini."],
+    ["materi", "Materi pembinaan relevan dengan kebutuhan pekerjaan saya."],
+    ["pendampingan", "Pendampingan yang diberikan membantu menyelesaikan pekerjaan saya."],
+    ["monitoring", "Monitoring dan umpan balik dari provinsi membantu perbaikan pekerjaan saya."],
+    ["dampak", "Pembinaan berdampak nyata pada kualitas dan ketepatan waktu pekerjaan saya."],
+    ["koordinasi", "Koordinasi pembinaan berjalan baik dan tidak tumpang tindih."]
+  ];
+
+  const labelSkala = ["Sangat tidak setuju", "Tidak setuju", "Netral", "Setuju", "Sangat setuju"];
+  const daftarPenilaian = document.getElementById("daftarPenilaian");
+
+  dimensi.forEach(function(item) {
+    const nama = item[0];
+    const pernyataan = item[1];
+    const div = document.createElement("div");
+    div.className = "likert-item";
+
+    let pilihan = "";
+    for (let skor = 1; skor <= 5; skor++) {
+      pilihan += `
+        <label>
+          <input type="radio" name="${nama}" value="${skor}" required>
+          <span class="angka">${skor}</span>
+          ${labelSkala[skor - 1]}
+        </label>`;
+    }
+
+    div.innerHTML = `<p>${pernyataan} <span class="wajib">*</span></p><div class="skala">${pilihan}</div>`;
+    daftarPenilaian.appendChild(div);
+  });
+
+  const form = document.getElementById("formEvaluasi");
+  const layanan = document.getElementById("layanan");
+  const frekuensi = document.getElementById("frekuensi");
+  const bagianPenilaian = document.getElementById("bagianPenilaian");
+  const infoLayanan = document.getElementById("infoLayanan");
+  const statusEl = document.getElementById("status");
+  const tombolKirim = document.getElementById("tombolKirim");
+  const selesai = document.getElementById("selesai");
+  const pesanSelesai = document.getElementById("pesanSelesai");
+
+  layanan.addEventListener("change", function() {
+    infoLayanan.textContent = layanan.value
+      ? "Layanan yang dinilai pada isian ini: " + layanan.value + "."
+      : "";
+  });
+
+  frekuensi.addEventListener("change", function() {
+    const tidakPernah = frekuensi.value === "Tidak pernah";
+    bagianPenilaian.style.display = tidakPernah ? "none" : "";
+    bagianPenilaian.querySelectorAll('input[type="radio"]').forEach(function(input) {
+      input.required = !tidakPernah;
+      if (tidakPernah) input.checked = false;
+    });
+  });
+
+  function simpanAntrian(payload) {
+    const kunci = "antrianEvaluasiDls";
+    const antrian = JSON.parse(localStorage.getItem(kunci) || "[]");
+    antrian.push(payload);
+    localStorage.setItem(kunci, JSON.stringify(antrian));
+  }
+
+  function tampilSelesai(pesan) {
+    form.style.display = "none";
+    selesai.style.display = "block";
+    pesanSelesai.textContent = pesan;
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  document.getElementById("isiLagi").addEventListener("click", function() {
+    form.reset();
+    infoLayanan.textContent = "";
+    bagianPenilaian.style.display = "";
+    bagianPenilaian.querySelectorAll('input[type="radio"]').forEach(function(input) {
+      input.required = true;
+    });
+    statusEl.textContent = "";
+    statusEl.className = "";
+    selesai.style.display = "none";
+    form.style.display = "";
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+
+  form.addEventListener("submit", async function(event) {
+    event.preventDefault();
+    statusEl.textContent = "";
+    statusEl.className = "";
+
+    const kebutuhan = Array.from(
+      form.querySelectorAll('input[name="kebutuhan"]:checked')
+    ).map(function(input) { return input.value; });
+
+    if (kebutuhan.length === 0) {
+      statusEl.textContent = "Pilih minimal satu kebutuhan pembinaan.";
+      statusEl.className = "gagal";
+      form.querySelector('input[name="kebutuhan"]').focus();
+      return;
+    }
+
+    const data = new FormData(form);
+    const tidakPernah = frekuensi.value === "Tidak pernah";
+    const payload = {
+      timestamp: new Date().toISOString(),
+      kabkota: data.get("kabkota"),
+      jabatan: data.get("jabatan"),
+      masaKerjaBps: data.get("masaKerjaBps"),
+      masaKerjaTim: data.get("masaKerjaTim"),
+      layanan: data.get("layanan"),
+      frekuensi: data.get("frekuensi"),
+      bentuk2027: data.get("bentuk2027"),
+      kendala: data.get("kendala"),
+      kebutuhan: kebutuhan,
+      prioritas: data.get("prioritas"),
+      praktikBaik: data.get("praktikBaik") || "",
+      saran: data.get("saran") || ""
+    };
+
+    dimensi.forEach(function(item) {
+      const nama = item[0];
+      payload[nama] = tidakPernah ? "" : Number(data.get(nama));
+    });
+
+    tombolKirim.disabled = true;
+    tombolKirim.textContent = "Mengirim...";
+
+    try {
+      if (!APPS_SCRIPT_URL.startsWith("http")) {
+        simpanAntrian(payload);
+        tampilSelesai("Mode uji lokal: URL Apps Script belum diatur, jadi respons tersimpan sementara di perangkat ini.");
+        return;
+      }
+
+      await fetch(APPS_SCRIPT_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+
+      tampilSelesai("Evaluasi Anda sudah terkirim. Terima kasih atas masukan untuk perbaikan pembinaan DLS tahun 2027.");
+    } catch (error) {
+      simpanAntrian(payload);
+      statusEl.textContent = "Pengiriman gagal. Respons tersimpan sementara di perangkat ini, silakan coba kirim lagi saat koneksi tersedia.";
+      statusEl.className = "gagal";
+    } finally {
+      tombolKirim.disabled = false;
+      tombolKirim.textContent = "Kirim Evaluasi";
+    }
+  });
+</script>
+</body>
+</html>
