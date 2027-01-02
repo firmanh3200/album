@@ -49,7 +49,7 @@ tr:hover td{background:#f8fbff}
 .pager{display:flex;gap:8px;align-items:center;justify-content:flex-end;margin-top:12px;font-size:13.5px;flex-wrap:wrap}
 .field{display:flex;flex-direction:column;gap:5px;margin-bottom:13px}
 label{font-weight:650;font-size:13.5px}
-input[type=text],input[type=url],input[type=password],textarea{width:100%;padding:11px 12px;border:1.5px solid var(--line);border-radius:11px;font:inherit;font-size:14px}
+input[type=text],input[type=url],textarea{width:100%;padding:11px 12px;border:1.5px solid var(--line);border-radius:11px;font:inherit;font-size:14px}
 textarea.code{font-family:ui-monospace,Consolas,monospace;font-size:12px;min-height:300px;background:#0f2038;color:#d7e9ff;border:none;white-space:pre}
 .alert{border-radius:13px;padding:13px 16px;font-size:14px;margin-bottom:14px;display:none}
 .alert.ok{display:block;background:#e2f5ec;border:1px solid #b5e3cd;color:#0d6e47}
@@ -62,25 +62,12 @@ code{background:#eef5fd;padding:1px 6px;border-radius:6px;font-size:13px}
 .modal .box{background:#fff;border-radius:17px;max-width:720px;width:100%;max-height:86vh;overflow:auto;padding:21px}
 .modal dl{display:grid;grid-template-columns:190px 1fr;gap:6px 14px;font-size:13.5px}
 .modal dt{font-weight:700;color:var(--muted)}.modal dd{margin:0;word-break:break-word}
-#login{position:fixed;inset:0;background:linear-gradient(135deg,#004a8f,#1a9e6b);display:flex;align-items:center;justify-content:center;z-index:100;padding:16px}
-#login .box{background:#fff;border-radius:19px;padding:28px;max-width:390px;width:100%;text-align:center}
 .empty{text-align:center;color:var(--muted);padding:34px 12px}
 @media(max-width:900px){.stats{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}.modal dl{grid-template-columns:1fr}}
 @media print{header .tabs,.toolbar,.pager,.btn{display:none!important}body{background:#fff}}
 </style>
 </head>
 <body>
-
-<div id="login">
-  <div class="box">
-    <span class="badge" style="background:#eef5fd;color:var(--blue);border-color:var(--line)">Pojok Statistik</span>
-    <h2 style="margin:12px 0 4px">Dashboard Admin</h2>
-    <p class="desc">Evaluasi kebutuhan pembinaan teknis Agen.<br>Password bawaan: <code>admin123</code> (ganti di Pengaturan)</p>
-    <div class="field"><input type="password" id="pass" placeholder="Password admin" onkeydown="if(event.key==='Enter')masuk()"></div>
-    <button class="btn" style="width:100%" onclick="masuk()">Masuk</button>
-    <p class="desc" id="loginErr" style="color:var(--red);margin-top:10px"></p>
-  </div>
-</div>
 
 <header>
   <div class="hwrap">
@@ -90,10 +77,6 @@ code{background:#eef5fd;padding:1px 6px;border-radius:6px;font-size:13px}
     <nav class="tabs">
       <button class="on" data-tab="dash">Dashboard</button>
       <button data-tab="data">Data Responden</button>
-      <!--
-      <button data-tab="setting">Pengaturan Sinkronisasi</button>
-      <button data-tab="panduan">Panduan</button>
-      -->
     </nav>
   </div>
 </header>
@@ -104,10 +87,10 @@ code{background:#eef5fd;padding:1px 6px;border-radius:6px;font-size:13px}
 <!-- DASHBOARD -->
 <section class="tab on" id="tab-dash">
   <div class="toolbar">
-    <select id="fUniv"><option value="">Semua perguruan tinggi</option></select>
+    <select id="fUniv"><option value="">Semua asal kampus</option></select>
     <select id="fAngkatan"><option value="">Semua status masa aktif</option></select>
     <button class="btn" onclick="muatData()">Muat dari Spreadsheet</button>
-    <button class="btn ghost" onclick="dataDemo()">Lihat Data Contoh</button>
+    <!-- <button class="btn ghost" onclick="dataDemo()">Lihat Data Contoh</button> -->
     <button class="btn ghost" onclick="window.print()">Cetak / PDF</button>
   </div>
   <div class="stats">
@@ -121,7 +104,7 @@ code{background:#eef5fd;padding:1px 6px;border-radius:6px;font-size:13px}
     <div class="card">
       <h3>Prioritas Materi Pembinaan (analisis gap)</h3>
       <p class="desc">Skor prioritas = 60% rata-rata kebutuhan + 40% gap positif (kebutuhan &minus; penguasaan). Urut dari paling mendesak.</p>
-      <div id="gapChart"><div class="empty">Belum ada data. Muat dari Spreadsheet atau lihat data contoh.</div></div>
+      <div id="gapChart"><div class="empty">Belum ada data. Klik Muat dari Spreadsheet.</div></div>
     </div>
     <div>
       <div class="card"><h3>Topik Prioritas 1 Terbanyak</h3><div id="prioChart"></div></div>
@@ -167,121 +150,6 @@ code{background:#eef5fd;padding:1px 6px;border-radius:6px;font-size:13px}
   </div>
 </section>
 
-<!-- PENGATURAN -->
-<section class="tab" id="tab-setting">
-  <div class="card">
-    <h2>Pengaturan Sinkronisasi Google Spreadsheet</h2>
-    <p class="desc">Tempel URL Web App Google Apps Script di sini. Pengaturan tersimpan di browser ini. Langkah membuatnya ada di tab Panduan.</p>
-    <div class="field"><label>URL Web App Apps Script</label>
-      <input type="url" id="apiUrl" placeholder="https://script.google.com/macros/s/AKfyc.../exec"></div>
-    <div class="field"><label>URL file form responden (setelah di-hosting, mis. GitHub Pages)</label>
-      <input type="url" id="formUrl" placeholder="https://username.github.io/repo/form-evaluasi-agen-pojok-statistik.html"></div>
-    <div class="toolbar">
-      <button class="btn" onclick="simpanSetting()">Simpan Pengaturan</button>
-      <button class="btn ghost" onclick="tesKoneksi()">Tes Koneksi</button>
-      <button class="btn orange" onclick="buatLink()">Buat Link Form untuk Agen</button>
-    </div>
-    <div class="field"><label>Link form siap dibagikan (sudah membawa alamat Spreadsheet)</label>
-      <input type="text" id="linkForm" readonly placeholder="Klik Buat Link Form untuk Agen"></div>
-    <button class="btn ghost small" onclick="salin('linkForm')">Salin Link</button>
-  </div>
-  <div class="card">
-    <h2>Ganti Password Admin</h2>
-    <p class="desc">Password ini hanya gerbang lokal di browser, bukan pengaman server. Jangan bagikan file dashboard dan URL Apps Script ke publik.</p>
-    <div class="field"><label>Password baru</label><input type="password" id="passBaru" placeholder="Minimal 6 karakter"></div>
-    <button class="btn" onclick="gantiPass()">Ganti Password</button>
-    <button class="btn ghost" onclick="keluar()">Keluar</button>
-  </div>
-</section>
-
-<!-- PANDUAN -->
-<section class="tab" id="tab-panduan">
-  <div class="card">
-    <h2>Panduan Sinkronisasi Google Spreadsheet</h2>
-    <p class="desc">Dilakukan sekali saja, sekitar 5 menit. Setelah itu setiap Agen yang mengirim form otomatis masuk sebagai baris baru di Spreadsheet.</p>
-    <ol class="langkah">
-      <li>Buat <b>Google Spreadsheet</b> baru, beri nama misalnya <code>Evaluasi Agen Pojok Statistik</code>.</li>
-      <li>Menu <b>Extensions &rarr; Apps Script</b>, hapus isi editor, lalu tempel kode di bawah ini dan simpan.</li>
-      <li>Klik <b>Deploy &rarr; New deployment</b>, pilih type <b>Web app</b>.</li>
-      <li>Isi <b>Execute as: Me</b> dan <b>Who has access: Anyone</b>, lalu Deploy dan izinkan akses.</li>
-      <li>Salin <b>URL Web App</b> yang berakhiran <code>/exec</code>.</li>
-      <li>Buka tab <b>Pengaturan Sinkronisasi</b>, tempel URL tersebut, klik Simpan lalu Tes Koneksi.</li>
-      <li>Isi URL form responden, klik <b>Buat Link Form untuk Agen</b>, dan bagikan link itu ke Agen. Link tersebut sudah membawa alamat Spreadsheet, jadi form tidak perlu diubah.</li>
-      <li>Hosting kedua file HTML ini bisa di <b>GitHub Pages</b>: unggah ke repository, aktifkan Settings &rarr; Pages. File dashboard jangan dibagikan ke Agen.</li>
-      <li>Jika kode Apps Script diubah, deploy ulang sebagai <b>New version</b> agar URL tetap sama.</li>
-    </ol>
-    <div class="toolbar"><button class="btn" onclick="salin('kodeScript')">Salin Kode Apps Script</button></div>
-    <textarea class="code" id="kodeScript" readonly>var SHEET_NAME = 'Respon_Agen';
-
-function doPost(e) {
-  try {
-    var data = JSON.parse(e.postData.contents);
-    var flat = {};
-    Object.keys(data).forEach(function(k) {
-      var v = data[k];
-      flat[k] = Array.isArray(v) ? v.join('; ') : v;
-    });
-    var sheet = getSheet_();
-    var headers = getHeaders_(sheet);
-    Object.keys(flat).forEach(function(k) {
-      if (headers.indexOf(k) === -1) headers.push(k);
-    });
-    sheet.getRange(1, 1, 1, headers.length).setValues([headers]);
-    sheet.getRange(1, 1, 1, headers.length).setFontWeight('bold');
-    sheet.setFrozenRows(1);
-    var row = headers.map(function(h) {
-      return flat[h] === undefined ? '' : flat[h];
-    });
-    sheet.appendRow(row);
-    return json_({ ok: true, id: flat.id_respon || '' });
-  } catch (err) {
-    return json_({ ok: false, error: String(err) });
-  }
-}
-
-function doGet(e) {
-  var action = (e.parameter && e.parameter.action) || 'data';
-  if (action === 'ping') return json_({ ok: true, pesan: 'Terhubung' });
-  var sheet = getSheet_();
-  var values = sheet.getDataRange().getValues();
-  if (values.length < 2) return json_({ ok: true, data: [] });
-  var headers = values[0];
-  var data = [];
-  for (var i = 1; i < values.length; i++) {
-    var obj = {};
-    for (var j = 0; j < headers.length; j++) obj[headers[j]] = values[i][j];
-    data.push(obj);
-  }
-  return json_({ ok: true, data: data });
-}
-
-function getSheet_() {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
-  return ss.getSheetByName(SHEET_NAME) || ss.insertSheet(SHEET_NAME);
-}
-
-function getHeaders_(sheet) {
-  if (sheet.getLastRow() === 0) return [];
-  return sheet.getRange(1, 1, 1, sheet.getLastColumn())
-    .getValues()[0].filter(function(h) { return h !== ''; });
-}
-
-function json_(obj) {
-  return ContentService.createTextOutput(JSON.stringify(obj))
-    .setMimeType(ContentService.MimeType.JSON);
-}</textarea>
-  </div>
-  <div class="card">
-    <h2>Cara Membaca Hasil</h2>
-    <ol class="langkah">
-      <li><b>Prioritas Tinggi</b>: kebutuhan rata-rata 4 ke atas dan gap besar. Jadwalkan lebih dulu, format praktik.</li>
-      <li><b>Prioritas Sedang</b>: kebutuhan cukup tinggi. Gabungkan dalam satu sesi tematik atau video rekaman plus diskusi.</li>
-      <li><b>Prioritas Rendah</b>: penguasaan sudah mendekati kebutuhan. Cukup modul mandiri atau Agen senior menjadi mentor.</li>
-      <li>Bandingkan antar perguruan tinggi dengan filter di Dashboard, kebutuhan kampus baru biasanya berbeda dari kampus lama.</li>
-      <li>Baca kolom kesulitan nyata di Data Responden sebelum menyusun studi kasus, supaya contohnya sesuai kejadian sebenarnya.</li>
-    </ol>
-  </div>
-</section>
 </main>
 
 <div class="modal" id="modal">
@@ -295,6 +163,12 @@ function json_(obj) {
 </div>
 
 <script>
+/* ====== KONFIGURASI ======
+   Tempel URL Web App Apps Script (berakhiran /exec) yang sama dengan di file form,
+   di antara tanda kutip di bawah ini. Dashboard membaca data Spreadsheet dari alamat ini,
+   Dashboard langsung membaca data dari alamat ini saat dibuka. */
+var CONFIG_API_URL = "https://script.google.com/macros/s/AKfycbyNYmGjtXbf4moCvve_yfLx27x3HqLYaW0rmgy3yqbzHkdmKEJ0XZK8Q-vigL23u8t32w/exec";
+
 var TOPIK = {
  k01:"Konsep dasar statistik dan literasi data", k02:"Produk, publikasi, dan layanan BPS",
  k03:"Akses data BPS (website, tabel dinamis, WebAPI)", k04:"Standar Data Statistik dan metadata statistik",
@@ -310,18 +184,6 @@ var DATA=[], page=1, sortKey="tanggal", sortAsc=false;
 var $=function(s){return document.querySelector(s);};
 
 function alertBox(msg,type){ var a=$("#alert"); a.className="alert "+type; a.innerHTML=msg; }
-function passTersimpan(){ return localStorage.getItem("pojok_admin_pass")||"admin123"; }
-function masuk(){
-  if($("#pass").value===passTersimpan()){ sessionStorage.setItem("pojok_login","1"); $("#login").style.display="none"; init(); }
-  else $("#loginErr").textContent="Password salah.";
-}
-function keluar(){ sessionStorage.removeItem("pojok_login"); location.reload(); }
-function gantiPass(){
-  var p=$("#passBaru").value;
-  if(p.length<6){ alertBox("Password baru minimal 6 karakter.","err"); return; }
-  localStorage.setItem("pojok_admin_pass",p); $("#passBaru").value="";
-  alertBox("Password admin berhasil diganti.","ok");
-}
 
 document.querySelectorAll(".tabs button").forEach(function(b){
   b.onclick=function(){
@@ -330,35 +192,10 @@ document.querySelectorAll(".tabs button").forEach(function(b){
   };
 });
 
-function apiUrl(){ return localStorage.getItem("pojok_dash_api")||""; }
-function simpanSetting(){
-  localStorage.setItem("pojok_dash_api", $("#apiUrl").value.trim());
-  localStorage.setItem("pojok_dash_form", $("#formUrl").value.trim());
-  alertBox("Pengaturan tersimpan di browser ini.","ok");
-}
-async function tesKoneksi(){
-  simpanSetting();
-  if(!apiUrl()){ alertBox("URL Apps Script masih kosong.","warn"); return; }
-  alertBox("Menguji koneksi...","warn");
-  try{
-    var r=await fetch(apiUrl()+"?action=ping"); var j=await r.json();
-    alertBox(j.ok?"Koneksi berhasil. Spreadsheet siap menerima dan mengirim data.":"Server menjawab tetapi tidak ok.","ok");
-  }catch(e){ alertBox("Gagal terhubung. Periksa URL berakhiran /exec dan akses deployment Anyone.","err"); }
-}
-function buatLink(){
-  simpanSetting();
-  var f=$("#formUrl").value.trim(), a=apiUrl();
-  if(!f||!a){ alertBox("Isi URL form responden dan URL Apps Script terlebih dahulu.","warn"); return; }
-  $("#linkForm").value = f + (f.indexOf("?")>-1?"&":"?") + "api=" + encodeURIComponent(a);
-  alertBox("Link form siap dibagikan ke Agen.","ok");
-}
-function salin(id){
-  var el=document.getElementById(id); el.select();
-  navigator.clipboard.writeText(el.value).then(function(){ alertBox("Berhasil disalin.","ok"); });
-}
+function apiUrl(){ return CONFIG_API_URL || localStorage.getItem("pojok_dash_api") || ""; }
 
 async function muatData(){
-  if(!apiUrl()){ alertBox("URL Apps Script belum diatur. Buka tab Pengaturan Sinkronisasi, atau klik Lihat Data Contoh.","warn"); return; }
+  if(!apiUrl()){ alertBox("URL Apps Script belum diatur. Isi CONFIG_API_URL di bagian atas script file dashboard ini.","warn"); return; }
   alertBox("Memuat data dari Spreadsheet...","warn");
   try{
     var r=await fetch(apiUrl()+"?action=data"); var j=await r.json();
@@ -417,7 +254,7 @@ function hitung(rows, ambil, pisah){
 function segarkan(){
   // isi filter
   var fu=$("#fUniv"), fa=$("#fAngkatan"), uv=fu.value, av=fa.value;
-  fu.innerHTML='<option value="">Semua perguruan tinggi</option>'+
+  fu.innerHTML='<option value="">Semua asal kampus</option>'+
     [...new Set(DATA.map(function(r){return r.universitas;}))].filter(Boolean).sort()
     .map(function(u){return "<option>"+u+"</option>";}).join("");
   fa.innerHTML='<option value="">Semua status masa aktif</option>'+
@@ -444,7 +281,7 @@ function segarkan(){
     return '<div class="bar-row"><div class="lab"><b>'+(i+1)+". "+x.label+'</b><span>'+x.teks+
       ' <span class="tag '+kat[0]+'">'+kat[1]+'</span></span></div>'+
       '<div class="bar"><i style="width:'+(x.n/5*100)+'%"></i></div></div>';
-  }).join(""):'<div class="empty">Belum ada data. Muat dari Spreadsheet atau lihat data contoh.</div>';
+  }).join(""):'<div class="empty">Belum ada data. Klik Muat dari Spreadsheet.</div>';
 
   bars($("#prioChart"), hitung(rows,function(r){return r.prioritas1;}).slice(0,6), "blue");
   bars($("#hambChart"), hitung(rows,function(r){return r.hambatan;},true).slice(0,6), "");
@@ -602,11 +439,9 @@ function dataDemo(){
 }
 
 function init(){
-  $("#apiUrl").value=apiUrl();
-  $("#formUrl").value=localStorage.getItem("pojok_dash_form")||"";
   if(apiUrl()) muatData(); else segarkan();
 }
-if(sessionStorage.getItem("pojok_login")==="1"){ $("#login").style.display="none"; init(); }
+init();
 </script>
 </body>
 </html>
